@@ -102,7 +102,6 @@ const Sources: NextPage<SourcesProps> = ({ data }) => {
   const sourceItems = useMemo<SourceDisplayItem[]>(() => {
     const githubInfo = data?.githubInfo?.data ?? [];
 
-    // Program-Collection-only sources are already dropped by `useSourcesList`.
     return (sources ?? [])
       .filter(
         source =>
