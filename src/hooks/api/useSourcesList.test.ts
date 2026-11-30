@@ -441,6 +441,95 @@ describe('useSourcesList', () => {
     expect(source.type).toEqual(expected);
   });
 
+  describe('Program Collection sources', () => {
+    it.each([
+      ['a string', 'Program Collection'],
+      ['a single-item array', ['Program Collection']],
+    ])(
+      'drops a metadata source whose only collectionType is %s "Program Collection"',
+      async (_label, collectionType) => {
+        mockFetchMetadata.mockResolvedValue({
+          src: {
+            repoA: metadata.src.repoA,
+            program: {
+              sourceInfo: {
+                identifier: 'program',
+                name: 'Program',
+                collectionType,
+              },
+            },
+          },
+        } as any);
+        setCatalogs({ data: undefined });
+
+        const { result } = renderHook(() => useSourcesList(), {
+          wrapper: createWrapper(),
+        });
+
+        await waitFor(() => expect(result.current.isLoading).toBe(false));
+        const identifiers = (result.current.data || []).map(
+          source => source.identifier,
+        );
+        expect(identifiers).toEqual(['repoA']);
+      },
+    );
+
+    it('keeps a metadata source that is a Program Collection and another type', async () => {
+      mockFetchMetadata.mockResolvedValue({
+        src: {
+          programRepo: {
+            sourceInfo: {
+              identifier: 'programRepo',
+              name: 'Program Repo',
+              collectionType: ['Program Collection', 'Dataset Repository'],
+            },
+          },
+        },
+      } as any);
+      setCatalogs({ data: undefined });
+
+      const { result } = renderHook(() => useSourcesList(), {
+        wrapper: createWrapper(),
+      });
+
+      await waitFor(() => expect(result.current.isLoading).toBe(false));
+      const data = result.current.data || [];
+      expect(data).toHaveLength(1);
+      expect(data[0].identifier).toBe('programRepo');
+      expect(data[0].type).toEqual(['Dataset Repository']);
+    });
+
+    it('drops a standalone resource catalog whose only collectionType is "Program Collection"', async () => {
+      mockFetchMetadata.mockResolvedValue(metadata as any);
+      setCatalogs({
+        data: [
+          {
+            _id: 'dde_program',
+            name: 'Program Catalog',
+            collectionType: 'Program Collection',
+          },
+          {
+            _id: 'dde_program_mixed',
+            name: 'Program And Catalog',
+            collectionType: ['Program Collection', 'Resource Catalog'],
+          },
+          // No collectionType at all is kept.
+          { _id: 'dde_plain', name: 'Plain Catalog' },
+        ],
+      });
+
+      const { result } = renderHook(() => useSourcesList(), {
+        wrapper: createWrapper(),
+      });
+
+      await waitFor(() => expect(result.current.isLoading).toBe(false));
+      const ids = (result.current.data || []).map(source => source._id);
+      expect(ids).not.toContain('dde_program');
+      expect(ids).toContain('dde_program_mixed');
+      expect(ids).toContain('dde_plain');
+    });
+  });
+
   it('preselects the search tab from the first recognized type', async () => {
     mockFetchMetadata.mockResolvedValue({
       src: {
