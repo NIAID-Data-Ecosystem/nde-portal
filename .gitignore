@@ -13,8 +13,7 @@
 /playwright-report/
 /blob-report/
 /playwright/.cache/
-/e2e/perf/.cache/
-/e2e/perf/results/
+/e2e/perf/
 
 # next.js
 /.next/
