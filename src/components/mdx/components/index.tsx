@@ -202,6 +202,20 @@ export const MDXComponents = {
     }
 
     const href = getPortalPath(rawHref) ?? rawHref;
+
+    // Email and phone links hand off to another app: a new tab would be left
+    // blank, and they don't take the reader to another site, so no
+    // external-link icon either (even when raw HTML asks for `_blank`).
+    if (/^(mailto|tel):/i.test(href)) {
+      const linkProps = { ...parsedProps };
+      delete linkProps.target;
+      return (
+        <Link href={href} {...linkProps}>
+          {props.children}
+        </Link>
+      );
+    }
+
     // A portal page or a same-page `#anchor`.
     const isPortalLink = href.startsWith('/') || href.startsWith('#');
     const isExternal = props?.target === '_blank' || !isPortalLink;

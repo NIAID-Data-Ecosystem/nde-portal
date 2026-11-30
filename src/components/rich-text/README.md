@@ -6,14 +6,14 @@ is parsed into a tree, and only React elements chosen in code are rendered.
 
 ## Syntax
 
-| Write                | Renders                                             |
-| -------------------- | --------------------------------------------------- |
-| `**bold**`           | `<strong>`                                          |
-| `_italic_`           | `<em>`                                              |
-| `[link text](/path)` | the portal `Link` (or the call site's `renderLink`) |
-| `<name>text</name>`  | the component the call site maps to `name`          |
-| `<name/>`            | the same, with no content (icons, badges)           |
-| `{{name}}`           | a value passed by the call site                     |
+| Write                | Renders                                           |
+| -------------------- | ------------------------------------------------- |
+| `**bold**`           | `<strong>`                                        |
+| `_italic_`           | `<em>`                                            |
+| `[link text](/path)` | the portal link (or the call site's `renderLink`) |
+| `<name>text</name>`  | the component the call site maps to `name`        |
+| `<name/>`            | the same, with no content (icons, badges)         |
+| `{{name}}`           | a value passed by the call site                   |
 
 These nest: `**bold [link](/x)**`, `[<icon/> Save](/saved)`,
 `<tip>a _term_</tip>`, `_{{topic}}_`, `[View all]({{query}})`.
@@ -27,7 +27,10 @@ Rules:
   comments are shown as typed, as text.
 - **Links** may be relative (`/search`, `#filters`, `?q=…`) or use `https:`,
   `http:`, `mailto:` or `tel:`. Anything else (`javascript:`, `data:`) renders
-  as plain text without a link. Parentheses in URLs are fine.
+  as plain text without a link. Parentheses in URLs are fine. Links render the
+  way CMS content does (`MDXComponents.a`): portal pages navigate client-side
+  (pasted `data.niaid.nih.gov` URLs too), other sites open in a new tab with the
+  external-link icon, and `mailto:`/`tel:` stay in the tab.
 - **Literal characters**: prefix with `\` to show `*`, `_`, `[` or `<` that
   would otherwise be read as markup (`\*`, `\[`). Lone characters such as
   `2 * 3`, `snake_case` or `p < 0.05` need no escaping. `&amp;` shows as typed.

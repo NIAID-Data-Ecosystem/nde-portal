@@ -3,8 +3,27 @@ import NextLink from 'next/link';
 import React from 'react';
 import { render } from 'src/__tests__/utils/render';
 import { Link } from 'src/components/link';
+import { MDXComponents } from 'src/components/mdx/components';
 
 import { formatText, pluralForm, RichText } from '..';
+
+// Marks client-side (NextLink) anchors, which otherwise look like plain ones.
+jest.mock('next/link', () => {
+  const { forwardRef } = jest.requireActual('react');
+  return {
+    __esModule: true,
+    default: forwardRef(
+      ({ href, children, prefetch, ...rest }: any, ref: any) => (
+        <a ref={ref} href={href} data-next-link='' {...rest}>
+          {children}
+        </a>
+      ),
+    ),
+  };
+});
+
+/** The default link: the one CMS content renders with. */
+const PortalLink = MDXComponents.a;
 
 /** The two trees produce the same HTML. */
 const expectSameHtml = (
@@ -42,12 +61,12 @@ describe('RichText matches the JSX it replaces', () => {
       <RichText text='Explore datasets and computational tools for diseases and conditions such as [asthma](/diseases/asthma), [HIV/AIDS](/diseases/HIV-AIDS), [influenza](/diseases/influenza), [malaria](/diseases/malaria), [tuberculosis](/diseases/tuberculosis), and [more](/diseases).' />,
       <>
         Explore datasets and computational tools for diseases and conditions
-        such as <Link href='/diseases/asthma'>asthma</Link>,{' '}
-        <Link href='/diseases/HIV-AIDS'>HIV/AIDS</Link>,{' '}
-        <Link href='/diseases/influenza'>influenza</Link>,{' '}
-        <Link href='/diseases/malaria'>malaria</Link>,{' '}
-        <Link href='/diseases/tuberculosis'>tuberculosis</Link>, and{' '}
-        <Link href='/diseases'>more</Link>.
+        such as <PortalLink href='/diseases/asthma'>asthma</PortalLink>,{' '}
+        <PortalLink href='/diseases/HIV-AIDS'>HIV/AIDS</PortalLink>,{' '}
+        <PortalLink href='/diseases/influenza'>influenza</PortalLink>,{' '}
+        <PortalLink href='/diseases/malaria'>malaria</PortalLink>,{' '}
+        <PortalLink href='/diseases/tuberculosis'>tuberculosis</PortalLink>, and{' '}
+        <PortalLink href='/diseases'>more</PortalLink>.
       </>,
     );
   });
@@ -115,9 +134,9 @@ describe('RichText matches the JSX it replaces', () => {
       <>
         <strong>
           Bold with <em>italic</em> and{' '}
-          <Link href='/about'>
+          <PortalLink href='/about'>
             a <strong>link</strong>
-          </Link>
+          </PortalLink>
         </strong>
         , then{' '}
         <abbr title='Tooltip text'>
@@ -150,7 +169,7 @@ describe('placeholders', () => {
       />,
       <>
         1,024 resources for <em>asthma</em>.{' '}
-        <Link href='/search?q=asthma'>View all</Link>.
+        <PortalLink href='/search?q=asthma'>View all</PortalLink>.
       </>,
     );
   });
@@ -242,6 +261,63 @@ describe('safety and fallbacks', () => {
   it('keeps whitespace as typed', () => {
     const { container } = render(<RichText text=' a  **b** ' />);
     expect(container.innerHTML).toBe(' a  <strong>b</strong> ');
+  });
+});
+
+describe('default link', () => {
+  const linkFor = (text: string) => {
+    const { container } = render(<RichText text={text} />);
+    return container.querySelector('a')!;
+  };
+
+  it('navigates client-side to portal pages', () => {
+    const link = linkFor('[Diseases](/diseases)');
+    expect(link).toHaveAttribute('href', '/diseases');
+    expect(link).toHaveAttribute('data-next-link');
+    expect(link).not.toHaveAttribute('target');
+    expect(link.querySelector('svg')).toBeNull();
+  });
+
+  it('keeps pasted portal URLs on the site', () => {
+    const link = linkFor('[Search](https://data.niaid.nih.gov/search?q=HIV)');
+    expect(link).toHaveAttribute('href', '/search?q=HIV');
+    expect(link).toHaveAttribute('data-next-link');
+  });
+
+  it('keeps same-page anchors in the tab', () => {
+    const link = linkFor('[Filters](#filters)');
+    expect(link).toHaveAttribute('href', '#filters');
+    expect(link).not.toHaveAttribute('target');
+  });
+
+  it('opens other sites in a new tab with the external-link icon', () => {
+    const link = linkFor('[Schema.org](https://schema.org/Dataset)');
+    expect(link).toHaveAttribute('target', '_blank');
+    expect(link).toHaveAttribute('rel', 'noopener noreferrer');
+    expect(link.querySelector('svg')).not.toBeNull();
+  });
+
+  it.each(['mailto:NIAIDDataEcosystem@mail.nih.gov', 'tel:+15555550100'])(
+    'keeps %s in the tab, without the icon',
+    href => {
+      const link = linkFor(`[Contact](${href})`);
+      expect(link).toHaveAttribute('href', href);
+      expect(link).not.toHaveAttribute('target');
+      expect(link.querySelector('svg')).toBeNull();
+    },
+  );
+
+  it('looks the same as the plain Link it replaced on the home page', () => {
+    const attributes = (ui: React.ReactElement) => {
+      const a = render(ui).container.querySelector('a')!;
+      const { 'data-next-link': _, ...rest } = Object.fromEntries(
+        [...a.attributes].map(attr => [attr.name, attr.value]),
+      );
+      return { rest, text: a.textContent };
+    };
+    expect(attributes(<RichText text='[asthma](/diseases/asthma)' />)).toEqual(
+      attributes(<Link href='/diseases/asthma'>asthma</Link>),
+    );
   });
 });
 

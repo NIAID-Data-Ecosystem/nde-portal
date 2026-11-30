@@ -1,0 +1,176 @@
+---
+name: extract-copy
+description: >-
+  Use when a developer asks to extract, externalize or move hard-coded,
+  user-facing UI copy (headings, paragraphs, button and link labels, alt text,
+  aria labels, placeholders, empty/error messages, tooltips) from a page,
+  feature, component or directory into the JSON files under configs/content,
+  e.g. "/extract-copy home", "/extract-copy search --dry-run", "move the
+  settings page copy into config". Not for API metadata (schema-definitions),
+  Strapi CMS content, or the SEO/nav labels in site.config.json.
+argument-hint: <page | path | dir> [--dry-run]
+---
+
+# Extract hard-coded UI copy
+
+Moves the hard-coded copy of **one page or feature** into
+`configs/content/<name>.json` and makes the components read it. Rendered output
+must not change at all. The target and flags are: `$ARGUMENTS`.
+
+Before starting, read:
+
+- `references/conventions.md` (in this skill): file locations, key naming,
+  ownership rules, the extract/exclude/flag table, how JSX becomes copy strings,
+  and the report template.
+- `src/components/rich-text/README.md`: the copy-string syntax (`**bold**`,
+  `_italic_`, `[text](href)`, `<tag>…</tag>`, `<tag/>`, `{{value}}`) and the
+  `RichText` / `formatText` API.
+
+## Hard rules
+
+1. **Parity, not improvement.** Rendered text, DOM structure, attributes
+   (including `aria-*` and `alt`), styles and behaviour stay exactly the same.
+   Don't fix typos, wording, punctuation, plurals or accessibility issues. Put
+   them in the report's **Flags** section instead. If the developer asks for
+   specific fixes during the run, apply exactly those, list them as intended
+   changes, and have the equivalence test assert them explicitly (everything
+   else must still match HEAD).
+2. **Only hard-coded copy.** Leave API-driven content (`SCHEMA_DEFINITIONS`, API
+   responses, metadata names and tooltips), CMS content (Strapi fetches,
+   `getStaticProps` data) and `site.config.json` (SEO, nav labels) where they
+   are.
+3. **Skip shared components.** If a component is rendered by pages outside the
+   target, don't touch its file. List it under **Shared components skipped**.
+   Copy _passed as props_ from the target's own files is still the target's
+   copy. Only extract a shared component's internal copy when the target _is_
+   that component or feature (see "Ownership" in the conventions).
+4. **Idempotent.** Read the existing content file first. Never rename or reorder
+   existing keys. Reuse an existing key when its value already matches. Add only
+   what's new. Skip call sites that already read from `*_COPY`.
+5. **Migrate legacy copy only when it's provably the target's.** Before deleting
+   a legacy source (`configs/homepage.json`, an in-code `*_COPY` object, …),
+   grep the whole repo (`src`, `e2e`, `scripts`, `configs`, `*.config.*`) for
+   other users. If anything else uses it, leave it and report it. Never change
+   unrelated configs.
+6. **`--dry-run` writes nothing**: no content files, no code edits, no temporary
+   tests. Report and stop.
+7. **Don't commit.** Leave changes for the developer to review.
+8. **Be gentle with the machine.** Never start `next dev` (a second one breaks a
+   running server's `.next`). Run targeted Jest with `-w 2`, never the full
+   suite, and typecheck a subset (see Validate).
+
+## Workflow
+
+### 1. Resolve the target
+
+Parse `$ARGUMENTS` into a target and an optional `--dry-run`. The target can be
+a route name, a file, or a directory:
+
+- **Route name** → page file + view folder, using the route table in the
+  conventions (`home` → `src/pages/index.tsx` + `src/views/home`). The content
+  file is named after the route (`home.json`).
+- **File or directory under `src/pages` or `src/views`** → the owning page's
+  content file (work out the page from importers).
+- **Shared component or feature under `src/components`** → `shared.json`
+  (section named after the component), or a feature file when it's a feature
+  with its own page (`src/components/advanced-search` → `advanced-search.json`).
+
+If the target is ambiguous or matches nothing, stop and ask. Don't guess.
+
+### 2. Discover the files in scope
+
+Start from the entry files and follow **local** imports (`src/…`, relative). A
+module is in scope when every component or value it exports, as used, is
+rendered or consumed only by files already in scope. Check usage per export, not
+per module. `src/pages/updates.tsx` imports `fetchNews` from `NewsCarousel.tsx`
+but never renders `<NewsCarousel>`, so the carousel's copy is still home-only.
+
+```sh
+grep -rn "<ExportName\b" src --include=*.tsx | grep -v test      # who renders it
+grep -rnE "\bExportName\b" src --include=*.ts --include=*.tsx | grep -v test  # who uses it otherwise
+```
+
+- Anything under `src/components/**` is shared unless the target is inside it.
+- Anything else used outside scope is shared. Record its consumers and skip it.
+- Read every in-scope file in full. Copy hides in config modules (`config/`,
+  `columns.tsx`, `table-config.tsx`), helpers that return labels, and default
+  props.
+
+### 3. Inventory and classify
+
+For every user-facing string in scope, record:
+
+- its `file:line`;
+- a category: **extract**, **exclude** (with the reason), or **flag** (from the
+  conventions table);
+- for extracted strings: the proposed key, the exact value, and how it's
+  consumed: **raw** (`{COPY.x}`), **formatText** (needs a string, has
+  placeholders), or **RichText** (has markup or inline components).
+
+Convert JSX to copy strings with the conventions' JSX rules (whitespace,
+entities, `{' '}`, markup mapping, escaping). One sentence or paragraph is one
+string, never split across keys or glued together in code.
+
+### 4. Plan the content file
+
+- Read `configs/content/<name>.json` if it exists, and any legacy sources for
+  this target (conventions → "Legacy sources").
+- Build the merged JSON. Existing keys stay as they are, new sections and keys
+  go in page order, and legacy content is folded in under the new key names.
+- For each legacy source, list every consumer found by grep and say whether it
+  can be removed.
+
+### 5. Report
+
+Write the report using the conventions' **report template**. With `--dry-run`,
+**stop here**.
+
+### 6. Write the content file
+
+Create or update `configs/content/<name>.json` (2-space indent, then
+`npx prettier --write` on it).
+
+### 7. Refactor the code
+
+- Import once per file as `<NAME>_COPY`
+  (`import HOME_COPY from 'configs/content/home.json'`). Module-level config
+  such as columns and card lists reads from it at module level.
+- **Raw** strings replace the literal directly. **formatText** fills string
+  props. **RichText** renders strings with markup. Pass `components` for named
+  tags and `renderLink` when the original link wasn't the default `Link`.
+- Copy used as logic (`title.includes('question')`, labels used as ids) gets a
+  stable `id` in the JSON, and the logic switches to it with identical
+  behaviour.
+- Remove legacy sources that step 4 proved unused, and their imports.
+- Don't change the props or API of any component used outside scope.
+
+### 8. Validate
+
+Run all of these and fix anything that fails before summarizing:
+
+1. **Equivalence test (temporary).** Write
+   `src/components/rich-text/__tests__/tmp-extract-<name>.test.tsx` from the
+   conventions template. It asserts that every extracted value equals the
+   original text, and that every `RichText`/`formatText` conversion renders the
+   same HTML as the original JSX, copied verbatim from `git show HEAD:<file>`.
+   Run it, then delete it.
+2. **Content check:** `yarn test src/components/rich-text -w 2` (includes
+   `content-files.test.ts`, which lints every string in `configs/content`).
+3. **Related tests:** `npx jest --findRelatedTests <changed files> -w 2`.
+4. **Types:** `yarn typecheck`. If a dev server is running, typecheck a subset
+   instead: a temp tsconfig in `/tmp` that `extends` the repo's, with
+   `"include": []`, `"files": [next-env.d.ts, <changed files>]` and
+   `compilerOptions.typeRoots: ["<repo>/node_modules/@types"]`.
+5. **Lint and format:** `npx eslint --fix <changed files>`, then
+   `npx prettier --write <changed files and JSON>`, then `npx eslint` again.
+6. **Leftover sweep:** re-read the scope. Every remaining literal must be in the
+   report's excluded or flagged lists.
+7. **a11y:** if `e2e/accessibility/<route>.spec.ts` exists, offer to run it. It
+   needs `yarn build:a11y`, so ask first and don't run it unprompted.
+
+### 9. Summarize
+
+Re-issue the report with real results: extracted entries per section, files
+modified, legacy sources migrated or kept (and why), exclusions, shared
+components skipped (as suggested follow-up targets), flags, and validation
+output. If a check failed, say so with its output.

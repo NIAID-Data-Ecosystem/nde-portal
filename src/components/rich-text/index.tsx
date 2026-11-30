@@ -1,5 +1,5 @@
 import React, { cloneElement, Fragment, useMemo } from 'react';
-import { Link } from 'src/components/link';
+import { MDXComponents } from 'src/components/mdx/components';
 
 import { isSafeHref, parseRichText, PLACEHOLDER, RichTextNode } from './parse';
 
@@ -23,16 +23,19 @@ export interface RichTextProps {
   /** Components for named tags, e.g. `{ bookmark: <BookmarkIcon /> }`. */
   components?: Record<string, RichTextComponent>;
   /**
-   * How `[text](href)` renders. Defaults to the portal's `Link`. Override it
-   * when the original link was something else (NextLink, `isExternal`, styles).
+   * How `[text](href)` renders. Defaults to the same link CMS content uses:
+   * portal pages navigate client-side, other sites open in a new tab with the
+   * external-link icon, and `mailto:`/`tel:` stay in the tab. Override it when
+   * a link needs something else (props, styles, a button).
    */
   renderLink?: (href: string, children: React.ReactNode) => React.ReactNode;
 }
 
+const PortalLink = MDXComponents.a;
 const defaultRenderLink: NonNullable<RichTextProps['renderLink']> = (
   href,
   children,
-) => <Link href={href}>{children}</Link>;
+) => <PortalLink href={href}>{children}</PortalLink>;
 
 const warned = new Set<string>();
 const warn = (message: string, text: string) => {
