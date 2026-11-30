@@ -47,7 +47,7 @@ const EVENTS_API_GLOB = '**/api/events*'; // NewsCarousel client refetch
 const FEATURES_API_GLOB = '**/api/features*'; // NewsCarousel client refetch
 const NOTICES_API_GLOB = '**/api/notices*'; // PageContainer client fetch
 
-// The hero <h1> text (configs/homepage.json -> sections.hero.heading).
+// The hero <h1> text (configs/content/home.json -> hero.heading).
 const HERO_H1 = 'Discovery Portal';
 
 // Raw `/query` response (fetchSearchResults reads `data.hits`). One resource

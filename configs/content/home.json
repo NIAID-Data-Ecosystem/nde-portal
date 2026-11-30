@@ -1,0 +1,165 @@
+{
+  "hero": {
+    "heading": "Discovery Portal",
+    "subtitle": "Accelerate your research. Find datasets on Infectious and Immune-mediated Diseases (IID) across many repositories.",
+    "backgroundImage": {
+      "src": "/assets/homepage/ecosystem-hero-nodes.png",
+      "alt": "A complex network of interconnected lines and nodes, resembling a molecular or neural network structure. The image features various shades of blue and white, with nodes of different sizes connected by thin lines, creating a web-like pattern."
+    },
+    "illustration": {
+      "src": "/assets/homepage/ecosystem-hero-hexagons-02.png",
+      "alt": "An abstract graphic featuring three hexagons. The top-right hexagon shows a person typing on a keyboard with a microscope in the background, symbolizing a blend of technology and science."
+    },
+    "searchSuggestions": {
+      "label": "Try these searches:",
+      "queries": [
+        {
+          "id": "asthma",
+          "title": "Asthma",
+          "searchTerms": ["\"Asthma\""]
+        },
+        {
+          "id": "covid-19",
+          "title": "COVID-19",
+          "searchTerms": [
+            "\"SARS-CoV-2\"",
+            "\"Covid-19\"",
+            "\"Wuhan coronavirus\"",
+            "\"Wuhan pneumonia\"",
+            "\"2019-nCoV\"",
+            "\"HCoV-19\""
+          ]
+        },
+        {
+          "id": "hiv-aids",
+          "title": "HIV/AIDS",
+          "searchTerms": ["\"HIV\"", "\"AIDS\""]
+        },
+        {
+          "id": "influenza",
+          "title": "Influenza",
+          "searchTerms": ["\"Influenza\"", "\"Flu\""]
+        },
+        {
+          "id": "malaria",
+          "title": "Malaria",
+          "searchTerms": [
+            "\"Malaria\"",
+            "\"Plasmodium falciparum\"",
+            "\"Plasmodium malariae\"",
+            "\"Plasmodium ovale curtisi\"",
+            "\"Plasmodium ovale wallikeri\"",
+            "\"Plasmodium vivax\"",
+            "\"Plasmodium knowlesi\""
+          ]
+        },
+        {
+          "id": "tuberculosis",
+          "title": "Tuberculosis",
+          "searchTerms": [
+            "\"Tuberculosis\"",
+            "\"Mycobacterium bovis\"",
+            "\"Mycobacterium africanum\"",
+            "\"Mycobacterium canetti\"",
+            "\"Mycobacterium microti\"",
+            "\"Phthisis\""
+          ]
+        }
+      ]
+    }
+  },
+  "gettingStarted": {
+    "title": "Getting Started",
+    "description": "If you are new to the NIAID Data Ecosystem Discovery Portal you can find tips for searching infectious and immune disease datasets, learn about the different repositories, discover how best to filter results, and more...",
+    "image": {
+      "src": "/assets/homepage/getting-started.png",
+      "alt": "The image shows a healthcare professional, likely a doctor, wearing a white coat and stethoscope, interacting with a digital interface. The interface displays various health-related icons, such as a heart, a DNA helix, a medical cross, a microscope, a pill, an apple, and a syringe, representing different aspects of healthcare and medical research. The doctor is pointing at the heart icon, indicating a focus on heart health or medical diagnostics."
+    },
+    "cta": {
+      "label": "Read more about getting started",
+      "href": "/knowledge-center/getting-started-with-niaid-data-ecosystem-discovery-portal"
+    }
+  },
+  "topics": {
+    "heading": "Find Resources By Topic",
+    "cards": [
+      {
+        "id": "diseases",
+        "title": "Diseases and Conditions",
+        "href": "/diseases",
+        "description": "Explore datasets and computational tools for diseases and conditions such as [asthma](/diseases/asthma), [HIV/AIDS](/diseases/HIV-AIDS), [influenza](/diseases/influenza), [malaria](/diseases/malaria), [tuberculosis](/diseases/tuberculosis), and [more](/diseases).",
+        "image": {
+          "src": "/assets/homepage/influenza-a-virus-h1n1.png",
+          "alt": "Microscopic view of the influenza A virus, a key focus in infectious disease research and vaccine development."
+        }
+      },
+      {
+        "id": "programs",
+        "title": "NIAID-Funded Programs",
+        "href": "/program-collections",
+        "description": "Find high-impact datasets and other resources from [NIAID-funded programs](/program-collections) that are driving innovation.",
+        "image": {
+          "src": "/assets/homepage/student-scrubs-green.png",
+          "alt": "Group of biomedical researchers collaborating in a laboratory setting."
+        }
+      }
+    ]
+  },
+  "resources": {
+    "heading": "Explore All Included Resources",
+    "intro": "The following **Resource Catalogs** (collections of scientific information or research outputs) and **Dataset Repositories** (collections of data of a particular experimental type) are currently included in the NIAID Data Ecosystem.",
+    "table": {
+      "label": "List of repositories and resource catalogs",
+      "searchPlaceholder": "Search table",
+      "searchAriaLabel": "Search table",
+      "filters": {
+        "type": "Type",
+        "domain": "Research Domain",
+        "access": "Access"
+      },
+      "resultCount": {
+        "one": "{{count}} result",
+        "other": "{{count}} results"
+      },
+      "filteredBy": "Showing results filtered by:",
+      "clearAll": "Clear all",
+      "clearAllAriaLabel": "Clear all filters",
+      "removeFilterAriaLabel": "Remove {{name}} filter",
+      "columns": {
+        "name": "Name",
+        "abstract": "Description",
+        "type": "Type",
+        "domain": "Research Domain",
+        "conditionsOfAccess": "Conditions of Access"
+      },
+      "emptyState": {
+        "title": "No items match",
+        "body": "Try clearing some filters or broadening your search."
+      },
+      "noData": "No results found."
+    },
+    "helpLinks": [
+      {
+        "id": "ask-question",
+        "label": "Ask a question",
+        "href": "mailto:NIAIDDataEcosystem@mail.nih.gov",
+        "isExternal": true
+      },
+      {
+        "id": "suggest-source",
+        "label": "Suggest a new source",
+        "href": "https://github.com/NIAID-Data-Ecosystem/nde-crawlers/issues/new?template=suggest-a-source.yml",
+        "isExternal": true
+      }
+    ]
+  },
+  "updates": {
+    "heading": "Updates",
+    "badges": {
+      "event": "Event",
+      "feature": "Feature"
+    },
+    "viewFullRelease": "(view full release)",
+    "allUpdates": "All updates"
+  }
+}

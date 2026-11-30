@@ -168,6 +168,20 @@ describe('TableWithSearch Component', () => {
     expect(screen.getByText('0 results')).toBeInTheDocument();
   });
 
+  it('pluralizes the result count', async () => {
+    const user = userEvent.setup();
+    renderWithClient(
+      <TableWithSearch
+        data={mockData}
+        columns={mockColumns}
+        {...defaultProps}
+      />,
+    );
+    expect(screen.getByText('4 results')).toBeInTheDocument();
+    await user.type(screen.getByLabelText('Search table'), 'Sample Article');
+    expect(await screen.findByText('1 result')).toBeInTheDocument();
+  });
+
   it('updates search term and filters data', async () => {
     renderWithClient(
       <TableWithSearch
@@ -246,8 +260,15 @@ describe('TableWithSearch Component', () => {
     const clearAllContainer = clearAll.parentElement;
     if (!clearAllContainer) throw new Error('Clear all container not found');
 
+    // Each filter tag's remove button names its filter.
+    expect(
+      screen.getByRole('button', {
+        name: /^remove .*resource catalog.* filter$/i,
+      }),
+    ).toBeInTheDocument();
+
     const closeButton = within(clearAllContainer).getByRole('button', {
-      name: /close/i,
+      name: 'Clear all filters',
     });
 
     await user.click(closeButton);
@@ -255,8 +276,11 @@ describe('TableWithSearch Component', () => {
     // Don't do `expect(closeButton).not.toBeInTheDocument()` on the same node reference
     await waitFor(() => {
       expect(
-        screen.queryByRole('button', { name: /close/i }),
+        screen.queryByRole('button', { name: 'Clear all filters' }),
       ).not.toBeInTheDocument();
     });
+    expect(
+      screen.queryByRole('button', { name: /^remove .* filter$/i }),
+    ).not.toBeInTheDocument();
   });
 });

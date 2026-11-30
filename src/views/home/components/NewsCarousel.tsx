@@ -11,6 +11,7 @@ import {
 } from '@chakra-ui/react';
 import { useQuery } from '@tanstack/react-query';
 import axios from 'axios';
+import HOME_COPY from 'configs/content/home.json';
 import NextLink from 'next/link';
 import React from 'react';
 import { Carousel } from 'src/components/carousel';
@@ -114,7 +115,7 @@ export const NewsCarousel = ({
       borderRadius='lg'
     >
       <Heading
-        as='h3'
+        as='h2'
         fontSize='lg'
         color='primary.600'
         fontWeight='normal'
@@ -123,7 +124,7 @@ export const NewsCarousel = ({
         borderBottom='1px solid'
         borderBottomColor='primary.200'
       >
-        Updates
+        {HOME_COPY.updates.heading}
       </Heading>
 
       <Carousel>
@@ -138,7 +139,8 @@ export const NewsCarousel = ({
             ? Array.isArray(carouselCard.image)
               ? `${carouselCard.image[0].alternativeText}`
               : `${carouselCard.image.alternativeText}`
-            : 'News Thumbnail Image';
+            : // The fallback thumbnail is decorative: the card's title follows.
+              '';
 
           const card_url =
             carouselCard?.type === 'feature'
@@ -165,13 +167,13 @@ export const NewsCarousel = ({
                 <HStack justifyContent='flex-start' gap={1}>
                   {carouselCard.eventDate && (
                     <Badge colorPalette='primary' variant='solid' size='sm'>
-                      Event
+                      {HOME_COPY.updates.badges.event}
                     </Badge>
                   )}
 
                   {carouselCard.type === 'feature' && (
                     <Badge colorPalette='accent' variant='solid' size='sm'>
-                      Feature
+                      {HOME_COPY.updates.badges.feature}
                     </Badge>
                   )}
                 </HStack>
@@ -192,7 +194,9 @@ export const NewsCarousel = ({
                       mx={1}
                       asChild
                     >
-                      <NextLink href={card_url}>(view full release)</NextLink>
+                      <NextLink href={card_url}>
+                        {HOME_COPY.updates.viewFullRelease}
+                      </NextLink>
                     </Link>
                   </Text>
                 }
@@ -203,7 +207,7 @@ export const NewsCarousel = ({
       </Carousel>
       <Flex flex={1} justifyContent='center' mt={4}>
         <InternalLinkButton href={{ pathname: `/updates` }}>
-          All updates
+          {HOME_COPY.updates.allUpdates}
         </InternalLinkButton>
       </Flex>
     </Box>
