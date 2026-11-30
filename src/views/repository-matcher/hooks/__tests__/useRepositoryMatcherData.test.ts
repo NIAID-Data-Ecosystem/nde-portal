@@ -2,6 +2,7 @@ import { renderHook } from '@testing-library/react';
 import { useSourcesList } from 'src/hooks/api/useSourcesList';
 
 import {
+  isRepoMatcherApproved,
   removeUnnamedDefinedTerms,
   useRepositoryMatcherData,
 } from '../useRepositoryMatcherData';
@@ -9,7 +10,7 @@ import {
 // The hook now delegates fetching/merging to `useSourcesList` (which merges
 // resource catalogs into the metadata sources, de-duplicates them, and filters
 // out feature-flagged repository types). Its own job is to filter by
-// `creativeWorkStatus` and build the per-column table rows + search blob.
+// `isRepoMatcherApproved` and build the per-column table rows + search blob.
 jest.mock('src/hooks/api/useSourcesList');
 
 const mockUseSourcesList = useSourcesList as jest.Mock;
@@ -46,6 +47,43 @@ describe('removeUnnamedDefinedTerms', () => {
     const obj = { '@type': 'DefinedTerm' };
     expect(removeUnnamedDefinedTerms(obj)).toBe(obj);
     expect(removeUnnamedDefinedTerms('x')).toBe('x');
+  });
+});
+
+describe('isRepoMatcherApproved', () => {
+  it('uses `_RepoMatcherApproved` when present, regardless of status', () => {
+    expect(
+      isRepoMatcherApproved({
+        _RepoMatcherApproved: true,
+        creativeWorkStatus: 'Not Accepting Data',
+      }),
+    ).toBe(true);
+    expect(
+      isRepoMatcherApproved({
+        _RepoMatcherApproved: false,
+        creativeWorkStatus: 'Accepting Data',
+      }),
+    ).toBe(false);
+  });
+
+  it('falls back to `creativeWorkStatus` when the flag is missing', () => {
+    expect(
+      isRepoMatcherApproved({ creativeWorkStatus: 'Accepting Data' }),
+    ).toBe(true);
+    expect(isRepoMatcherApproved({ creativeWorkStatus: 'Retired' })).toBe(
+      false,
+    );
+    expect(isRepoMatcherApproved({})).toBe(false);
+    expect(isRepoMatcherApproved(undefined)).toBe(false);
+  });
+
+  it('treats a null flag as missing', () => {
+    expect(
+      isRepoMatcherApproved({
+        _RepoMatcherApproved: null as unknown as boolean,
+        creativeWorkStatus: 'Accepting Data',
+      }),
+    ).toBe(true);
   });
 });
 
@@ -95,6 +133,42 @@ describe('useRepositoryMatcherData', () => {
     expect((data[0].name as { label: string }).label).toBe('Catalog One');
     expect(data[0]._search).toContain('catalog one');
     expect(data[0]._search).toContain('iid');
+  });
+
+  it('keeps approved sources and drops unapproved ones, falling back to status for sources without the flag', () => {
+    setSources({
+      sources: [
+        // approved: the flag wins over status.
+        {
+          _id: 'approved',
+          name: 'Approved Repo',
+          type: ['Dataset Repository'],
+          _RepoMatcherApproved: true,
+          creativeWorkStatus: 'Not Accepting Data',
+        },
+        // excluded: not approved, even though it is accepting data.
+        {
+          _id: 'unapproved',
+          name: 'Unapproved Repo',
+          type: ['Dataset Repository'],
+          _RepoMatcherApproved: false,
+          creativeWorkStatus: 'Accepting Data',
+        },
+        // no flag (e.g. a standalone resource catalog): status decides.
+        {
+          _id: 'catalog',
+          name: 'Catalog',
+          type: ['Resource Catalog'],
+          creativeWorkStatus: 'Accepting Data',
+        },
+      ],
+    });
+
+    const { result } = renderHook(() => useRepositoryMatcherData());
+    expect(result.current.data.map(r => r._id)).toEqual([
+      'approved',
+      'catalog',
+    ]);
   });
 
   it('removes unnamed DefinedTerms from column values', () => {
