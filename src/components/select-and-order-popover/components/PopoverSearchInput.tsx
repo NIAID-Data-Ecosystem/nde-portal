@@ -1,4 +1,5 @@
 import { Flex, Input } from '@chakra-ui/react';
+import SHARED_COPY from 'configs/content/shared.json';
 import React from 'react';
 
 interface PopoverSearchInputProps {
@@ -13,7 +14,7 @@ interface PopoverSearchInputProps {
 export const PopoverSearchInput = ({
   value,
   onChange,
-  placeholder = 'Search',
+  placeholder = SHARED_COPY.selectAndOrderPopover.searchPlaceholder,
 }: PopoverSearchInputProps) => (
   <Input
     size='sm'

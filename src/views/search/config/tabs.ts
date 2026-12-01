@@ -1,21 +1,17 @@
+import SEARCH_COPY from 'configs/content/search.json';
 import { SHOW_PROGRAM_RESOURCE_UI } from 'src/utils/feature-flags';
-import {
-  APIResourceType,
-  formatAPIResourceTypeForDisplay,
-} from 'src/utils/formatting/formatResourceType';
+import { APIResourceType } from 'src/utils/formatting/formatResourceType';
 
 import { TabType } from '../types';
 
 // Tab labels
 export const TAB_LABELS = {
-  DATASET: formatAPIResourceTypeForDisplay('Dataset'),
-  RESOURCE_CATALOG: formatAPIResourceTypeForDisplay('ResourceCatalog'),
-  COMPUTATIONAL_TOOL: formatAPIResourceTypeForDisplay('ComputationalTool'),
-  DISEASE_OVERVIEW: 'Disease Overview',
-  OTHER_RESOURCES: 'Other Resources',
-  SAMPLE: 'Sample',
-  DATA_COLLECTION: 'Data Collection',
+  DISEASE_OVERVIEW: SEARCH_COPY.tabs.typeLabels.diseaseOverview,
+  OTHER_RESOURCES: SEARCH_COPY.tabs.typeLabels.otherResources,
 } as const;
+
+// Plural labels for the tabs and their sections.
+const TAB_PLURAL_LABELS = SEARCH_COPY.tabs.pluralTypeLabels;
 
 // Tab configuration
 export const tabs: TabType[] = [
@@ -23,15 +19,15 @@ export const tabs: TabType[] = [
     id: 'd',
     types: [
       {
-        label: `${TAB_LABELS.RESOURCE_CATALOG}s`,
+        label: TAB_PLURAL_LABELS.resourceCatalog,
         type: 'ResourceCatalog',
       },
       {
-        label: `${TAB_LABELS.DATASET}s`,
+        label: TAB_PLURAL_LABELS.dataset,
         type: 'Dataset',
       },
       {
-        label: `${TAB_LABELS.DISEASE_OVERVIEW}s`,
+        label: TAB_PLURAL_LABELS.diseaseOverview,
         type: 'Disease',
       },
     ],
@@ -41,8 +37,8 @@ export const tabs: TabType[] = [
     id: 'ct',
     types: [
       {
-        label: 'Tools',
-        accordionLabel: `${TAB_LABELS.COMPUTATIONAL_TOOL}s`,
+        label: SEARCH_COPY.tabs.computationalToolsLabel,
+        accordionLabel: TAB_PLURAL_LABELS.computationalTool,
         type: 'ComputationalTool',
       },
     ],
@@ -51,8 +47,8 @@ export const tabs: TabType[] = [
     id: 's',
     types: [
       {
-        label: `${TAB_LABELS.SAMPLE}s`,
-        accordionLabel: 'Samples and Specimens',
+        label: TAB_PLURAL_LABELS.sample,
+        accordionLabel: SEARCH_COPY.tabs.samplesAccordionLabel,
         type: 'Sample',
       },
     ],
@@ -61,7 +57,7 @@ export const tabs: TabType[] = [
     id: 'dc',
     types: [
       {
-        label: `${TAB_LABELS.DATA_COLLECTION}s`,
+        label: TAB_PLURAL_LABELS.dataCollection,
         type: 'DataCollection',
       },
     ],
@@ -92,17 +88,17 @@ export const generateOtherResourcesTitle = (
   // If there are no diseases, show only Resource Catalogs
   if (diseaseCount === 0) {
     return `${
-      TAB_LABELS.RESOURCE_CATALOG
-    }s (${resourceCount.toLocaleString()})`;
+      TAB_PLURAL_LABELS.resourceCatalog
+    } (${resourceCount.toLocaleString()})`;
   }
 
   // If there are diseases, show the full "Other Resources" breakdown
   const resourcePart = `${
-    TAB_LABELS.RESOURCE_CATALOG
-  }s (${resourceCount.toLocaleString()})`;
+    TAB_PLURAL_LABELS.resourceCatalog
+  } (${resourceCount.toLocaleString()})`;
   const diseasePart = `${
-    TAB_LABELS.DISEASE_OVERVIEW
-  }s (${diseaseCount.toLocaleString()})`;
+    TAB_PLURAL_LABELS.diseaseOverview
+  } (${diseaseCount.toLocaleString()})`;
 
   return `${
     TAB_LABELS.OTHER_RESOURCES

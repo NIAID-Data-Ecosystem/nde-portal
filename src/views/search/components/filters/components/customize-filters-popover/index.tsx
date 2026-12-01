@@ -1,3 +1,4 @@
+import SEARCH_COPY from 'configs/content/search.json';
 import React, { useMemo } from 'react';
 import { SelectAndSortPopover } from 'src/components/select-and-order-popover';
 
@@ -37,11 +38,11 @@ export const CustomizeFiltersPopover = ({
       showCount={false}
       maxListHeight='16rem'
       copy={{
-        button: 'Customize Search Filters',
-        header: 'Customize Filters',
-        description: 'Select which filters to display.',
-        searchPlaceholder: 'Search filters',
-        noItemsFound: 'No filters found',
+        button: SEARCH_COPY.filters.customize.button,
+        header: SEARCH_COPY.filters.customize.header,
+        description: SEARCH_COPY.filters.customize.description,
+        searchPlaceholder: SEARCH_COPY.filters.customize.searchPlaceholder,
+        noItemsFound: SEARCH_COPY.filters.customize.noItemsFound,
       }}
       triggerProps={{ colorPalette: 'gray', flex: 1 }}
     />

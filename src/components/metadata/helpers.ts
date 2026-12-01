@@ -1,3 +1,4 @@
+import SHARED_COPY from 'configs/content/shared.json';
 import SCHEMA_DEFINITIONS from 'configs/schema-definitions.json';
 import { uniqueId } from 'lodash';
 import {
@@ -942,13 +943,13 @@ const createUsageInfoContent = (
     items: Array.isArray(usageInfo)
       ? usageInfo?.map((usage, idx) => ({
           key: uniqueId(`${property}-${id}-${idx}`),
-          name: usage?.name || 'Usage Agreement',
+          name: usage?.name || SHARED_COPY.common.usageInfoFallback,
           url: usage?.url || '',
         }))
       : [
           {
             key: uniqueId(`${property}-${id}`),
-            name: usageInfo?.name || 'Usage Agreement',
+            name: usageInfo?.name || SHARED_COPY.common.usageInfoFallback,
             url: usageInfo?.url || '',
           },
         ],

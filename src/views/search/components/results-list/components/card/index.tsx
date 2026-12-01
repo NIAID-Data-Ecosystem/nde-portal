@@ -13,6 +13,7 @@ import {
   Wrap,
 } from '@chakra-ui/react';
 import { useInView } from '@react-spring/web';
+import SEARCH_COPY from 'configs/content/search.json';
 import SCHEMA_DEFINITIONS from 'configs/schema-definitions.json';
 import NextLink from 'next/link';
 import React, { useMemo } from 'react';
@@ -24,6 +25,7 @@ import { CollapsibleText } from 'src/components/collapsible-text';
 import { DisplayHTMLContent } from 'src/components/html-content';
 import { InfoLabel } from 'src/components/info-label';
 import { CompletenessBadgeCircle } from 'src/components/metadata-completeness-badge/Circular';
+import { formatText } from 'src/components/rich-text';
 import {
   SearchableItem,
   SearchableItems,
@@ -65,6 +67,8 @@ const COLLAPSED_DESCRIPTION_HEIGHT = 100;
 
 /* One pill list in the card's searchable metadata strip. */
 interface SearchableSection {
+  /** Stable React key (the section's key in search.json → `resultCard.sections`). */
+  id: string;
   /** Heading shown beside the pills. */
   label: string;
   /** Plural noun used in the show more/fewer button, e.g. "topics". */
@@ -119,22 +123,26 @@ const SearchResultCard: React.FC<SearchResultCardProps> = ({
 
     const sections: SearchableSection[] = [
       {
-        label: 'Topic Categories',
-        itemLabel: 'topics',
+        id: 'topicCategory',
+        label: SEARCH_COPY.resultCard.sections.topicCategory.label,
+        itemLabel: SEARCH_COPY.resultCard.sections.topicCategory.itemLabel,
         tooltip: describe('topicCategory'),
         items: (data.topicCategory ?? []).flatMap(({ name }) =>
           name ? [{ name, value: name, field: 'topicCategory.name' }] : [],
         ),
       },
       {
-        label: 'Content Type',
-        itemLabel: 'content types',
+        id: 'contentType',
+        label: SEARCH_COPY.resultCard.sections.contentType.label,
+        itemLabel: SEARCH_COPY.resultCard.sections.contentType.itemLabel,
         tooltip: CONTENT_TYPE_TOOLTIP,
         items: contentTypeItems,
       },
       {
-        label: 'Application Categories',
-        itemLabel: 'application categories',
+        id: 'applicationCategory',
+        label: SEARCH_COPY.resultCard.sections.applicationCategory.label,
+        itemLabel:
+          SEARCH_COPY.resultCard.sections.applicationCategory.itemLabel,
         tooltip: describe('applicationCategory'),
         items: (data.applicationCategory ?? []).map(value => ({
           name: value,
@@ -143,8 +151,10 @@ const SearchResultCard: React.FC<SearchResultCardProps> = ({
         })),
       },
       {
-        label: 'Programming Languages',
-        itemLabel: 'languages',
+        id: 'programmingLanguage',
+        label: SEARCH_COPY.resultCard.sections.programmingLanguage.label,
+        itemLabel:
+          SEARCH_COPY.resultCard.sections.programmingLanguage.itemLabel,
         tooltip: describe('programmingLanguage'),
         items: (data.programmingLanguage ?? []).map(value => ({
           name: value,
@@ -235,7 +245,7 @@ const SearchResultCard: React.FC<SearchResultCardProps> = ({
           >
             <DisplayHTMLContent
               lineClamp={3}
-              content={name || 'N/A'}
+              content={name || SEARCH_COPY.resultCard.nameFallback}
               fontWeight='semibold'
               color='inherit'
               fontSize='lg'
@@ -275,7 +285,7 @@ const SearchResultCard: React.FC<SearchResultCardProps> = ({
           >
             {author && (
               <ToggleContainer
-                ariaLabel='Toggle authors list'
+                ariaLabel={SEARCH_COPY.resultCard.authorsToggleAriaLabel}
                 noOfLines={1}
                 px='calc(var(--card-padding)/2)'
                 flex={1}
@@ -339,7 +349,7 @@ const SearchResultCard: React.FC<SearchResultCardProps> = ({
                   flex={1}
                 >
                   {date && (
-                    <Tooltip content='Corresponds to the most recent of date modified, date published and date created.'>
+                    <Tooltip content={SEARCH_COPY.resultCard.dateTooltip}>
                       {/* An element, not a Fragment: the tooltip trigger is
                       `asChild`, and a Fragment has no node to attach to. */}
                       <HStack gap={2}>
@@ -361,7 +371,9 @@ const SearchResultCard: React.FC<SearchResultCardProps> = ({
               >
                 {data && data['@type'] === 'DataCollection'
                   ? collectionSize && (
-                      <Tooltip content='What the data collection contains and its size'>
+                      <Tooltip
+                        content={SEARCH_COPY.resultCard.collectionSize.tooltip}
+                      >
                         <Flex
                           flexDirection='column'
                           alignItems='center'
@@ -397,7 +409,7 @@ const SearchResultCard: React.FC<SearchResultCardProps> = ({
                             fontWeight='medium'
                             lineHeight='shorter'
                           >
-                            in this collection
+                            {SEARCH_COPY.resultCard.collectionSize.suffix}
                           </Text>
                         </Flex>
                       </Tooltip>
@@ -442,9 +454,9 @@ const SearchResultCard: React.FC<SearchResultCardProps> = ({
                   }}
                 >
                   {searchableSections.map(
-                    ({ label, itemLabel, tooltip, items }) => (
+                    ({ id, label, itemLabel, tooltip, items }) => (
                       <SearchableItems
-                        key={label}
+                        key={id}
                         itemLimit={3}
                         items={items}
                         itemLabel={itemLabel}
@@ -499,12 +511,21 @@ const SearchResultCard: React.FC<SearchResultCardProps> = ({
                   <Button
                     flex={1}
                     size={{ base: 'md', sm: 'sm' }}
-                    aria-label={`Go to details about resource ${name}`}
+                    // Starts with the visible label; without a name the
+                    // visible label alone names the link.
+                    aria-label={
+                      name
+                        ? formatText(
+                            SEARCH_COPY.resultCard.viewResourceAriaLabel,
+                            { name },
+                          )
+                        : undefined
+                    }
                     asChild
                     minWidth={{ base: '200px', sm: '150px' }}
                   >
                     <NextLink {...resourcePageLinkProps} style={{ flex: 1 }}>
-                      View resource
+                      {SEARCH_COPY.resultCard.viewResource}
                       <FaCircleArrowRight />
                     </NextLink>
                   </Button>

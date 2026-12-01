@@ -1,6 +1,8 @@
 import { Box, Button, HStack, Tag, TagRootProps } from '@chakra-ui/react';
+import SEARCH_COPY from 'configs/content/search.json';
 import { isEqual } from 'lodash';
 import React, { useMemo } from 'react';
+import { formatText } from 'src/components/rich-text';
 import {
   APPLY_DEFAULT_DATE_PARAM,
   defaultQuery,
@@ -52,7 +54,12 @@ const FilterTag: React.FC<
       <Tag.Label>{label}</Tag.Label>
       {onRemove && (
         <Tag.EndElement>
-          <Tag.CloseTrigger aria-label='close' onClick={onRemove} />
+          <Tag.CloseTrigger
+            aria-label={formatText(SEARCH_COPY.filterTags.removeAriaLabel, {
+              label,
+            })}
+            onClick={onRemove}
+          />
         </Tag.EndElement>
       )}
     </Tag.Root>
@@ -133,7 +140,7 @@ export const FilterTags: React.FC<FilterTagsProps> = React.memo(
 
     return (
       <Box>
-        <SearchResultsHeading as='h2'>Filtered by: </SearchResultsHeading>
+        <SearchResultsHeading as='h2'>{`${SEARCH_COPY.filterTags.heading} `}</SearchResultsHeading>
         <HStack flexWrap='wrap' gap={1.5} py={1}>
           {/* Clear all filters button */}
 
@@ -147,7 +154,7 @@ export const FilterTags: React.FC<FilterTagsProps> = React.memo(
             colorPalette='secondary'
             variant='outline'
           >
-            Clear All
+            {SEARCH_COPY.filterTags.clearAll}
           </Button>
 
           {/* Render each tag with close button */}

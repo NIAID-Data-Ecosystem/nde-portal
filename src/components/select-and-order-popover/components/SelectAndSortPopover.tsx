@@ -10,6 +10,7 @@ import {
   Separator,
   Text,
 } from '@chakra-ui/react';
+import SHARED_COPY from 'configs/content/shared.json';
 import React, { useEffect, useMemo } from 'react';
 import { FaSliders } from 'react-icons/fa6';
 
@@ -33,7 +34,7 @@ export interface SelectAndSortPopoverCopy {
   noItemsFound?: string;
   /** Select-all button label. Default: 'Select All'. */
   selectAll?: string;
-  /** Clear-all button label. Default: 'Clear All'. */
+  /** Clear-all button label. Default: 'Clear all'. */
   clearAll?: string;
 }
 
@@ -78,7 +79,7 @@ export interface SelectAndSortPopoverViewProps
   /** IDs that cannot be deselected and (when ordering) stay pinned at top. */
   requiredIds?: string[];
   /**
-   * IDs restored by "Clear All". Labelled "(shown by default)" but stay
+   * IDs restored by "Clear all". Labelled "(shown by default)" but stay
    * individually checkable and movable.
    */
   fallbackIds?: string[];
@@ -96,14 +97,15 @@ export interface SelectAndSortPopoverViewProps
   footer?: React.ReactNode;
 }
 
+// configs/content/shared.json (`selectAndOrderPopover`).
 const DEFAULT_COPY: Required<SelectAndSortPopoverCopy> = {
-  button: 'Customize',
-  header: 'Customize',
-  description: 'Select items to display.',
-  searchPlaceholder: 'Search',
-  noItemsFound: 'No items found',
-  selectAll: 'Select All',
-  clearAll: 'Clear All',
+  button: SHARED_COPY.selectAndOrderPopover.button,
+  header: SHARED_COPY.selectAndOrderPopover.header,
+  description: SHARED_COPY.selectAndOrderPopover.description,
+  searchPlaceholder: SHARED_COPY.selectAndOrderPopover.searchPlaceholder,
+  noItemsFound: SHARED_COPY.selectAndOrderPopover.noItemsFound,
+  selectAll: SHARED_COPY.selectAndOrderPopover.selectAll,
+  clearAll: SHARED_COPY.selectAndOrderPopover.clearAll,
 };
 
 /**

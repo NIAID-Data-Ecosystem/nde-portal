@@ -1,7 +1,9 @@
 import { Checkbox, Flex, Icon, IconButton, Text } from '@chakra-ui/react';
 import { useSortable } from '@dnd-kit/sortable';
+import SHARED_COPY from 'configs/content/shared.json';
 import React from 'react';
 import { FaAngleDown, FaAngleUp, FaGripVertical } from 'react-icons/fa6';
+import { formatText } from 'src/components/rich-text';
 
 import Tooltip from '../../tooltip';
 import { PopoverItem } from '../types';
@@ -13,7 +15,7 @@ interface PopoverListItemProps {
   isRequired?: boolean;
   /**
    * When true, the item is only restored as a fallback when the visible
-   * set would otherwise be empty (e.g., after "Clear All"). Unlike
+   * set would otherwise be empty (e.g., after "Clear all"). Unlike
    * `isRequired`, the checkbox/drag stay fully enabled: this only adds a
    * "(shown by default)" label so users understand why it reappears.
    */
@@ -67,10 +69,10 @@ export const PopoverListItem = ({
   };
 
   const dragTooltip = isRequired
-    ? 'Required — cannot be reordered'
+    ? SHARED_COPY.selectAndOrderPopover.item.dragTooltip.required
     : isSearching
-    ? 'Clear search to reorder'
-    : 'Drag to reorder';
+    ? SHARED_COPY.selectAndOrderPopover.item.dragTooltip.searching
+    : SHARED_COPY.selectAndOrderPopover.item.dragTooltip.default;
 
   return (
     <Flex
@@ -97,7 +99,14 @@ export const PopoverListItem = ({
           <Flex
             {...(dragDisabled ? {} : { ...attributes, ...listeners })}
             // dnd-kit makes the handle a button; it needs a name of its own.
-            aria-label={dragDisabled ? undefined : `Reorder ${item.title}`}
+            aria-label={
+              dragDisabled
+                ? undefined
+                : formatText(
+                    SHARED_COPY.selectAndOrderPopover.item.reorderAriaLabel,
+                    { title: item.title },
+                  )
+            }
             cursor={dragDisabled ? 'not-allowed' : 'grab'}
             color={dragDisabled ? 'gray.300' : 'gray.400'}
             _hover={{ color: dragDisabled ? 'gray.300' : 'gray.600' }}
@@ -130,13 +139,20 @@ export const PopoverListItem = ({
             ml={1}
             fontSize='xs'
             lineClamp={1}
-            title={isFallback ? `${item.title} (shown by default)` : item.title}
+            title={
+              isFallback
+                ? formatText(
+                    SHARED_COPY.selectAndOrderPopover.item.titleShownByDefault,
+                    { title: item.title },
+                  )
+                : item.title
+            }
           >
             {item.title}
             {isFallback && (
               <Text as='span' color='gray.600' fontWeight='normal'>
                 {' '}
-                (shown by default)
+                {SHARED_COPY.selectAndOrderPopover.item.shownByDefault}
               </Text>
             )}
           </Text>
@@ -157,7 +173,10 @@ export const PopoverListItem = ({
           transition='opacity 0.15s'
         >
           <IconButton
-            aria-label={`Move ${item.title} up`}
+            aria-label={formatText(
+              SHARED_COPY.selectAndOrderPopover.item.moveUpAriaLabel,
+              { title: item.title },
+            )}
             size='2xs'
             variant='ghost'
             colorPalette='blue'
@@ -167,7 +186,12 @@ export const PopoverListItem = ({
             <FaAngleUp />
           </IconButton>
           <IconButton
-            aria-label={`Move ${item.title} down`}
+            aria-label={formatText(
+              SHARED_COPY.selectAndOrderPopover.item.moveDownAriaLabel,
+              {
+                title: item.title,
+              },
+            )}
             size='2xs'
             variant='ghost'
             colorPalette='blue'

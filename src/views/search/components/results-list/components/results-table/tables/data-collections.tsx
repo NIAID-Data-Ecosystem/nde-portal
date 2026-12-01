@@ -1,3 +1,4 @@
+import SEARCH_COPY from 'configs/content/search.json';
 import React from 'react';
 import { LinkListCell } from 'src/components/table';
 
@@ -25,7 +26,7 @@ export const DATA_COLLECTION_COLUMNS: SearchColumnDef[] = [
   { ...resourceColumns.source(), hideable: false },
   searchColumn({
     id: 'contentType',
-    header: 'Content Type',
+    header: SEARCH_COPY.resultsTable.dataCollections.columns.contentType,
     type: 'list',
     // `about` and `exampleOfWork.about` together, sorted, each linked to its
     // ontology entry when it has one.
@@ -45,13 +46,22 @@ export const DATA_COLLECTION_COLUMNS: SearchColumnDef[] = [
   resourceColumns.conditionsOfAccess(),
   resourceColumns.date(),
   resourceColumns.description(),
-  resourceColumns.terms({ id: 'healthCondition', header: 'Health Condition' }),
-  resourceColumns.terms({ id: 'infectiousAgent', header: 'Pathogen Species' }),
-  resourceColumns.terms({ id: 'species', header: 'Host Species' }),
+  resourceColumns.terms({
+    id: 'healthCondition',
+    header: SEARCH_COPY.resultsTable.dataCollections.columns.healthCondition,
+  }),
+  resourceColumns.terms({
+    id: 'infectiousAgent',
+    header: SEARCH_COPY.resultsTable.dataCollections.columns.infectiousAgent,
+  }),
+  resourceColumns.terms({
+    id: 'species',
+    header: SEARCH_COPY.resultsTable.dataCollections.columns.species,
+  }),
   resourceColumns.topicCategory(),
   searchColumn({
     id: 'isBasedOn',
-    header: 'Based On',
+    header: SEARCH_COPY.resultsTable.dataCollections.columns.isBasedOn,
     type: 'list',
     // The names of the Actions it's based on, as plain text.
     accessor: row => toBasedOnActionNames(row.isBasedOn),
@@ -66,7 +76,7 @@ export const DATA_COLLECTION_COLUMNS: SearchColumnDef[] = [
   }),
   searchColumn({
     id: 'collectionSize',
-    header: 'Collection Size',
+    header: SEARCH_COPY.resultsTable.dataCollections.columns.collectionSize,
     type: 'list',
     // "1000+ samples", one per entry.
     accessor: row => toCollectionSizes(row.collectionSize),
@@ -83,8 +93,8 @@ export const DATA_COLLECTION_COLUMNS: SearchColumnDef[] = [
 
 export const dataCollectionsTable = createSearchTable({
   tableId: 'search-data-collections',
-  label: 'Data collection search results',
-  sheetName: 'Data Collections',
+  label: SEARCH_COPY.resultsTable.dataCollections.label,
+  sheetName: SEARCH_COPY.resultsTable.dataCollections.sheetName,
   columns: DATA_COLLECTION_COLUMNS,
   legacyKeys: {
     visible: 'search-visible-data-collection-columns',

@@ -6,9 +6,11 @@ import {
   Text,
   VStack,
 } from '@chakra-ui/react';
+import SEARCH_COPY from 'configs/content/search.json';
 import { useEffect, useRef, useState } from 'react';
 import { FaMinus, FaPlus } from 'react-icons/fa6';
 import { InfoLabel } from 'src/components/info-label';
+import { RichText } from 'src/components/rich-text';
 import { FiltersDisclaimer } from 'src/views/search/components/filters/components/filters-chart-toggle';
 
 import { FilterConfig } from '../filters';
@@ -95,18 +97,20 @@ const SummaryGrid = (props: SummaryGridProps) => {
                             content: (
                               <Flex direction='column' gap={2}>
                                 <Text>
-                                  A visual summary of your search results.
-                                  Interact with the charts and/or the filters
-                                  list on the left to filter your results.
+                                  {SEARCH_COPY.visualSummary.tooltip.intro}
                                 </Text>
                                 <Text>
-                                  The visual summary charts are based on the{' '}
-                                  <Text as='span' fontWeight='bold'>
-                                    top 100 facet values
-                                  </Text>{' '}
-                                  (e.g., sources, pathogen species) in your
-                                  search and may not reflect the full
-                                  distribution of your search results.
+                                  <RichText
+                                    text={
+                                      SEARCH_COPY.visualSummary.tooltip
+                                        .facetLimit
+                                    }
+                                    components={{
+                                      bold: (
+                                        <Text as='span' fontWeight='bold' />
+                                      ),
+                                    }}
+                                  />
                                 </Text>
                               </Flex>
                             ),
@@ -114,14 +118,15 @@ const SummaryGrid = (props: SummaryGridProps) => {
                           fontSize='sm'
                           fontWeight='semibold'
                         >
-                          Visual Summary
+                          {SEARCH_COPY.visualSummary.heading}
                         </InfoLabel>
                         <FiltersDisclaimer />
                       </VStack>
                       <Icon
                         as={expanded ? FaMinus : FaPlus}
                         fontSize='xs'
-                        aria-label={expanded ? 'Collapse' : 'Expand'}
+                        // Decorative: v3's Icon is aria-hidden, and the
+                        // trigger's aria-expanded already conveys the state.
                       />
                     </Accordion.ItemTrigger>
                   </h2>

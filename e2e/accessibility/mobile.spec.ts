@@ -210,9 +210,7 @@ test.describe('a11y: Mobile — Search', () => {
     await expect(
       page.getByRole('heading', { level: 1, name: /showing all results/i }),
     ).toBeVisible();
-    await expect(
-      page.getByText('No results found. Please try again.').last(),
-    ).toBeVisible();
+    await expect(page.getByText('Please try again.').last()).toBeVisible();
     await expectNoSkeletonsLoading(page);
 
     await runAxeScans(page, testInfo, 'mobile-search');

@@ -5795,9 +5795,7 @@ test.describe('a11y: Search — empty', () => {
     // The default tab renders an EmptyState for both the "Other Resources" and
     // the "Datasets" sections; only the Datasets accordion is expanded by
     // default, so its (last) empty message is the visible one.
-    await expect(
-      page.getByText('No results found. Please try again.').last(),
-    ).toBeVisible();
+    await expect(page.getByText('Please try again.').last()).toBeVisible();
     await expectNoSkeletonsLoading(page);
 
     await runSharedChecks(page, testInfo, 'empty');
@@ -6334,12 +6332,12 @@ test.describe('a11y: Search — resource catalog content types', () => {
     );
 
     // Each compact card caps its "Content Types" (the `about` terms) at two and
-    // exposes a "Show more types" toggle (SearchableItems). The first card with
+    // exposes a "Show all types" toggle (SearchableItems). The first card with
     // >2 types (ITN TrialShare) gets toggled; expanding reveals the remaining
     // terms and swaps the description for a "See description" button — markup
     // absent on first paint. Wait for that button before scanning.
     const showMore = page
-      .getByRole('button', { name: /show more types/i })
+      .getByRole('button', { name: /show all types/i })
       .first();
     await expect(showMore).toBeVisible();
     await showMore.scrollIntoViewIfNeeded();

@@ -1,4 +1,6 @@
 import { Flex, NativeSelect } from '@chakra-ui/react';
+import SEARCH_COPY from 'configs/content/search.json';
+import { formatText } from 'src/components/rich-text';
 
 import { ChartType } from '../../types';
 
@@ -16,7 +18,11 @@ export const ChartTypePicker = (props: {
         {/* On the Field, not the Root: the Root is a plain div, so a label there names nothing. */}
         <NativeSelect.Field
           aria-label={
-            props.label ? `Chart type for ${props.label}` : 'Chart type'
+            props.label
+              ? formatText(SEARCH_COPY.visualSummary.chart.typeAriaLabel, {
+                  label: props.label,
+                })
+              : SEARCH_COPY.visualSummary.chart.typeAriaLabelFallback
           }
           width='unset'
           value={props.value}
@@ -25,7 +31,9 @@ export const ChartTypePicker = (props: {
         >
           {props.options.map(o => (
             <option key={o} value={o}>
-              {o} chart
+              {formatText(SEARCH_COPY.visualSummary.chart.typeOption, {
+                type: o,
+              })}
             </option>
           ))}
         </NativeSelect.Field>

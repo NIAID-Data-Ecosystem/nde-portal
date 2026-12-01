@@ -11,6 +11,7 @@ import {
   useBreakpointValue,
   useDisclosure,
 } from '@chakra-ui/react';
+import SEARCH_COPY from 'configs/content/search.json';
 import React, { useEffect, useState } from 'react';
 import { FaFilter } from 'react-icons/fa6';
 import { Alert } from 'src/components/alert';
@@ -58,7 +59,7 @@ const DrawerContentMemo: React.FC<{
           size='md'
           w='full'
         >
-          Done
+          {SEARCH_COPY.filters.done}
         </Button>
       </Drawer.Footer>
       <Drawer.CloseTrigger asChild>
@@ -121,13 +122,13 @@ export const FiltersContainer: React.FC<FiltersContainerProps> = ({
             disabled={disabled}
             _disabled={{ opacity: 1, color: 'gray.500' }}
           >
-            Clear All
+            {SEARCH_COPY.filters.clearAll}
           </Button>
         </Flex>
       </Stack>
       {error ? (
         <Alert
-          title='Something went wrong, unable to load filters.'
+          title={SEARCH_COPY.filters.error.title}
           status='error'
           role='alert'
           collapsible={false}
@@ -141,7 +142,7 @@ export const FiltersContainer: React.FC<FiltersContainerProps> = ({
                 window.location.reload();
               }}
             >
-              Try reloading the page
+              {SEARCH_COPY.filters.error.reload}
             </Button>
           </Flex>
         </Alert>
@@ -164,7 +165,7 @@ export const FiltersContainer: React.FC<FiltersContainerProps> = ({
             variant='solid'
             size='lg'
             colorPalette={colorPalette}
-            aria-label={title || 'Filters'}
+            aria-label={title || SEARCH_COPY.filters.defaultTitle}
             position='fixed'
             zIndex='docked'
             left={4}
@@ -200,7 +201,7 @@ export const FiltersContainer: React.FC<FiltersContainerProps> = ({
               whiteSpace='nowrap'
               color='inherit'
             >
-              {title || 'Filters'}
+              {title || SEARCH_COPY.filters.defaultTitle}
             </Text>
           </Button>
         </Drawer.Trigger>
@@ -210,7 +211,7 @@ export const FiltersContainer: React.FC<FiltersContainerProps> = ({
             content={content}
             onClose={onClose}
             innerHeight={innerHeight}
-            title={title || 'Filters'}
+            title={title || SEARCH_COPY.filters.defaultTitle}
             colorPalette={colorPalette}
           />
         </Portal>

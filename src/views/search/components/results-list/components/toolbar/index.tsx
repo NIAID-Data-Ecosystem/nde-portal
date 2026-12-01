@@ -1,4 +1,5 @@
 import { createListCollection, Flex, Stack } from '@chakra-ui/react';
+import SEARCH_COPY from 'configs/content/search.json';
 import { useRouter } from 'next/router';
 import React from 'react';
 import {
@@ -74,7 +75,7 @@ export const SearchResultsToolbar = ({
           {viewModeControl}
           {/* Sort menu */}
           <SelectWithLabel
-            label='Sort by'
+            label={SEARCH_COPY.toolbar.sortBy}
             collection={createListCollection({ items: SORT_OPTIONS })}
             value={[sort]}
             onValueChange={({ value }) => {
@@ -87,7 +88,7 @@ export const SearchResultsToolbar = ({
 
           {/* Size menu */}
           <SelectWithLabel
-            label='Rows per page'
+            label={SEARCH_COPY.toolbar.rowsPerPage}
             collection={createListCollection({ items: PAGE_SIZE_OPTIONS })}
             value={[`${size}`]}
             onValueChange={({ value }) => {
@@ -123,7 +124,7 @@ export const SearchResultsToolbar = ({
             customViewExport={customViewExport}
             buttonProps={{ variant: 'outline' }}
           >
-            Download Metadata
+            {SEARCH_COPY.toolbar.downloadMetadata}
           </DownloadMetadata>
         </Flex>
       </Flex>

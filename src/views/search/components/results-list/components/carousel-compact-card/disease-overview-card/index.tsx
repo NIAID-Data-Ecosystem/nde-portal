@@ -1,8 +1,11 @@
 import { Card, Flex, Skeleton, Text } from '@chakra-ui/react';
+import SEARCH_COPY from 'configs/content/search.json';
+import SHARED_COPY from 'configs/content/shared.json';
 import React from 'react';
 import ReactMarkdown from 'react-markdown';
 import rehypeRaw from 'rehype-raw';
 import remarkGfm from 'remark-gfm';
+import { formatText } from 'src/components/rich-text';
 import { DiseasePageProps } from 'src/views/diseases/types';
 import { TAB_LABELS } from 'src/views/search/config/tabs';
 
@@ -42,9 +45,15 @@ export const DiseaseOverviewCard = ({
       }
     : undefined;
 
+  const { ecosystemName } = SHARED_COPY.common;
   const invitation = title
-    ? `Learn about ${title} resources in the NIAID Data Ecosystem.`
-    : `Learn about resources in the NIAID Data Ecosystem.`;
+    ? formatText(SEARCH_COPY.diseaseOverviewCard.invitation, {
+        title,
+        ecosystemName,
+      })
+    : formatText(SEARCH_COPY.diseaseOverviewCard.invitationFallback, {
+        ecosystemName,
+      });
 
   return (
     <CompactCard.Base loading={loading}>

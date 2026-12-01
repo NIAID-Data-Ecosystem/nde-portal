@@ -1,3 +1,4 @@
+import SHARED_COPY from 'configs/content/shared.json';
 import {
   CollectionSize,
   FormattedResource,
@@ -150,14 +151,15 @@ export const toSampleEntry = (
 
 /**
  * Usage info (a single object or an array) as `{ label, url }` entries. An entry
- * with no name reads "Usage Agreement", as on the card.
+ * with no name reads "Usage Agreement" (shared.json `common.usageInfoFallback`),
+ * as on the card.
  */
 export const toUsageInfoEntries = (
   usageInfo?: UsageInfo | UsageInfo[] | null,
 ): { label: string; url: string | null }[] =>
   toArray(usageInfo)
     .map(info => ({
-      label: info?.name || 'Usage Agreement',
+      label: info?.name || SHARED_COPY.common.usageInfoFallback,
       url: info?.url ?? null,
     }))
     .filter(entry => entry.label || entry.url);

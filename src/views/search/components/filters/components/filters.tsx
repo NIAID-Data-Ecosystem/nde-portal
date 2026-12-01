@@ -1,6 +1,8 @@
 import { Accordion, Box, Text } from '@chakra-ui/react';
+import SEARCH_COPY from 'configs/content/search.json';
 import { useRouter } from 'next/router';
 import React, { useCallback, useMemo, useState } from 'react';
+import { formatText } from 'src/components/rich-text';
 import { APPLY_DEFAULT_DATE_PARAM } from 'src/views/search/config/defaultQuery';
 import { useSearchResultsFetchedContext } from 'src/views/search/context/search-results-fetched-context';
 import { useBioSampleAggregation } from 'src/views/search/hooks/useBioSampleAggregation';
@@ -259,7 +261,7 @@ export const Filters = React.memo(
     const showDateControls = true; // Always show controls in filters
     return (
       <FiltersContainer
-        title='Search Filters'
+        title={SEARCH_COPY.filters.title}
         error={error}
         filtersList={FILTER_CONFIGS}
         disabled={disabled}
@@ -356,7 +358,12 @@ export const Filters = React.memo(
                               <FiltersList
                                 config={filterConfig}
                                 colorPalette={colorPalette}
-                                searchPlaceholder={`Search ${name.toLowerCase()} filters`}
+                                searchPlaceholder={formatText(
+                                  SEARCH_COPY.filters.searchPlaceholder,
+                                  {
+                                    name: name.toLowerCase(),
+                                  },
+                                )}
                                 terms={results?.[id]?.terms || []}
                                 selectedFilters={selected || []}
                                 handleSelectedFilters={values =>

@@ -593,7 +593,7 @@ export const SearchResultsController = ({
                       );
                       return (
                         <AccordionContent
-                          key={section.label}
+                          key={section.type}
                           value={section.type}
                           title={
                             otherResourcesCount === undefined ? (
@@ -665,7 +665,7 @@ export const SearchResultsController = ({
                     // Use accordionLabel if provided, otherwise fall back to label.
                     return (
                       <AccordionContent
-                        key={section.label}
+                        key={section.type}
                         value={section.type}
                         title={
                           <>
