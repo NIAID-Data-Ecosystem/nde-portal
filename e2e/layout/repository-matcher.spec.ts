@@ -697,6 +697,37 @@ test.describe('DataTable headers', () => {
     page,
   }) => {
     await gotoPopulated(page);
+    // At their configured minimum widths every column fits its title on one
+    // line. Narrow one column to make a title wrap, and check the others stay
+    // centred beside it.
+    const narrowed = 'Measurement Technique';
+    const column = await root(page).evaluate(
+      (el, title) =>
+        [...el.querySelectorAll('thead th')].findIndex(
+          th => th.querySelector('.nde-header-label')?.textContent === title,
+        ),
+      narrowed,
+    );
+    expect(column).toBeGreaterThanOrEqual(0);
+    await page.addStyleTag({
+      content: `.nde-data-table tr > :nth-child(${column + 1}) {
+        width: 180px !important;
+        min-width: 180px !important;
+        max-width: 180px !important;
+      }`,
+    });
+    const label = root(page)
+      .locator('thead .nde-header-label')
+      .filter({ hasText: narrowed });
+    await expect
+      .poll(() =>
+        label.evaluate(
+          el =>
+            el.getBoundingClientRect().height /
+            parseFloat(getComputedStyle(el).lineHeight),
+        ),
+      )
+      .toBeCloseTo(2, 0);
     const headers = await root(page).evaluate(el =>
       [...el.querySelectorAll('thead th')].map(th => {
         const label = th.querySelector('.nde-header-label') as HTMLElement;
