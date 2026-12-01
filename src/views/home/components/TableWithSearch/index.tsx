@@ -1,5 +1,7 @@
 import { Box, Flex, Stack, Tag, Text } from '@chakra-ui/react';
+import HOME_COPY from 'configs/content/home.json';
 import React, { useCallback, useState } from 'react';
+import { formatText, pluralForm } from 'src/components/rich-text';
 import { SearchInput } from 'src/components/search-input';
 import { ColumnDef, DataTable, SortState } from 'src/components/table';
 
@@ -27,6 +29,8 @@ interface TableWithSearchProps {
   /** Shown in the table when search and filters leave no rows. */
   emptyState?: React.ReactNode;
 }
+
+const COPY = HOME_COPY.resources.table;
 
 const INITIAL_SORT: SortState = { columnId: 'name', direction: 'asc' };
 const getRowId = (row: TableData, index: number) => row._id || `row-${index}`;
@@ -76,7 +80,7 @@ export const TableWithSearch: React.FC<TableWithSearchProps> = ({
     <>
       {!loading && !data?.length ? (
         <Flex justifyContent='center'>
-          <Text py={2}>No results found.</Text>
+          <Text py={2}>{COPY.noData}</Text>
         </Flex>
       ) : (
         <Flex flexDirection='column'>
@@ -90,8 +94,8 @@ export const TableWithSearch: React.FC<TableWithSearchProps> = ({
             {/* <!-- Search Bar --> */}
             <SearchInput
               size='sm'
-              placeholder='Search table'
-              ariaLabel='Search table'
+              placeholder={COPY.searchPlaceholder}
+              ariaLabel={COPY.searchAriaLabel}
               value={searchTerm}
               handleChange={handleSearchChange}
               isResponsive={false}
@@ -107,10 +111,12 @@ export const TableWithSearch: React.FC<TableWithSearchProps> = ({
             <Box>
               {/* <!-- Number of results --> */}
               <Text fontSize='sm' fontWeight='semibold' lineHeight='normal'>
-                {filteredData.length} results
+                {formatText(pluralForm(COPY.resultCount, filteredData.length), {
+                  count: filteredData.length,
+                })}
               </Text>
               <Text fontSize='xs' lineHeight='normal'>
-                {filters.length > 0 ? 'Showing results filtered by:' : ''}
+                {filters.length > 0 ? COPY.filteredBy : ''}
               </Text>
             </Box>
 
@@ -125,10 +131,10 @@ export const TableWithSearch: React.FC<TableWithSearchProps> = ({
                   colorPalette='primary'
                   borderColor='primary.100'
                 >
-                  <Tag.Label>Clear all</Tag.Label>
+                  <Tag.Label>{COPY.clearAll}</Tag.Label>
                   <Tag.EndElement>
                     <Tag.CloseTrigger
-                      aria-label='close'
+                      aria-label={COPY.clearAllAriaLabel}
                       onClick={() => setFilters([])}
                     />
                   </Tag.EndElement>
@@ -147,7 +153,9 @@ export const TableWithSearch: React.FC<TableWithSearchProps> = ({
                     <Tag.Label fontWeight='medium'>{name}</Tag.Label>
                     <Tag.EndElement>
                       <Tag.CloseTrigger
-                        aria-label='close'
+                        aria-label={formatText(COPY.removeFilterAriaLabel, {
+                          name,
+                        })}
                         onClick={() => removeSingleFilter(filter)}
                       />
                     </Tag.EndElement>

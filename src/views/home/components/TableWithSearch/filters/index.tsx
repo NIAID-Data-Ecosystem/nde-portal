@@ -1,3 +1,4 @@
+import HOME_COPY from 'configs/content/home.json';
 import SCHEMA_DEFINITIONS from 'configs/schema-definitions.json';
 import { useMemo } from 'react';
 import { CheckboxMenu } from 'src/components/checkbox-list';
@@ -78,7 +79,7 @@ export const Filters = ({ data, filters, setFilters }: TableFiltersProps) => {
       {types.length > 0 && (
         <CheckboxMenu
           id='explore-type'
-          label='Type'
+          label={HOME_COPY.resources.table.filters.type}
           description={SCHEMA_DEFINITIONS['type'].abstract['Dataset']}
           options={types.sort((a, b) => a.name.localeCompare(b.name))}
           selectedOptions={
@@ -94,7 +95,7 @@ export const Filters = ({ data, filters, setFilters }: TableFiltersProps) => {
       {domains.length > 0 && (
         <CheckboxMenu
           id='explore-domain'
-          label='Research Domain'
+          label={HOME_COPY.resources.table.filters.domain}
           description={SCHEMA_DEFINITIONS['domain'].abstract['Dataset']}
           options={domains.sort((a, b) => a.name.localeCompare(b.name))}
           selectedOptions={
@@ -110,7 +111,7 @@ export const Filters = ({ data, filters, setFilters }: TableFiltersProps) => {
       {conditionsOfAccess.length > 0 && (
         <CheckboxMenu
           id='explore-access'
-          label='Access'
+          label={HOME_COPY.resources.table.filters.access}
           description={
             SCHEMA_DEFINITIONS['conditionsOfAccess'].abstract['Dataset']
               .charAt(0)
