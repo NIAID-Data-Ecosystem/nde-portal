@@ -28,7 +28,11 @@
       "interactionStatistic",
       "license",
       "identifier",
-      "url"
+      "url",
+      "creditText",
+      "infectiousAgent",
+      "healthCondition",
+      "species"
     ]
   },
   "Dataset": {
@@ -64,7 +68,9 @@
       "topicCategory",
       "identifier",
       "usageInfo",
-      "interactionStatistic"
+      "interactionStatistic",
+      "sample",
+      "creditText"
     ]
   },
   "ResourceCatalog": {
@@ -105,7 +111,10 @@
       "collectionSize",
       "hasAPI",
       "hasDownload",
-      "collectionType"
+      "collectionType",
+      "creditText",
+      "creativeWorkStatus",
+      "publishingPrinciples"
     ]
   },
   "DataCollection": {
@@ -117,15 +126,14 @@
       "description",
       "includedInDataCatalog",
       "name",
-      "url",
-      "funding",
-      "measurementTechnique"
+      "url"
     ],
     "recommended": [
       "author",
       "citation",
       "conditionsOfAccess",
       "creator",
+      "creditText",
       "dateCreated",
       "datePublished",
       "exampleOfWork",
@@ -137,12 +145,41 @@
       "license",
       "measurementTechnique",
       "sameAs",
+      "sample",
       "spatialCoverage",
       "species",
       "temporalCoverage",
       "topicCategory",
       "usageInfo",
       "variableMeasured"
+    ]
+  },
+  "Inference": {
+    "required": [
+      "observationType",
+      "includedInDataCatalog",
+      "measurementQualifier",
+      "measuredProperty",
+      "observationAbout",
+      "value",
+      "url",
+      "date"
+    ],
+    "recommended": [
+      "semanticMapping",
+      "analyticalMethod",
+      "infectiousAgent",
+      "species",
+      "healthCondition",
+      "measurementTechnique",
+      "measurementDenominator",
+      "observationDate",
+      "variableMeasured",
+      "unitCode",
+      "unitText",
+      "identifier",
+      "name",
+      "subjectOf"
     ]
   }
 }
