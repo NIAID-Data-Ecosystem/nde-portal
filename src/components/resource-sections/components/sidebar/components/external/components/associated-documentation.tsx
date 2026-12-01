@@ -1,10 +1,12 @@
 import { Box, Flex, Icon, List, Stack, Text } from '@chakra-ui/react';
+import RESOURCES_COPY from 'configs/content/resources.json';
 import SCHEMA_DEFINITIONS from 'configs/schema-definitions.json';
 import React from 'react';
 import { FaBitbucket, FaGithub } from 'react-icons/fa6';
 import { SchemaDefinitions } from 'scripts/generate-schema-definitions/types';
 import { InfoLabel } from 'src/components/info-label';
 import { Link } from 'src/components/link';
+import { formatText } from 'src/components/rich-text';
 import { FormattedResource } from 'src/utils/api/types';
 
 interface AssociatedDocumentation {
@@ -16,6 +18,22 @@ interface AssociatedDocumentation {
 
 const schema = SCHEMA_DEFINITIONS as SchemaDefinitions;
 
+// The repository's host name, from a URL (with or without a scheme) or an SSH
+// remote (`git@github.com:org/repo`).
+const getRepoHost = (repo: string) =>
+  repo
+    .trim()
+    .match(/^(?:[a-z][\w+.-]*:\/\/)?(?:[^@/\s]+@)?([^/:\s]+)/i)?.[1]
+    ?.toLowerCase() ?? '';
+
+// Matched on the host's labels, so `gitlab.com` isn't GitHub, while enterprise
+// hosts (`github.example.org`) still count.
+const isHostedOn = (repo: string, name: string) =>
+  getRepoHost(repo).split('.').includes(name);
+
+export const isGithubRepo = (repo: string) => isHostedOn(repo, 'github');
+export const isBitbucketRepo = (repo: string) => isHostedOn(repo, 'bitbucket');
+
 export const AssociatedDocumentation: React.FC<AssociatedDocumentation> = ({
   loading,
   codeRepository,
@@ -25,15 +43,13 @@ export const AssociatedDocumentation: React.FC<AssociatedDocumentation> = ({
   if (!loading && !(mainEntityOfPage || codeRepository || type)) {
     return <></>;
   }
-  const isGithubRepo = (repo: string) => repo.includes('git');
-  const isBitbucketRepo = (repo: string) => repo.includes('bitbucket');
   return (
     <>
       {/* mainEntityOfPage refers to a website for the resource. */}
       {mainEntityOfPage && (
         <Stack gap={1}>
           <InfoLabel
-            label='Associated Website'
+            label={RESOURCES_COPY.sidebar.resourceAccess.websiteLabel}
             tooltipProps={{
               content:
                 schema?.['mainEntityOfPage']?.description?.[
@@ -73,7 +89,7 @@ export const AssociatedDocumentation: React.FC<AssociatedDocumentation> = ({
           flex={1}
         >
           <InfoLabel
-            label='Code Repository'
+            label={RESOURCES_COPY.sidebar.resourceAccess.codeRepositoryLabel}
             tooltipProps={{
               content:
                 schema?.['codeRepository']?.description?.[type || 'Dataset'] ??
@@ -103,8 +119,25 @@ export const AssociatedDocumentation: React.FC<AssociatedDocumentation> = ({
                   )}
 
                   {repo.includes('http') ? (
-                    <Link href={repo} isExternal wordBreak='break-word'>
-                      {isGithubRepo(repo) ? 'View code on Github' : repo}
+                    <Link
+                      href={repo}
+                      isExternal
+                      wordBreak='break-word'
+                      // Every GitHub link shows the same text, so its
+                      // accessible name says which repository it opens.
+                      aria-label={
+                        isGithubRepo(repo)
+                          ? formatText(
+                              RESOURCES_COPY.sidebar.resourceAccess.githubLink
+                                .ariaLabel,
+                              { repo },
+                            )
+                          : undefined
+                      }
+                    >
+                      {isGithubRepo(repo)
+                        ? RESOURCES_COPY.sidebar.resourceAccess.githubLink.label
+                        : repo}
                     </Link>
                   ) : (
                     <Text>{repo}</Text>

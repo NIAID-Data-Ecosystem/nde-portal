@@ -1,0 +1,10 @@
+{
+  "toggles": {
+    "showMore": "Show more",
+    "showDetails": "Show details",
+    "hide": "Hide"
+  },
+  "brand": {
+    "ecosystemName": "NIAID Data Ecosystem"
+  }
+}

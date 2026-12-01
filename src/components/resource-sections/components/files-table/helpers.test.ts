@@ -1,3 +1,10 @@
+import {
+  FaFileCode,
+  FaFileExcel,
+  FaFilePowerpoint,
+  FaFileWord,
+} from 'react-icons/fa6';
+
 import { getFileIcon } from './helpers';
 
 describe('getFileIcon', () => {
@@ -79,5 +86,32 @@ describe('getFileIcon', () => {
     expect(txt.icon).toBeDefined();
     expect(pdf.color).toMatch(/red/);
     expect(txt.color).toMatch(/gray/);
+  });
+  it('gives Office MIME types their own icon, not the code icon', () => {
+    const cases: [string, unknown, string][] = [
+      [
+        'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+        FaFileExcel,
+        'green.500',
+      ],
+      [
+        'application/vnd.openxmlformats-officedocument.presentationml.presentation',
+        FaFilePowerpoint,
+        'orange.500',
+      ],
+      [
+        'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+        FaFileWord,
+        'blue.500',
+      ],
+      ['application/vnd.ms-excel', FaFileExcel, 'green.500'],
+      ['application/vnd.ms-powerpoint', FaFilePowerpoint, 'orange.500'],
+      ['application/msword', FaFileWord, 'blue.500'],
+    ];
+    cases.forEach(([format, icon, color]) => {
+      expect(getFileIcon(format)).toEqual({ icon, color });
+    });
+    // Other XML formats keep the code icon.
+    expect(getFileIcon('application/xml').icon).toBe(FaFileCode);
   });
 });

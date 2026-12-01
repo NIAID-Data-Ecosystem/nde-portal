@@ -72,7 +72,7 @@ export const Section: React.FC<SectionProps> = ({
 };
 
 export interface ContentHeaderProps extends FlexProps {
-  title: string;
+  title?: string;
   subtitle?: string;
   titleProps?: HeadingProps;
   subtitleProps?: TextProps;

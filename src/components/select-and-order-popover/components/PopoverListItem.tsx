@@ -1,11 +1,11 @@
 import { Checkbox, Flex, Icon, IconButton, Text } from '@chakra-ui/react';
 import { useSortable } from '@dnd-kit/sortable';
-import SHARED_COPY from 'configs/content/shared.json';
 import React from 'react';
 import { FaAngleDown, FaAngleUp, FaGripVertical } from 'react-icons/fa6';
 import { formatText } from 'src/components/rich-text';
 
 import Tooltip from '../../tooltip';
+import SELECT_AND_ORDER_POPOVER_COPY from '../select-and-order-popover-copy.json';
 import { PopoverItem } from '../types';
 
 interface PopoverListItemProps {
@@ -69,10 +69,10 @@ export const PopoverListItem = ({
   };
 
   const dragTooltip = isRequired
-    ? SHARED_COPY.selectAndOrderPopover.item.dragTooltip.required
+    ? SELECT_AND_ORDER_POPOVER_COPY.item.dragTooltip.required
     : isSearching
-    ? SHARED_COPY.selectAndOrderPopover.item.dragTooltip.searching
-    : SHARED_COPY.selectAndOrderPopover.item.dragTooltip.default;
+    ? SELECT_AND_ORDER_POPOVER_COPY.item.dragTooltip.searching
+    : SELECT_AND_ORDER_POPOVER_COPY.item.dragTooltip.default;
 
   return (
     <Flex
@@ -103,7 +103,7 @@ export const PopoverListItem = ({
               dragDisabled
                 ? undefined
                 : formatText(
-                    SHARED_COPY.selectAndOrderPopover.item.reorderAriaLabel,
+                    SELECT_AND_ORDER_POPOVER_COPY.item.reorderAriaLabel,
                     { title: item.title },
                   )
             }
@@ -142,7 +142,7 @@ export const PopoverListItem = ({
             title={
               isFallback
                 ? formatText(
-                    SHARED_COPY.selectAndOrderPopover.item.titleShownByDefault,
+                    SELECT_AND_ORDER_POPOVER_COPY.item.titleShownByDefault,
                     { title: item.title },
                   )
                 : item.title
@@ -152,7 +152,7 @@ export const PopoverListItem = ({
             {isFallback && (
               <Text as='span' color='gray.600' fontWeight='normal'>
                 {' '}
-                {SHARED_COPY.selectAndOrderPopover.item.shownByDefault}
+                {SELECT_AND_ORDER_POPOVER_COPY.item.shownByDefault}
               </Text>
             )}
           </Text>
@@ -174,7 +174,7 @@ export const PopoverListItem = ({
         >
           <IconButton
             aria-label={formatText(
-              SHARED_COPY.selectAndOrderPopover.item.moveUpAriaLabel,
+              SELECT_AND_ORDER_POPOVER_COPY.item.moveUpAriaLabel,
               { title: item.title },
             )}
             size='2xs'
@@ -187,7 +187,7 @@ export const PopoverListItem = ({
           </IconButton>
           <IconButton
             aria-label={formatText(
-              SHARED_COPY.selectAndOrderPopover.item.moveDownAriaLabel,
+              SELECT_AND_ORDER_POPOVER_COPY.item.moveDownAriaLabel,
               {
                 title: item.title,
               },

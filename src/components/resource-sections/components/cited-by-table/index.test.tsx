@@ -48,7 +48,6 @@ const renderTable = async (data = CITATIONS, loading = false) => {
     <CitedByTable
       data={data}
       loading={loading}
-      title='Cited By'
       subtitle='Works that cite this one.'
     />,
   );
@@ -74,15 +73,15 @@ const getBodyRows = () =>
 describe('CitedByTable', () => {
   it('shows a message instead of a table when nothing cites the work', async () => {
     await renderTable([]);
-    expect(screen.getByText('No data available.')).toBeInTheDocument();
+    expect(screen.getByText('No citations available.')).toBeInTheDocument();
     expect(screen.queryByRole('table')).not.toBeInTheDocument();
   });
 
-  it('shows the title, then each work in the order given', async () => {
+  it('shows the subtitle, then each work in the order given', async () => {
     await renderTable();
-    expect(
-      screen.getByRole('heading', { name: 'Cited By' }),
-    ).toBeInTheDocument();
+    // The title is the section's own heading, so it isn't repeated here.
+    expect(screen.queryByRole('heading')).not.toBeInTheDocument();
+    expect(screen.getByText('Works that cite this one.')).toBeInTheDocument();
     expect(getBodyRows()).toEqual([
       [
         'Older articleID |PMID:1PMID |1',

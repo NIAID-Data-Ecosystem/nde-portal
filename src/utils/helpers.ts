@@ -37,8 +37,19 @@ export const formatNumber = (number: number, separator: string = ',') => {
   return number.toString().replace(/\B(?=(\d{3})+(?!\d))/g, separator);
 };
 
-// Check if a string is an absolute http(s) url.
-const isUrl = (value: string) => {
+/**
+ * The link target for a URL-like value. The portal standard: surrounding
+ * whitespace is stripped, and a bare `www.` address gets `https://` (as an href
+ * it would otherwise be a broken relative link); anything else is returned
+ * as given. Show the original value; use this only for the href.
+ */
+export const normalizeUrl = (value: string) => {
+  const url = value.trim();
+  return /^www\./i.test(url) ? `https://${url}` : url;
+};
+
+// Check if a string is an absolute http(s) url. Should run on normalized URLs.
+export const isUrl = (value: string) => {
   try {
     const { protocol } = new URL(value.trim());
     return protocol === 'http:' || protocol === 'https:';

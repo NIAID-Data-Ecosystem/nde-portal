@@ -9,7 +9,7 @@ export const getMetadataListByType = (type: FormattedResource['@type']) => {
   return (
     METADATA_COMPLETENESS_FIELDS[
       type as keyof typeof METADATA_COMPLETENESS_FIELDS
-    ] ?? []
+    ] || null
   );
 };
 

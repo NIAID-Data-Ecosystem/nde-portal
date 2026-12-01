@@ -1,23 +1,19 @@
 import React from 'react';
 
 interface EmptyGlyphProps {
-  // id for aria-labelling
-  id: string;
+  // id for aria-labelling, used with `title`
+  id?: string;
+  // Accessible name. Omit when the glyph is decorative (as in `Empty`).
   title?: string;
   stroke?: string;
   fill?: string;
 }
 
 // Bare <title>/<path> for the empty state icon; render inside an <svg>.
-export const EmptyGlyph = ({
-  id,
-  title = 'Empty, no data available.',
-  stroke,
-  fill,
-}: EmptyGlyphProps) => {
+export const EmptyGlyph = ({ id, title, stroke, fill }: EmptyGlyphProps) => {
   return (
     <>
-      <title id={id}>{title}</title>
+      {title && <title id={id}>{title}</title>}
       <path
         fill={fill}
         stroke={stroke}

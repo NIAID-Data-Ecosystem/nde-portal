@@ -4,7 +4,8 @@ import path from 'path';
 import { isSafeHref, parseRichText, RichTextNode } from '../parse';
 
 /*
-Checks every string in configs/content/**\/*.json for markup mistakes that
+Checks every string in the content files (configs/content/**\/*.json, and the
+feature files src/**\/*-copy.json) for markup mistakes that
 would otherwise render silently wrong: unbalanced or misspelled tags, raw HTML,
 unsafe link targets, malformed {{placeholders}}, unclosed **bold**, line breaks.
 Strings without markup pass trivially, so this is safe to run on plain copy too.
@@ -12,13 +13,15 @@ See src/components/rich-text/README.md for the syntax.
 */
 
 const CONTENT_DIR = path.join(process.cwd(), 'configs/content');
+// Feature copy lives beside its feature, named `<folder-name>-copy.json`.
+const SRC_DIR = path.join(process.cwd(), 'src');
 
-const listJsonFiles = (dir: string): string[] =>
+const listJsonFiles = (dir: string, suffix = '.json'): string[] =>
   fs.existsSync(dir)
     ? fs.readdirSync(dir, { withFileTypes: true }).flatMap(entry => {
         const full = path.join(dir, entry.name);
-        if (entry.isDirectory()) return listJsonFiles(full);
-        return entry.name.endsWith('.json') ? [full] : [];
+        if (entry.isDirectory()) return listJsonFiles(full, suffix);
+        return entry.name.endsWith(suffix) ? [full] : [];
       })
     : [];
 
@@ -86,8 +89,11 @@ describe('findContentProblems', () => {
   });
 });
 
-describe('configs/content', () => {
-  const files = listJsonFiles(CONTENT_DIR);
+describe('content files', () => {
+  const files = [
+    ...listJsonFiles(CONTENT_DIR),
+    ...listJsonFiles(SRC_DIR, '-copy.json'),
+  ];
 
   it('every JSON file parses', () => {
     files.forEach(file => {

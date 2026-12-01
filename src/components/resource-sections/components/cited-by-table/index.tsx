@@ -1,4 +1,5 @@
 import { Span, Stack, Text } from '@chakra-ui/react';
+import RESOURCES_COPY from 'configs/content/resources.json';
 import React from 'react';
 import { ColumnDef, DataTable, LinkCell } from 'src/components/table';
 import { TagWithUrl } from 'src/components/tag-with-url';
@@ -17,6 +18,9 @@ date), fixed: the legacy columns overflowed the resource page's content, so
 they sat at those widths.
 */
 
+const COPY = RESOURCES_COPY.citedBy;
+const { noName, identifierTags } = RESOURCES_COPY.common;
+
 const fixed = (width: number) => ({ min: width, max: width });
 
 /** The title (linked when it has a url) and the work's ID, PMID and DOI. */
@@ -27,16 +31,26 @@ const NameCell = ({ item }: { item: CitedByType }) => (
         <LinkCell href={item.url} label={item.name || item.url} external />
       </Span>
     ) : (
-      <Text fontWeight='medium' lineClamp={3} mb={2}>
-        {item.name || '[No title provided]'}
+      // Untitled works read and look like the funding table's unnamed rows.
+      <Text
+        fontWeight='medium'
+        fontStyle={item.name ? undefined : 'italic'}
+        lineClamp={3}
+        mb={2}
+      >
+        {item.name || noName}
       </Text>
     )}
     <Stack gap={1} mt={1}>
       {item.identifier && (
-        <TagWithUrl label='ID |'>{item.identifier}</TagWithUrl>
+        <TagWithUrl label={identifierTags.id}>{item.identifier}</TagWithUrl>
       )}
-      {item.pmid && <TagWithUrl label='PMID |'>{item.pmid}</TagWithUrl>}
-      {item.doi && <TagWithUrl label='DOI |'>{item.doi}</TagWithUrl>}
+      {item.pmid && (
+        <TagWithUrl label={identifierTags.pmid}>{item.pmid}</TagWithUrl>
+      )}
+      {item.doi && (
+        <TagWithUrl label={identifierTags.doi}>{item.doi}</TagWithUrl>
+      )}
     </Stack>
   </>
 );
@@ -44,7 +58,7 @@ const NameCell = ({ item }: { item: CitedByType }) => (
 export const CITED_BY_COLUMNS: ColumnDef<CitedByType>[] = [
   {
     id: 'name',
-    header: 'Name',
+    header: COPY.table.columns.name,
     sort: true,
     size: fixed(248),
     // "No data" only when there's nothing at all to show.
@@ -55,20 +69,20 @@ export const CITED_BY_COLUMNS: ColumnDef<CitedByType>[] = [
   },
   {
     id: '@type',
-    header: 'Type',
+    header: COPY.table.columns.type,
     sort: true,
     size: fixed(248),
   },
   {
     id: 'journalName',
-    header: 'Journal',
+    header: COPY.table.columns.journalName,
     sort: true,
     size: fixed(248),
     cell: ({ value }) => (value ? <Span lineClamp={3}>{value}</Span> : null),
   },
   {
     id: 'datePublished',
-    header: 'Date Published',
+    header: COPY.table.columns.datePublished,
     type: 'date',
     sort: true,
     size: fixed(168),
@@ -82,7 +96,6 @@ const getCitedByRowId = (_: CitedByType, index: number) => String(index);
 interface CitedByTableProps {
   loading: boolean;
   data: CitedByType[];
-  title?: ContentHeaderProps['title'];
   subtitle?: ContentHeaderProps['subtitle'];
 }
 
@@ -90,24 +103,17 @@ interface CitedByTableProps {
 export const CitedByTable: React.FC<CitedByTableProps> = ({
   data,
   loading,
-  title,
   subtitle,
 }) => {
   if (!loading && data.length === 0) {
-    return <Text>No data available.</Text>;
+    return <Text>{COPY.emptyState}</Text>;
   }
 
   return (
     <Stack gap={4}>
-      {title && (
-        <ContentHeader
-          title={title}
-          subtitle={subtitle}
-          titleProps={{ as: 'h4' }}
-        />
-      )}
+      {subtitle && <ContentHeader subtitle={subtitle} />}
       <DataTable
-        label='Cited by information'
+        label={COPY.table.label}
         data={data}
         columns={CITED_BY_COLUMNS}
         getRowId={getCitedByRowId}

@@ -66,7 +66,7 @@ describe('Funding', () => {
     expect(getBodyRows()).toEqual([
       [
         'PRO: A Protein OntologyFunding ID |1R01GM080646-01',
-        'National Institute of General Medical SciencesFunder ID |https://ror.org/04q48ey07More Information',
+        'National Institute of General Medical SciencesFunder ID |https://ror.org/04q48ey07Show more',
         '2007-05-01',
         '2011-04-30',
       ],
@@ -88,9 +88,10 @@ describe('Funding', () => {
 
   it("shows the funders' details under their names when asked", async () => {
     const { user } = await renderTable();
-    // Only the funder with details beyond its name has the toggle.
+    // Only the funder with details beyond its name has the toggle, named
+    // after the funder.
     const toggle = within(getTable()).getByRole('button', {
-      name: 'More Information',
+      name: 'Show more about National Institute of General Medical Sciences',
     });
     expect(toggle).toHaveAttribute('aria-expanded', 'false');
     const details = document.getElementById(
@@ -101,7 +102,10 @@ describe('Funding', () => {
     await user.click(toggle);
 
     expect(toggle).toHaveAttribute('aria-expanded', 'true');
-    expect(toggle).toHaveTextContent('Less Information');
+    expect(toggle).toHaveTextContent('Hide');
+    expect(toggle).toHaveAccessibleName(
+      'Hide details about National Institute of General Medical Sciences',
+    );
     expect(details).toBeVisible();
     expect(details).toHaveTextContent('Alternate Name: NIGMS');
     expect(details).toHaveTextContent(
@@ -110,7 +114,25 @@ describe('Funding', () => {
     expect(details).toHaveTextContent('Employee: JEAN PATTERSON, JOHN DOE');
   });
 
-  it('lists at most five funders, then counts the rest', async () => {
+  it('with funder details, lists five funders and counts the rest, which the details reveal', async () => {
+    await renderTable([
+      {
+        identifier: 'G1',
+        funder: Array.from({ length: 7 }, (_, i) => ({
+          name: `Funder ${i + 1}`,
+          role: 'Sponsor',
+        })),
+      },
+    ]);
+    expect(screen.getByText('Funder 5')).toBeInTheDocument();
+    expect(screen.queryByText('Funder 6')).not.toBeInTheDocument();
+    expect(screen.getByText('and 2 more...')).toBeInTheDocument();
+    expect(
+      screen.getByRole('button', { name: /^Show more about/ }),
+    ).toBeInTheDocument();
+  });
+
+  it('without funder details, lists every funder, since nothing could reveal the rest', async () => {
     await renderTable([
       {
         identifier: 'G1',
@@ -119,9 +141,11 @@ describe('Funding', () => {
         })),
       },
     ]);
-    expect(screen.getByText('Funder 5')).toBeInTheDocument();
-    expect(screen.queryByText('Funder 6')).not.toBeInTheDocument();
-    expect(screen.getByText('and 2 more...')).toBeInTheDocument();
+    expect(screen.getByText('Funder 7')).toBeInTheDocument();
+    expect(screen.queryByText(/more\.\.\./)).not.toBeInTheDocument();
+    expect(
+      screen.queryByRole('button', { name: /Show more/ }),
+    ).not.toBeInTheDocument();
   });
 
   it('sorts start dates newest first on the first click', async () => {

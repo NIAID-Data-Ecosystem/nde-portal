@@ -1,4 +1,3 @@
-import SHARED_COPY from 'configs/content/shared.json';
 import SCHEMA_DEFINITIONS from 'configs/schema-definitions.json';
 import { uniqueId } from 'lodash';
 import {
@@ -14,6 +13,7 @@ import { APIResourceType } from 'src/utils/formatting/formatResourceType';
 import { formatLicense } from 'src/utils/helpers';
 
 import { OntologyButtonProps, SearchButtonProps } from './components/buttons';
+import METADATA_COPY from './metadata-copy.json';
 
 // Sort [SORT_ORDER] based on: https://github.com/NIAID-Data-Ecosystem/nde-portal/issues/214
 export const SORT_ORDER = [
@@ -943,13 +943,13 @@ const createUsageInfoContent = (
     items: Array.isArray(usageInfo)
       ? usageInfo?.map((usage, idx) => ({
           key: uniqueId(`${property}-${id}-${idx}`),
-          name: usage?.name || SHARED_COPY.common.usageInfoFallback,
+          name: usage?.name || METADATA_COPY.usageInfoFallback,
           url: usage?.url || '',
         }))
       : [
           {
             key: uniqueId(`${property}-${id}`),
-            name: usageInfo?.name || SHARED_COPY.common.usageInfoFallback,
+            name: usageInfo?.name || METADATA_COPY.usageInfoFallback,
             url: usageInfo?.url || '',
           },
         ],

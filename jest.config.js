@@ -18,6 +18,7 @@ const esModules = [
   'property-information',
   'react-markdown',
   'rehype-raw',
+  'rehype-sanitize',
   'remark-.+',
   'space-separated-tokens',
   'trim-lines',

@@ -102,7 +102,7 @@ export const REPOSITORY_MATCHER_COLUMNS: RepositoryMatcherColumn[] = [
     sort: true,
     transform: (item): RepositoryMatcherItem['description'] =>
       item.description || '',
-    // Eight lines before "Show More", as before (the shared default is four).
+    // Eight lines before "Show more", as before (the shared default is four).
     cell: ({ value, column }) =>
       value ? (
         <ExpandableText

@@ -48,7 +48,7 @@ export const RESOURCES_TABLE_COLUMNS: ColumnDef<TableData>[] = [
     header: HEADERS.abstract,
     type: 'longText',
     size: { min: 248 },
-    // Three lines before "Show More", as the legacy clamp (the shared default
+    // Three lines before "Show more", as the legacy clamp (the shared default
     // is four).
     cell: ({ value, column }) =>
       value ? (

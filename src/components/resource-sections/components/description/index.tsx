@@ -1,4 +1,5 @@
 import { Separator, Skeleton } from '@chakra-ui/react';
+import RESOURCES_COPY from 'configs/content/resources.json';
 import { DisplayHTMLContent } from 'src/components/html-content';
 
 interface DescriptionSectionProps {
@@ -24,7 +25,10 @@ export const DescriptionSection: React.FC<DescriptionSectionProps> = ({
           {abstract && (
             <>
               <DisplayHTMLContent
-                content={`**Abstract:** ${abstract}` || ''}
+                content={
+                  `**${RESOURCES_COPY.description.abstractLabel}** ${abstract}` ||
+                  ''
+                }
                 overflow='auto'
               />
               <Separator my={2} />

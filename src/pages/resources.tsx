@@ -1,14 +1,14 @@
-import { Box, Button, Card, Flex, Link, Text } from '@chakra-ui/react';
+import { Box, Button, Card, Flex, Text } from '@chakra-ui/react';
 import { useQuery } from '@tanstack/react-query';
+import RESOURCES_COPY from 'configs/content/resources.json';
 import SITE_CONFIG from 'configs/site.config.json';
 import { omit } from 'lodash';
 import type { NextPage } from 'next';
-import NextLink from 'next/link';
 import { useRouter } from 'next/router';
 import React, { useEffect } from 'react';
-import Empty from 'src/components/empty';
 import { Error, ErrorCTA } from 'src/components/error';
 import { getQueryStatusError } from 'src/components/error/utils';
+import { Link } from 'src/components/link';
 import {
   getPageSeoConfig,
   PageContainer,
@@ -28,21 +28,6 @@ import {
 import { SavedDataErrorToast } from 'src/views/saved/components/saved-data-error-toast';
 
 const siteConfig = SITE_CONFIG as SiteConfig;
-
-// Displays empty message when no data exists.
-const EmptyState = () => {
-  return (
-    <Card.Root w='100%'>
-      <Empty message='No data available.' alignSelf='center' h='50vh'>
-        <Text>No information about this dataset is available.</Text>
-
-        <Button mt={4} asChild>
-          <NextLink href={{ pathname: '/search' }}>Go to search</NextLink>
-        </Button>
-      </Empty>
-    </Card.Root>
-  );
-};
 
 export interface ResourceData extends FormattedResource {
   rawData: Omit<
@@ -104,7 +89,6 @@ const ResourcePage: NextPage = () => {
   }, [data]);
 
   const { routes } = RESOURCE_SECTIONS as {
-    title: string;
     routes: Route[];
   };
 
@@ -144,12 +128,14 @@ const ResourcePage: NextPage = () => {
     <>
       <PageContainer
         meta={getPageSeoConfig('/resources', {
-          title: `${data?.name ? data?.name : 'Resource'}`,
+          title: data?.name || siteConfig.pages['/resources'].seo.title,
           description: data?.description
             ? data?.description.slice(0, 160)
             : siteConfig.pages['/resources'].seo.description,
-          keywords: data?.keywords?.slice(0, 15) ||
-            siteConfig.pages['/resources'].seo.keywords || ['hello'],
+          keywords:
+            data?.keywords?.slice(0, 15) ||
+            siteConfig.pages['/resources'].seo.keywords ||
+            [],
           url: `${process.env.NEXT_PUBLIC_BASE_URL}/resources?id=${
             Array.isArray(id) ? id[0].toLowerCase() : id?.toLowerCase()
           }`,
@@ -173,36 +159,32 @@ const ResourcePage: NextPage = () => {
               <Error>
                 <Flex flexDirection='column' alignItems='center'>
                   <Text>
-                    {errorResponse?.message ||
-                      'It’s possible that the server is experiencing some issues.'}{' '}
+                    {errorResponse?.message || RESOURCES_COPY.error.serverError}{' '}
                     {errorResponse?.relatedLinks &&
                       errorResponse?.relatedLinks?.length > 0 &&
-                      errorResponse.relatedLinks.map(({ label, href }, idx) => {
-                        return (
-                          <Link
-                            key={`${label}-${idx}`}
-                            href={href}
-                            target='_blank'
-                            rel='noopener noreferrer'
-                          >
-                            {label}
-                          </Link>
-                        );
-                      })}
+                      errorResponse.relatedLinks.map(
+                        ({ label, href, isExternal }, idx) => {
+                          return (
+                            <React.Fragment key={`${label}-${idx}`}>
+                              {idx > 0 && ' '}
+                              <Link href={href} isExternal={isExternal}>
+                                {label}
+                              </Link>
+                            </React.Fragment>
+                          );
+                        },
+                      )}
                   </Text>
 
                   <Box mt={4}>
                     <ErrorCTA>
                       <Button onClick={() => router.reload()} size='md'>
-                        Retry
+                        {RESOURCES_COPY.error.retry}
                       </Button>
                     </ErrorCTA>
                   </Box>
                 </Flex>
               </Error>
-            ) : !loading && !data ? (
-              // [EMPTY STATE]: No Results
-              <EmptyState />
             ) : (
               <Flex
                 className='page-content'

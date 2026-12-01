@@ -112,7 +112,7 @@ export const CompletenessBadgeCircle = ({
   const metadataList = useMemo(() => getMetadataListByType(type), [type]);
 
   // Data Transformation. Required and Recommended are the only two categories.
-  if (!stats) {
+  if (!stats || !metadataList) {
     return <></>;
   }
 

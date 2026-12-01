@@ -16,6 +16,23 @@ export const getFileIcon = (value: string) => {
     return { icon: null, color: null };
   }
 
+  // Office MIME types first. The Office Open XML ones
+  // (application/vnd.openxmlformats-officedocument.spreadsheetml.sheet, …)
+  // contain "xml", which would give them the code icon below, and Excel's and
+  // PowerPoint's also contain "doc". The legacy ones (application/vnd.ms-excel,
+  // application/msword, …) contain none of the extensions matched below.
+  const format = value.toLowerCase();
+  const has = (...parts: string[]) => parts.some(part => format.includes(part));
+  if (has('spreadsheetml', 'ms-excel')) {
+    return { icon: FaFileExcel, color: 'green.500' };
+  }
+  if (has('presentationml', 'ms-powerpoint')) {
+    return { icon: FaFilePowerpoint, color: 'orange.500' };
+  }
+  if (has('wordprocessingml', 'msword')) {
+    return { icon: FaFileWord, color: 'blue.500' };
+  }
+
   let icon = null;
   let color = 'inherit';
 

@@ -371,7 +371,7 @@ test.describe('DataTable layout: desktop', () => {
     page,
   }) => {
     await gotoPopulated(page);
-    // Pin the row by index: a locator filtered on "Show More" would move on
+    // Pin the row by index: a locator filtered on "Show more" would move on
     // to the next collapsed row once this one expands.
     const index = await page
       .locator('tbody tr')

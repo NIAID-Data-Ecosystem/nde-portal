@@ -1,6 +1,6 @@
 import { Card, Flex, Skeleton, Text } from '@chakra-ui/react';
+import GLOBAL_COPY from 'configs/content/global.json';
 import SEARCH_COPY from 'configs/content/search.json';
-import SHARED_COPY from 'configs/content/shared.json';
 import React from 'react';
 import ReactMarkdown from 'react-markdown';
 import rehypeRaw from 'rehype-raw';
@@ -45,7 +45,7 @@ export const DiseaseOverviewCard = ({
       }
     : undefined;
 
-  const { ecosystemName } = SHARED_COPY.common;
+  const { ecosystemName } = GLOBAL_COPY.brand;
   const invitation = title
     ? formatText(SEARCH_COPY.diseaseOverviewCard.invitation, {
         title,

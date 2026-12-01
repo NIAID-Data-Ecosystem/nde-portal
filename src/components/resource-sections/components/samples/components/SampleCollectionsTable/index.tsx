@@ -1,5 +1,7 @@
 import { Skeleton } from '@chakra-ui/react';
+import RESOURCES_COPY from 'configs/content/resources.json';
 import React, { useMemo } from 'react';
+import { formatText, pluralForm } from 'src/components/rich-text';
 import { SortState } from 'src/components/table';
 import { SampleCollection } from 'src/utils/api/types';
 
@@ -82,7 +84,10 @@ export const SampleCollectionItemsTable = ({
     const count = fetched.rows.length;
     return (
       <SampleTable
-        label={`${count} sample${count !== 1 ? 's' : ''} in this collection`}
+        label={formatText(
+          pluralForm(RESOURCES_COPY.samples.collectionTable.label, count),
+          { count },
+        )}
         columns={fetched.columns}
         rows={fetched.rows}
         initialSort={FETCHED_INITIAL_SORT}

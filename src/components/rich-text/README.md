@@ -1,8 +1,9 @@
 # RichText
 
-Renders copy strings from `configs/content/*.json` that contain formatting,
-links, placeholders or inline components. No HTML is ever injected: the string
-is parsed into a tree, and only React elements chosen in code are rendered.
+Renders copy strings from the content files (`configs/content/*.json`, and
+`*-copy.json` beside shared features) that contain formatting, links,
+placeholders or inline components. No HTML is ever injected: the string is
+parsed into a tree, and only React elements chosen in code are rendered.
 
 ## Syntax
 

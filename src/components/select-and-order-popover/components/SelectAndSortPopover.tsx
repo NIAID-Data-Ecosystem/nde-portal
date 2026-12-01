@@ -10,12 +10,12 @@ import {
   Separator,
   Text,
 } from '@chakra-ui/react';
-import SHARED_COPY from 'configs/content/shared.json';
 import React, { useEffect, useMemo } from 'react';
 import { FaSliders } from 'react-icons/fa6';
 
 import { usePopoverSearch } from '../hooks/usePopoverSearch';
 import { useSelectableList } from '../hooks/useSelectableList';
+import SELECT_AND_ORDER_POPOVER_COPY from '../select-and-order-popover-copy.json';
 import type { PopoverItem } from '../types';
 import { PopoverSearchInput } from './PopoverSearchInput';
 import { PopoverSelectableList } from './PopoverSelectableList';
@@ -97,15 +97,15 @@ export interface SelectAndSortPopoverViewProps
   footer?: React.ReactNode;
 }
 
-// configs/content/shared.json (`selectAndOrderPopover`).
+// The feature's copy file, select-and-order-popover-copy.json.
 const DEFAULT_COPY: Required<SelectAndSortPopoverCopy> = {
-  button: SHARED_COPY.selectAndOrderPopover.button,
-  header: SHARED_COPY.selectAndOrderPopover.header,
-  description: SHARED_COPY.selectAndOrderPopover.description,
-  searchPlaceholder: SHARED_COPY.selectAndOrderPopover.searchPlaceholder,
-  noItemsFound: SHARED_COPY.selectAndOrderPopover.noItemsFound,
-  selectAll: SHARED_COPY.selectAndOrderPopover.selectAll,
-  clearAll: SHARED_COPY.selectAndOrderPopover.clearAll,
+  button: SELECT_AND_ORDER_POPOVER_COPY.button,
+  header: SELECT_AND_ORDER_POPOVER_COPY.header,
+  description: SELECT_AND_ORDER_POPOVER_COPY.description,
+  searchPlaceholder: SELECT_AND_ORDER_POPOVER_COPY.searchPlaceholder,
+  noItemsFound: SELECT_AND_ORDER_POPOVER_COPY.noItemsFound,
+  selectAll: SELECT_AND_ORDER_POPOVER_COPY.selectAll,
+  clearAll: SELECT_AND_ORDER_POPOVER_COPY.clearAll,
 };
 
 /**

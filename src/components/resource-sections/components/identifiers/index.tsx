@@ -1,7 +1,11 @@
 import { HStack, Skeleton, Text, VStack } from '@chakra-ui/react';
+import RESOURCES_COPY from 'configs/content/resources.json';
 import { CreativeWorkStatus } from 'src/components/badges';
 import { CopyIconButton } from 'src/components/copy-button';
+import { formatText } from 'src/components/rich-text';
 import { FormattedResource } from 'src/utils/api/types';
+
+const COPY = RESOURCES_COPY.identifiers;
 
 interface IdentifiersProps {
   loading: boolean;
@@ -35,32 +39,11 @@ const Identifiers = ({
         gap={0.25}
         fontSize='sm'
       >
-        {id && (
-          <IdWithCopyButton
-            id={id}
-            label='Resource ID'
-            buttonText='Copy Resource ID'
-            copiedText='Resource ID Copied!'
-          />
-        )}
+        {id && <IdWithCopyButton id={id} label={COPY.resourceId} />}
 
-        {nctid && (
-          <IdWithCopyButton
-            id={nctid}
-            label='NCTID'
-            buttonText='Copy NCTID'
-            copiedText='NCTID Copied!'
-          />
-        )}
+        {nctid && <IdWithCopyButton id={nctid} label={COPY.nctid} />}
 
-        {doi && (
-          <IdWithCopyButton
-            id={doi}
-            label='DOI'
-            buttonText='Copy DOI'
-            copiedText='DOI Copied!'
-          />
-        )}
+        {doi && <IdWithCopyButton id={doi} label={COPY.doi} />}
 
         {/* Retired badge for ResourceCatalog records that have been retired. */}
         {isRetiredResourceCatalog && (
@@ -75,30 +58,18 @@ const Identifiers = ({
   );
 };
 
-const IdWithCopyButton = ({
-  id,
-  label,
-  buttonText,
-  copiedText,
-}: {
-  id: string;
-  label?: string;
-  buttonText?: string;
-  copiedText?: string;
-}) => {
+const IdWithCopyButton = ({ id, label }: { id: string; label: string }) => {
   return (
     <HStack flexWrap='wrap' gap={1} alignItems='baseline'>
-      {label && (
-        <Text fontWeight='medium' whiteSpace='nowrap'>
-          {label} :
-        </Text>
-      )}
+      <Text fontWeight='medium' whiteSpace='nowrap'>
+        {label}:
+      </Text>
       <HStack gap={1} alignItems='baseline'>
         <Text wordBreak='break-all'>{id}</Text>
         <CopyIconButton
           textToCopy={id}
-          buttonText={buttonText || 'Copy ID'}
-          copiedText={copiedText || 'ID Copied!'}
+          buttonText={formatText(COPY.copyLabel, { label })}
+          copiedText={formatText(COPY.copiedLabel, { label })}
           buttonProps={{
             size: '2xs',
             flexShrink: 0,

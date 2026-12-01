@@ -1,10 +1,13 @@
 import { Box, BoxProps, Button } from '@chakra-ui/react';
-import { useEffect, useRef, useState } from 'react';
+import GLOBAL_COPY from 'configs/content/global.json';
+import RESOURCES_COPY from 'configs/content/resources.json';
+import { useEffect, useId, useRef, useState } from 'react';
 import ReactMarkdown from 'react-markdown';
-import rehypeRaw from 'rehype-raw';
 import remarkGfm from 'remark-gfm';
+import { SANITIZED_HTML_PLUGINS } from 'src/components/html-content';
 import { InfoLabel } from 'src/components/info-label';
 import { Link } from 'src/components/link';
+import { RichText } from 'src/components/rich-text';
 import { getAccessResourceURL } from 'src/components/source-logo/helpers';
 import { FormattedResource } from 'src/utils/api/types';
 
@@ -46,6 +49,21 @@ export const CreditText = ({
 
   // Ref to the Text element so we can measure its height
   const containerRef = useRef<HTMLDivElement | null>(null);
+
+  // The toggle's aria-controls target.
+  const contentId = useId();
+
+  const source = Array.isArray(data?.includedInDataCatalog)
+    ? data?.includedInDataCatalog[0]
+    : data?.includedInDataCatalog;
+  const accessUrl =
+    (source &&
+      getAccessResourceURL({
+        recordType: data?.['@type'],
+        source,
+        url: data?.url,
+      })) ||
+    undefined;
 
   useEffect(() => {
     if (!containerRef.current) return;
@@ -92,39 +110,39 @@ export const CreditText = ({
       {/* Collapsed to select number of lines unless expanded */}
       <Box
         ref={containerRef}
+        id={contentId}
         color='text.body'
         lineClamp={expanded ? undefined : noOfLines}
       >
         {data?.creditText ? (
           <ReactMarkdown
-            rehypePlugins={[rehypeRaw]}
+            rehypePlugins={SANITIZED_HTML_PLUGINS}
             remarkPlugins={[remarkGfm]}
             components={markdownComponents}
           >
             {data?.creditText}
           </ReactMarkdown>
         ) : (
-          <>
-            Please{' '}
-            <Link
-              href={
-                data?.includedInDataCatalog &&
-                getAccessResourceURL({
-                  recordType: data?.['@type'],
-                  source: Array.isArray(data?.includedInDataCatalog)
-                    ? data?.includedInDataCatalog[0]
-                    : data?.includedInDataCatalog,
-                  url: data?.url,
-                })
-              }
-              isExternal
-              target='_blank'
-              rel='noopener noreferrer'
-            >
-              access the resource
-            </Link>{' '}
-            for complete citation guidance.
-          </>
+          <RichText
+            text={RESOURCES_COPY.sidebar.usage.creditText.fallback}
+            components={{
+              accessLink: chunks =>
+                accessUrl ? (
+                  <Link
+                    href={accessUrl}
+                    isExternal
+                    target='_blank'
+                    rel='noopener noreferrer'
+                  >
+                    {chunks}
+                  </Link>
+                ) : (
+                  // No source (or a Resource Catalog without a url): the
+                  // sentence stays, without a link that goes nowhere.
+                  <>{chunks}</>
+                ),
+            }}
+          />
         )}
       </Box>
 
@@ -135,8 +153,10 @@ export const CreditText = ({
           underline
           onClick={() => setExpanded(!expanded)}
           mt={0}
+          aria-expanded={expanded}
+          aria-controls={contentId}
         >
-          {expanded ? 'Show less' : 'Show more'}
+          {expanded ? GLOBAL_COPY.toggles.hide : GLOBAL_COPY.toggles.showMore}
         </Button>
       )}
     </Box>

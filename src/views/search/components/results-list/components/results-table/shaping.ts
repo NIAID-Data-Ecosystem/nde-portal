@@ -1,4 +1,4 @@
-import SHARED_COPY from 'configs/content/shared.json';
+import METADATA_COPY from 'src/components/metadata/metadata-copy.json';
 import {
   CollectionSize,
   FormattedResource,
@@ -151,7 +151,7 @@ export const toSampleEntry = (
 
 /**
  * Usage info (a single object or an array) as `{ label, url }` entries. An entry
- * with no name reads "Usage Agreement" (shared.json `common.usageInfoFallback`),
+ * with no name reads "Usage Agreement" (metadata-copy.json `usageInfoFallback`),
  * as on the card.
  */
 export const toUsageInfoEntries = (
@@ -159,7 +159,7 @@ export const toUsageInfoEntries = (
 ): { label: string; url: string | null }[] =>
   toArray(usageInfo)
     .map(info => ({
-      label: info?.name || SHARED_COPY.common.usageInfoFallback,
+      label: info?.name || METADATA_COPY.usageInfoFallback,
       url: info?.url ?? null,
     }))
     .filter(entry => entry.label || entry.url);

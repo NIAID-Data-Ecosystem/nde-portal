@@ -3,11 +3,30 @@ import React from 'react';
 import ReactMarkdown from 'react-markdown';
 import { ReactMarkdownOptions } from 'react-markdown/lib/react-markdown';
 import rehypeRaw from 'rehype-raw';
+import rehypeSanitize, { defaultSchema } from 'rehype-sanitize';
 import remarkGfm from 'remark-gfm';
+import type { PluggableList } from 'unified';
 
 /**
  * Displays + formats HTML block content.
  */
+
+/**
+ * For HTML from the API (crawled from source repositories, so untrusted):
+ * parse it (rehype-raw), then keep only GitHub's sanitization allowlist —
+ * links, formatting, lists, tables, images and the search highlight's
+ * `<mark>`. Scripts, iframes, forms, `<style>`, event handlers and inline
+ * styles are removed; other disallowed elements are unwrapped to their text.
+ * `<style>` is stripped with its contents, as `<script>` is, so CSS never shows
+ * as text. CMS content (Strapi) is written in-house and isn't run through this.
+ */
+export const SANITIZED_HTML_PLUGINS: PluggableList = [
+  rehypeRaw,
+  [
+    rehypeSanitize,
+    { ...defaultSchema, strip: [...(defaultSchema.strip ?? []), 'style'] },
+  ],
+];
 
 interface DisplayHTMLContentProps extends BoxProps {
   content: string;
@@ -28,7 +47,10 @@ export const DisplayHTMLString: React.FC<{ children: React.ReactNode }> = ({
     return formattedContent;
   };
   return (
-    <ReactMarkdown rehypePlugins={[rehypeRaw, remarkGfm]} linkTarget='_blank'>
+    <ReactMarkdown
+      rehypePlugins={[...SANITIZED_HTML_PLUGINS, remarkGfm]}
+      linkTarget='_blank'
+    >
       {formatContent(children)}
     </ReactMarkdown>
   );
@@ -95,8 +117,9 @@ export const DisplayHTMLContent: React.FC<DisplayHTMLContentProps> = ({
       {...props}
     >
       <ReactMarkdown
-        rehypePlugins={[rehypeRaw, remarkGfm]}
         {...reactMarkdownProps}
+        // After the spread, so a caller's props can't drop the sanitizing.
+        rehypePlugins={[...SANITIZED_HTML_PLUGINS, remarkGfm]}
       >
         {chunks.join('')}
       </ReactMarkdown>

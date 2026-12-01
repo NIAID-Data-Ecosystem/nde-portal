@@ -8,6 +8,7 @@ import {
   Text,
   VStack,
 } from '@chakra-ui/react';
+import RESOURCES_COPY from 'configs/content/resources.json';
 import React from 'react';
 import { Link } from 'src/components/link';
 import {
@@ -16,6 +17,8 @@ import {
   IsPartOf,
   IsRelatedTo,
 } from 'src/utils/api/types';
+
+const COPY = RESOURCES_COPY.relatedResources.block;
 
 interface RelatedResourceBlockProps extends StackProps {
   data: IsBasisFor | IsRelatedTo | IsPartOf | HasPart;
@@ -158,12 +161,12 @@ export const RelatedResourceBlock = ({
       )}
       {/* Show identifiers if available, otherwise we show more datailed information like datePublished, authors and journal */}
       {doi || pmid ? (
-        <RelatedResourceBlockItem label='Identifiers'>
+        <RelatedResourceBlockItem label={COPY.identifiers}>
           <VStack flexDirection='column' alignItems='flex-start' gap={0.5}>
             {/* DOI */}
             {doi && (
               <Text as='span'>
-                DOI:{' '}
+                {COPY.doiLabel}{' '}
                 <Link
                   href={
                     doi.startsWith('http') || doi.includes('doi.org')
@@ -179,7 +182,7 @@ export const RelatedResourceBlock = ({
             {/* PMID */}
             {pmid && (
               <Text as='span'>
-                PMID:{' '}
+                {COPY.pmidLabel}{' '}
                 <Link
                   href={
                     pmid.startsWith('http') || pmid.includes('nih.gov')
@@ -198,21 +201,21 @@ export const RelatedResourceBlock = ({
         <>
           {/* Date Published */}
           {'datePublished' in data && data?.datePublished && (
-            <RelatedResourceBlockItem label='Date Published'>
+            <RelatedResourceBlockItem label={COPY.datePublished}>
               <Text>{data?.datePublished}</Text>
             </RelatedResourceBlockItem>
           )}
 
           {/* Journal Name */}
           {'journalName' in data && data?.journalName && (
-            <RelatedResourceBlockItem label='Journal'>
+            <RelatedResourceBlockItem label={COPY.journal}>
               <Text>{data?.journalName}</Text>
             </RelatedResourceBlockItem>
           )}
 
           {/* Authors */}
           {authors && (
-            <RelatedResourceBlockItem label='Authors'>
+            <RelatedResourceBlockItem label={COPY.authors}>
               <Text>{authors}</Text>
             </RelatedResourceBlockItem>
           )}
@@ -220,15 +223,17 @@ export const RelatedResourceBlock = ({
       )}
       {/* Relationship */}
       {'relationship' in data && data?.relationship && (
-        <RelatedResourceBlockItem label='Relationship'>
+        <RelatedResourceBlockItem label={COPY.relationship}>
           <Text>{data?.relationship}</Text>
         </RelatedResourceBlockItem>
       )}
       {/* Citation */}
       {'citation' in data && data?.citation && (
-        <RelatedResourceBlockItem label='Citation'>
+        <RelatedResourceBlockItem label={COPY.citation}>
           {data?.citation?.pmid && (
-            <Text ml={1}>PMID: {data.citation.pmid}</Text>
+            <Text ml={1}>
+              {COPY.pmidLabel} {data.citation.pmid}
+            </Text>
           )}
           {data?.citation?.url && (
             <Link href={data.citation.url} isExternal ml={1}>
@@ -242,9 +247,9 @@ export const RelatedResourceBlock = ({
         data?.includedInDataCatalog &&
         (data.includedInDataCatalog?.name ||
           data.includedInDataCatalog?.url) && (
-          <RelatedResourceBlockItem label='Source'>
+          <RelatedResourceBlockItem label={COPY.source}>
             {data.includedInDataCatalog?.url ? (
-              <Link href={data.includedInDataCatalog.url}>
+              <Link href={data.includedInDataCatalog.url} isExternal>
                 {data.includedInDataCatalog.name ||
                   data.includedInDataCatalog.url}
               </Link>
@@ -255,13 +260,13 @@ export const RelatedResourceBlock = ({
         )}
       {/* hasPart */}
       {'hasPart' in data && data?.hasPart && data.hasPart?.identifier && (
-        <RelatedResourceBlockItem label='Has Part'>
+        <RelatedResourceBlockItem label={COPY.hasPart}>
           <Text>{data.hasPart.identifier}</Text>
         </RelatedResourceBlockItem>
       )}
       {/* encodingFormat */}
       {'encodingFormat' in data && data?.encodingFormat && (
-        <RelatedResourceBlockItem label='Encoding Format'>
+        <RelatedResourceBlockItem label={COPY.encodingFormat}>
           {Array.isArray(data.encodingFormat) ? (
             data.encodingFormat.map((format: string, index: number) => (
               <Text key={index} as='span'>

@@ -8,6 +8,8 @@ import {
   Text,
   VStack,
 } from '@chakra-ui/react';
+import GLOBAL_COPY from 'configs/content/global.json';
+import RESOURCES_COPY from 'configs/content/resources.json';
 import { castArray } from 'lodash';
 import React, { useMemo } from 'react';
 import { FaMinus, FaPlus } from 'react-icons/fa6';
@@ -18,6 +20,10 @@ import { formatDate } from 'src/utils/api/helpers';
 import { IsBasedOn, IsBasisFor } from 'src/utils/api/types';
 
 import { ContentHeader, ContentHeaderProps } from '../section';
+
+const COPY = RESOURCES_COPY.isBasedOn;
+const { noName, identifierTags } = RESOURCES_COPY.common;
+const ACTION_PROCESS_COPY = RESOURCES_COPY.dataCollection.actionProcess;
 
 /*
 The resource page's "Based On" table (the shared DataTable; see
@@ -76,7 +82,7 @@ const NameCell = ({ item }: { item: BasedOnRow }) => (
         )
       ) : (
         <Text as='span' fontStyle='italic' color='gray.600'>
-          No name provided
+          {noName}
         </Text>
       )}
     </Box>
@@ -86,19 +92,19 @@ const NameCell = ({ item }: { item: BasedOnRow }) => (
           <TagWithUrl
             // only add url here if there is no name (name field is default used for the link)
             href={!item.name && item.url ? item.url : ''}
-            label='ID |'
+            label={identifierTags.id}
             isExternal
           >
             {item.identifier}
           </TagWithUrl>
         )}
         {item.pmid && (
-          <TagWithUrl label='PMID |' isExternal>
+          <TagWithUrl label={identifierTags.pmid} isExternal>
             {item.pmid}
           </TagWithUrl>
         )}
         {item.doi && (
-          <TagWithUrl label='DOI |' isExternal>
+          <TagWithUrl label={identifierTags.doi} isExternal>
             {item.doi}
           </TagWithUrl>
         )}
@@ -113,18 +119,15 @@ const TypeCell = ({ types }: { types: BasedOnRow['type'] }) => (
     {types.map((type, idx) => {
       if (!type?.name && !type?.url) return null;
       return (
-        <Tooltip
-          key={idx}
-          content='Show ontology information.'
-          disabled={!type?.url}
-        >
+        <Tooltip key={idx} content={COPY.typeTooltip} disabled={!type?.url}>
           <span>
             <TagWithUrl
               href={type?.url || ''}
               colorPalette='primary'
               isExternal
             >
-              {type?.name || type?.url || 'No type provided'}
+              {/* One of the two is set: types with neither return null above. */}
+              {type?.name || type?.url}
             </TagWithUrl>
           </span>
         </Tooltip>
@@ -136,7 +139,7 @@ const TypeCell = ({ types }: { types: BasedOnRow['type'] }) => (
 export const BASED_ON_COLUMNS: ColumnDef<BasedOnRow>[] = [
   {
     id: 'name',
-    header: 'Name',
+    header: COPY.table.columns.name,
     sort: true,
     size: { min: 248 },
     // "No data" only when there's nothing at all to show.
@@ -147,7 +150,7 @@ export const BASED_ON_COLUMNS: ColumnDef<BasedOnRow>[] = [
   },
   {
     id: '@type',
-    header: 'Type',
+    header: COPY.table.columns.type,
     sort: true,
     size: { min: 140, max: 140 },
     cell: ({ row }) =>
@@ -157,14 +160,14 @@ export const BASED_ON_COLUMNS: ColumnDef<BasedOnRow>[] = [
   },
   {
     id: 'datePublished',
-    header: 'Date Published',
+    header: COPY.table.columns.datePublished,
     type: 'date',
     sort: true,
     accessor: row => formatDate(row.datePublished),
   },
   {
     id: 'description',
-    header: 'Description',
+    header: COPY.table.columns.description,
     type: 'longText',
     size: { min: 200 },
   },
@@ -181,8 +184,8 @@ export const BasedOnTable = ({
   items,
 }: {
   loading: boolean;
-  /** The section's title, shown above the table and naming it. */
-  title?: ContentHeaderProps['title'];
+  /** The section's title. Names the table; the section heading already shows it. */
+  title: string;
   subtitle?: ContentHeaderProps['subtitle'];
   items: Item[];
 }) => {
@@ -192,15 +195,10 @@ export const BasedOnTable = ({
 
   return (
     <Stack gap={4}>
-      {title && (
-        <ContentHeader
-          title={title}
-          subtitle={subtitle}
-          titleProps={{ as: 'h4' }}
-        />
-      )}
+      {/* No title: it would repeat the section's own heading. */}
+      {subtitle && <ContentHeader subtitle={subtitle} />}
       <DataTable
-        label={title || 'Based on'}
+        label={title}
         data={rows}
         columns={BASED_ON_COLUMNS}
         getRowId={getBasedOnRowId}
@@ -222,7 +220,7 @@ export const BasedOnActionProcess = ({
   // step may come back from the API as a single string or a list.
   const steps = castArray(actionProcess?.step ?? []).filter(Boolean);
   const showAccordion = description || steps.length > 0;
-  if (!showAccordion) return <>No details provided.</>;
+  if (!showAccordion) return <>{ACTION_PROCESS_COPY.noDetails}</>;
 
   return (
     <Stack
@@ -250,11 +248,13 @@ export const BasedOnActionProcess = ({
                     <Accordion.ItemTrigger px={0} py={0}>
                       {/* Name of action */}
                       <Text fontWeight='semibold' flex={1} fontSize='sm'>
-                        {name || 'Generation process'}
+                        {name || ACTION_PROCESS_COPY.nameFallback}
                       </Text>
                       <HStack gap={1} fontSize='xs' fontWeight='light'>
                         <Text data-accordion-control>
-                          {expanded ? 'hide' : 'show details'}
+                          {expanded
+                            ? GLOBAL_COPY.toggles.hide
+                            : GLOBAL_COPY.toggles.showDetails}
                         </Text>
 
                         <Icon as={expanded ? FaMinus : FaPlus} />

@@ -1,4 +1,5 @@
-import { Heading, HStack, Skeleton, Text } from '@chakra-ui/react';
+import { Box, Heading, HStack, Skeleton, Text } from '@chakra-ui/react';
+import RESOURCES_COPY from 'configs/content/resources.json';
 import { BookmarkButton } from 'src/components/bookmark-buttons/button';
 import { DisplayHTMLString } from 'src/components/html-content';
 import { useBookmarkDataset } from 'src/hooks/useBookmarkDataset';
@@ -13,7 +14,7 @@ interface HeaderProps {
 }
 
 const Header = ({ loading, name, alternateName, id }: HeaderProps) => {
-  const nameToDisplay = name || 'N/A';
+  const nameToDisplay = name || RESOURCES_COPY.header.nameFallback;
   const { isFavorited, toggleBookmark, isDisabled } = useBookmarkDataset({
     id,
     name: nameToDisplay,
@@ -35,28 +36,35 @@ const Header = ({ loading, name, alternateName, id }: HeaderProps) => {
         pt={4}
       >
         <HStack alignItems='flex-start' justifyContent='space-between' w='100%'>
-          <Heading
-            as='h1'
-            fontSize='xl'
-            fontWeight='bold'
-            lineHeight='moderate'
-            wordBreak='break-word'
-          >
-            <DisplayHTMLString>{nameToDisplay}</DisplayHTMLString>
+          {/* The h1 holds only the name. The alternate names sit below it,
+          outside the heading, with the font and line height they used to
+          inherit from it. */}
+          <Box>
+            <Heading
+              as='h1'
+              fontSize='xl'
+              fontWeight='bold'
+              lineHeight='moderate'
+              wordBreak='break-word'
+            >
+              <DisplayHTMLString>{nameToDisplay}</DisplayHTMLString>
+            </Heading>
             {alternateName && (
               <Text
                 color='text.body'
+                fontFamily='heading'
                 fontSize='sm'
                 fontWeight='normal'
+                lineHeight='moderate'
                 wordBreak='break-word'
               >
-                Alternate names:{' '}
+                {RESOURCES_COPY.header.alternateNames}{' '}
                 {Array.isArray(alternateName)
                   ? alternateName.join(', ')
                   : alternateName}
               </Text>
             )}
-          </Heading>
+          </Box>
           {showBookmarkButton && (
             <BookmarkButton
               isFavorited={isFavorited}

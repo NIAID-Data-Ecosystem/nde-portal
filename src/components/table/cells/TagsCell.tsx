@@ -164,7 +164,7 @@ export const TagsCell = ({
           aria-controls={listId}
           onClick={() => setExpanded(prev => !prev)}
         >
-          {expanded ? 'Show Less' : `Show ${hiddenCount} More`}
+          {expanded ? 'Show less' : `Show ${hiddenCount} more`}
           {toggleContext && (
             <span style={visuallyHidden}> {toggleContext}</span>
           )}

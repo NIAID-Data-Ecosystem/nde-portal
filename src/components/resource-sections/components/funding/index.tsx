@@ -1,6 +1,9 @@
 import { Box, Heading, Text, TextProps } from '@chakra-ui/react';
+import GLOBAL_COPY from 'configs/content/global.json';
+import RESOURCES_COPY from 'configs/content/resources.json';
 import React, { useId, useMemo, useState } from 'react';
 import { CollapsibleTextTrigger } from 'src/components/collapsible-text';
+import { formatText, pluralForm } from 'src/components/rich-text';
 import {
   ColumnDef,
   DataTable,
@@ -20,9 +23,11 @@ legacy table's border-box width minus that padding (280px, and 200px for the
 dates), fixed: the legacy columns overflowed the resource page's content, so
 they sat at those widths.
 
-The funders' details ("More Information") were a drawer row under each funding
+The funders' details (behind "Show more") were a drawer row under each funding
 row. They're now under the funders, in the Funder cell.
 */
+
+const COPY = RESOURCES_COPY.funding;
 
 const SHOW_MAX_FUNDER_NAMES = 5;
 
@@ -39,7 +44,7 @@ interface FundingRow extends FundingType {
 const toArray = (value?: string | string[] | null) =>
   value == null ? [] : Array.isArray(value) ? value : [value];
 
-/** The details shown under "More Information". */
+/** The details shown under "Show more". */
 const hasDetails = (funder?: Funder | null) =>
   Boolean(
     funder &&
@@ -94,12 +99,12 @@ const ContentWithTag = React.memo(
         {href && !identifier ? (
           <LinkCell
             href={href}
-            label={name || 'Funding Information'}
+            label={name || COPY.linkLabelFallback}
             external
           />
         ) : (
           <Text fontWeight='medium' fontStyle={!name ? 'italic' : 'normal'}>
-            {name || 'No name provided'}
+            {name || RESOURCES_COPY.common.noName}
           </Text>
         )}
 
@@ -147,7 +152,7 @@ const FunderDetailsContent = ({
 }) => (
   <>
     <Label textTransform='uppercase' mb={2}>
-      About the Funder{funders.length > 1 ? 's' : ''}
+      {pluralForm(COPY.funderDetails.title, funders.length)}
     </Label>
     {funders.map((funder, idx) => (
       <Box
@@ -159,26 +164,32 @@ const FunderDetailsContent = ({
       >
         {funder?.name && (
           <div>
-            <Label as='dt'>Funder</Label>
+            <Label as='dt'>{COPY.funderDetails.funder}</Label>
             <dd>
               <Text fontWeight='semibold'>{funder.name}</Text>
               {funder.alternateName && (
                 <Text color='gray.600'>
-                  Alternate Name:{' '}
+                  {COPY.funderDetails.alternateName}{' '}
                   {toArray(funder.alternateName).join(', ') || '-'}
                 </Text>
               )}
             </dd>
           </div>
         )}
-        <DetailRow label='Class' values={toArray(funder?.class)} />
-        <DetailRow label='Role' values={toArray(funder?.role)} />
         <DetailRow
-          label='Parent Organization'
+          label={COPY.funderDetails.class}
+          values={toArray(funder?.class)}
+        />
+        <DetailRow
+          label={COPY.funderDetails.role}
+          values={toArray(funder?.role)}
+        />
+        <DetailRow
+          label={COPY.funderDetails.parentOrganization}
           values={toArray(funder?.parentOrganization)}
         />
         <DetailRow
-          label='Employee'
+          label={COPY.funderDetails.employee}
           values={(funder?.employee ?? []).flatMap(employee =>
             toArray(employee.name),
           )}
@@ -189,20 +200,36 @@ const FunderDetailsContent = ({
 );
 
 /**
- * "More Information" about the funders, under their names. The details only
+ * "Show more" about the funders, under their names. The details only
  * mount once opened, as the legacy drawer's did.
  */
 const FunderDetails = ({ funders }: { funders: FundingRow['funders'] }) => {
   const [open, setOpen] = useState(false);
   const contentId = useId();
+  // Names the toggle after its funders, so each row's toggle is distinct. With
+  // no names, the visible label names it.
+  const name = funders
+    .map(funder => funder?.name)
+    .filter(Boolean)
+    .join(', ');
   return (
     <Box mt={2}>
       <CollapsibleTextTrigger
         isOpen={open}
         aria-controls={contentId}
+        aria-label={
+          name
+            ? formatText(
+                open
+                  ? COPY.funderDetails.hideAriaLabel
+                  : COPY.funderDetails.showMoreAriaLabel,
+                { name },
+              )
+            : undefined
+        }
         onClick={() => setOpen(prev => !prev)}
       >
-        {open ? 'Less Information' : 'More Information'}
+        {open ? GLOBAL_COPY.toggles.hide : GLOBAL_COPY.toggles.showMore}
       </CollapsibleTextTrigger>
       <Box id={contentId} hidden={!open} mt={2}>
         {open && <FunderDetailsContent funders={funders} />}
@@ -211,27 +238,35 @@ const FunderDetails = ({ funders }: { funders: FundingRow['funders'] }) => {
   );
 };
 
-/** Up to five funders, then a count of the rest, then their details. */
+/**
+ * The funders, then their details. With details, up to five funders and a
+ * count of the rest, which the details toggle reveals; without, there is
+ * nothing to reveal them, so every funder is listed.
+ */
 const FunderCell = ({ row }: { row: FundingRow }) => {
   const { funders } = row;
+  const shown = row.hasFunderDetails
+    ? funders.slice(0, SHOW_MAX_FUNDER_NAMES)
+    : funders;
   return (
     <>
-      {funders.slice(0, SHOW_MAX_FUNDER_NAMES).map((funder, idx) => (
+      {shown.map((funder, idx) => (
         <React.Fragment key={`${funder?.identifier}-${funder?.name}-${idx}`}>
           <Box as='span' display='block' mb={funders.length > 1 ? 2 : 0}>
             <ContentWithTag
-              label='Funder ID |'
+              label={COPY.funderIdLabel}
               identifier={funder?.identifier}
               url={funder?.url}
               name={funder?.name}
             />
           </Box>
-          {funders.length > SHOW_MAX_FUNDER_NAMES &&
-            idx === SHOW_MAX_FUNDER_NAMES - 1 && (
-              <Text as='span'>
-                {`and ${funders.length - SHOW_MAX_FUNDER_NAMES} more... `}
-              </Text>
-            )}
+          {shown.length < funders.length && idx === shown.length - 1 && (
+            <Text as='span'>
+              {`${formatText(COPY.moreFunders, {
+                count: funders.length - shown.length,
+              })} `}
+            </Text>
+          )}
         </React.Fragment>
       ))}
       {row.hasFunderDetails && <FunderDetails funders={funders} />}
@@ -256,13 +291,13 @@ const dateColumn = (
 export const FUNDING_COLUMNS: ColumnDef<FundingRow>[] = [
   {
     id: 'name',
-    header: 'Funding Name / Identifier',
+    header: COPY.table.columns.name,
     sort: true,
     size: fixed(248),
     cell: ({ row }) =>
       row.url || row.identifier || row.name ? (
         <ContentWithTag
-          label='Funding ID |'
+          label={COPY.fundingIdLabel}
           identifier={row.identifier}
           url={row.url}
           name={row.name}
@@ -271,7 +306,7 @@ export const FUNDING_COLUMNS: ColumnDef<FundingRow>[] = [
   },
   {
     id: 'funderName',
-    header: 'Funder',
+    header: COPY.table.columns.funderName,
     sort: true,
     size: fixed(248),
     cell: ({ row }) =>
@@ -280,8 +315,8 @@ export const FUNDING_COLUMNS: ColumnDef<FundingRow>[] = [
         <FunderCell row={row} />
       ) : null,
   },
-  dateColumn('startDate', 'Start Date'),
-  dateColumn('endDate', 'End Date'),
+  dateColumn('startDate', COPY.table.columns.startDate),
+  dateColumn('endDate', COPY.table.columns.endDate),
 ];
 
 // Their order in the record is stable, and identifiers can repeat or be
@@ -298,15 +333,15 @@ export const Funding: React.FC<FundingProps> = ({ data, loading }) => {
   const rows = useMemo(() => data.map(toRow), [data]);
 
   if (!loading && rows.length === 0) {
-    return <Text>No funding data available.</Text>;
+    return <Text>{COPY.emptyState}</Text>;
   }
   return (
     <>
-      <Heading as='h4' fontSize='sm' mx={1} mb={4} fontWeight='semibold'>
-        Grant and Funding Information
+      <Heading as='h3' fontSize='sm' mx={1} mb={4} fontWeight='semibold'>
+        {COPY.heading}
       </Heading>
       <DataTable
-        label='Grant and funding information'
+        label={COPY.table.label}
         data={rows}
         columns={FUNDING_COLUMNS}
         getRowId={getFundingRowId}

@@ -120,7 +120,7 @@ describe('TermsCell', () => {
     );
     expect(screen.queryByText('F')).not.toBeInTheDocument();
     const toggle = screen.getByRole('button', {
-      name: 'Show 2 More Species',
+      name: 'Show 2 more Species',
     });
     await user.click(toggle);
     expect(screen.getByText('G')).toBeInTheDocument();

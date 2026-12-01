@@ -1,5 +1,9 @@
 import { Table } from '@chakra-ui/react';
+import RESOURCES_COPY from 'configs/content/resources.json';
+import { formatText } from 'src/components/rich-text';
 import { FormattedResource } from 'src/utils/api/types';
+
+const COPY = RESOURCES_COPY.overview.collectionSize;
 
 interface ResourceCatalogCollectionProps {
   collectionSize?: FormattedResource['collectionSize'];
@@ -12,15 +16,19 @@ export const ResourceCatalogCollection = ({
 
   const collectionSizeRows = collectionSize
     .map(collection => {
-      let valueText = 'Unknown';
+      let valueText = COPY.unknownValue;
       let value = 0;
       if (collection?.minValue) {
         value = collection.minValue;
-        valueText = '> ' + collection.minValue.toLocaleString();
+        valueText = formatText(COPY.minValue, {
+          value: collection.minValue.toLocaleString(),
+        });
       } else if (collection?.maxValue) {
         value = collection.maxValue;
 
-        valueText = '< ' + collection.maxValue.toLocaleString();
+        valueText = formatText(COPY.maxValue, {
+          value: collection.maxValue.toLocaleString(),
+        });
       } else if (collection?.value) {
         value = collection.value;
         valueText = collection.value.toLocaleString();
@@ -42,8 +50,12 @@ export const ResourceCatalogCollection = ({
       >
         <Table.Header>
           <Table.Row>
-            <Table.ColumnHeader textAlign='end'>Quantity</Table.ColumnHeader>
-            <Table.ColumnHeader textTransform='none'>Type</Table.ColumnHeader>
+            <Table.ColumnHeader textAlign='end'>
+              {COPY.columns.quantity}
+            </Table.ColumnHeader>
+            <Table.ColumnHeader textTransform='none'>
+              {COPY.columns.type}
+            </Table.ColumnHeader>
           </Table.Row>
         </Table.Header>
         <Table.Body>

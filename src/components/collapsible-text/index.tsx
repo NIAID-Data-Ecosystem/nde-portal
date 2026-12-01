@@ -25,12 +25,12 @@ export interface CollapsibleTextProps extends Omit<BoxProps, 'children'> {
    * block that is already fully visible does not look interactive.
    */
   _hover?: SystemStyleObject;
-  /** Props for the Show More / Show Less button. */
+  /** Props for the Show more / Show less button. */
   triggerProps?: HTMLChakraProps<'button'>;
 }
 
 /**
- * The Show More / Show Less button: a text button with a chevron that flips
+ * The Show more / Show less button: a text button with a chevron that flips
  * while open. Exported so other expandable content shares the same trigger.
  */
 export const CollapsibleTextTrigger = ({
@@ -63,7 +63,7 @@ export const CollapsibleTextTrigger = ({
 );
 
 /**
- * Text that is clipped to a short peek and expands from a Show More button.
+ * Text that is clipped to a short peek and expands from a Show more button.
  *
  * Only the button toggles, so links in the text stay clickable. It is only
  * offered when the content is actually taller than the peek: shorter content
@@ -78,8 +78,8 @@ export const CollapsibleText: React.FC<CollapsibleTextProps> = ({
   children,
   collapsedHeight = 100,
   lineClamp = 10,
-  expandLabel = 'Show More',
-  collapseLabel = 'Show Less',
+  expandLabel = 'Show more',
+  collapseLabel = 'Show less',
   _hover,
   triggerProps,
   ...props

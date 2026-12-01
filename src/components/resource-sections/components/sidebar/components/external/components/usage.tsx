@@ -1,8 +1,10 @@
 import { Text, VStack } from '@chakra-ui/react';
+import RESOURCES_COPY from 'configs/content/resources.json';
 import SCHEMA_DEFINITIONS from 'configs/schema-definitions.json';
 import React from 'react';
 import { InfoLabel } from 'src/components/info-label';
 import { Link } from 'src/components/link';
+import METADATA_COPY from 'src/components/metadata/metadata-copy.json';
 import { FormattedResource } from 'src/utils/api/types';
 
 interface DataUsageProps {
@@ -34,19 +36,19 @@ export const DataUsage: React.FC<DataUsageProps> = ({
   return (
     <VStack align='start' gap={0.5}>
       <InfoLabel
-        label='Usage Information'
+        label={RESOURCES_COPY.sidebar.usage.usageLabel}
         tooltipProps={{ content: tooltipLabel }}
       />
       {usageAgreement.map((usageInfo, idx) => {
         if (!usageInfo?.url)
           return (
             <Text key={'ua' + idx}>
-              {usageInfo?.name || 'View usage agreement'}
+              {usageInfo?.name || METADATA_COPY.usageInfoFallback}
             </Text>
           );
         return (
           <Link key={'ua' + idx} href={usageInfo?.url} isExternal>
-            {usageInfo?.name || 'View usage agreement'}
+            {usageInfo?.name || METADATA_COPY.usageInfoFallback}
           </Link>
         );
       })}

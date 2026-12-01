@@ -145,8 +145,8 @@
       "suffix": "in this collection"
     },
     "metadata": {
-      "showLabel": "show metadata",
-      "hideLabel": "hide metadata",
+      "showLabel": "Show metadata",
+      "hideLabel": "Hide metadata",
       "noDataTooltip": "No {{label}} data.",
       "showMoreDetails": "Show more details",
       "showMoreItems": {

@@ -64,7 +64,7 @@ const getBodyRows = () =>
 describe('FilesTable', () => {
   it('shows a message instead of a table when there are no files', async () => {
     await renderTable([]);
-    expect(screen.getByText('No results found.')).toBeInTheDocument();
+    expect(screen.getByText('No files available.')).toBeInTheDocument();
     expect(screen.queryByRole('table')).not.toBeInTheDocument();
   });
 
@@ -84,7 +84,7 @@ describe('FilesTable', () => {
         'Beta.csv',
         'https://example.com/beta.csv',
         'The beta file.',
-        'text/csvsize:  1,234,567',
+        'text/csvSize:  1,234,567',
         '—No data',
         '2023-10-25',
         '—No data',

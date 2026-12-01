@@ -4,22 +4,26 @@ description: >-
   Use when a developer asks to extract, externalize or move hard-coded,
   user-facing UI copy (headings, paragraphs, button and link labels, alt text,
   aria labels, placeholders, empty/error messages, tooltips) from a page,
-  feature, component or directory into the JSON files under configs/content,
-  e.g. "/extract-copy home", "/extract-copy search --dry-run", "move the
-  settings page copy into config". Not for API metadata (schema-definitions),
-  Strapi CMS content, or the SEO/nav labels in site.config.json.
+  feature, component or directory into its JSON content file
+  (configs/content/<page>.json, or <folder-name>-copy.json beside a shared
+  feature), e.g. "/extract-copy home", "/extract-copy search --dry-run", "move
+  the settings page copy into config". Not for API metadata
+  (schema-definitions), Strapi CMS content, or the SEO/nav labels in
+  site.config.json.
 argument-hint: <page | path | dir> [--dry-run]
 ---
 
 # Extract hard-coded UI copy
 
-Moves the hard-coded copy of **one page or feature** into
-`configs/content/<name>.json` and makes the components read it. Rendered output
-must not change at all. The target and flags are: `$ARGUMENTS`.
+Moves the hard-coded copy of **one page or feature** into its content file
+(`configs/content/<page>.json`, or `<folder-name>-copy.json` beside a feature
+that several pages render; see "Where copy lives" in the conventions) and makes
+the components read it. Rendered output must not change at all. The target and
+flags are: `$ARGUMENTS`.
 
 Before starting, read:
 
-- `references/conventions.md` (in this skill): file locations, key naming,
+- `references/conventions.md` (in this skill): where copy lives, key naming,
   ownership rules, the extract/exclude/flag table, how JSX becomes copy strings,
   and the report template.
 - `src/components/rich-text/README.md`: the copy-string syntax (`**bold**`,
@@ -43,10 +47,14 @@ Before starting, read:
    target, don't touch its file. List it under **Shared components skipped**.
    Copy _passed as props_ from the target's own files is still the target's
    copy. Only extract a shared component's internal copy when the target _is_
-   that component or feature (see "Ownership" in the conventions).
+   that component or feature, into its own `<folder-name>-copy.json` (see "Where
+   copy lives" in the conventions).
 4. **Idempotent.** Read the existing content file first. Never rename or reorder
    existing keys. Reuse an existing key when its value already matches. Add only
-   what's new. Skip call sites that already read from `*_COPY`.
+   what's new. Skip call sites that already read from `*_COPY`. Before adding a
+   standard UI word or phrase (`Show more`, `Hide`, `Close`), check
+   `configs/content/global.json` and reuse its entry; propose a new global entry
+   rather than adding one.
 5. **Migrate legacy copy only when it's provably the target's.** Before deleting
    a legacy source (`configs/homepage.json`, an in-code `*_COPY` object, …),
    grep the whole repo (`src`, `e2e`, `scripts`, `configs`, `*.config.*`) for
@@ -71,9 +79,12 @@ a route name, a file, or a directory:
   file is named after the route (`home.json`).
 - **File or directory under `src/pages` or `src/views`** → the owning page's
   content file (work out the page from importers).
-- **Shared component or feature under `src/components`** → `shared.json`
-  (section named after the component), or a feature file when it's a feature
-  with its own page (`src/components/advanced-search` → `advanced-search.json`).
+- **Shared component or feature** (rendered by two or more pages, under
+  `src/components` or `src/views`) → `<folder-name>-copy.json` in its root
+  folder (`src/components/select-and-order-popover` →
+  `select-and-order-popover-copy.json`, `src/views/search/components/filters` →
+  `filters-copy.json`), or its page file when it's a feature with its own page
+  (`src/components/advanced-search` → `advanced-search.json`).
 
 If the target is ambiguous or matches nothing, stop and ask. Don't guess.
 
@@ -113,8 +124,8 @@ string, never split across keys or glued together in code.
 
 ### 4. Plan the content file
 
-- Read `configs/content/<name>.json` if it exists, and any legacy sources for
-  this target (conventions → "Legacy sources").
+- Read the content file if it exists, `configs/content/global.json`, and any
+  legacy sources for this target (conventions → "Legacy sources").
 - Build the merged JSON. Existing keys stay as they are, new sections and keys
   go in page order, and legacy content is folded in under the new key names.
 - For each legacy source, list every consumer found by grep and say whether it
@@ -127,13 +138,14 @@ Write the report using the conventions' **report template**. With `--dry-run`,
 
 ### 6. Write the content file
 
-Create or update `configs/content/<name>.json` (2-space indent, then
-`npx prettier --write` on it).
+Create or update the content file (2-space indent, then `npx prettier --write`
+on it).
 
 ### 7. Refactor the code
 
 - Import once per file as `<NAME>_COPY`
-  (`import HOME_COPY from 'configs/content/home.json'`). Module-level config
+  (`import HOME_COPY from 'configs/content/home.json'`; a feature file as
+  `<FOLDER_NAME>_COPY`, `global.json` as `GLOBAL_COPY`). Module-level config
   such as columns and card lists reads from it at module level.
 - **Raw** strings replace the literal directly. **formatText** fills string
   props. **RichText** renders strings with markup. Pass `components` for named
@@ -155,7 +167,8 @@ Run all of these and fix anything that fails before summarizing:
    same HTML as the original JSX, copied verbatim from `git show HEAD:<file>`.
    Run it, then delete it.
 2. **Content check:** `yarn test src/components/rich-text -w 2` (includes
-   `content-files.test.ts`, which lints every string in `configs/content`).
+   `content-files.test.ts`, which lints every string in `configs/content` and in
+   every `src/**/*-copy.json`).
 3. **Related tests:** `npx jest --findRelatedTests <changed files> -w 2`.
 4. **Types:** `yarn typecheck`. If a dev server is running, typecheck a subset
    instead: a temp tsconfig in `/tmp` that `extends` the repo's, with

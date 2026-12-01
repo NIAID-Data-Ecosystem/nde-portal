@@ -41,6 +41,7 @@ export const OverviewSectionWrapper = ({
         borderRadius='semi'
         fontSize='sm'
         py={2}
+        regionLabel={label}
         {...scrollContainerProps}
       >
         {children}
