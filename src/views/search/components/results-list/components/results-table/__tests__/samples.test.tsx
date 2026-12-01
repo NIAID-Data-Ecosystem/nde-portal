@@ -118,4 +118,89 @@ describe('Samples table', () => {
       cell('Host Species').getByRole('link', { name: /Homo sapiens/ }),
     ).toHaveAttribute('href', 'https://example.org/9606');
   });
+
+  describe('locations', () => {
+    const LOCATION_RESULTS = [
+      {
+        _id: '_new',
+        id: 'new',
+        '@type': 'Sample',
+        identifier: 'NEW',
+        spatialCoverage: [
+          { name: 'Kenya', locationType: 'collection' },
+          { name: 'ATCC repository', locationType: ['item location'] },
+          {
+            name: 'Lab freezer',
+            locationType: ['collection', 'Item Location'],
+          },
+          // Untyped coverage belongs to neither column.
+          { name: 'Somewhere' },
+        ],
+        // Ignored when spatialCoverage has places of the type.
+        locationOfOrigin: [{ name: 'Old origin' }],
+      },
+      {
+        _id: '_legacy',
+        id: 'legacy',
+        '@type': 'Sample',
+        identifier: 'LEGACY',
+        spatialCoverage: { name: 'Untyped only' },
+        locationOfOrigin: [{ name: 'Peru' }],
+        itemLocation: 'BEI Resources',
+      },
+      { _id: '_none', id: 'none', '@type': 'Sample', identifier: 'NONE' },
+    ] as unknown as FormattedResource[];
+
+    const setupLocations = async () => {
+      const ids = SAMPLE_COLUMNS.map(c => c.id);
+      window.localStorage.setItem(
+        'nde:table:search-samples:v1',
+        JSON.stringify({ v: 1, visible: ids, order: ids }),
+      );
+      render(
+        <Table
+          results={LOCATION_RESULTS}
+          loading={false}
+          onSortChange={jest.fn()}
+        />,
+      );
+      await act(async () => {});
+    };
+
+    it('reads places from spatialCoverage by locationType', async () => {
+      await setupLocations();
+      const origin = cell('Location of Origin');
+      expect(origin.getByText('Kenya')).toBeInTheDocument();
+      expect(origin.getByText('Lab freezer')).toBeInTheDocument();
+      expect(origin.queryByText('ATCC repository')).not.toBeInTheDocument();
+      expect(origin.queryByText('Old origin')).not.toBeInTheDocument();
+      expect(origin.queryByText('Somewhere')).not.toBeInTheDocument();
+
+      const held = cell('Item Location');
+      expect(held.getByText('ATCC repository')).toBeInTheDocument();
+      expect(held.getByText('Lab freezer')).toBeInTheDocument();
+      expect(held.queryByText('Kenya')).not.toBeInTheDocument();
+    });
+
+    it('falls back to the old fields for records not yet re-crawled', async () => {
+      await setupLocations();
+      expect(
+        cell('Location of Origin', 2).getByText('Peru'),
+      ).toBeInTheDocument();
+      expect(
+        cell('Item Location', 2).getByText('BEI Resources'),
+      ).toBeInTheDocument();
+      expect(
+        cell('Location of Origin', 2).queryByText('Untyped only'),
+      ).not.toBeInTheDocument();
+    });
+
+    it('shows "No data" when there are no locations', async () => {
+      await setupLocations();
+      expect(
+        cell('Location of Origin', 3).getByText('No data'),
+      ).toBeInTheDocument();
+      expect(cell('Item Location', 3).getByText('No data')).toBeInTheDocument();
+    });
+  });
 });
