@@ -74,6 +74,10 @@ export const SAMPLE_FIELDS = [
   'associatedGenotype',
   'associatedPhenotype',
   'cellType',
+  // Location of Origin / Item Location: places by `locationType`.
+  'spatialCoverage',
+  // Their pre-spatialCoverage fields, the fallback for records not yet
+  // re-crawled. TODO: remove once every source has re-crawled.
   'locationOfOrigin',
   'itemLocation',
 ];

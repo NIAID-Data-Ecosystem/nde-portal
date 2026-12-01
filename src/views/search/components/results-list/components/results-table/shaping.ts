@@ -7,6 +7,7 @@ import {
   IsBasedOn,
   SampleAggregate,
   SampleCollection,
+  SpatialCoverage,
   UsageInfo,
 } from 'src/utils/api/types';
 import { formatLicense } from 'src/utils/helpers';
@@ -25,6 +26,23 @@ export type LicenseEntry = { title: string; url: string | null };
 // Normalize a value the API may return as either a single item or an array.
 export const toArray = <T>(value: T | T[] | null | undefined): T[] =>
   Array.isArray(value) ? value : value ? [value] : [];
+
+/**
+ * The `spatialCoverage` places tagged with `locationType` (a Sample's
+ * "collection" or "item location"), matched case-insensitively. A place can
+ * carry several types; places with none are left out.
+ */
+export const toSpatialCoverageByType = (
+  spatialCoverage: SpatialCoverage | SpatialCoverage[] | null | undefined,
+  locationType: string,
+): SpatialCoverage[] => {
+  const wanted = locationType.trim().toLowerCase();
+  return toArray(spatialCoverage).filter(place =>
+    toArray(place?.locationType).some(
+      type => typeof type === 'string' && type.trim().toLowerCase() === wanted,
+    ),
+  );
+};
 
 /**
  * Every catalog in `includedInDataCatalog` as `{ name, url }`, preferring each

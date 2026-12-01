@@ -326,6 +326,9 @@ export interface SpatialCoverage {
     longitude?: number;
   };
   name?: string;
+  // On Samples: "collection" (where it was collected) or "item location"
+  // (where it's held). The API may send one value or several.
+  locationType?: string | string[];
 }
 
 interface PropertyWithPubtator extends PropertyNameWithURL {
