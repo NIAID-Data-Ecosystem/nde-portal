@@ -98,6 +98,22 @@ const isHiddenSourceType = (source: Source): boolean =>
   (!SHOW_SAMPLES_TAB && source.type.includes('Sample Repository'));
 
 /**
+ * A source whose only `collectionType` is "Program Collection" is left out of
+ * the sources list. A source that is a Program Collection and also something
+ * else (e.g. a Dataset Repository) stays in. `collectionType` is the raw
+ * upstream value, not the filtered `type`, because "Program Collection" is not
+ * one of the `SOURCE_TYPES`.
+ */
+const isProgramCollectionOnly = (source: Source): boolean => {
+  const collectionTypes = Array.isArray(source.collectionType)
+    ? source.collectionType
+    : [source.collectionType];
+  return (
+    collectionTypes.length === 1 && collectionTypes[0] === 'Program Collection'
+  );
+};
+
+/**
  * The portal pathname that renders a single resource catalog record, e.g.
  * `/resources?id=dde_8b9a4aa0d78d0659` (see `src/pages/resources.tsx`).
  */
@@ -294,8 +310,10 @@ export function useSourcesList(
       .filter(catalog => catalog._id && !existingCatalogIds.has(catalog._id))
       .map(resourceCatalogToSource);
 
+    // Filter after merging so a catalog already represented by a dropped
+    // metadata source isn't re-added in its place.
     return [...sources, ...additions].filter(
-      source => !isHiddenSourceType(source),
+      source => !isHiddenSourceType(source) && !isProgramCollectionOnly(source),
     );
   }, [metadataQuery.data, resourceCatalogsQuery.data]);
 
