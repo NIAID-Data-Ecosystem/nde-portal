@@ -88,6 +88,12 @@ read the same either way.
 `RichText` returns a fragment, so it can sit inside `Text`, `Heading` or a `<p>`
 without adding a wrapper.
 
+Each mounted `RichText` parses its string once (memoized on `text`), so
+re-renders from state changes reuse the parsed tree. New `values`, `components`
+or `renderLink` props don't parse again; only a remount does, and a typical
+string parses in a fraction of a millisecond. `formatText` and `pluralForm`
+never parse: they're a placeholder replace and a lookup, cheap on every render.
+
 Parsing uses `mdast-util-from-markdown` (CommonMark) with block syntax switched
 off (see `parse.ts`). It's the parser `react-markdown` already uses, so the
 pinned major version should move with `react-markdown`'s.

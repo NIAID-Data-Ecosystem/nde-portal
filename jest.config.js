@@ -53,6 +53,9 @@ const customJestConfig = {
     '<rootDir>/e2e/',
     '<rootDir>/coverage/',
     '<rootDir>/dist/',
+    // /extract-copy's temporary equivalence tests. The skill runs them
+    // explicitly, overriding this list.
+    '<rootDir>/src/__extract-copy-tmp__/',
   ],
 };
 

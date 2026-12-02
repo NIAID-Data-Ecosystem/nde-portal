@@ -27,5 +27,5 @@
     ]
   },
   "include": ["next-env.d.ts", "**/*.ts", "**/*.tsx"],
-  "exclude": ["node_modules", "src/pages/wip.tsx"]
+  "exclude": ["node_modules", "src/pages/wip.tsx", "src/__extract-copy-tmp__"]
 }

@@ -10,7 +10,7 @@ description: >-
   the settings page copy into config". Not for API metadata
   (schema-definitions), Strapi CMS content, or the SEO/nav labels in
   site.config.json.
-argument-hint: <page | path | dir> [--dry-run]
+argument-hint: <page | path | dir> [--dry-run], or a question
 ---
 
 # Extract hard-coded UI copy
@@ -21,11 +21,19 @@ that several pages render; see "Where copy lives" in the conventions) and makes
 the components read it. Rendered output must not change at all. The target and
 flags are: `$ARGUMENTS`.
 
+**Questions are read-only.** If `$ARGUMENTS` is a question rather than a target
+("is the text parsed on every render?", "what would you improve?"), answer it
+from the conventions, the code and read-only commands (the inventory script is
+one). Don't extract, clean up, edit or create files, write the report, or start
+the approval workflow.
+
 Before starting, read:
 
 - `references/conventions.md` (in this skill): where copy lives, key naming,
   ownership rules, the extract/exclude/flag table, how JSX becomes copy strings,
-  and the report template.
+  tests and copy, and the report template.
+- `references/follow-ups.md`: deferred work and decisions from earlier runs. If
+  the target has an entry, start from it.
 - `src/components/rich-text/README.md`: the copy-string syntax (`**bold**`,
   `_italic_`, `[text](href)`, `<tag>…</tag>`, `<tag/>`, `{{value}}`) and the
   `RichText` / `formatText` API.
@@ -65,7 +73,7 @@ Before starting, read:
 7. **Don't commit.** Leave changes for the developer to review.
 8. **Be gentle with the machine.** Never start `next dev` (a second one breaks a
    running server's `.next`). Run targeted Jest with `-w 2`, never the full
-   suite, and typecheck a subset (see Validate).
+   suite. Typecheck once per approved batch (see Validate).
 
 ## Workflow
 
@@ -108,6 +116,19 @@ grep -rnE "\bExportName\b" src --include=*.ts --include=*.tsx | grep -v test  # 
   props.
 
 ### 3. Inventory and classify
+
+Run the inventory script on the scope's files and folders:
+
+```sh
+node .claude/skills/extract-copy/scripts/inventory.cjs <files and dirs in scope>
+```
+
+It lists candidate strings by file with `line:col`, where each one sits (`text`,
+`attr:<name>`, `prop:<name>`, `var:<name>`, `return`, `arg:<callee>`, `compare`,
+`value`) and its value as written. It supplements your reading, it doesn't
+replace it. Classify every line: analytics names, routes, ids, CSS and values
+used as logic can appear, and `compare` lines are text used as logic. It can't
+see copy assembled at runtime, so still read every in-scope file.
 
 For every user-facing string in scope, record:
 
@@ -160,26 +181,69 @@ on it).
 
 Run all of these and fix anything that fails before summarizing:
 
-1. **Equivalence test (temporary).** Write
-   `src/components/rich-text/__tests__/tmp-extract-<name>.test.tsx` from the
-   conventions template. It asserts that every extracted value equals the
-   original text, and that every `RichText`/`formatText` conversion renders the
-   same HTML as the original JSX, copied verbatim from `git show HEAD:<file>`.
-   Run it, then delete it.
+1. **Equivalence test (temporary).** Make your own run folder,
+   `src/__extract-copy-tmp__/<name>-<yyyymmdd-hhmmss>/`, and write
+   `equivalence.test.tsx` there from the conventions template. It asserts that
+   every extracted value equals the original text, and that every
+   `RichText`/`formatText` conversion renders the same HTML as the original JSX,
+   copied verbatim from `git show HEAD:<file>`. The folder is gitignored and
+   kept out of `tsc`, ESLint and normal Jest runs, so run it explicitly:
+   `npx jest --testPathIgnorePatterns=/node_modules/ -w 2 <run folder>`. Then
+   delete your run folder, and only yours: other folders there may belong to
+   another or an interrupted run. Mention them in the summary, and never delete
+   them.
 2. **Content check:** `yarn test src/components/rich-text -w 2` (includes
    `content-files.test.ts`, which lints every string in `configs/content` and in
    every `src/**/*-copy.json`).
-3. **Related tests:** `npx jest --findRelatedTests <changed files> -w 2`.
-4. **Types:** `yarn typecheck`. If a dev server is running, typecheck a subset
-   instead: a temp tsconfig in `/tmp` that `extends` the repo's, with
-   `"include": []`, `"files": [next-env.d.ts, <changed files>]` and
-   `compilerOptions.typeRoots: ["<repo>/node_modules/@types"]`.
+3. **Related tests:** `npx jest --findRelatedTests <changed files> -w 2`. A test
+   that breaks because copy moved or an approved fix changed it follows
+   conventions → "Tests and copy". Change that test only.
+4. **Types, once per approved batch**, after all of its edits, with the
+   project's TypeScript and config: `yarn tsc --noEmit -p tsconfig.json`. Never
+   typecheck files on their own with a separate config.
+
+   - **Chakra's generated types first.** `tsc` checks Chakra props against types
+     `yarn theme:typegen` writes into `node_modules` (installs run it as
+     `postinstall`). They're stale when `src/theme` changed without an install
+     (a branch switch, a pull, an edit), after `--ignore-scripts`, or when
+     they're missing. Regenerate them then (about 4 s and 0.4 GB):
+
+     ```sh
+     gen=node_modules/@chakra-ui/react/dist/types/styled-system/generated/token.gen.d.ts
+     { [ ! -f "$gen" ] || [ -n "$(find src/theme -newer "$gen" -print -quit)" ]; } && yarn theme:typegen
+     ```
+
+     If `tsc` still reports errors on Chakra props or tokens in files the batch
+     didn't touch, run `yarn theme:typegen` and check once more before calling
+     them pre-existing.
+
+   - **Memory.** A full check peaks around 1.7 GB, and on this box it has
+     OOM-killed a running dev server before. First check for one by process, not
+     port: `pgrep -af '[n]ext dev|[n]ext-server'`, then `free -m`. If one is
+     running and less than about 2.5 GB is available, ask the developer before
+     running it. Never run it alongside Jest.
+   - Errors in files the batch didn't change are pre-existing: report them,
+     don't fix them.
+
 5. **Lint and format:** `npx eslint --fix <changed files>`, then
    `npx prettier --write <changed files and JSON>`, then `npx eslint` again.
-6. **Leftover sweep:** re-read the scope. Every remaining literal must be in the
-   report's excluded or flagged lists.
-7. **a11y:** if `e2e/accessibility/<route>.spec.ts` exists, offer to run it. It
-   needs `yarn build:a11y`, so ask first and don't run it unprompted.
+6. **Leftover sweep:**
+   `node .claude/skills/extract-copy/scripts/inventory.cjs --base HEAD <scope>`.
+   Every remaining line must be in the report's excluded or flagged lists. A `+`
+   line is new since HEAD: an intended change, or a regression to fix. The
+   summary's gone count and copy-reference count should match what you
+   extracted.
+7. **e2e:** find the specs that load the target's routes by route path, not by
+   file name. Grep `e2e` for the path, then for the constants, fixtures and
+   helpers that hold it, and the specs that import them:
+
+   ```sh
+   grep -rlE "['\"\`]/search([?/#'\"\`]|$)" e2e  # specs, ROUTE constants, fixtures, helpers
+   grep -rl "search-tables'" e2e                 # specs that import a helper or fixture found above
+   ```
+
+   Offer to run them. They need `yarn build:a11y`, so ask first and don't run
+   them unprompted.
 
 ### 9. Summarize
 
@@ -187,3 +251,8 @@ Re-issue the report with real results: extracted entries per section, files
 modified, legacy sources migrated or kept (and why), exclusions, shared
 components skipped (as suggested follow-up targets), flags, and validation
 output. If a check failed, say so with its output.
+
+Then update `references/follow-ups.md`. Add each skipped shared feature, or
+merge it into its existing entry: one entry per folder, never a duplicate.
+Delete entries and lines this run resolved or proved stale. Record only what the
+code can't tell the next run: decisions, couplings, and why something waited.

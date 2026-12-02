@@ -67,5 +67,7 @@ serve.json
 # claude
 .claude/settings.local.json
 CLAUDE.local.md
+# /extract-copy's temporary equivalence tests, one folder per run
+/src/__extract-copy-tmp__/
 
 src/pages/wip.tsx

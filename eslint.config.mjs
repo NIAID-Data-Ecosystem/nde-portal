@@ -16,6 +16,7 @@ export default [
       'build/**',
       'dist/**',
       'coverage/**',
+      'src/__extract-copy-tmp__/**',
       'test-results/**',
       'playwright-report/**',
       'blob-report/**',
