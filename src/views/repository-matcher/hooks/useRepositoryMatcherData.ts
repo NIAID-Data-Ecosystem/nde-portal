@@ -7,7 +7,7 @@ export type RepositoryMatcherRow = {
   _id: string;
   _raw: RepositoryMatcherItem;
   /** Lowercased concatenation of every column's searchable text. Built once
-   * at data-load so the search hook can do a single substring check per row700b93708562e68559b760bfbcba53e50397a8f4
+   * at data-load so the search hook can do a single substring check per row
    * instead of re-deriving search values on every keystroke. */
   _search: string;
 } & Record<string, unknown>;
