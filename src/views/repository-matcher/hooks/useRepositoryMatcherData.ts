@@ -1,13 +1,13 @@
 import { useMemo } from 'react';
 import { REPOSITORY_MATCHER_COLUMNS } from 'src/views/repository-matcher/table-config';
 import { RepositoryMatcherItem } from '../types';
-import { useSourcesList } from 'src/hooks/api/useSourcesList';
+import { Source, useSourcesList } from 'src/hooks/api/useSourcesList';
 
 export type RepositoryMatcherRow = {
   _id: string;
   _raw: RepositoryMatcherItem;
   /** Lowercased concatenation of every column's searchable text. Built once
-   * at data-load so the search hook can do a single substring check per row
+   * at data-load so the search hook can do a single substring check per row700b93708562e68559b760bfbcba53e50397a8f4
    * instead of re-deriving search values on every keystroke. */
   _search: string;
 } & Record<string, unknown>;
@@ -41,12 +41,24 @@ export const removeUnnamedDefinedTerms = <T>(value: T): T =>
     ? (value.filter(v => !isUnnamedDefinedTerm(v)) as T)
     : value;
 
+/** Whether a source is listed in the Repository Matchmaker. The curator-set
+ * `_RepoMatcherApproved` flag decides when it is present. Sources without it
+ * (API environments that don't send it yet, and standalone resource catalog
+ * records) fall back to `creativeWorkStatus === 'Accepting Data'`. */
+export const isRepoMatcherApproved = (
+  item?: Pick<Source, '_RepoMatcherApproved' | 'creativeWorkStatus'> | null,
+): boolean =>
+  typeof item?._RepoMatcherApproved === 'boolean'
+    ? item._RepoMatcherApproved
+    : item?.creativeWorkStatus === 'Accepting Data';
+
 export const useRepositoryMatcherData = (fields: string[] = ['@type']) => {
   /****** Source + Resource Catalog Data ******/
   // `useSourcesList` merges standalone resource catalogs into the metadata
   // sources list until the two data sources are consolidated on one endpoint.
   // Pass the requested `fields` through so resource catalogs carry the columns
-  // (e.g. `creativeWorkStatus`) the matcher table filters and renders on.
+  // the matcher table renders on, plus the fields `isRepoMatcherApproved`
+  // filters on (`_RepoMatcherApproved`, `creativeWorkStatus`).
   const {
     isLoading,
     error,
@@ -60,13 +72,7 @@ export const useRepositoryMatcherData = (fields: string[] = ['@type']) => {
     if (isLoading) return [];
     const rows: RepositoryMatcherRow[] = [];
     (sources || [])
-      .filter(item => {
-        // Exclude items that have creativeWorkStatus of 'Retired' or 'Not Accepting Data'. If not specified, include all items.
-        const statusIsAcceptingData =
-          item?.creativeWorkStatus === 'Accepting Data';
-
-        return statusIsAcceptingData;
-      })
+      .filter(item => isRepoMatcherApproved(item))
       .forEach(item => {
         const row = {
           _id: item._id || '',
