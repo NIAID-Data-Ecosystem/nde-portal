@@ -26,6 +26,18 @@ repository matcher.
 - `filters-chart-toggle.tsx` holds the search-only `FiltersDisclaimer` beside
   the shared toggle.
 
+## `home`
+
+- `formatDomainName` (`TableWithSearch/helpers.tsx`: `'IID'`, `'Generalist'`)
+  stays in code as it is (developer, 2026-12-02). Don't flag it again.
+
+## `knowledge-center`
+
+- The hero background, `ecosystem-hero-nodes.png`, is decorative (developer,
+  2026-12-02). Home and login render it with `alt=''`, but
+  `src/views/docs/components/HeroBanner.tsx` still gives it the long descriptive
+  alt. Flag it so the same fix can be applied.
+
 ## `resources`
 
 - Kept with only the first word capitalized, for now (developer, 2026-12-01).

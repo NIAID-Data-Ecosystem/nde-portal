@@ -17,6 +17,7 @@ import React from 'react';
 import { Carousel } from 'src/components/carousel';
 import { InternalLinkButton } from 'src/components/internal-link-button';
 import { Link } from 'src/components/link';
+import { formatText } from 'src/components/rich-text';
 import { fetchEvents, NewsOrEventsObject } from 'src/pages/updates';
 import { formatDate } from 'src/utils/api/helpers';
 import {
@@ -194,8 +195,18 @@ export const NewsCarousel = ({
                       mx={1}
                       asChild
                     >
-                      <NextLink href={card_url}>
-                        {HOME_COPY.updates.viewFullRelease}
+                      <NextLink
+                        href={card_url}
+                        // Every card has this link: name it after the card.
+                        aria-label={
+                          carouselCard.name
+                            ? formatText(HOME_COPY.updates.readMoreAriaLabel, {
+                                name: carouselCard.name,
+                              })
+                            : undefined
+                        }
+                      >
+                        {HOME_COPY.updates.readMore}
                       </NextLink>
                     </Link>
                   </Text>
@@ -206,8 +217,8 @@ export const NewsCarousel = ({
         })}
       </Carousel>
       <Flex flex={1} justifyContent='center' mt={4}>
-        <InternalLinkButton href={{ pathname: `/updates` }}>
-          {HOME_COPY.updates.allUpdates}
+        <InternalLinkButton href={HOME_COPY.updates.allUpdates.href}>
+          {HOME_COPY.updates.allUpdates.label}
         </InternalLinkButton>
       </Flex>
     </Box>

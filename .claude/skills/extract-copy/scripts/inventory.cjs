@@ -25,7 +25,7 @@ that are new since then, and the summary counts the ones that are gone.
 Directories skip tests, stories, `.d.ts`, `__tests__`, `__mocks__` and
 `__extract-copy-tmp__`; files named explicitly are always scanned.
 
-Tests: node --test .claude/skills/extract-copy/scripts/
+Tests: node --test .claude/skills/extract-copy/scripts/*.test.cjs
 */
 
 const fs = require('fs');

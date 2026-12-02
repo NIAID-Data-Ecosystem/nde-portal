@@ -25,7 +25,7 @@ export const HeroBanner: React.FC<HeroBannerProps> = ({
 }) => {
   return (
     <HeroBannerContainer>
-      {/* Nodes background image */}
+      {/* Nodes background image (decorative) */}
       <Box
         width='100%'
         height='100%'
@@ -34,8 +34,8 @@ export const HeroBanner: React.FC<HeroBannerProps> = ({
         left={0}
       >
         <Image
-          alt={HOME_COPY.hero.backgroundImage.alt}
-          src={HOME_COPY.hero.backgroundImage.src}
+          alt=''
+          src='/assets/homepage/ecosystem-hero-nodes.png'
           position='absolute'
           objectFit='cover'
           width={{ base: '100%', lg: 'unset' }}

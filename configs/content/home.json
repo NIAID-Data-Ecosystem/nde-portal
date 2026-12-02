@@ -2,13 +2,9 @@
   "hero": {
     "heading": "Discovery Portal",
     "subtitle": "Accelerate your research. Find datasets on Infectious and Immune-mediated Diseases (IID) across many repositories.",
-    "backgroundImage": {
-      "src": "/assets/homepage/ecosystem-hero-nodes.png",
-      "alt": "A complex network of interconnected lines and nodes, resembling a molecular or neural network structure. The image features various shades of blue and white, with nodes of different sizes connected by thin lines, creating a web-like pattern."
-    },
     "illustration": {
       "src": "/assets/homepage/ecosystem-hero-hexagons-02.png",
-      "alt": "An abstract graphic featuring three hexagons. The top-right hexagon shows a person typing on a keyboard with a microscope in the background, symbolizing a blend of technology and science."
+      "alt": "Hands typing on a laptop beside a microscope, framed in a hexagon."
     },
     "searchSuggestions": {
       "label": "Try these searches:",
@@ -70,13 +66,13 @@
   },
   "gettingStarted": {
     "title": "Getting Started",
-    "description": "If you are new to the NIAID Data Ecosystem Discovery Portal you can find tips for searching infectious and immune disease datasets, learn about the different repositories, discover how best to filter results, and more...",
+    "description": "If you are new to the NIAID Data Ecosystem Discovery Portal, you can find tips for searching infectious and immune disease datasets, learn about the different repositories, discover how best to filter results, and more.",
     "image": {
       "src": "/assets/homepage/getting-started.png",
-      "alt": "The image shows a healthcare professional, likely a doctor, wearing a white coat and stethoscope, interacting with a digital interface. The interface displays various health-related icons, such as a heart, a DNA helix, a medical cross, a microscope, a pill, an apple, and a syringe, representing different aspects of healthcare and medical research. The doctor is pointing at the heart icon, indicating a focus on heart health or medical diagnostics."
+      "alt": "A doctor touching a heart icon among floating health and research icons."
     },
     "cta": {
-      "label": "Read more about getting started",
+      "label": "Read More About Getting Started",
       "href": "/knowledge-center/getting-started-with-niaid-data-ecosystem-discovery-portal"
     }
   },
@@ -141,13 +137,13 @@
     "helpLinks": [
       {
         "id": "ask-question",
-        "label": "Ask a question",
+        "label": "Ask a Question",
         "href": "mailto:NIAIDDataEcosystem@mail.nih.gov",
         "isExternal": true
       },
       {
         "id": "suggest-source",
-        "label": "Suggest a new source",
+        "label": "Suggest a New Source",
         "href": "https://github.com/NIAID-Data-Ecosystem/nde-crawlers/issues/new?template=suggest-a-source.yml",
         "isExternal": true
       }
@@ -159,7 +155,11 @@
       "event": "Event",
       "feature": "Feature"
     },
-    "viewFullRelease": "(view full release)",
-    "allUpdates": "All updates"
+    "readMore": "(read more)",
+    "readMoreAriaLabel": "Read more about {{name}}",
+    "allUpdates": {
+      "label": "All Updates",
+      "href": "/updates"
+    }
   }
 }

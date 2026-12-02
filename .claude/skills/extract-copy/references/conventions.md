@@ -203,13 +203,17 @@ Agreed with the developer 2026-12-02:
 - **Copy used as logic or as React keys:** `route.title.includes('question')`
   (the inventory's `compare` lines). Decouple it with an `id` only when
   extraction needs it, with identical behaviour, and report it.
-- **Duplicated API names:** hard-coded text that repeats a metadata name the API
-  provides (a "Conditions of Access" column header).
 - **Formatters over API values** (`formatDomainName` → `'IID'`). These are
   technical and stay in code.
 - Copy found inside data configs.
 - Legacy sources that other code still uses.
 - Shared components seen but skipped (listed in their own report section).
+
+**Not flagged: schema definition items.** Schema definition labels get their own
+pass (developer, 2026-12-02). Don't flag text that repeats or patches a
+`schema-definitions.json` name or description, such as a "Conditions of Access"
+column header or code that capitalizes a definition. Hard-coded labels like
+these are still extracted as page copy.
 
 ### Casing standard
 
@@ -499,9 +503,8 @@ Reasons: API, CMS, site config, data config, technical, glue, decorative.
 
 ### Flags
 
-Copy problems, accessibility, copy as logic, duplicated API names, legacy users,
-and anything else for the developer. Each with file:line and a suggested fix,
-not applied.
+Copy problems, accessibility, copy as logic, legacy users, and anything else for
+the developer. Each with file:line and a suggested fix, not applied.
 
 ### Validation
 
