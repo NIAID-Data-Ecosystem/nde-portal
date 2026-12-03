@@ -72,16 +72,16 @@ describe('removeUnnamedDefinedTerms', () => {
 });
 
 describe('isRepoMatcherApproved', () => {
-  it('uses `_RepoMatcherApproved` when present, regardless of status', () => {
+  it('uses `_repoMatcherApproved` when present, regardless of status', () => {
     expect(
       isRepoMatcherApproved({
-        _RepoMatcherApproved: true,
+        _repoMatcherApproved: true,
         creativeWorkStatus: 'Not Accepting Data',
       }),
     ).toBe(true);
     expect(
       isRepoMatcherApproved({
-        _RepoMatcherApproved: false,
+        _repoMatcherApproved: false,
         creativeWorkStatus: 'Accepting Data',
       }),
     ).toBe(false);
@@ -101,7 +101,7 @@ describe('isRepoMatcherApproved', () => {
   it('treats a null flag as missing', () => {
     expect(
       isRepoMatcherApproved({
-        _RepoMatcherApproved: null as unknown as boolean,
+        _repoMatcherApproved: null as unknown as boolean,
         creativeWorkStatus: 'Accepting Data',
       }),
     ).toBe(true);
@@ -164,7 +164,7 @@ describe('useRepositoryMatcherData', () => {
           _id: 'approved',
           name: 'Approved Repo',
           type: ['Dataset Repository'],
-          _RepoMatcherApproved: true,
+          _repoMatcherApproved: true,
           creativeWorkStatus: 'Not Accepting Data',
         },
         // excluded: not approved, even though it is accepting data.
@@ -172,7 +172,7 @@ describe('useRepositoryMatcherData', () => {
           _id: 'unapproved',
           name: 'Unapproved Repo',
           type: ['Dataset Repository'],
-          _RepoMatcherApproved: false,
+          _repoMatcherApproved: false,
           creativeWorkStatus: 'Accepting Data',
         },
         // no flag (e.g. a standalone resource catalog): status decides.
