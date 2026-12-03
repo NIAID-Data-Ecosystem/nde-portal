@@ -1,7 +1,7 @@
 import { generateOtherResourcesTitle } from '../tabs';
 
 describe('generateOtherResourcesTitle', () => {
-  it('sums resource catalogs, diseases and program info cards', () => {
+  it('sums resource catalogs, diseases and program collection cards', () => {
     expect(
       generateOtherResourcesTitle(
         [

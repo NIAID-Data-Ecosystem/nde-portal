@@ -1,5 +1,6 @@
 import { useQuery } from '@tanstack/react-query';
 import { useMemo } from 'react';
+import { PROGRAM_COLLECTION_TYPE } from 'src/components/type-banner/helpers';
 import { FormattedResource } from 'src/utils/api/types';
 import {
   SHOW_DATA_COLLECTIONS_TAB,
@@ -110,7 +111,8 @@ const isProgramCollectionOnly = (source: Source): boolean => {
     ? source.collectionType
     : [source.collectionType];
   return (
-    collectionTypes.length === 1 && collectionTypes[0] === 'Program Collection'
+    collectionTypes.length === 1 &&
+    collectionTypes[0] === PROGRAM_COLLECTION_TYPE
   );
 };
 

@@ -1,10 +1,15 @@
 import React from 'react';
 import { LinkCell, LinkListCell } from 'src/components/table';
+import { FormattedResource } from 'src/utils/api/types';
 
 import { resourceColumns, searchColumn, SearchColumnDef } from '../columns';
 import { createSearchTable } from '../create-search-table';
 import { exportLinks } from '../export';
-import { toCatalogEntries, toSampleIdentifier } from '../shaping';
+import {
+  toCatalogEntries,
+  toSampleIdentifier,
+  toSpatialCoverageByType,
+} from '../shaping';
 
 /*
 The Samples tab's table (it has no card view). The Identifier always shows and
@@ -31,6 +36,23 @@ const DEFAULT_VISIBLE_IDS = [
 ];
 
 const { terms } = resourceColumns;
+
+/**
+ * A sample's places of one `locationType` from `spatialCoverage`. Records
+ * crawled before locations moved there still carry the old field
+ * (`locationOfOrigin` / `itemLocation`), so that's shown when there are none.
+ * TODO: drop the fallback once every source has re-crawled.
+ */
+const locationsOfType = (
+  row: FormattedResource,
+  locationType: string,
+  legacyField: 'locationOfOrigin' | 'itemLocation',
+) => {
+  const places = toSpatialCoverageByType(row.spatialCoverage, locationType);
+  return places.length > 0
+    ? places
+    : (row as unknown as Record<string, unknown>)[legacyField];
+};
 
 const COLUMNS: SearchColumnDef[] = [
   searchColumn({
@@ -117,8 +139,16 @@ const COLUMNS: SearchColumnDef[] = [
     size: { min: 200 },
   }),
   terms({ id: 'cellType', header: 'Cell Type' }),
-  terms({ id: 'locationOfOrigin', header: 'Location of Origin' }),
-  terms({ id: 'itemLocation', header: 'Item Location' }),
+  terms({
+    id: 'locationOfOrigin',
+    header: 'Location of Origin',
+    accessor: row => locationsOfType(row, 'collection', 'locationOfOrigin'),
+  }),
+  terms({
+    id: 'itemLocation',
+    header: 'Item Location',
+    accessor: row => locationsOfType(row, 'item location', 'itemLocation'),
+  }),
   resourceColumns.funder(),
   // Sample funding IDs run long ("75N93021C00045-0-9999-1"): at least the
   // legacy column's content width (280px less padding), so each fits a line.

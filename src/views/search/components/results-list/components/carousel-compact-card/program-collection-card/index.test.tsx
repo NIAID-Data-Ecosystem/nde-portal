@@ -5,7 +5,7 @@ import { render, screen } from '@testing-library/react';
 import React from 'react';
 import { system } from 'src/theme';
 
-import { ProgramInfoCard } from '.';
+import { ProgramCollectionCard } from '.';
 
 const renderWithChakra = (ui: React.ReactElement) =>
   render(<ChakraProvider value={system}>{ui}</ChakraProvider>);
@@ -22,15 +22,15 @@ const makeData = (overrides: Record<string, unknown> = {}) =>
     ...overrides,
   } as any);
 
-describe('ProgramInfoCard', () => {
+describe('ProgramCollectionCard', () => {
   it('renders the Program Collection banner label', () => {
-    renderWithChakra(<ProgramInfoCard data={makeData()} />);
+    renderWithChakra(<ProgramCollectionCard data={makeData()} />);
 
     expect(screen.getByText('Program Collection')).toBeInTheDocument();
   });
 
   it('links the title to the anchored program collections entry', () => {
-    renderWithChakra(<ProgramInfoCard data={makeData()} />);
+    renderWithChakra(<ProgramCollectionCard data={makeData()} />);
 
     expect(
       screen.getByRole('link', { name: 'A Program Name' }),
@@ -39,14 +39,14 @@ describe('ProgramInfoCard', () => {
 
   it('falls back to the term when there is no sourceOrganization', () => {
     renderWithChakra(
-      <ProgramInfoCard data={makeData({ sourceOrganization: null })} />,
+      <ProgramCollectionCard data={makeData({ sourceOrganization: null })} />,
     );
 
     expect(screen.getByRole('link', { name: 'A Program' })).toBeInTheDocument();
   });
 
   it('renders the description', () => {
-    renderWithChakra(<ProgramInfoCard data={makeData()} />);
+    renderWithChakra(<ProgramCollectionCard data={makeData()} />);
 
     expect(screen.getByText('About this program.')).toBeInTheDocument();
   });

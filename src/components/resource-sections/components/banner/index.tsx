@@ -3,7 +3,7 @@ import React from 'react';
 import { FaComputer, FaRegClock } from 'react-icons/fa6';
 import Tooltip from 'src/components/tooltip';
 import TypeBanner from 'src/components/type-banner';
-import { getProgramResourceVariant } from 'src/components/type-banner/helpers';
+import { isProgramCollectionResource } from 'src/components/type-banner/helpers';
 import { formatAPIResourceTypeForDisplay } from 'src/utils/formatting/formatResourceType';
 import { operatingSystemIcons } from 'src/utils/helpers/operating-system-icons';
 import { isSourceFundedByNiaid } from 'src/utils/helpers/sources';
@@ -43,7 +43,7 @@ const ResourceBanner: React.FC<ResourceBannerProps> = ({ data }) => {
       creativeWorkStatus={data.creativeWorkStatus}
       bg='info.subtle'
       isNiaidFunded={isSourceFundedByNiaid(data.includedInDataCatalog)}
-      programVariant={getProgramResourceVariant(data)}
+      isProgramCollection={isProgramCollectionResource(data)}
     >
       {(dates.length > 0 || operatingSystems.length > 0) && (
         // Drops below the labels when there's less than 250px beside them.

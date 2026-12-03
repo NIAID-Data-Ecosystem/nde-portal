@@ -14,16 +14,16 @@ interface TabWithCounts extends Omit<TabType, 'types'> {
 
 interface SearchTabsProps extends Omit<Tabs.RootProps, 'children'> {
   tabs: TabWithCounts[];
-  // Number of Program Info cards shown with the Other Resources, `undefined`
+  // Number of Program Collection cards shown with the Other Resources, `undefined`
   // until it first loads.
-  programInfoCount: number | undefined;
+  programCollectionCount: number | undefined;
   renderTabPanels: () => React.ReactNode;
 }
 
 export const SearchTabs = ({
   colorPalette = 'secondary',
   tabs,
-  programInfoCount,
+  programCollectionCount,
   renderTabPanels,
   ...props
 }: SearchTabsProps) => (
@@ -44,7 +44,10 @@ export const SearchTabs = ({
           color='text.body'
           _selected={{ color: 'colorPalette.solid', bg: 'white' }}
         >
-          <TabLabel types={tab.types} programInfoCount={programInfoCount} />
+          <TabLabel
+            types={tab.types}
+            programCollectionCount={programCollectionCount}
+          />
         </Tabs.Trigger>
       ))}
     </Tabs.List>
@@ -59,10 +62,10 @@ const isOtherResourceType = (type: string): boolean => {
 // Each tab is labelled with one or more resource types and their result counts.
 const TabLabel = ({
   types,
-  programInfoCount,
+  programCollectionCount,
 }: {
   types: TabWithCounts['types'];
-  programInfoCount: number | undefined;
+  programCollectionCount: number | undefined;
 }) => {
   const dataset = types.find(type => type.type === 'Dataset');
   const otherResources = types.filter(type => isOtherResourceType(type.type));
@@ -79,7 +82,7 @@ const TabLabel = ({
             label: `and ${TAB_LABELS.OTHER_RESOURCES}`,
             count: sumCounts(
               ...otherResources.map(type => type.count),
-              programInfoCount,
+              programCollectionCount,
             ),
           },
         ]
