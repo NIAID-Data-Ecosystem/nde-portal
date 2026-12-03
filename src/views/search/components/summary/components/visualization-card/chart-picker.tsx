@@ -27,12 +27,11 @@ export const ChartTypePicker = (props: {
           width='unset'
           value={props.value}
           onChange={e => props.onChange(e.target.value as ChartType)}
-          style={{ textTransform: 'capitalize' }}
         >
           {props.options.map(o => (
             <option key={o} value={o}>
               {formatText(SEARCH_COPY.visualSummary.chart.typeOption, {
-                type: o,
+                type: SEARCH_COPY.visualSummary.chart.typeLabels[o],
               })}
             </option>
           ))}

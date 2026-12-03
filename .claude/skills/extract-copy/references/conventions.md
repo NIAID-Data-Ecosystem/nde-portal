@@ -203,6 +203,10 @@ Agreed with the developer 2026-12-02:
 - **Copy used as logic or as React keys:** `route.title.includes('question')`
   (the inventory's `compare` lines). Decouple it with an `id` only when
   extraction needs it, with identical behaviour, and report it.
+- **Ids shown as text:** an enum value or id rendered as a visible label, often
+  cased only by CSS `textTransform` (chart types `pie`/`bar`). The inventory
+  can't see these. The fix is labels in the JSON keyed by the id; parity keeps
+  the DOM text and the CSS, so dropping the CSS casing needs approval.
 - **Formatters over API values** (`formatDomainName` → `'IID'`). These are
   technical and stay in code.
 - Copy found inside data configs.

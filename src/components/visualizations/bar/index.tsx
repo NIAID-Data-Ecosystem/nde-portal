@@ -15,6 +15,7 @@ import {
 } from '@visx/tooltip';
 import { schemeObservable10 } from 'd3-scale-chromatic';
 import React, { useEffect, useMemo, useRef, useState } from 'react';
+import { formatText } from 'src/components/rich-text';
 import {
   TooltipTitle,
   TooltipWrapper,
@@ -24,6 +25,7 @@ import { MORE_ID } from 'src/views/search/components/summary/helpers';
 import { ChartDatum } from 'src/views/search/components/summary/types';
 
 import { getMaxLabelWidthPx } from '../pie/helpers';
+import VISUALIZATIONS_COPY from '../visualizations-copy.json';
 import { makeNiceTicks } from './helpers';
 import { BarChartProps, TooltipEvt } from './types';
 
@@ -225,7 +227,12 @@ export const BarChart = ({
               width={svgSpring.width}
               height={svgSpring.height}
               style={{ overflow: 'visible' }}
-              aria-label={title ?? (label ? `${label} bar chart` : 'Bar chart')}
+              aria-label={
+                title ??
+                (label
+                  ? formatText(VISUALIZATIONS_COPY.bar.ariaLabel, { label })
+                  : VISUALIZATIONS_COPY.bar.ariaLabelFallback)
+              }
             >
               <Group top={margin.top} left={margin.left}>
                 <AxisBottom

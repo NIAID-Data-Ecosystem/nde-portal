@@ -1,7 +1,9 @@
 import { Flex, Text } from '@chakra-ui/react';
 import dynamic from 'next/dynamic';
 import React from 'react';
+import { formatText } from 'src/components/rich-text';
 
+import FILTERS_COPY from '../../../filters-copy.json';
 import { FilterTermType } from '../../../types';
 
 const Histogram = dynamic(() => import('./histogram'), {
@@ -48,7 +50,9 @@ export const HistogramSection: React.FC<HistogramSectionProps> = ({
         !loading &&
         !isUpdating && (
           <Text fontStyle='italic' color='gray.600' mt={1}>
-            No results with date information.
+            {formatText(FILTERS_COPY.list.emptyState, {
+              name: FILTERS_COPY.names.date.toLocaleLowerCase(),
+            })}
           </Text>
         )
       )}

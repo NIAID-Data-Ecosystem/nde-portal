@@ -1,7 +1,9 @@
 import { Accordion, Box, Flex, Text } from '@chakra-ui/react';
 import React from 'react';
+import { formatText } from 'src/components/rich-text';
 import Tooltip from 'src/components/tooltip';
 
+import FILTERS_COPY from '../filters-copy.json';
 import { FiltersChartToggle } from './filters-chart-toggle';
 
 interface FiltersSectionProps {
@@ -84,11 +86,12 @@ export const FiltersSection: React.FC<FiltersSectionProps> = React.memo(
                     </Accordion.ItemTrigger>
                     {filterId && (
                       <Tooltip
-                        content={
+                        content={formatText(
                           isVizActive
-                            ? `Remove ${name} visualisation chart`
-                            : `Add ${name} visualisation chart`
-                        }
+                            ? FILTERS_COPY.chartToggle.removeLabel
+                            : FILTERS_COPY.chartToggle.addLabel,
+                          { name },
+                        )}
                       >
                         <Box>
                           <FiltersChartToggle

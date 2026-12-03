@@ -10,6 +10,7 @@ import {
   Separator,
   Text,
 } from '@chakra-ui/react';
+import GLOBAL_COPY from 'configs/content/global.json';
 import React, { useEffect, useMemo } from 'react';
 import { FaSliders } from 'react-icons/fa6';
 
@@ -34,7 +35,7 @@ export interface SelectAndSortPopoverCopy {
   noItemsFound?: string;
   /** Select-all button label. Default: 'Select All'. */
   selectAll?: string;
-  /** Clear-all button label. Default: 'Clear all'. */
+  /** Clear-all button label. Default: 'Clear All' (global.json). */
   clearAll?: string;
 }
 
@@ -79,7 +80,7 @@ export interface SelectAndSortPopoverViewProps
   /** IDs that cannot be deselected and (when ordering) stay pinned at top. */
   requiredIds?: string[];
   /**
-   * IDs restored by "Clear all". Labelled "(shown by default)" but stay
+   * IDs restored by "Clear All". Labelled "(shown by default)" but stay
    * individually checkable and movable.
    */
   fallbackIds?: string[];
@@ -97,7 +98,8 @@ export interface SelectAndSortPopoverViewProps
   footer?: React.ReactNode;
 }
 
-// The feature's copy file, select-and-order-popover-copy.json.
+// The feature's copy file, select-and-order-popover-copy.json, plus the
+// app-wide "Clear All" from global.json.
 const DEFAULT_COPY: Required<SelectAndSortPopoverCopy> = {
   button: SELECT_AND_ORDER_POPOVER_COPY.button,
   header: SELECT_AND_ORDER_POPOVER_COPY.header,
@@ -105,7 +107,7 @@ const DEFAULT_COPY: Required<SelectAndSortPopoverCopy> = {
   searchPlaceholder: SELECT_AND_ORDER_POPOVER_COPY.searchPlaceholder,
   noItemsFound: SELECT_AND_ORDER_POPOVER_COPY.noItemsFound,
   selectAll: SELECT_AND_ORDER_POPOVER_COPY.selectAll,
-  clearAll: SELECT_AND_ORDER_POPOVER_COPY.clearAll,
+  clearAll: GLOBAL_COPY.actions.clearAll,
 };
 
 /**

@@ -15,7 +15,7 @@ interface PopoverListItemProps {
   isRequired?: boolean;
   /**
    * When true, the item is only restored as a fallback when the visible
-   * set would otherwise be empty (e.g., after "Clear all"). Unlike
+   * set would otherwise be empty (e.g., after "Clear All"). Unlike
    * `isRequired`, the checkbox/drag stay fully enabled: this only adds a
    * "(shown by default)" label so users understand why it reappears.
    */

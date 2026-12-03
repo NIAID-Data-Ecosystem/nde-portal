@@ -1,4 +1,5 @@
 import userEvent from '@testing-library/user-event';
+import GLOBAL_COPY from 'configs/content/global.json';
 import React from 'react';
 import { renderWithClient } from 'src/__tests__/mocks/utils';
 import { render, screen, waitFor, within } from 'src/__tests__/utils/render';
@@ -227,7 +228,7 @@ describe('TableWithSearch Component', () => {
       />,
     );
 
-    expect(screen.getByText('Clear all')).toBeInTheDocument();
+    expect(screen.getByText(GLOBAL_COPY.actions.clearAll)).toBeInTheDocument();
   });
 
   it('clears all filters when clear all is clicked', async () => {
@@ -254,7 +255,7 @@ describe('TableWithSearch Component', () => {
 
     await user.click(checkbox);
 
-    // "Clear all" should show up once filter applied
+    // "Clear All" should show up once filter applied
     const clearAll = await screen.findByText(/clear all/i);
 
     const clearAllContainer = clearAll.parentElement;

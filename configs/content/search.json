@@ -1,35 +1,12 @@
 {
-  "filters": {
-    "title": "Search Filters",
-    "defaultTitle": "Filters",
-    "done": "Done",
-    "clearAll": "Clear all",
-    "error": {
-      "title": "Something went wrong, unable to load filters.",
-      "reload": "Try reloading the page"
-    },
-    "customize": {
-      "button": "Customize Search Filters",
-      "header": "Customize Filters",
-      "description": "Select which filters to display.",
-      "searchPlaceholder": "Search filters",
-      "noItemsFound": "No filters found"
-    },
-    "searchPlaceholder": "Search {{name}} filters"
-  },
   "ontologyBrowserLink": "Use ontology browser?",
   "resultsHeader": {
     "aiBanner": "AI-assisted search is active. Results are limited to the top 1,000 most relevant matches. Applying any filter or changing tabs triggers a new search, so result counts may change. [See documentation for more details.]({{docsHref}})",
-    "showingAllResults": "Showing all results",
-    "showingResultsFor": "Showing results for:",
+    "showingAllResults": "Showing All Results",
+    "showingResultsFor": "Showing Results For:",
     "saveSearchAriaLabel": "Save this search",
     "removeSavedSearchAriaLabel": "Remove search from saved searches",
     "allResultsSearchName": "All results"
-  },
-  "filterTags": {
-    "heading": "Filtered by:",
-    "clearAll": "Clear all",
-    "removeAriaLabel": "Remove {{label}} filter"
   },
   "visualSummary": {
     "heading": "Visual Summary",
@@ -45,6 +22,11 @@
       "typeAriaLabel": "Chart type for {{label}}",
       "typeAriaLabelFallback": "Chart type",
       "typeOption": "{{type}} chart",
+      "typeLabels": {
+        "pie": "Pie",
+        "bar": "Bar",
+        "histogram": "Histogram"
+      },
       "back": "Back",
       "moreLabel": "More",
       "moreGroupLabel": {
@@ -120,7 +102,7 @@
     },
     "rowsPerPage": "Rows per page",
     "selectPlaceholder": "Select {{label}}",
-    "downloadMetadata": "Download metadata"
+    "downloadMetadata": "Download Metadata"
   },
   "pagination": {
     "topAriaLabel": "Pagination, top of results",
@@ -172,8 +154,8 @@
         "itemLabel": "languages"
       }
     },
-    "viewResource": "View resource",
-    "viewResourceAriaLabel": "View resource: {{name}}"
+    "viewResource": "View Resource",
+    "viewResourceAriaLabel": "View Resource: {{name}}"
   },
   "resultsTable": {
     "columns": {

@@ -118,7 +118,6 @@
         "other": "{{count}} results"
       },
       "filteredBy": "Showing results filtered by:",
-      "clearAll": "Clear all",
       "clearAllAriaLabel": "Clear all filters",
       "removeFilterAriaLabel": "Remove {{name}} filter",
       "columns": {

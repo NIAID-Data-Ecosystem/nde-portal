@@ -5,10 +5,12 @@ import {
   ListChildComponentProps,
   VariableSizeList as List,
 } from 'react-window';
+import { formatText } from 'src/components/rich-text';
 import { SearchInput } from 'src/components/search-input';
 import { SHOW_FILTER_ANY_NO_EXCLUSIVITY } from 'src/utils/feature-flags';
 import { useDebounceValue, useIsomorphicLayoutEffect } from 'usehooks-ts';
 
+import FILTERS_COPY from '../filters-copy.json';
 import { FilterConfig, FilterItem, FilterTermType } from '../types';
 import { Checkbox } from './checkbox';
 
@@ -351,7 +353,9 @@ export const FiltersList: React.FC<FiltersListProps> = React.memo(
         <Box p={2} pt={4}>
           {!loading && !isUpdating && !terms?.length ? (
             <Text fontStyle='italic' color='gray.600' mt={1} textAlign='center'>
-              No results with {config.name.toLocaleLowerCase()} information.
+              {formatText(FILTERS_COPY.list.emptyState, {
+                name: config.name.toLocaleLowerCase(),
+              })}
             </Text>
           ) : (
             <SearchInput

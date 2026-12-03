@@ -38,7 +38,7 @@ export const SHARED_DATASET_EXTRA_FILTER =
  * Uses size=0 so no result documents are fetched (only facet data and the
  * total count are returned), keeping the request lightweight.
  *
- * Only requests the "Shared / Dataset" category's facet properties.
+ * Only requests the `sharedDataset` category's facet properties.
  */
 export const useSharedDatasetAggregation = (
   params: SharedDatasetAggregationParams,
@@ -70,7 +70,7 @@ export const useSharedDatasetAggregation = (
       fetchSearchResults({
         q: encodedQ,
         extra_filter: combinedFilter,
-        facets: getFacetPropertiesForCategory('Shared / Dataset') || undefined,
+        facets: getFacetPropertiesForCategory('sharedDataset') || undefined,
         hist: 'date',
         size: 0,
         facet_size: 1000,

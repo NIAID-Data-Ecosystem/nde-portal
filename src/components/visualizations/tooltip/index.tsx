@@ -10,6 +10,8 @@ import { defaultStyles } from '@visx/tooltip';
 import React from 'react';
 import { FaMagnifyingGlass } from 'react-icons/fa6';
 
+import VISUALIZATIONS_COPY from '../visualizations-copy.json';
+
 export interface TooltipWrapperProps extends StackProps {
   showsSearchHint?: boolean;
   searchHintText?: string;
@@ -28,7 +30,7 @@ export const customTooltipStyles = {
 export const TooltipWrapper = ({
   children,
   showsSearchHint,
-  searchHintText = 'Click to find related search results in the portal.',
+  searchHintText = VISUALIZATIONS_COPY.tooltip.searchHint,
   ...props
 }: TooltipWrapperProps) => {
   return (

@@ -11,12 +11,13 @@ import {
   useBreakpointValue,
   useDisclosure,
 } from '@chakra-ui/react';
-import SEARCH_COPY from 'configs/content/search.json';
+import GLOBAL_COPY from 'configs/content/global.json';
 import React, { useEffect, useState } from 'react';
 import { FaFilter } from 'react-icons/fa6';
 import { Alert } from 'src/components/alert';
 import { ScrollContainer } from 'src/components/scroll-container';
 
+import FILTERS_COPY from '../filters-copy.json';
 import { FilterConfig } from '../types';
 import { CustomizeFiltersPopover } from './customize-filters-popover';
 
@@ -59,7 +60,7 @@ const DrawerContentMemo: React.FC<{
           size='md'
           w='full'
         >
-          {SEARCH_COPY.filters.done}
+          {FILTERS_COPY.sidebar.done}
         </Button>
       </Drawer.Footer>
       <Drawer.CloseTrigger asChild>
@@ -122,13 +123,13 @@ export const FiltersContainer: React.FC<FiltersContainerProps> = ({
             disabled={disabled}
             _disabled={{ opacity: 1, color: 'gray.500' }}
           >
-            {SEARCH_COPY.filters.clearAll}
+            {GLOBAL_COPY.actions.clearAll}
           </Button>
         </Flex>
       </Stack>
       {error ? (
         <Alert
-          title={SEARCH_COPY.filters.error.title}
+          title={FILTERS_COPY.sidebar.error.title}
           status='error'
           role='alert'
           collapsible={false}
@@ -142,7 +143,7 @@ export const FiltersContainer: React.FC<FiltersContainerProps> = ({
                 window.location.reload();
               }}
             >
-              {SEARCH_COPY.filters.error.reload}
+              {FILTERS_COPY.sidebar.error.reload}
             </Button>
           </Flex>
         </Alert>
@@ -165,7 +166,7 @@ export const FiltersContainer: React.FC<FiltersContainerProps> = ({
             variant='solid'
             size='lg'
             colorPalette={colorPalette}
-            aria-label={title || SEARCH_COPY.filters.defaultTitle}
+            aria-label={title || FILTERS_COPY.sidebar.defaultTitle}
             position='fixed'
             zIndex='docked'
             left={4}
@@ -201,7 +202,7 @@ export const FiltersContainer: React.FC<FiltersContainerProps> = ({
               whiteSpace='nowrap'
               color='inherit'
             >
-              {title || SEARCH_COPY.filters.defaultTitle}
+              {title || FILTERS_COPY.sidebar.defaultTitle}
             </Text>
           </Button>
         </Drawer.Trigger>
@@ -211,7 +212,7 @@ export const FiltersContainer: React.FC<FiltersContainerProps> = ({
             content={content}
             onClose={onClose}
             innerHeight={innerHeight}
-            title={title || SEARCH_COPY.filters.defaultTitle}
+            title={title || FILTERS_COPY.sidebar.defaultTitle}
             colorPalette={colorPalette}
           />
         </Portal>

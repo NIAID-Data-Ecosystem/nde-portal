@@ -1,5 +1,4 @@
 import { Accordion, Box, Text } from '@chakra-ui/react';
-import SEARCH_COPY from 'configs/content/search.json';
 import { useRouter } from 'next/router';
 import React, { useCallback, useMemo, useState } from 'react';
 import { formatText } from 'src/components/rich-text';
@@ -14,8 +13,9 @@ import { usePaginationContext } from '../../../context/pagination-context';
 import { useSearchQueryFromURL } from '../../../hooks/useSearchQueryFromURL';
 import { updateRoute } from '../../../utils/update-route';
 import { FILTER_CONFIGS, getFacetPropertiesForCategory } from '../config';
+import FILTERS_COPY from '../filters-copy.json';
 import { useFilterQueries } from '../hooks/useFilterQueries';
-import { SelectedFilterType } from '../types';
+import { FilterCategory, SelectedFilterType } from '../types';
 import {
   getFacetSelection,
   queryFilterObject2String,
@@ -134,7 +134,7 @@ export const Filters = React.memo(
       {
         enabled:
           router.isReady &&
-          getFacetPropertiesForCategory('Data Collection') !== '',
+          getFacetPropertiesForCategory('dataCollection') !== '',
       },
     );
 
@@ -165,7 +165,12 @@ export const Filters = React.memo(
     }, [visibleFiltersList]);
 
     const groupedCategories = useMemo(
-      () => Object.entries(groupedFilters),
+      () =>
+        // Keys are each config's `category` id.
+        Object.entries(groupedFilters) as [
+          FilterCategory,
+          typeof visibleFiltersList,
+        ][],
       [groupedFilters],
     );
 
@@ -261,7 +266,7 @@ export const Filters = React.memo(
     const showDateControls = true; // Always show controls in filters
     return (
       <FiltersContainer
-        title={SEARCH_COPY.filters.title}
+        title={FILTERS_COPY.sidebar.title}
         error={error}
         filtersList={FILTER_CONFIGS}
         disabled={disabled}
@@ -294,7 +299,7 @@ export const Filters = React.memo(
                         fontWeight='semibold'
                         color='gray.600'
                       >
-                        {category}
+                        {FILTERS_COPY.categories[category]}
                       </Text>
                     </Box>
 
@@ -327,7 +332,7 @@ export const Filters = React.memo(
                         return (
                           <FiltersSection
                             id={`item-${idx}`}
-                            key={name}
+                            key={id}
                             name={name}
                             description={description}
                             filterId={filterConfig.chart ? id : undefined}
@@ -359,7 +364,7 @@ export const Filters = React.memo(
                                 config={filterConfig}
                                 colorPalette={colorPalette}
                                 searchPlaceholder={formatText(
-                                  SEARCH_COPY.filters.searchPlaceholder,
+                                  FILTERS_COPY.sidebar.searchPlaceholder,
                                   {
                                     name: name.toLowerCase(),
                                   },

@@ -1,0 +1,99 @@
+{
+  "sidebar": {
+    "title": "Search Filters",
+    "defaultTitle": "Filters",
+    "done": "Done",
+    "error": {
+      "title": "Something went wrong, unable to load filters.",
+      "reload": "Try Reloading the Page"
+    },
+    "customize": {
+      "button": "Customize Search Filters",
+      "header": "Customize Filters",
+      "description": "Select which filters to display.",
+      "searchPlaceholder": "Search filters",
+      "noItemsFound": "No filters found"
+    },
+    "searchPlaceholder": "Search {{name}} filters"
+  },
+  "categories": {
+    "sharedDataset": "Shared / Dataset",
+    "dataset": "Dataset",
+    "computationalTool": "Computational Tool",
+    "sample": "Sample",
+    "dataCollection": "Data Collection"
+  },
+  "names": {
+    "date": "Date",
+    "includedInDataCatalog": "Sources",
+    "sourceOrganization": "Program Collection",
+    "healthCondition": "Health Condition",
+    "infectiousAgent": "Pathogen Species",
+    "species": "Host Species",
+    "funding": "Funding",
+    "conditionsOfAccess": "Conditions of Access",
+    "variableMeasured": "Variable Measured",
+    "measurementTechnique": "Measurement Technique",
+    "topicCategory": "Topic Category",
+    "contentType": "Content Type",
+    "applicationCategory": "Application Category",
+    "operatingSystem": "Operating System",
+    "programmingLanguage": "Programming Language",
+    "featureList": "Feature List",
+    "input": "Input",
+    "output": "Output",
+    "anatomicalSystem": "Anatomical System",
+    "associatedGenotype": "Associated Genotype",
+    "associatedPhenotype": "Associated Phenotype",
+    "cellType": "Cell Type",
+    "instrument": "Instrument",
+    "sampleType": "Sample Type",
+    "sex": "Sex"
+  },
+  "sourceGroups": {
+    "iid": "IID Repositories",
+    "generalist": "Generalist Repositories"
+  },
+  "chartToggle": {
+    "addLabel": "Add {{name}} visualization chart",
+    "removeLabel": "Remove {{name}} visualization chart",
+    "disclaimer": "Click the icon <inactiveIcon/> next to a filter to show or hide the display of its chart. A filled icon <activeIcon/> indicates the chart is visible."
+  },
+  "list": {
+    "emptyState": "No results with {{name}} information."
+  },
+  "existsOptions": {
+    "any": "Any {{name}}",
+    "none": "No {{name}}",
+    "specified": "Specified",
+    "unspecified": "Unspecified",
+    "anyTooltip": "One or more {{name}} is specified, found, or available.",
+    "noneTooltip": "{{name}} not specified, missing, or unavailable."
+  },
+  "dateFilter": {
+    "startDate": "Start date:",
+    "endDate": "End date:",
+    "submit": "Submit",
+    "reset": "Reset",
+    "includeNoDate": {
+      "one": "Include {{count}} resource with no date information.",
+      "other": "Include {{count}} resources with no date information."
+    },
+    "histogram": {
+      "countText": "{{count}} of {{total}}",
+      "emptyState": "No data available. Please use a different date range."
+    },
+    "brush": {
+      "ariaLabel": "Date range",
+      "instructions": "Use the arrow keys to move the brush selection. Press Tab to toggle the brush handles."
+    }
+  },
+  "tags": {
+    "heading": "Filtered by:",
+    "removeAriaLabel": "Remove {{label}} filter",
+    "dateRange": "From {{start}} to {{end}}",
+    "any": "Any",
+    "none": "None",
+    "idName": "ID"
+  }
+}

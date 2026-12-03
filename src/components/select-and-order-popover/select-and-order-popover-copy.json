@@ -3,7 +3,6 @@
   "header": "Customize",
   "description": "Select items to display.",
   "selectAll": "Select All",
-  "clearAll": "Clear all",
   "searchPlaceholder": "Search",
   "item": {
     "dragTooltip": {

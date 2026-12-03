@@ -2,6 +2,7 @@ import { Box, Button, Flex, Input, Text } from '@chakra-ui/react';
 import React, { useEffect, useMemo, useState } from 'react';
 import { formatISOString } from 'src/utils/api/helpers';
 
+import FILTERS_COPY from '../../../filters-copy.json';
 import { useDateRangeContext } from '../hooks/useDateRangeContext';
 
 interface DatePickerProps {
@@ -88,7 +89,7 @@ export const DatePicker = ({
         >
           <Box flex={1}>
             <Text fontSize='xs'>
-              <label htmlFor='start'>Start date:</label>
+              <label htmlFor='start'>{FILTERS_COPY.dateFilter.startDate}</label>
             </Text>
             <Input
               id='start'
@@ -101,7 +102,7 @@ export const DatePicker = ({
           </Box>
           <Box flex={1}>
             <Text fontSize='xs'>
-              <label htmlFor='end'>End date:</label>
+              <label htmlFor='end'>{FILTERS_COPY.dateFilter.endDate}</label>
             </Text>
             <Input
               id='end'
@@ -122,7 +123,7 @@ export const DatePicker = ({
             mr={1}
             disabled={disabled}
           >
-            Submit
+            {FILTERS_COPY.dateFilter.submit}
           </Button>
           <Button
             size='sm'
@@ -132,7 +133,7 @@ export const DatePicker = ({
             disabled={disabled || !selectedDates.length}
             mx={1}
           >
-            Reset
+            {FILTERS_COPY.dateFilter.reset}
           </Button>
         </Flex>
       </form>

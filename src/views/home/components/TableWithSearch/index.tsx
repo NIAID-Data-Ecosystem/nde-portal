@@ -1,4 +1,5 @@
 import { Box, Flex, Stack, Tag, Text } from '@chakra-ui/react';
+import GLOBAL_COPY from 'configs/content/global.json';
 import HOME_COPY from 'configs/content/home.json';
 import React, { useCallback, useState } from 'react';
 import { formatText, pluralForm } from 'src/components/rich-text';
@@ -131,7 +132,7 @@ export const TableWithSearch: React.FC<TableWithSearchProps> = ({
                   colorPalette='primary'
                   borderColor='primary.100'
                 >
-                  <Tag.Label>{COPY.clearAll}</Tag.Label>
+                  <Tag.Label>{GLOBAL_COPY.actions.clearAll}</Tag.Label>
                   <Tag.EndElement>
                     <Tag.CloseTrigger
                       aria-label={COPY.clearAllAriaLabel}

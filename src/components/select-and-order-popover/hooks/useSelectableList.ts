@@ -40,7 +40,7 @@ export interface UseSelectableListOptions {
   defaultVisibleIds?: string[];
 
   /**
-   * IDs restored when "Clear all" would otherwise leave the selection empty.
+   * IDs restored when "Clear All" would otherwise leave the selection empty.
    * Unlike `requiredIds`, these stay individually hideable and movable.
    * They're only reinstated as a fallback so there are no situations
    * with zero visible columns. Defaults to `requiredIds`.

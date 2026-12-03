@@ -1,7 +1,7 @@
-import SEARCH_COPY from 'configs/content/search.json';
 import React, { useMemo } from 'react';
 import { SelectAndSortPopover } from 'src/components/select-and-order-popover';
 
+import FILTERS_COPY from '../../filters-copy.json';
 import { FilterConfig } from '../../types';
 
 const CUSTOM_VISIBLE_FILTERS_STORAGE_KEY = 'search-visible-filters';
@@ -13,8 +13,8 @@ interface CustomizeFiltersPopoverProps {
 
 /**
  * Search-filters wrapper around the generic SelectAndSortPopover. Maps
- * `FilterConfig.category` to `groupKey` so filters render under their
- * category headings.
+ * `FilterConfig.category` to its display name as `groupKey`, so filters
+ * render under their category headings.
  */
 export const CustomizeFiltersPopover = ({
   filtersList,
@@ -25,7 +25,7 @@ export const CustomizeFiltersPopover = ({
       filtersList.map(f => ({
         id: f.id,
         title: f.name,
-        groupKey: f.category,
+        groupKey: FILTERS_COPY.categories[f.category],
       })),
     [filtersList],
   );
@@ -38,11 +38,11 @@ export const CustomizeFiltersPopover = ({
       showCount={false}
       maxListHeight='16rem'
       copy={{
-        button: SEARCH_COPY.filters.customize.button,
-        header: SEARCH_COPY.filters.customize.header,
-        description: SEARCH_COPY.filters.customize.description,
-        searchPlaceholder: SEARCH_COPY.filters.customize.searchPlaceholder,
-        noItemsFound: SEARCH_COPY.filters.customize.noItemsFound,
+        button: FILTERS_COPY.sidebar.customize.button,
+        header: FILTERS_COPY.sidebar.customize.header,
+        description: FILTERS_COPY.sidebar.customize.description,
+        searchPlaceholder: FILTERS_COPY.sidebar.customize.searchPlaceholder,
+        noItemsFound: FILTERS_COPY.sidebar.customize.noItemsFound,
       }}
       triggerProps={{ colorPalette: 'gray', flex: 1 }}
     />

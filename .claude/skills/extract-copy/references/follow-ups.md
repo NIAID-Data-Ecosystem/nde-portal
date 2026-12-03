@@ -12,19 +12,22 @@ the strings themselves.
 
 ## `src/views/search/components/filters`
 
-Skipped by the search run: `FILTER_CONFIGS` (`config.ts`) is also read by
-`src/views/saved/table-config.tsx`, `date-filter` is rendered by
-`src/components/visualizations/histogram`, and `list.tsx`/`section.tsx` by the
-repository matcher.
+Decisions from the filters pass (developer, 2026-12-03). Don't flag these again:
 
-- The category names in `config.ts` ("Shared / Dataset", "Computational Tool",
-  "Sample", "Data Collection") are sidebar headings and also `===`/`case` logic
-  (the inventory's `compare` lines). Decouple them with ids in this pass.
-- `components/filters.tsx` keys the category accordion items by `category` and
-  each `FiltersSection` by `name`, both display text. Left on purpose
-  (developer, 2026-12-01); switch them to stable ids in the same pass.
-- `filters-chart-toggle.tsx` holds the search-only `FiltersDisclaimer` beside
-  the shared toggle.
+- `existsOptions.anyTooltip` ("One or more {{name}} is specified…") stays as
+  worded.
+- The checkbox's GTM events send the filter's display name. Kept, so renaming a
+  filter in `filters-copy.json` also renames it in analytics.
+- `useFilterQueries.ts` labels the exists terms `Any`/`No` (and the date's
+  `Missing`) as data, not copy: the checkbox shows `existsOptions.any`/`none`,
+  chosen by term, and the list's search still matches the data label.
+
+## `diseases`
+
+- `brushable-list-chart/brushable-bar-chart.tsx` names its brush with the
+  keyboard instructions. The filters' date brush now has a short `aria-label`
+  with the instructions as `aria-describedby` (developer, 2026-12-03). Apply the
+  same fix.
 
 ## `home`
 
@@ -44,3 +47,10 @@ repository matcher.
   Don't flag again: `resources.json` → `provenance.sourceInformation` and
   `collectionInformation.label`, `exampleOfWork` labels,
   `dataCollection.actionProcess.nameFallback`.
+
+## `search`
+
+- `CONTENT_TYPE_TOOLTIP` (`config/content-type.ts`) stays in code for the
+  schema-definitions pass (developer, 2026-12-03). It stands in for the missing
+  Content Type definition, `FILTER_CONFIGS` and the result card both read it,
+  and its module must stay import-free. Don't flag it again.

@@ -1,4 +1,5 @@
 import { Button, Flex } from '@chakra-ui/react';
+import GLOBAL_COPY from 'configs/content/global.json';
 import React from 'react';
 
 import SELECT_AND_ORDER_POPOVER_COPY from '../select-and-order-popover-copy.json';
@@ -12,7 +13,7 @@ interface PopoverSelectAllProps {
 }
 
 /**
- * "Select All (N)" / "Clear all" toggle rendered in the popover
+ * "Select All (N)" / "Clear All" toggle rendered in the popover
  * header.
  */
 export const PopoverSelectAll = ({
@@ -20,7 +21,7 @@ export const PopoverSelectAll = ({
   totalCount,
   onToggle,
   selectAllLabel = SELECT_AND_ORDER_POPOVER_COPY.selectAll,
-  clearAllLabel = SELECT_AND_ORDER_POPOVER_COPY.clearAll,
+  clearAllLabel = GLOBAL_COPY.actions.clearAll,
 }: PopoverSelectAllProps) => (
   <Flex justifyContent='flex-end' mt={1}>
     <Button

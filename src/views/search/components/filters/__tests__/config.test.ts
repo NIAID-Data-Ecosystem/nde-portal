@@ -39,7 +39,7 @@ describe('filters/config', () => {
     it('lives in Shared / Dataset and hides the missing-value option', () => {
       const contentType = getFilterById('about.name');
       expect(contentType?.name).toBe('Content Type');
-      expect(contentType?.category).toBe('Shared / Dataset');
+      expect(contentType?.category).toBe('sharedDataset');
       expect(contentType?.showMissing).toBe(false);
     });
 
@@ -51,7 +51,7 @@ describe('filters/config', () => {
 
     it('requests both of its backing fields in its category aggregation', () => {
       const properties =
-        getFacetPropertiesForCategory('Shared / Dataset').split(',');
+        getFacetPropertiesForCategory('sharedDataset').split(',');
       expect(properties).toContain('about.name');
       expect(properties).toContain('exampleOfWork.about.name.raw');
     });
@@ -61,7 +61,7 @@ describe('filters/config', () => {
     // fields. @type contributes no terms of its own.
     it('also requests @type, once, to widen its resource type counts', () => {
       const properties =
-        getFacetPropertiesForCategory('Shared / Dataset').split(',');
+        getFacetPropertiesForCategory('sharedDataset').split(',');
       expect(properties.filter(property => property === '@type')).toEqual([
         '@type',
       ]);
@@ -144,7 +144,7 @@ describe('filters/config', () => {
     });
 
     it('returns an empty string for a category with no visible filters', () => {
-      expect(getFacetPropertiesForCategory('Dataset')).toBe('');
+      expect(getFacetPropertiesForCategory('dataset')).toBe('');
     });
   });
 });

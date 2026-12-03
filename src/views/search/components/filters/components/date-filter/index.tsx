@@ -5,6 +5,7 @@ import { Alert } from 'src/components/alert';
 import { SearchQueryParams } from 'src/views/search/types';
 
 import { FILTER_CONFIGS } from '../../config';
+import FILTERS_COPY from '../../filters-copy.json';
 import {
   useFilterQueries,
   UseFilterQueriesResult,
@@ -86,7 +87,7 @@ const DateFilterContent: React.FC<
   if (error) {
     return (
       <Alert
-        title='Something went wrong, unable to load filters.'
+        title={FILTERS_COPY.sidebar.error.title}
         status='error'
         role='alert'
         collapsible={false}
@@ -100,7 +101,7 @@ const DateFilterContent: React.FC<
               window.location.reload();
             }}
           >
-            Try reloading the page
+            {FILTERS_COPY.sidebar.error.reload}
           </Button>
         </Flex>
       </Alert>

@@ -26,7 +26,7 @@ export const COMPUTATIONAL_TOOL_EXTRA_FILTER = '@type:ComputationalTool';
  * Uses size=0 so no result documents are fetched (only facet data and the
  * total count are returned), keeping the request lightweight.
  *
- * Only requests the "Computational Tool" category's facet properties.
+ * Only requests the `computationalTool` category's facet properties.
  */
 export const useComputationalToolAggregation = (
   params: ComputationalToolAggregationParams,
@@ -58,8 +58,7 @@ export const useComputationalToolAggregation = (
       fetchSearchResults({
         q: encodedQ,
         extra_filter: combinedFilter,
-        facets:
-          getFacetPropertiesForCategory('Computational Tool') || undefined,
+        facets: getFacetPropertiesForCategory('computationalTool') || undefined,
         size: 0,
         facet_size: 1000,
         use_ai_search,

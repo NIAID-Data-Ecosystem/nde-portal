@@ -39,7 +39,7 @@ const toFilterConfig = (col: RepositoryMatcherColumn): FilterConfig => ({
   id: col.id,
   name: col.header,
   property: col.id,
-  category: 'Dataset',
+  category: 'dataset',
   description: col.description ?? '',
   queryType: 'facet',
   groupBy: col.filter?.groupBy,

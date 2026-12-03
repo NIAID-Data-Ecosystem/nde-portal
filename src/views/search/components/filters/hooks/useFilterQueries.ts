@@ -122,10 +122,10 @@ export interface UseFilterQueriesResult {
  * Selects the aggregation query that serves a given filter config.
  *
  * Routing rules:
- *   - "Sample" category: bioSampleAggregation
- *   - "Computational Tool": computationalToolAggregation
- *   - "Shared / Dataset": sharedDatasetAggregation
- *   - "Data Collection": dataCollectionAggregation
+ *   - `sample` category: bioSampleAggregation
+ *   - `computationalTool`: computationalToolAggregation
+ *   - `sharedDataset`: sharedDatasetAggregation
+ *   - `dataCollection`: dataCollectionAggregation
  *   - anything else (or a category whose scoped query was not supplied):
  *     the main aggregation
  *
@@ -142,13 +142,13 @@ const selectQueryForFilter = (
   dataCollectionAggregation: ScopedAggregationQuery | undefined,
 ): ScopedAggregationQuery => {
   switch (config.category) {
-    case 'Sample':
+    case 'sample':
       return bioSampleAggregation ?? mainQuery;
-    case 'Computational Tool':
+    case 'computationalTool':
       return computationalToolAggregation ?? mainQuery;
-    case 'Shared / Dataset':
+    case 'sharedDataset':
       return sharedDatasetAggregation ?? mainQuery;
-    case 'Data Collection':
+    case 'dataCollection':
       return dataCollectionAggregation ?? mainQuery;
     default:
       return mainQuery;
