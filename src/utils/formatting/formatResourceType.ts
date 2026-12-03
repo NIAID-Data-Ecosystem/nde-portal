@@ -23,7 +23,8 @@ export type CollectionType =
   | 'Data Warehouse'
   | 'Data Store'
   | 'Data Collection'
-  | 'Portal';
+  | 'Portal'
+  | 'Program Collection';
 
 export type DisplayResourceType =
   | 'Dataset'

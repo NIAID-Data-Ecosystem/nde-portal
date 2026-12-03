@@ -1,5 +1,5 @@
 import {
-  isProgramInfoCollection,
+  isProgramCollectionCard,
   matchesProgramQuery,
   ProgramCollection,
 } from './helpers';
@@ -17,27 +17,27 @@ const makeCollection = (
     },
   } as ProgramCollection);
 
-describe('isProgramInfoCollection', () => {
+describe('isProgramCollectionCard', () => {
   it('returns true when sourceOrganization is null', () => {
-    expect(isProgramInfoCollection(makeCollection(null))).toBe(true);
+    expect(isProgramCollectionCard(makeCollection(null))).toBe(true);
   });
 
   it('returns true when sameAs does not exist', () => {
-    expect(isProgramInfoCollection(makeCollection())).toBe(true);
-    expect(isProgramInfoCollection(makeCollection({ sameAs: null }))).toBe(
+    expect(isProgramCollectionCard(makeCollection())).toBe(true);
+    expect(isProgramCollectionCard(makeCollection({ sameAs: null }))).toBe(
       true,
     );
-    expect(isProgramInfoCollection(makeCollection({ sameAs: [] }))).toBe(true);
+    expect(isProgramCollectionCard(makeCollection({ sameAs: [] }))).toBe(true);
   });
 
   it('returns true when sameAs has no dde_ url', () => {
     expect(
-      isProgramInfoCollection(
+      isProgramCollectionCard(
         makeCollection({ sameAs: 'https://example.org/program' }),
       ),
     ).toBe(true);
     expect(
-      isProgramInfoCollection(
+      isProgramCollectionCard(
         makeCollection({
           sameAs: ['https://example.org/a', 'https://example.org/b'],
         }),
@@ -47,14 +47,14 @@ describe('isProgramInfoCollection', () => {
 
   it('returns false when sameAs contains a dde_ url', () => {
     expect(
-      isProgramInfoCollection(
+      isProgramCollectionCard(
         makeCollection({
           sameAs: 'https://data.niaid.nih.gov/resources?id=dde_abc',
         }),
       ),
     ).toBe(false);
     expect(
-      isProgramInfoCollection(
+      isProgramCollectionCard(
         makeCollection({
           sameAs: ['https://example.org/a', '/resources?id=dde_abc'],
         }),

@@ -16,11 +16,11 @@ const transformTermToId = (term: string) => {
 };
 
 /**
- * Whether a program collection should be displayed as "Program Info", i.e., its
- * sourceOrganization has no sameAs, or none of its sameAs URLs link to a
- * resource catalog.
+ * Whether a program collection gets its own "Program Collection" card in the
+ * search carousel, i.e., its sourceOrganization has no sameAs, or none of its
+ * sameAs URLs link to a resource catalog (contain "dde_").
  */
-export const isProgramInfoCollection = (
+export const isProgramCollectionCard = (
   collection: ProgramCollection,
 ): boolean => {
   const sameAs = collection.sourceOrganization?.sameAs;

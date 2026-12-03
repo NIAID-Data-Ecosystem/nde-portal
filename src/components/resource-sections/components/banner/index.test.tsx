@@ -77,7 +77,20 @@ describe('ResourceBanner', () => {
     expect(screen.getByText('NIAID')).toBeInTheDocument();
   });
 
-  it('labels a resource catalog with a source organization as a program collection', () => {
+  it('labels a resource catalog whose collectionType is Program Collection as a program collection', () => {
+    render(
+      <ResourceBanner
+        data={makeResource({
+          '@type': 'ResourceCatalog',
+          collectionType: 'Program Collection',
+        })}
+      />,
+    );
+
+    expect(screen.getByText('Program Collection')).toBeInTheDocument();
+  });
+
+  it('labels a resource catalog with only a source organization as a resource catalog', () => {
     render(
       <ResourceBanner
         data={makeResource({
@@ -87,6 +100,7 @@ describe('ResourceBanner', () => {
       />,
     );
 
-    expect(screen.getByText('Program Collection')).toBeInTheDocument();
+    expect(screen.getByText('Resource Catalog')).toBeInTheDocument();
+    expect(screen.queryByText('Program Collection')).not.toBeInTheDocument();
   });
 });
