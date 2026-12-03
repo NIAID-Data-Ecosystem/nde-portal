@@ -22,7 +22,7 @@ describe('TypeBanner', () => {
       <TypeBanner
         label='Resource Catalog'
         type='ResourceCatalog'
-        programVariant='info-and-resource'
+        isProgramCollection
       />,
     );
 

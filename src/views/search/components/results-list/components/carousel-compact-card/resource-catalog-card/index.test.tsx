@@ -63,33 +63,34 @@ describe('ResourceCatalogCard', () => {
   });
 
   describe('type banner', () => {
-    const sourceOrganization = [{ name: 'A program' }];
+    const collectionType = 'Program Collection';
 
-    it('labels catalogs without a sourceOrganization as Resource Catalog', () => {
+    it('labels catalogs without a Program Collection type as Resource Catalog', () => {
       renderWithChakra(<ResourceCatalogCard data={makeData()} />);
 
       expect(screen.getByText('Resource Catalog')).toBeInTheDocument();
     });
 
-    it('labels catalogs with a sourceOrganization (resource variant) as Program Collection', () => {
+    it('labels catalogs with a sourceOrganization but no Program Collection type as Resource Catalog', () => {
       renderWithChakra(
         <ResourceCatalogCard
           data={makeData({
-            sourceOrganization,
-            sameAs: 'https://example.org/program',
+            sourceOrganization: [{ name: 'A program' }],
+            collectionType: 'Database',
           })}
         />,
       );
 
-      expect(screen.getByText('Program Collection')).toBeInTheDocument();
+      expect(screen.getByText('Resource Catalog')).toBeInTheDocument();
+      expect(screen.queryByText('Program Collection')).not.toBeInTheDocument();
     });
 
-    it('labels catalogs linked to a program collection (info-and-resource variant) as Program Collection', () => {
+    it('labels catalogs whose collectionType is Program Collection as Program Collection', () => {
       renderWithChakra(
         <ResourceCatalogCard
           data={makeData({
-            sourceOrganization,
-            sameAs: 'https://data.niaid.nih.gov/program-collections#a-program',
+            collectionType,
+            sameAs: 'https://example.org/program',
           })}
         />,
       );

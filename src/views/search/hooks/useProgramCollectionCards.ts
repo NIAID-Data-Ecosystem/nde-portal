@@ -3,7 +3,7 @@ import { useMemo } from 'react';
 import { SHOW_PROGRAM_RESOURCE_UI } from 'src/utils/feature-flags';
 import {
   fetchProgramCollections,
-  isProgramInfoCollection,
+  isProgramCollectionCard,
   matchesProgramQuery,
   ProgramCollection,
 } from 'src/views/program-collections/helpers';
@@ -14,7 +14,7 @@ import {
   defaultQuery,
 } from '../config/defaultQuery';
 
-interface UseProgramInfoCollectionsOptions {
+interface UseProgramCollectionCardsOptions {
   q?: string;
   filters?: SelectedFilterType;
   enabled?: boolean;
@@ -32,16 +32,16 @@ const sortByName = (a: ProgramCollection, b: ProgramCollection) =>
   );
 
 /**
- * Program collections without a resource catalog, displayed as "Program Info"
- * cards in the search carousel. All of them are returned when there is no
+ * Program collections without a resource catalog, displayed as "Program
+ * Collection" cards in the search carousel. All of them are returned when there is no
  * search; otherwise only those whose sourceOrganization name, abstract or
  * description match the query.
  */
-export const useProgramInfoCollections = ({
+export const useProgramCollectionCards = ({
   q,
   filters,
   enabled = true,
-}: UseProgramInfoCollectionsOptions) => {
+}: UseProgramCollectionCardsOptions) => {
   const isEnabled = SHOW_PROGRAM_RESOURCE_UI && enabled;
 
   const isDefaultSearch =
@@ -65,13 +65,13 @@ export const useProgramInfoCollections = ({
   const programCollections = useMemo(() => {
     if (!isEnabled || !collections) return EMPTY_COLLECTIONS;
 
-    const programInfoCollections = collections
-      .filter(isProgramInfoCollection)
+    const programCollectionCards = collections
+      .filter(isProgramCollectionCard)
       .sort(sortByName);
 
-    if (isDefaultSearch) return programInfoCollections;
+    if (isDefaultSearch) return programCollectionCards;
 
-    const relevant = programInfoCollections.filter(collection =>
+    const relevant = programCollectionCards.filter(collection =>
       matchesProgramQuery(collection, q),
     );
 
@@ -81,6 +81,6 @@ export const useProgramInfoCollections = ({
   return {
     programCollections,
     isLoading: isEnabled && collectionsIsLoading,
-    hasProgramInfo: programCollections.length > 0,
+    hasProgramCollections: programCollections.length > 0,
   };
 };
