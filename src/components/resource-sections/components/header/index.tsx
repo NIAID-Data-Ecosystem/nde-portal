@@ -2,6 +2,7 @@ import { Box, Heading, HStack, Skeleton, Text } from '@chakra-ui/react';
 import RESOURCES_COPY from 'configs/content/resources.json';
 import { BookmarkButton } from 'src/components/bookmark-buttons/button';
 import { DisplayHTMLString } from 'src/components/html-content';
+import { pluralForm } from 'src/components/rich-text';
 import { useBookmarkDataset } from 'src/hooks/useBookmarkDataset';
 import { FormattedResource } from 'src/utils/api/types';
 import { ENABLE_AUTH } from 'src/utils/feature-flags';
@@ -58,7 +59,10 @@ const Header = ({ loading, name, alternateName, id }: HeaderProps) => {
                 lineHeight='moderate'
                 wordBreak='break-word'
               >
-                {RESOURCES_COPY.header.alternateNames}{' '}
+                {pluralForm(
+                  RESOURCES_COPY.header.alternateNames,
+                  Array.isArray(alternateName) ? alternateName.length : 1,
+                )}{' '}
                 {Array.isArray(alternateName)
                   ? alternateName.join(', ')
                   : alternateName}

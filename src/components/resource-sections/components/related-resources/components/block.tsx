@@ -17,6 +17,7 @@ import {
   IsPartOf,
   IsRelatedTo,
 } from 'src/utils/api/types';
+import { formatAPIResourceTypeForDisplay } from 'src/utils/formatting/formatResourceType';
 
 const COPY = RESOURCES_COPY.relatedResources.block;
 
@@ -24,25 +25,10 @@ interface RelatedResourceBlockProps extends StackProps {
   data: IsBasisFor | IsRelatedTo | IsPartOf | HasPart;
 }
 
-const formatType = (type: string) => {
-  if (type.toLowerCase() === 'dataset') {
-    return 'Dataset';
-  } else if (type.toLowerCase() === 'resourcecatalog') {
-    return 'Resource Catalog';
-  } else if (type.toLowerCase() === 'computationaltool') {
-    return 'Computational Tool';
-  } else if (type.toLowerCase() === 'scholarlyarticle') {
-    return 'Scholarly Article';
-  } else if (type.toLowerCase() === 'creativework') {
-    return 'Creative Work';
-  } else if (type.toLowerCase() === 'videoobject') {
-    return 'Video Object';
-  } else if (type.toLowerCase() === 'website') {
-    return 'Website';
-  } else {
-    return type;
-  }
-};
+// Related works can be of types the portal doesn't hold: those without a label
+// show as sent.
+const formatType = (type: string) =>
+  formatAPIResourceTypeForDisplay(type, { fallback: 'type' });
 
 /**
  * A block component for displaying related resources.

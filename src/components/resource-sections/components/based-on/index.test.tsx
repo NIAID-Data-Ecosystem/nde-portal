@@ -222,13 +222,13 @@ describe('BasedOnTable', () => {
     expect(getBodyRows()).toEqual([
       [
         'An articlePMID |123',
-        'ScholarlyArticle',
+        'Scholarly Article',
         '2014-12-03',
         'What the article is about.',
       ],
       [
         'No name providedID |fasta',
-        'ComputationalTool',
+        'Computational Tool',
         '—No data',
         '—No data',
       ],

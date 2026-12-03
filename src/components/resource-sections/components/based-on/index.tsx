@@ -18,6 +18,7 @@ import { TagWithUrl } from 'src/components/tag-with-url';
 import Tooltip from 'src/components/tooltip';
 import { formatDate } from 'src/utils/api/helpers';
 import { IsBasedOn, IsBasisFor } from 'src/utils/api/types';
+import { formatAPIResourceTypeForDisplay } from 'src/utils/formatting/formatResourceType';
 
 import { ContentHeader, ContentHeaderProps } from '../section';
 
@@ -42,7 +43,7 @@ interface Item extends IsBasedOn, IsBasisFor {}
 interface BasedOnRow extends Item {
   name: string;
   url: string;
-  /** The item's `@type` and its `additionalType`s. */
+  /** The item's `@type`, as a label, and its `additionalType`s. */
   type: { name?: string; url?: string }[];
 }
 
@@ -64,9 +65,16 @@ const toRow = (item: Item): BasedOnRow => {
     ...item,
     name,
     url,
-    type: [{ name: item['@type'] }, ...additionalType].filter(
-      (type): type is { name?: string; url?: string } => Boolean(type),
-    ),
+    type: [
+      {
+        // Works can be of types the portal doesn't hold: those without a
+        // label show as sent.
+        name: item['@type']
+          ? formatAPIResourceTypeForDisplay(item['@type'], { fallback: 'type' })
+          : item['@type'],
+      },
+      ...additionalType,
+    ].filter((type): type is { name?: string; url?: string } => Boolean(type)),
   };
 };
 

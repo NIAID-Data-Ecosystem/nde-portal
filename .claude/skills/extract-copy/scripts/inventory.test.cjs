@@ -184,6 +184,17 @@ describe('code that is not copy', () => {
     );
   });
 
+  it("judges a returned value on its text, not the function's name", () => {
+    assert.deepEqual(
+      scan(`
+        const formatType = () => 'Resource Catalog';
+        function getUrl() { return '/search'; }
+        const toId = () => 'resource-catalog';
+      `),
+      ['return:formatType Resource Catalog'],
+    );
+  });
+
   it("doesn't take a callee's name as a sign of copy", () => {
     assert.deepEqual(scan(`getMetadataDescription('input');`), []);
   });

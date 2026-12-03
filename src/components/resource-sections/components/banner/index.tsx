@@ -66,8 +66,8 @@ const ResourceBanner: React.FC<ResourceBannerProps> = ({ data }) => {
               flexWrap='wrap'
               justifyContent={{ base: 'flex-start', md: 'flex-end' }}
             >
-              {dates.map(({ label, value }) => (
-                <BannerTag key={label ?? 'date'}>
+              {dates.map(({ property, label, value }) => (
+                <BannerTag key={property}>
                   <Icon as={FaRegClock} />
                   <Text>
                     {label && <strong>{label} </strong>}

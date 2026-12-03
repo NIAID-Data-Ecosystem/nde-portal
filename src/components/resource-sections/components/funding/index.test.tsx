@@ -126,7 +126,7 @@ describe('Funding', () => {
     ]);
     expect(screen.getByText('Funder 5')).toBeInTheDocument();
     expect(screen.queryByText('Funder 6')).not.toBeInTheDocument();
-    expect(screen.getByText('and 2 more...')).toBeInTheDocument();
+    expect(screen.getByText('and 2 more')).toBeInTheDocument();
     expect(
       screen.getByRole('button', { name: /^Show more about/ }),
     ).toBeInTheDocument();

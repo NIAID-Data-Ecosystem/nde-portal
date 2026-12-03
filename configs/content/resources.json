@@ -13,7 +13,10 @@
   },
   "header": {
     "nameFallback": "Untitled Resource",
-    "alternateNames": "Alternate names:"
+    "alternateNames": {
+      "one": "Alternate name:",
+      "other": "Alternate names:"
+    }
   },
   "authors": {
     "lastAuthor": "and {{name}}",
@@ -28,7 +31,7 @@
       },
       "orcid": {
         "tooltip": "ORCID",
-        "ariaLabel": "ORCID profile for {{name}}"
+        "ariaLabel": "ORCID Profile for {{name}}"
       }
     }
   },
@@ -176,13 +179,13 @@
     "collectionInformation": {
       "label": "Collection information",
       "viewCollection": {
-        "label": "View collection",
-        "ariaLabel": "View collection for {{name}}",
+        "label": "View Collection",
+        "ariaLabel": "View Collection for {{name}}",
         "tooltip": "Search for results from this program collection."
       },
       "viewProgramSite": {
-        "label": "View program site",
-        "ariaLabel": "View program site for {{name}}"
+        "label": "View Program Site",
+        "ariaLabel": "View Program Site for {{name}}"
       }
     }
   },
@@ -216,15 +219,18 @@
     "emptyState": "No funding data available.",
     "fundingIdLabel": "Funding ID |",
     "funderIdLabel": "Funder ID |",
-    "linkLabelFallback": "Funding Information",
-    "moreFunders": "and {{count}} more...",
+    "linkLabelFallback": "Funding information",
+    "moreFunders": "and {{count}} more",
     "funderDetails": {
       "title": {
         "one": "About the Funder",
         "other": "About the Funders"
       },
       "funder": "Funder",
-      "alternateName": "Alternate Name:",
+      "alternateName": {
+        "one": "Alternate Name:",
+        "other": "Alternate Names:"
+      },
       "class": "Class",
       "role": "Role",
       "parentOrganization": "Parent Organization",

@@ -5,6 +5,7 @@ import { ColumnDef, DataTable, LinkCell } from 'src/components/table';
 import { TagWithUrl } from 'src/components/tag-with-url';
 import { formatDate } from 'src/utils/api/helpers';
 import { CitedBy as CitedByType } from 'src/utils/api/types';
+import { formatAPIResourceTypeForDisplay } from 'src/utils/formatting/formatResourceType';
 
 import { ContentHeader, ContentHeaderProps } from '../section';
 
@@ -72,6 +73,12 @@ export const CITED_BY_COLUMNS: ColumnDef<CitedByType>[] = [
     header: COPY.table.columns.type,
     sort: true,
     size: fixed(248),
+    // Citing works can be of types the portal doesn't hold: those without a
+    // label show as sent.
+    accessor: row =>
+      row['@type']
+        ? formatAPIResourceTypeForDisplay(row['@type'], { fallback: 'type' })
+        : row['@type'],
   },
   {
     id: 'journalName',

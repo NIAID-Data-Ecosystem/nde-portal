@@ -62,7 +62,7 @@ describe('ResourceAuthors', () => {
     ).toHaveAttribute('href', 'https://ror.org/04cw6st05');
     // Each contact link names its author.
     expect(
-      screen.getByRole('link', { name: 'ORCID profile for Ada Lovelace' }),
+      screen.getByRole('link', { name: 'ORCID Profile for Ada Lovelace' }),
     ).toHaveAttribute('href', 'https://orcid.org/0000-0001-2345-6789');
     expect(
       screen.getByRole('link', { name: 'Email Alan Turing' }),

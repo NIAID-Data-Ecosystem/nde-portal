@@ -38,7 +38,8 @@ Ownership details:
   Files inside the feature import it relatively; consumers elsewhere import it
   from `src/…`.
 - **`global.json`** holds only vocabulary standardized on purpose
-  (`toggles.showMore`: `Show more`; later `Cancel`, `Close`) and the brand name.
+  (`toggles.showMore`: `Show more`; `resourceTypes`, the `@type` labels; later
+  `Cancel`, `Close`) and the brand name.
   Before adding an entry anywhere, check whether `global.json` already has one
   that fits. A new global entry needs the developer's approval.
 - **The same text isn't the same copy.** Share a string only when it's the same
@@ -206,7 +207,10 @@ Agreed with the developer 2026-12-02:
 - **Ids shown as text:** an enum value or id rendered as a visible label, often
   cased only by CSS `textTransform` (chart types `pie`/`bar`). The inventory
   can't see these. The fix is labels in the JSON keyed by the id; parity keeps
-  the DOM text and the CSS, so dropping the CSS casing needs approval.
+  the DOM text and the CSS, so dropping the CSS casing needs approval. A
+  `@type` shown as text reuses `formatAPIResourceTypeForDisplay` (labels in
+  `global.json` → `resourceTypes`; `fallback: 'type'` for types the portal
+  doesn't hold).
 - **Formatters over API values** (`formatDomainName` → `'IID'`). These are
   technical and stay in code.
 - Copy found inside data configs.

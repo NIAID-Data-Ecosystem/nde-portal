@@ -16,10 +16,10 @@ const DATE_FIELDS = [
 export const getBannerDates = (data: FormattedResource): BannerDate[] => {
   const dates = DATE_FIELDS.flatMap(({ property, label }) => {
     const value = data[property];
-    return value ? [{ label, value }] : [];
+    return value ? [{ property, label, value }] : [];
   });
   const { date } = data;
   return date && dates.every(({ value }) => value !== date)
-    ? [{ value: date }, ...dates]
+    ? [{ property: 'date', value: date }, ...dates]
     : dates;
 };

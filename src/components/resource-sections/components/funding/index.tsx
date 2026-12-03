@@ -169,7 +169,11 @@ const FunderDetailsContent = ({
               <Text fontWeight='semibold'>{funder.name}</Text>
               {funder.alternateName && (
                 <Text color='gray.600'>
-                  {COPY.funderDetails.alternateName}{' '}
+                  {/* An empty list shows a single '-', so it reads as one. */}
+                  {pluralForm(
+                    COPY.funderDetails.alternateName,
+                    toArray(funder.alternateName).length || 1,
+                  )}{' '}
                   {toArray(funder.alternateName).join(', ') || '-'}
                 </Text>
               )}

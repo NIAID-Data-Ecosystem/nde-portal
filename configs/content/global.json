@@ -9,5 +9,17 @@
   },
   "brand": {
     "ecosystemName": "NIAID Data Ecosystem"
+  },
+  "resourceTypes": {
+    "dataset": "Dataset",
+    "resourceCatalog": "Resource Catalog",
+    "computationalTool": "Computational Tool",
+    "sample": "Sample",
+    "dataCollection": "Data Collection",
+    "scholarlyArticle": "Scholarly Article",
+    "creativeWork": "Creative Work",
+    "videoObject": "Video Object",
+    "webSite": "Website",
+    "other": "Other"
   }
 }

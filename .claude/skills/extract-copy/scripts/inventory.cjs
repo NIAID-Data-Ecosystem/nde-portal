@@ -249,7 +249,10 @@ const placeOf = node => {
 const isCandidate = (place, proseText) => {
   if (place === SKIP || !hasLetters(proseText)) return false;
   if (place.kind === 'text') return true;
-  if (place.name && TECHNICAL_NAME.test(place.name)) return false;
+  // A function's name says what it takes, not what it returns (`formatType`
+  // returns labels), so a returned value is judged on its text.
+  if (place.kind !== 'return' && place.name && TECHNICAL_NAME.test(place.name))
+    return false;
   // A callee's name says nothing about its arguments (`getDescription('input')`).
   if (place.kind !== 'arg' && place.name && COPY_NAME.test(place.name))
     return true;

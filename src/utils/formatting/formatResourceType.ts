@@ -1,3 +1,5 @@
+import GLOBAL_COPY from 'configs/content/global.json';
+
 export type APIResourceType =
   | 'Dataset'
   | 'ResourceCatalog'
@@ -25,36 +27,37 @@ export type CollectionType =
   | 'Data Collection'
   | 'Portal';
 
-export type DisplayResourceType =
-  | 'Dataset'
-  | 'Resource Catalog'
-  | 'Computational Tool'
-  | 'Sample'
-  | 'Data Collection'
-  | 'Software'
-  | 'Scholarly Article'
-  | 'Other';
+const RESOURCE_TYPES = GLOBAL_COPY.resourceTypes;
 
-// Format API resource types for display
+// Labels by lowercased `@type`: matching ignores case, so `ResourceCatalog`
+// and `WebSite` match the `resourceCatalog` and `webSite` keys.
+const LABELS_BY_TYPE: Record<string, string> = Object.fromEntries(
+  Object.entries(RESOURCE_TYPES).map(([type, label]) => [
+    type.toLowerCase(),
+    label,
+  ]),
+);
+
+interface FormatResourceTypeOptions {
+  /**
+   * What a missing or unlisted type shows: the "Other" label (the default), or
+   * the type as sent (`'type'`), for the external types of related works.
+   */
+  fallback?: 'other' | 'type';
+}
+
+/**
+ * A `@type` as a label, from `global.json` → `resourceTypes`: the portal's own
+ * types, and the external types that only related works carry (Scholarly
+ * Article, Creative Work, …).
+ */
 export const formatAPIResourceTypeForDisplay = (
-  str: APIResourceType | undefined,
-): DisplayResourceType => {
-  if (!str) {
-    return 'Other';
-  }
-  if (str.toLowerCase() === 'dataset') {
-    return 'Dataset';
-  } else if (str.toLowerCase() === 'resourcecatalog') {
-    return 'Resource Catalog';
-  } else if (str.toLowerCase() === 'computationaltool') {
-    return 'Computational Tool';
-  } else if (str.toLowerCase() === 'sample') {
-    return 'Sample';
-  } else if (str.toLowerCase() === 'datacollection') {
-    return 'Data Collection';
-  } else {
-    return 'Other';
-  }
+  type: string | null | undefined,
+  { fallback = 'other' }: FormatResourceTypeOptions = {},
+): string => {
+  const label = type ? LABELS_BY_TYPE[type.toLowerCase()] : undefined;
+  if (label) return label;
+  return fallback === 'type' && type ? type : RESOURCE_TYPES.other;
 };
 
 // Format the dataset type (if changed for display) to the @type accepted in the API

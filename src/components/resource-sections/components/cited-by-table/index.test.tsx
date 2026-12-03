@@ -85,7 +85,7 @@ describe('CitedByTable', () => {
     expect(getBodyRows()).toEqual([
       [
         'Older articleID |PMID:1PMID |1',
-        'ScholarlyArticle',
+        'Scholarly Article',
         'Journal A',
         '2019-05-01',
       ],

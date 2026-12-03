@@ -48,6 +48,14 @@ Decisions from the filters pass (developer, 2026-12-03). Don't flag these again:
   `collectionInformation.label`, `exampleOfWork` labels,
   `dataCollection.actionProcess.nameFallback`.
 
+## `src/utils/formatting`
+
+- `formatResourceTypeForAPI` keeps its hard-coded display-label aliases
+  (`resource catalog`, `computational tool`) on purpose (developer, 2026-12-03).
+  It turns filter values from old links into API types, so it must keep
+  accepting a label after `global.json` → `resourceTypes` renames it. Don't
+  derive it from the JSON.
+
 ## `search`
 
 - `CONTENT_TYPE_TOOLTIP` (`config/content-type.ts`) stays in code for the
