@@ -1,4 +1,5 @@
 import { Button, Flex, Icon, Presence, Text } from '@chakra-ui/react';
+import ADVANCED_SEARCH_COPY from 'configs/content/advanced-search.json';
 import React, { useEffect, useState } from 'react';
 import { FaTriangleExclamation } from 'react-icons/fa6';
 import { useLocalStorage } from 'usehooks-ts';
@@ -47,7 +48,7 @@ export const Disclaimer = () => {
             </Flex>
             {isMinimized && (
               <Text fontSize='sm' color='inherit'>
-                About this query
+                {ADVANCED_SEARCH_COPY.addTerms.disclaimer.show}
               </Text>
             )}
           </Button>
@@ -78,7 +79,7 @@ export const Disclaimer = () => {
                 _hover={{ bg: 'warning' }}
                 _active={{ bg: 'warning', boxShadow: 'none' }}
               >
-                Got it
+                {ADVANCED_SEARCH_COPY.addTerms.disclaimer.dismiss}
               </Button>
             </Flex>
           </Presence>

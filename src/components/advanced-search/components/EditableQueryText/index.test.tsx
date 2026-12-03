@@ -7,12 +7,15 @@ import {
   screen,
   waitFor,
 } from '@testing-library/react';
+import ADVANCED_SEARCH_COPY from 'configs/content/advanced-search.json';
 import React from 'react';
 import { QueryStringError } from 'src/components/error/types';
 import { system } from 'src/theme';
 
 import { TreeItem } from '../SortableWithCombine';
 import { EditableQueryText } from '.';
+
+const ACCEPT_EDIT = ADVANCED_SEARCH_COPY.queryBuilder.rawQuery.submitAriaLabel;
 
 const queryObj = [
   {
@@ -67,7 +70,7 @@ describe('EditableQueryText', () => {
     expect(textarea).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Cancel' })).toBeInTheDocument();
     expect(
-      screen.getByRole('button', { name: 'Accept Edit.' }),
+      screen.getByRole('button', { name: ACCEPT_EDIT }),
     ).toBeInTheDocument();
 
     fireEvent.click(screen.getByRole('button', { name: 'Cancel' }));
@@ -99,7 +102,7 @@ describe('EditableQueryText', () => {
       fireEvent.change(textarea, { target: { value: 'dengue' } });
     });
     await act(async () => {
-      fireEvent.click(screen.getByRole('button', { name: 'Accept Edit.' }));
+      fireEvent.click(screen.getByRole('button', { name: ACCEPT_EDIT }));
     });
 
     await waitFor(() =>
@@ -115,14 +118,14 @@ describe('EditableQueryText', () => {
       fireEvent.change(textarea, { target: { value: '(dengue' } });
     });
     await act(async () => {
-      fireEvent.click(screen.getByRole('button', { name: 'Accept Edit.' }));
+      fireEvent.click(screen.getByRole('button', { name: ACCEPT_EDIT }));
     });
 
     expect(
       screen.queryByRole('button', { name: 'Edit' }),
     ).not.toBeInTheDocument();
     expect(
-      screen.getByRole('button', { name: 'Accept Edit.' }),
+      screen.getByRole('button', { name: ACCEPT_EDIT }),
     ).toBeInTheDocument();
     expect((textarea as HTMLTextAreaElement).value).toBe('(dengue');
   });

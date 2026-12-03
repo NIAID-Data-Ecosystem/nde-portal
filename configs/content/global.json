@@ -5,7 +5,8 @@
     "hide": "Hide"
   },
   "actions": {
-    "clearAll": "Clear All"
+    "clearAll": "Clear All",
+    "cancel": "Cancel"
   },
   "brand": {
     "ecosystemName": "NIAID Data Ecosystem"

@@ -22,6 +22,29 @@ Decisions from the filters pass (developer, 2026-12-03). Don't flag these again:
   `Missing`) as data, not copy: the checkbox shows `existsOptions.any`/`none`,
   chosen by term, and the list's search still matches the data label.
 
+## `advanced-search`
+
+- The number input's operator options keep their `=`, `>`, `>=`, `<=`, `<`
+  symbols for now (developer, 2026-12-03), although the Bounds rule asks for
+  words. The labels and terms use words (`Greater than or equal to`). Don't
+  flag the symbols again.
+
+## `src/components/search-with-predictive-text`
+
+- Skipped by the advanced-search pass. Its own pass comes once advanced search
+  is done (developer, 2026-12-03), and its copy goes in
+  `search-with-predictive-text-copy.json` even while only one page renders it.
+
+## `src/components/error`
+
+- Skipped by the advanced-search pass, for its own pass afterwards (developer,
+  2026-12-03). `ErrorBanner` goes in `error-copy.json` with the rest of the
+  folder, even while only advanced search renders it.
+- Only `ErrorBanner`'s headings (`Errors`, `Warnings`, `Information`) are its
+  own: the titles and messages it lists come from `advanced-search.json` →
+  `common.queryErrors` and `queryBuilder.rawQuery.noResultsWarning`. Leave them
+  there.
+
 ## `diseases`
 
 - `brushable-list-chart/brushable-bar-chart.tsx` names its brush with the

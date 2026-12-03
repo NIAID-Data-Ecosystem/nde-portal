@@ -1,4 +1,6 @@
 import { Box, Button, Collapsible, Flex, Text } from '@chakra-ui/react';
+import ADVANCED_SEARCH_COPY from 'configs/content/advanced-search.json';
+import GLOBAL_COPY from 'configs/content/global.json';
 import { useState } from 'react';
 import {
   AdvancedSearchFormContext,
@@ -107,7 +109,7 @@ const ItemContent = ({
           }}
           m={1}
         >
-          Cancel
+          {GLOBAL_COPY.actions.cancel}
         </Button>
         <Button
           size='sm'
@@ -147,7 +149,7 @@ const ItemContent = ({
             setIsEditMode(false);
           }}
         >
-          Submit
+          {ADVANCED_SEARCH_COPY.queryBuilder.item.edit.submit}
         </Button>
       </Flex>
     </Flex>

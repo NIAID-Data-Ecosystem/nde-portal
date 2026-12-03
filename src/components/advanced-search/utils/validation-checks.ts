@@ -1,4 +1,7 @@
+import ADVANCED_SEARCH_COPY from 'configs/content/advanced-search.json';
 import { ErrorType, QueryStringError } from 'src/components/error/types';
+
+const QUERY_ERRORS_COPY = ADVANCED_SEARCH_COPY.common.queryErrors;
 
 /**
  * type ValidationConfig
@@ -15,23 +18,20 @@ export const VALIDATION_TEXT_CONFIG: QueryStringError[] = [
   {
     id: 'checkBalancedPunctuation',
     type: 'error' as ErrorType,
-    title: 'Unbalanced punctuation',
-    message:
-      'Check for mismatched parentheses, brackets, quotations or curly braces.',
+    title: QUERY_ERRORS_COPY.unbalancedPunctuation.title,
+    message: QUERY_ERRORS_COPY.unbalancedPunctuation.message,
   },
   {
     id: 'checkMissingUnion',
     type: 'error' as ErrorType,
-    title: 'Missing union',
-    message:
-      'Check for missing unions (AND, OR, NOT) or that all unions are of type (AND, OR, NOT) and between grouped elements.',
+    title: QUERY_ERRORS_COPY.missingUnion.title,
+    message: QUERY_ERRORS_COPY.missingUnion.message,
   },
   {
     id: 'unnecessaryUnions',
     type: 'error' as ErrorType,
-    title: 'Unnecessary unions',
-    message:
-      'Check for unnecessary unions (AND, OR, NOT) at the beginning or end of the query.',
+    title: QUERY_ERRORS_COPY.unnecessaryUnions.title,
+    message: QUERY_ERRORS_COPY.unnecessaryUnions.message,
   },
 ];
 
@@ -159,8 +159,7 @@ export const removeDuplicateErrors = (
   return errors.filter(
     (value, index, self) =>
       index ===
-      self.findIndex(
-        t => t.title === value.title && t.message === value.message,
-      ),
+      // Every error has its own id, so the copy can change freely.
+      self.findIndex(t => t.id === value.id),
   );
 };

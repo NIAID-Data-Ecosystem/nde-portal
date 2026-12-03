@@ -1,7 +1,11 @@
 import { Box, Flex, Input, Text } from '@chakra-ui/react';
+import ADVANCED_SEARCH_COPY from 'configs/content/advanced-search.json';
+import { useId } from 'react';
 
 import { getDateQuerystring } from '../helpers';
 import { AdvancedSearchInputProps } from '../types';
+
+const DATE_COPY = ADVANCED_SEARCH_COPY.addTerms.termInput.date;
 
 interface DateInputProps extends AdvancedSearchInputProps {}
 
@@ -15,6 +19,8 @@ export const DateInputGroup: React.FC<DateInputProps> = ({
 }) => {
   const dateInputValue = inputValue as { startDate: string; endDate: string };
   const { startDate, endDate } = dateInputValue;
+  // The form and an item being edited can both show date inputs at once.
+  const id = useId();
 
   return (
     <Flex flex={1} px={2} asChild>
@@ -26,10 +32,10 @@ export const DateInputGroup: React.FC<DateInputProps> = ({
       >
         <Box flex={1} mr={2}>
           <Text fontWeight='medium' color='text.placeholder'>
-            <label htmlFor='date-start'>From:</label>
+            <label htmlFor={`${id}-start`}>{DATE_COPY.fromLabel}</label>
           </Text>
           <Input
-            id='date-start'
+            id={`${id}-start`}
             type='date'
             size={size}
             min={undefined}
@@ -48,10 +54,10 @@ export const DateInputGroup: React.FC<DateInputProps> = ({
         </Box>
         <Box flex={1} mr={2}>
           <Text fontWeight='medium' color='text.placeholder'>
-            <label htmlFor='date-end'>To:</label>
+            <label htmlFor={`${id}-end`}>{DATE_COPY.toLabel}</label>
           </Text>
           <Input
-            id='date-end'
+            id={`${id}-end`}
             type='date'
             size={size}
             min={startDate} // set the minimum end date to the start date in the current selection to prevent setting an end date earlier than the start date.

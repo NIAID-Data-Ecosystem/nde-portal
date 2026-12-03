@@ -67,7 +67,7 @@ export const SearchTypeRadioMenu = ({
               <div>
                 <OptionItem
                   whiteSpace='nowrap'
-                  name={option.label}
+                  name={option.label ?? ''}
                   onClick={() => {
                     onSearchTypeChange(option);
                     onClose();

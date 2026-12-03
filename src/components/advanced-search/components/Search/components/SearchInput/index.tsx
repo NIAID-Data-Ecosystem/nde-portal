@@ -1,4 +1,5 @@
 import { Flex } from '@chakra-ui/react';
+import ADVANCED_SEARCH_COPY from 'configs/content/advanced-search.json';
 import React, { useEffect, useState } from 'react';
 import { QueryValue } from 'src/components/advanced-search/types';
 import {
@@ -168,11 +169,11 @@ export const SearchInput: React.FC<SearchInputProps> = ({
         <EnumInput
           options={[
             {
-              label: 'Yes',
+              label: ADVANCED_SEARCH_COPY.addTerms.termInput.boolean.yes,
               value: 'true',
             },
             {
-              label: 'No',
+              label: ADVANCED_SEARCH_COPY.addTerms.termInput.boolean.no,
               value: 'false',
             },
           ]}
