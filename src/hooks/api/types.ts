@@ -29,7 +29,7 @@ export interface MetadataSource {
      * Curator-set flag for whether the source is listed in the Repository
      * Matchmaker.
      */
-    _RepoMatcherApproved?: boolean;
+    _repoMatcherApproved?: boolean;
     abstract?: string;
     alternateName?: string[];
     collectionSize?: QuantitativeValue[];
