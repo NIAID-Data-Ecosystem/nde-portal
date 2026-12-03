@@ -2,7 +2,16 @@ import {
   isProgramCollectionCard,
   matchesProgramQuery,
   ProgramCollection,
+  transformTermToId,
 } from './helpers';
+
+describe('transformTermToId', () => {
+  it('lowercases the term and replaces whitespace with hyphens', () => {
+    expect(transformTermToId('Centers for  Research\tCREID')).toBe(
+      'centers-for-research-creid',
+    );
+  });
+});
 
 const makeCollection = (
   sourceOrganization: Record<string, unknown> | null = {},

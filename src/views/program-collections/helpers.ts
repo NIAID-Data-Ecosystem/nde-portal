@@ -11,7 +11,7 @@ export interface ProgramCollection {
 /**
  * Converts a display name into a URL-safe ID.
  */
-const transformTermToId = (term: string) => {
+export const transformTermToId = (term: string) => {
   return term.toLowerCase().replace(/\s+/g, '-');
 };
 
