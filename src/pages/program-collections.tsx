@@ -1,4 +1,4 @@
-import { Flex, HStack, Text } from '@chakra-ui/react';
+import { ButtonGroup, Flex, HStack, Text } from '@chakra-ui/react';
 import { useQuery } from '@tanstack/react-query';
 import { GetStaticProps, NextPage } from 'next';
 import React, { useEffect, useMemo, useState } from 'react';
@@ -22,8 +22,10 @@ import {
   Sidebar,
   SidebarItem,
 } from 'src/components/table-of-contents/layouts/sidebar';
+import { SHOW_PROGRAM_RESOURCE_UI } from 'src/utils/feature-flags';
 import {
   fetchProgramCollections,
+  getProgramCollectionResourceId,
   ProgramCollection,
 } from 'src/views/program-collections/helpers';
 import { queryFilterObject2String } from 'src/views/search/components/filters/utils/query-string';
@@ -173,8 +175,12 @@ const ProgramCollections: NextPage<{
                         id={collection.id}
                         title={label}
                         subtitle={`${collection.count.toLocaleString()} resources available`}
-                        renderCTA={() =>
-                          collection.sourceOrganization?.name ? (
+                        renderCTA={() => {
+                          if (!collection.sourceOrganization?.name) {
+                            return <></>;
+                          }
+
+                          const searchButton = (
                             <InternalLinkButton
                               href={{
                                 pathname: `/search`,
@@ -190,10 +196,43 @@ const ProgramCollections: NextPage<{
                             >
                               Search for resources related to {label}
                             </InternalLinkButton>
-                          ) : (
-                            <></>
-                          )
-                        }
+                          );
+
+                          // "Learn about program" is gated behind
+                          // SHOW_PROGRAM_RESOURCE_UI until approved for
+                          // production.
+                          if (!SHOW_PROGRAM_RESOURCE_UI) {
+                            return searchButton;
+                          }
+
+                          const resourceId =
+                            getProgramCollectionResourceId(collection);
+
+                          return (
+                            <ButtonGroup
+                              w='100%'
+                              justifyContent={{
+                                base: 'center',
+                                sm: 'space-between',
+                              }}
+                              flexWrap='wrap'
+                            >
+                              {/* Kept in the layout when hidden so the search
+                              button stays aligned across cards. */}
+                              <InternalLinkButton
+                                href={{
+                                  pathname: '/resources',
+                                  query: { id: resourceId },
+                                }}
+                                variant='outline'
+                                visibility={resourceId ? 'visible' : 'hidden'}
+                              >
+                                Learn about program
+                              </InternalLinkButton>
+                              {searchButton}
+                            </ButtonGroup>
+                          );
+                        }}
                       >
                         <>
                           {/* Description */}
