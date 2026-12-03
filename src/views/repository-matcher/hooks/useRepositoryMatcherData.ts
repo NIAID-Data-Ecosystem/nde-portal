@@ -22,14 +22,14 @@ export const removeUnnamedDefinedTerms = <T>(value: T): T =>
     : value;
 
 /** Whether a source is listed in the Repository Matchmaker. The curator-set
- * `_RepoMatcherApproved` flag decides when it is present. Sources without it
+ * `_repoMatcherApproved` flag decides when it is present. Sources without it
  * (API environments that don't send it yet, and standalone resource catalog
  * records) fall back to `creativeWorkStatus === 'Accepting Data'`. */
 export const isRepoMatcherApproved = (
-  item?: Pick<Source, '_RepoMatcherApproved' | 'creativeWorkStatus'> | null,
+  item?: Pick<Source, '_repoMatcherApproved' | 'creativeWorkStatus'> | null,
 ): boolean =>
-  typeof item?._RepoMatcherApproved === 'boolean'
-    ? item._RepoMatcherApproved
+  typeof item?._repoMatcherApproved === 'boolean'
+    ? item._repoMatcherApproved
     : item?.creativeWorkStatus === 'Accepting Data';
 
 export const useRepositoryMatcherData = (fields: string[] = ['@type']) => {
@@ -38,7 +38,7 @@ export const useRepositoryMatcherData = (fields: string[] = ['@type']) => {
   // sources list until the two data sources are consolidated on one endpoint.
   // Pass the requested `fields` through so resource catalogs carry the columns
   // the matcher table renders on, plus the fields `isRepoMatcherApproved`
-  // filters on (`_RepoMatcherApproved`, `creativeWorkStatus`).
+  // filters on (`_repoMatcherApproved`, `creativeWorkStatus`).
   const {
     isLoading: loading,
     error,

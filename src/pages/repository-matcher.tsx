@@ -38,7 +38,7 @@ const RepositoryMatcher: NextPage = () => {
   // Extra fields `isRepoMatcherApproved` filters sources on.
   const { data, loading, error } = useRepositoryMatcherData([
     ...fields,
-    '_RepoMatcherApproved',
+    '_repoMatcherApproved',
     'creativeWorkStatus',
   ]);
 
