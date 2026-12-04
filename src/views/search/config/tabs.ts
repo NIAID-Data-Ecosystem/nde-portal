@@ -70,11 +70,11 @@ export const tabs: TabType[] = [
 
 // Generate an accordion title for the "Other Resources" group. When
 // SHOW_PROGRAM_RESOURCE_UI is enabled, the title is a single total counting
-// Resource Catalogs, Program Info cards and Disease Overviews. Otherwise, the
+// Resource Catalogs, Program Collection cards and Disease Overviews. Otherwise, the
 // title breaks down Resource Catalogs and Disease Overviews.
 export const generateOtherResourcesTitle = (
   sections: Array<{ type: string; count: number }>,
-  programInfoCount = 0,
+  programCollectionCount = 0,
 ): string => {
   const resourceCatalog = sections.find(s => s.type === 'ResourceCatalog');
   const disease = sections.find(s => s.type === 'Disease');
@@ -83,7 +83,7 @@ export const generateOtherResourcesTitle = (
   const diseaseCount = disease?.count || 0;
 
   if (SHOW_PROGRAM_RESOURCE_UI) {
-    const totalCount = resourceCount + diseaseCount + programInfoCount;
+    const totalCount = resourceCount + diseaseCount + programCollectionCount;
     return `${TAB_LABELS.OTHER_RESOURCES} (${totalCount.toLocaleString()})`;
   }
 

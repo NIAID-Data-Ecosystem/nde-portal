@@ -1,65 +1,39 @@
 import SCHEMA_DEFINITIONS from 'configs/schema-definitions.json';
-import { FormattedResource, SourceOrganization } from 'src/utils/api/types';
+import { FormattedResource } from 'src/utils/api/types';
 import { SHOW_PROGRAM_RESOURCE_UI } from 'src/utils/feature-flags';
 
-import { ProgramVariant } from './types';
+// The collectionType that marks a ResourceCatalog as a program collection,
+// also used as the label for program collection banners.
+export const PROGRAM_COLLECTION_TYPE = 'Program Collection';
 
-// Every program variant is displayed as "Program Collection". The variants are
-// kept distinct because they still drive which card is shown and how.
-export const PROGRAM_VARIANT_LABELS: Record<ProgramVariant, string> = {
-  resource: 'Program Collection',
-  'info-and-resource': 'Program Collection',
-  info: 'Program Collection',
-};
+// Whether a record's collectionType includes "Program Collection".
+// collectionType may be a single value or a list.
+export const isProgramCollectionType = (
+  collectionType?: string | string[] | null,
+): boolean =>
+  collectionType != null &&
+  [collectionType].flat().includes(PROGRAM_COLLECTION_TYPE);
 
-export const PROGRAM_COLLECTIONS_SAMEAS_STUB =
-  'https://data.niaid.nih.gov/program-collections#';
-
-// Determines whether a record's sourceOrganization should be treated as
-// "present" for the program banner override (i.e., not null/undefined
-// and, if an array, non-empty).
-export const hasSourceOrganization = (
-  sourceOrganization?: SourceOrganization[] | SourceOrganization | null,
-): boolean => {
-  if (sourceOrganization == null) return false;
-  if (Array.isArray(sourceOrganization)) {
-    return sourceOrganization.length > 0;
-  }
-  return true;
-};
-
-// Returns the program banner variant for a ResourceCatalog with a
-// sourceOrganization, or undefined when the default treatment applies.
-export const getProgramResourceVariant = (
-  resource?: Partial<
-    Pick<FormattedResource, '@type' | 'sourceOrganization'>
-  > & { sameAs?: string | string[] | null },
-): ProgramVariant | undefined => {
-  if (
-    !SHOW_PROGRAM_RESOURCE_UI ||
-    resource?.['@type'] !== 'ResourceCatalog' ||
-    !hasSourceOrganization(resource.sourceOrganization)
-  ) {
-    return undefined;
-  }
-  // sameAs comes from upstream metadata, so it may be a single value or a list.
-  const sameAs = resource.sameAs == null ? [] : [resource.sameAs].flat();
-  const linksToProgramCollection = sameAs.some(
-    url =>
-      typeof url === 'string' &&
-      url.startsWith(PROGRAM_COLLECTIONS_SAMEAS_STUB),
-  );
-  return linksToProgramCollection ? 'info-and-resource' : 'resource';
-};
+// Whether a resource gets the "Program Collection" treatment: a
+// ResourceCatalog whose collectionType is "Program Collection", shown only
+// when SHOW_PROGRAM_RESOURCE_UI is enabled.
+export const isProgramCollectionResource = (
+  resource?: Partial<Pick<FormattedResource, '@type'>> & {
+    collectionType?: string | string[] | null;
+  },
+): boolean =>
+  SHOW_PROGRAM_RESOURCE_UI &&
+  resource?.['@type'] === 'ResourceCatalog' &&
+  isProgramCollectionType(resource.collectionType);
 
 // `label` fills the skewed type label; `banner` is the strip behind it.
 export const getTypeColors = (
   type?: string,
-  { isRetired = false, isProgram = false } = {},
+  { isRetired = false, isProgramCollection = false } = {},
 ) => {
-  // Retired catalogs and program resources override the per-type colours.
+  // Retired catalogs and program collections override the per-type colours.
   if (isRetired) return { label: 'gray.600', banner: 'gray.300' };
-  if (isProgram) return { label: 'cyan.900', banner: 'cyan.600' };
+  if (isProgramCollection) return { label: 'cyan.900', banner: 'cyan.600' };
 
   const t = type?.toLowerCase() ?? '';
   if (t === 'dataset') return { label: 'info', banner: 'niaid.500' };

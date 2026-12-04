@@ -65,9 +65,12 @@ jest.mock('src/views/search/hooks/useDiseaseData', () => ({
   useDiseaseData: () => mockDiseaseData,
 }));
 
-const mockProgramInfo = { programCollections: [], hasProgramInfo: false };
-jest.mock('src/views/search/hooks/useProgramInfoCollections', () => ({
-  useProgramInfoCollections: () => mockProgramInfo,
+const mockProgramCollections = {
+  programCollections: [],
+  hasProgramCollections: false,
+};
+jest.mock('src/views/search/hooks/useProgramCollectionCards', () => ({
+  useProgramCollectionCards: () => mockProgramCollections,
 }));
 
 // The results list fetches its own page of results (and shows the empty state
