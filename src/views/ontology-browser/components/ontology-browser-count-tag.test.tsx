@@ -10,11 +10,11 @@ describe('getTooltipContentByCountType', () => {
   it.each([
     [
       'termCount',
-      'Number of datasets for this term in the NIAID Discovery Portal',
+      'Number of datasets for this term in the NIAID Data Ecosystem Discovery Portal',
     ],
     [
       'termAndChildrenCount',
-      'Number of datasets for this term and sub-terms in the NIAID Discovery Portal',
+      'Number of datasets for this term and sub-terms in the NIAID Data Ecosystem Discovery Portal',
     ],
   ] as const)('describes %s', (type, description) => {
     const { container } = render(<>{getTooltipContentByCountType(type)}</>);

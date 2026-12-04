@@ -1,4 +1,5 @@
 import { Button, Flex, HStack, Icon, IconButton } from '@chakra-ui/react';
+import ONTOLOGY_BROWSER_COPY from 'configs/content/ontology-browser.json';
 import { FaAngleRight, FaEllipsis } from 'react-icons/fa6';
 import Tooltip from 'src/components/tooltip';
 
@@ -73,7 +74,7 @@ export const OntologyTreeBreadcrumbs = ({
       - The button updates the selected node index to show the parent node.
       - The button is disabled when the selected node is the root node.
       */}
-      <Tooltip content='Show parent'>
+      <Tooltip content={ONTOLOGY_BROWSER_COPY.tree.showParent.label}>
         <Flex
           alignItems='center'
           borderY='0.25px solid'
@@ -90,7 +91,7 @@ export const OntologyTreeBreadcrumbs = ({
           }}
         >
           <IconButton
-            aria-label='show parent node'
+            aria-label={ONTOLOGY_BROWSER_COPY.tree.showParent.label}
             variant='ghost'
             colorPalette='gray'
             size='xs'

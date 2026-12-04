@@ -1,3 +1,4 @@
+import ONTOLOGY_BROWSER_COPY from 'configs/content/ontology-browser.json';
 import React from 'react';
 import { fireEvent, render, screen } from 'src/__tests__/utils/render';
 
@@ -190,7 +191,9 @@ describe('OntologyTreeBreadcrumbs Component', () => {
       />,
     );
 
-    const showParentButton = screen.getByLabelText('show parent node');
+    const showParentButton = screen.getByLabelText(
+      ONTOLOGY_BROWSER_COPY.tree.showParent.label,
+    );
     expect(showParentButton).toBeInTheDocument();
 
     fireEvent.click(showParentButton);
@@ -206,7 +209,9 @@ describe('OntologyTreeBreadcrumbs Component', () => {
       />,
     );
 
-    const showParentButton = screen.getByLabelText('show parent node');
+    const showParentButton = screen.getByLabelText(
+      ONTOLOGY_BROWSER_COPY.tree.showParent.label,
+    );
     fireEvent.click(showParentButton);
     expect(mockUpdateShowFromIndex).toHaveBeenCalledWith(0);
   });

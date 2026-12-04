@@ -45,6 +45,20 @@ Decisions from the filters pass (developer, 2026-12-03). Don't flag these again:
   `common.queryErrors` and `queryBuilder.rawQuery.noResultsWarning`. Leave them
   there.
 
+## `src/components/input-with-dropdown`
+
+- Skipped by the ontology-browser pass. An approved fix waits for this pass
+  (developer, 2026-12-04): `DropdownInput` requires `ariaLabel` and renders it
+  as a second, visually hidden `<label htmlFor={id}>`, so a caller with its own
+  visible label (the ontology browser's search) gives the input two labels.
+  Make the hidden label optional, then drop the ontology search's `ariaLabel`.
+
+## `src/components/checkbox-list`
+
+- Skipped by the ontology-browser pass. Its select-all toggle's `Clear all`
+  breaks the casing standard; `global.json` → `actions.clearAll` has
+  `Clear All`.
+
 ## `diseases`
 
 - `brushable-list-chart/brushable-bar-chart.tsx` names its brush with the
@@ -63,6 +77,12 @@ Decisions from the filters pass (developer, 2026-12-03). Don't flag these again:
   2026-12-02). Home and login render it with `alt=''`, but
   `src/views/docs/components/HeroBanner.tsx` still gives it the long descriptive
   alt. Flag it so the same fix can be applied.
+
+## `ontology-browser`
+
+- The `NCBI Taxonomy` option name stays in code in `ONTOLOGY_BROWSER_OPTIONS`
+  (`utils/api-helpers.ts`), the ontology's own name, shared with `/search`'s
+  popup (developer, 2026-12-04). Don't flag it again.
 
 ## `resources`
 

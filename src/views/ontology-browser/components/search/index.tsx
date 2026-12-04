@@ -9,6 +9,7 @@ import {
   VStack,
 } from '@chakra-ui/react';
 import { useQuery } from '@tanstack/react-query';
+import ONTOLOGY_BROWSER_COPY from 'configs/content/ontology-browser.json';
 import { useRouter } from 'next/router';
 import React, { useCallback, useEffect, useState } from 'react';
 import { CheckboxMenu } from 'src/components/checkbox-list';
@@ -17,6 +18,7 @@ import {
   InputWithDropdown,
 } from 'src/components/input-with-dropdown';
 import { DropdownContent } from 'src/components/input-with-dropdown/components/DropdownContent';
+import { RichText } from 'src/components/rich-text';
 import { useDebounceValue } from 'usehooks-ts';
 
 import {
@@ -25,6 +27,8 @@ import {
   SearchParams,
 } from '../../utils/api-helpers';
 import { DropdownListItem } from './dropdown-list-item';
+
+const COPY = ONTOLOGY_BROWSER_COPY.search;
 
 interface OntologyBrowserSearchProps {
   colorPalette?: string;
@@ -185,9 +189,7 @@ export const OntologyBrowserSearch = ({
           zIndex='docked'
         >
           <Text fontSize='sm' color='gray.600' px={1} asChild>
-            <label htmlFor='ontology-browser-search-bar'>
-              Search taxonomy browser
-            </label>
+            <label htmlFor='ontology-browser-search-bar'>{COPY.label}</label>
           </Text>
           {/* The live term, not `debouncedTerm`: InputWithDropdown resets the
               field to this value, so a lagging one overwrote fresh keystrokes. */}
@@ -198,9 +200,9 @@ export const OntologyBrowserSearch = ({
           >
             <DropdownInput
               id='ontology-browser-search-bar'
-              ariaLabel='Search taxonomy browser'
+              ariaLabel={COPY.label}
               loading={isLoading}
-              placeholder='Enter a taxonomy name or identifier'
+              placeholder={COPY.placeholder}
               size={size}
               type='text'
               onChange={handleInputChange}
@@ -225,7 +227,7 @@ export const OntologyBrowserSearch = ({
                     (suggestions && suggestions.length === 0)
                   }
                 >
-                  Search
+                  {COPY.submitLabel}
                 </Button>
               )}
             />
@@ -267,7 +269,7 @@ export const OntologyBrowserSearch = ({
           }}
           label={
             <HStack alignItems='center'>
-              <Text fontWeight='inherit'>Selected ontologies</Text>
+              <Text fontWeight='inherit'>{COPY.ontologyMenuLabel}</Text>
               <Tag.Root
                 variant='surface'
                 borderRadius='full'
@@ -291,10 +293,8 @@ export const OntologyBrowserSearch = ({
       {error && (
         <Alert.Root status='error' role='alert' flexWrap='wrap'>
           <Alert.Indicator />
-          <Alert.Title>{error.message}</Alert.Title>
-          <Alert.Description>
-            There was an error processing your search. Please try again later.
-          </Alert.Description>
+          <Alert.Title>{COPY.error.title}</Alert.Title>
+          <Alert.Description>{COPY.error.description}</Alert.Description>
         </Alert.Root>
       )}
       {/* <!-- No Match Found --> */}
@@ -305,10 +305,12 @@ export const OntologyBrowserSearch = ({
         !error && (
           <Alert.Root status='info' flexWrap='wrap'>
             <Alert.Indicator />
-            <Alert.Title>No Results Found</Alert.Title>
+            <Alert.Title>{COPY.noResults.title}</Alert.Title>
             <Alert.Description>
-              No results found for <strong>{debouncedTerm}</strong>. Please try
-              a different search term.
+              <RichText
+                text={COPY.noResults.body}
+                values={{ term: debouncedTerm }}
+              />
             </Alert.Description>
           </Alert.Root>
         )}
@@ -318,21 +320,20 @@ export const OntologyBrowserSearch = ({
           <Alert.Indicator />
           <Alert.Title>
             {suggestions && suggestions.length === 0
-              ? 'No match'
-              : 'No complete match'}
+              ? COPY.noMatch.title
+              : COPY.noMatch.partialTitle}
           </Alert.Title>
           <Alert.Description>
-            Search term{' '}
-            <Text as='span' textDecoration='underline'>
-              {debouncedTerm}
-            </Text>{' '}
-            not found in selected ontologies.{' '}
+            <RichText
+              text={COPY.noMatch.body}
+              values={{ term: debouncedTerm }}
+            />{' '}
             {hasPartialResults && (
               <Text as='span'>
-                Returning results for{' '}
-                <Text as='span' textDecoration='underline'>
-                  {suggestions[0].label}
-                </Text>{' '}
+                <RichText
+                  text={COPY.noMatch.partialResults}
+                  values={{ label: suggestions[0].label }}
+                />{' '}
               </Text>
             )}
           </Alert.Description>

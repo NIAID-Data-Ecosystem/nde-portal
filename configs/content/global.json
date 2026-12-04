@@ -8,6 +8,9 @@
     "clearAll": "Clear All",
     "cancel": "Cancel"
   },
+  "status": {
+    "loading": "Loading..."
+  },
   "brand": {
     "ecosystemName": "NIAID Data Ecosystem"
   },

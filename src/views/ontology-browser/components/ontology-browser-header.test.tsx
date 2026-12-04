@@ -1,3 +1,4 @@
+import ONTOLOGY_BROWSER_COPY from 'configs/content/ontology-browser.json';
 import React from 'react';
 import { render, screen } from 'src/__tests__/utils/render';
 
@@ -20,7 +21,7 @@ describe('OntologyBrowserHeader', () => {
     render(<OntologyBrowserHeader selectedNode={null} />);
 
     expect(
-      screen.queryByText(/selected taxonomy term/i),
+      screen.queryByText(ONTOLOGY_BROWSER_COPY.selectedTerm.label),
     ).not.toBeInTheDocument();
     expect(screen.queryByRole('link')).not.toBeInTheDocument();
   });
@@ -28,7 +29,9 @@ describe('OntologyBrowserHeader', () => {
   it('shows the selected term', () => {
     render(<OntologyBrowserHeader selectedNode={HUMAN} />);
 
-    expect(screen.getByText(/selected taxonomy term/i)).toBeInTheDocument();
+    expect(
+      screen.getByText(ONTOLOGY_BROWSER_COPY.selectedTerm.label),
+    ).toBeInTheDocument();
     expect(screen.getByText('Homo sapiens')).toBeInTheDocument();
   });
 

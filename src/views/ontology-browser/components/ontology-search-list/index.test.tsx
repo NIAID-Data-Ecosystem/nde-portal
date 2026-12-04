@@ -1,10 +1,18 @@
 import userEvent from '@testing-library/user-event';
+import GLOBAL_COPY from 'configs/content/global.json';
+import ONTOLOGY_BROWSER_COPY from 'configs/content/ontology-browser.json';
 import mockRouter from 'next-router-mock';
 import React from 'react';
 import { act, render, screen, waitFor } from 'src/__tests__/utils/render';
+import { formatText } from 'src/components/rich-text';
 import type { SearchListItem } from 'src/pages/ontology-browser';
 
 import { OntologySearchList } from '.';
+
+const removeLabel = (label: string) =>
+  formatText(ONTOLOGY_BROWSER_COPY.common.removeFromSearchListAriaLabel, {
+    label,
+  });
 
 /*
 The shared `next/link` mock in jest.setup.js renders only `href.pathname` for
@@ -149,7 +157,7 @@ describe('OntologySearchList', () => {
     const { user } = await setup([HUMAN, MOUSE]);
 
     await user.click(
-      screen.getByRole('button', { name: 'remove Homo sapiens from search' }),
+      screen.getByRole('button', { name: removeLabel('Homo sapiens') }),
     );
 
     expect(screen.queryByText('Homo sapiens')).not.toBeInTheDocument();
@@ -165,7 +173,7 @@ describe('OntologySearchList', () => {
     ]);
 
     await user.click(
-      screen.getAllByRole('button', { name: 'remove Bacillus from search' })[0],
+      screen.getAllByRole('button', { name: removeLabel('Bacillus') })[0],
     );
 
     expect(screen.queryByText('ncbitaxon | 1386')).not.toBeInTheDocument();
@@ -176,7 +184,9 @@ describe('OntologySearchList', () => {
   it('clears every term', async () => {
     const { user } = await setup([HUMAN, MOUSE]);
 
-    await user.click(screen.getByRole('button', { name: 'Clear all' }));
+    await user.click(
+      screen.getByRole('button', { name: GLOBAL_COPY.actions.clearAll }),
+    );
 
     expect(screen.queryByText('Homo sapiens')).not.toBeInTheDocument();
     expect(screen.queryByText('Mus musculus')).not.toBeInTheDocument();
@@ -187,7 +197,7 @@ describe('OntologySearchList', () => {
 
   it('collapses the list and expands it again', async () => {
     const { user } = await setup([HUMAN]);
-    const expandLabel = 'Expand list of selected search terms';
+    const expandLabel = ONTOLOGY_BROWSER_COPY.searchList.expand.label;
 
     // Open by default, so there is nothing to expand.
     expect(
@@ -196,7 +206,7 @@ describe('OntologySearchList', () => {
 
     await user.click(
       screen.getByRole('button', {
-        name: 'Collapse selected search terms list',
+        name: ONTOLOGY_BROWSER_COPY.searchList.collapse.ariaLabel,
       }),
     );
     expect(screen.queryByText('Homo sapiens')).not.toBeInTheDocument();
