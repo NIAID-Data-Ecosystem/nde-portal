@@ -7,6 +7,7 @@ import {
   Tag,
   Text,
 } from '@chakra-ui/react';
+import REPOSITORY_MATCHER_COPY from 'configs/content/repository-matcher.json';
 import { NextPage } from 'next';
 import React, { useCallback, useMemo, useState } from 'react';
 import { getPageSeoConfig, PageContainer } from 'src/components/page-container';
@@ -117,11 +118,10 @@ const RepositoryMatcher: NextPage = () => {
     <PageContainer meta={getPageSeoConfig('/repository-matcher')} px={0} py={0}>
       <Flex direction='column' gap={4} px={{ base: 4, md: 40 }} py={8}>
         <Heading as='h1' size='lg'>
-          Repository Matcher
+          {REPOSITORY_MATCHER_COPY.header.heading}
         </Heading>
         <Text fontSize='md' lineHeight='moderate'>
-          Find a suitable repository that accepts research data deposits. Filter
-          by research domain, repository type, and other criteria.
+          {REPOSITORY_MATCHER_COPY.header.subtitle}
         </Text>
       </Flex>
       <Separator />
@@ -171,8 +171,8 @@ const RepositoryMatcher: NextPage = () => {
             >
               <SearchInput
                 size='md'
-                placeholder="Search repositories — i.e. 'IID', 'sequencing'"
-                ariaLabel='Search repositories and resource catalogs'
+                placeholder={REPOSITORY_MATCHER_COPY.search.placeholder}
+                ariaLabel={REPOSITORY_MATCHER_COPY.search.ariaLabel}
                 value={searchTerm}
                 handleChange={handleSearchChange}
                 isResponsive={false}
@@ -201,7 +201,7 @@ const RepositoryMatcher: NextPage = () => {
                 fontWeight='semibold'
                 mt={4}
               >
-                Active Filters:
+                {REPOSITORY_MATCHER_COPY.activeFilters.label}
               </Text>
             )}
             <Stack
@@ -220,10 +220,14 @@ const RepositoryMatcher: NextPage = () => {
                   colorPalette='primary'
                   borderColor='primary.100'
                 >
-                  <Tag.Label>Clear all</Tag.Label>
+                  <Tag.Label>
+                    {REPOSITORY_MATCHER_COPY.activeFilters.clearAll}
+                  </Tag.Label>
                   <Tag.EndElement>
                     <Tag.CloseTrigger
-                      aria-label='close'
+                      aria-label={
+                        REPOSITORY_MATCHER_COPY.activeFilters.clearAllAriaLabel
+                      }
                       onClick={() => setSelectedFilters({})}
                     />
                   </Tag.EndElement>
@@ -242,7 +246,10 @@ const RepositoryMatcher: NextPage = () => {
                     <Tag.Label fontWeight='medium'>{value}</Tag.Label>
                     <Tag.EndElement>
                       <Tag.CloseTrigger
-                        aria-label='close'
+                        aria-label={
+                          REPOSITORY_MATCHER_COPY.activeFilters
+                            .removeFilterAriaLabel
+                        }
                         onClick={() => removeSingleFilter(property, value)}
                       />
                     </Tag.EndElement>

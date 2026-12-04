@@ -1,5 +1,7 @@
 import { Flex, Text } from '@chakra-ui/react';
+import REPOSITORY_MATCHER_COPY from 'configs/content/repository-matcher.json';
 import React from 'react';
+import { formatText } from 'src/components/rich-text';
 import {
   ColumnCustomizer,
   DataTable,
@@ -10,6 +12,8 @@ import {
 
 import { REPOSITORY_MATCHER_COLUMNS } from '../table-config';
 import { RepositoryMatcherRow } from '../types';
+
+const COPY = REPOSITORY_MATCHER_COPY.table;
 
 /** Pre-v1 keys written by the old customize-columns popover. */
 const LEGACY_KEYS = {
@@ -63,7 +67,7 @@ export const RepositoryMatcherTable = React.memo(
           alignItems='flex-end'
         >
           <Text fontSize='sm' fontWeight='semibold' lineHeight='normal'>
-            {table.rowCount} results
+            {formatText(COPY.resultCount, { count: table.rowCount })}
           </Text>
           <ColumnCustomizer
             columns={REPOSITORY_MATCHER_COLUMNS}
@@ -75,7 +79,7 @@ export const RepositoryMatcherTable = React.memo(
 
         <DataTable
           table={table}
-          label='Repositories and resource catalogs available for data deposit'
+          label={COPY.label}
           skeletonRows={10}
           // The page bounds it instead: from `md` up its results area is
           // capped and the table shrinks into what the toolbar leaves. Below
@@ -86,10 +90,8 @@ export const RepositoryMatcherTable = React.memo(
             error: error ? true : undefined,
             empty: (
               <Flex direction='column' align='center'>
-                <Text fontWeight='bold'>No repositories match</Text>
-                <Text color='gray.500'>
-                  Try clearing some filters or broadening your search.
-                </Text>
+                <Text fontWeight='bold'>{COPY.emptyState.title}</Text>
+                <Text color='gray.500'>{COPY.emptyState.body}</Text>
               </Flex>
             ),
           }}

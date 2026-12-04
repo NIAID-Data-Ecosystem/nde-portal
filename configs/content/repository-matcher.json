@@ -1,0 +1,92 @@
+{
+  "header": {
+    "heading": "Repository Matcher",
+    "subtitle": "Find a suitable repository that accepts research data deposits. Filter by research domain, repository type, and other criteria."
+  },
+  "filters": {
+    "heading": "Filters",
+    "openLabel": "Filters",
+    "searchPlaceholder": "Search {{name}} filters",
+    "resetLabel": "Reset",
+    "doneLabel": "Done"
+  },
+  "search": {
+    "placeholder": "Search repositories — i.e. 'IID', 'sequencing'",
+    "ariaLabel": "Search repositories and resource catalogs"
+  },
+  "activeFilters": {
+    "label": "Active Filters:",
+    "clearAll": "Clear all",
+    "clearAllAriaLabel": "close",
+    "removeFilterAriaLabel": "close"
+  },
+  "table": {
+    "resultCount": "{{count}} results",
+    "label": "Repositories and resource catalogs available for data deposit",
+    "emptyState": {
+      "title": "No repositories match",
+      "body": "Try clearing some filters or broadening your search."
+    },
+    "columns": {
+      "researchDomain": {
+        "description": "Categorical information about the content of a resource.",
+        "terms": {
+          "generalist": {
+            "description": "A resource not specifically designed for Infectious and/or Immune-Mediated Disease content"
+          },
+          "iid": {
+            "description": "A resource specifically designed for Infectious and/or Immune-Mediated Disease content"
+          }
+        }
+      },
+      "access": {
+        "label": "Access",
+        "description": "Access-level definitions options include open (freely available), controlled (may include restrictions such as on use), or registered (requires registration to access).",
+        "terms": {
+          "controlledAccess": {
+            "description": "The repository may include restrictions such as for access or use"
+          },
+          "openAccess": {
+            "description": "The data in the repository is freely available"
+          },
+          "registeredAccess": {
+            "description": "The repository requires registration to access"
+          },
+          "variedAccess": {
+            "description": "The repository contains data that varies at the record level"
+          }
+        }
+      },
+      "species": {
+        "label": "Host Species"
+      },
+      "temporalCoverage": {
+        "dateRange": "{{start}}<br/>to<br/>{{end}}"
+      },
+      "type": {
+        "description": "Type is a Portal-specific classification that indicates how repository content is organized and displayed within the Portal.",
+        "terms": {
+          "datasetRepository": {
+            "description": "A repository which holds Dataset records. Dataset metadata records are mapped and directly ingested into the Discovery Portal on a one-to-one basis."
+          },
+          "resourceCatalog": {
+            "description": " A manually curated record about the repository/resource/portal etc. itself. Repositories displayed only as Resource Catalogs in the Discovery Portal are not sources of record ingest at this time."
+          },
+          "computationalToolRepository": {
+            "description": "A repository which holds Computational Tool records. Tool metadata records are mapped and directly ingested into the Discovery Portal on a one-to-one basis."
+          },
+          "sampleRepository": {
+            "description": "A repository which holds biological specimen or sample records. Metadata records about samples are mapped and directly ingested into the Discovery Portal on a one-to-one basis."
+          },
+          "dataRepository": {
+            "description": "A repository which holds other types of records. Records of a searchable type are aggregated from the original source and used to create Data Collection records in the Discovery Portal. Multiple records submitted to a Data Repository may end up as a single Data Collection record in the Discovery Portal."
+          }
+        }
+      }
+    }
+  },
+  "dictionary": {
+    "heading": "Table Dictionary",
+    "subtitle": "Definitions of fields and values used in the Repository Matcher"
+  }
+}
