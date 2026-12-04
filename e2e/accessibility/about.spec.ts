@@ -17,10 +17,10 @@
  *     server returned — owns the DOM we scan.
  *   - There is no loading UI: `content` is seeded from props on first paint, so
  *     no skeleton/spinner ever renders while the client query is in flight.
- *   - The error UI only renders when `contentError && !content`, but `content`
- *     is always seeded truthy by getStaticProps (real data, or the caught error
- *     object when Strapi is unreachable), so the error block is unreachable via
- *     browser-side mocking. There is likewise no distinct empty-state UI.
+ *   - The error UI only renders when `contentError && !content`, and `content`
+ *     is only empty when the getStaticProps fetch failed. That fetch runs in the
+ *     Next dev server, so the error block can't be reached via browser-side
+ *     mocking. There is likewise no distinct empty-state UI.
  * The deterministic, accessible state for this route is the populated content
  * state, which is what we scan below.
  */

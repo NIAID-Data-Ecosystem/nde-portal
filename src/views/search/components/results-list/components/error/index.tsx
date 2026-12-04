@@ -1,4 +1,5 @@
 import { Box, Button, Flex, List, Text } from '@chakra-ui/react';
+import GLOBAL_COPY from 'configs/content/global.json';
 import SEARCH_COPY from 'configs/content/search.json';
 import { useRouter } from 'next/router';
 import React from 'react';
@@ -47,7 +48,7 @@ export const ErrorMessage: React.FC<ErrorMessageProps> = ({
         {/* Query status error */}
         {validation.isValid && (
           <Text>
-            {queryStatusError?.message || SEARCH_COPY.queryError.serverError}{' '}
+            {queryStatusError?.message || GLOBAL_COPY.status.serverError}{' '}
             {queryStatusError?.relatedLinks &&
               queryStatusError?.relatedLinks?.length > 0 &&
               queryStatusError.relatedLinks.map(

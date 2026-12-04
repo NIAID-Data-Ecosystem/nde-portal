@@ -1,5 +1,6 @@
 import { Box, Button, Card, Flex, Text } from '@chakra-ui/react';
 import { useQuery } from '@tanstack/react-query';
+import GLOBAL_COPY from 'configs/content/global.json';
 import RESOURCES_COPY from 'configs/content/resources.json';
 import SITE_CONFIG from 'configs/site.config.json';
 import { omit } from 'lodash';
@@ -159,7 +160,7 @@ const ResourcePage: NextPage = () => {
               <Error>
                 <Flex flexDirection='column' alignItems='center'>
                   <Text>
-                    {errorResponse?.message || RESOURCES_COPY.error.serverError}{' '}
+                    {errorResponse?.message || GLOBAL_COPY.status.serverError}{' '}
                     {errorResponse?.relatedLinks &&
                       errorResponse?.relatedLinks?.length > 0 &&
                       errorResponse.relatedLinks.map(

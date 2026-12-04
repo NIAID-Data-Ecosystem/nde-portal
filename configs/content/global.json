@@ -9,7 +9,8 @@
     "cancel": "Cancel"
   },
   "status": {
-    "loading": "Loading..."
+    "loading": "Loading...",
+    "serverError": "It’s possible that the server is experiencing some issues."
   },
   "brand": {
     "ecosystemName": "NIAID Data Ecosystem"

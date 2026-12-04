@@ -10,6 +10,14 @@ the strings themselves.
   existing entry (one entry per folder). Delete entries and lines the run
   resolved, and anything no longer true.
 
+## Server-error fallback
+
+- `global.json` → `status.serverError`
+  (`It’s possible that the server is experiencing some issues.`) is the one copy
+  of this fallback (developer, 2026-12-04). Pages that render it read the global
+  entry. Knowledge center's two fallbacks use a straight `'`, so switching them
+  changes it to `’`.
+
 ## `src/views/search/components/filters`
 
 Decisions from the filters pass (developer, 2026-12-03). Don't flag these again:
@@ -59,6 +67,16 @@ Decisions from the filters pass (developer, 2026-12-03). Don't flag these again:
   breaks the casing standard; `global.json` → `actions.clearAll` has
   `Clear All`.
 
+## `src/components/page-container`
+
+- Skipped by the about pass, for its own pass (`page-container-copy.json`).
+  Every page renders it.
+
+## `src/components/mdx`
+
+- Skipped by the about pass, for its own pass (`mdx-copy.json`). It renders CMS
+  markdown, so only its own fallbacks (the video tag message) are copy.
+
 ## `src/components/table`
 
 - Skipped by the repository-matcher pass, for its own pass (`table-copy.json`).
@@ -74,6 +92,20 @@ Decisions from the filters pass (developer, 2026-12-03). Don't flag these again:
   keyboard instructions. The filters' date brush now has a short `aria-label`
   with the instructions as `aria-describedby` (developer, 2026-12-03). Apply the
   same fix.
+
+## `disclaimer`
+
+Same code as `src/pages/about.tsx` had. Decisions from the about pass
+(2026-12-04):
+
+- The build-time `Request failed with status code …` message stays in code as
+  technical: it copies axios's own error message, which the client-side path
+  renders as-is in the same place.
+- Its server-error fallback reads `global.json` → `status.serverError`.
+- Apply the about pass's bug fixes (approved 2026-12-04): a failed build-time
+  fetch must return `error`, never the caught error as `data`; no status glued
+  to axios's message (`404Request failed…`); drop the never-set
+  `contentError.name`.
 
 ## `home`
 

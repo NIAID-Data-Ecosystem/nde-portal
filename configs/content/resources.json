@@ -8,7 +8,6 @@
     }
   },
   "error": {
-    "serverError": "It’s possible that the server is experiencing some issues.",
     "retry": "Retry"
   },
   "header": {

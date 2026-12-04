@@ -1,6 +1,7 @@
 import { Box, Heading, Text } from '@chakra-ui/react';
 import { useQuery } from '@tanstack/react-query';
 import axios from 'axios';
+import GLOBAL_COPY from 'configs/content/global.json';
 import type { GetStaticProps, NextPage } from 'next';
 import React, { useEffect, useState } from 'react';
 import ReactMarkdown from 'react-markdown';
@@ -40,8 +41,8 @@ const fetchContent = async (): Promise<AboutContent> => {
   } catch (err: any) {
     throw {
       ...err.response,
-      message: '' + (err?.status || '') + err.message,
-      name: '' + (err?.status || '') + err.name,
+      message: err?.message || '',
+      name: err?.name || '',
     };
   }
 };
@@ -82,9 +83,7 @@ const About: NextPage<AboutProps> = props => {
       {contentError && !content && (
         <Error>
           <Text fontWeight='light' color='gray.600' fontSize='lg'>
-            {contentError?.name || ''}{' '}
-            {contentError?.message ||
-              'It’s possible that the server is experiencing some issues.'}{' '}
+            {contentError?.message || GLOBAL_COPY.status.serverError}
           </Text>
         </Error>
       )}
@@ -116,6 +115,21 @@ const About: NextPage<AboutProps> = props => {
   );
 };
 
+// The message shown when the build-time fetch fails. Strapi describes its own
+// errors in the response body, and other HTTP errors get the wording axios
+// uses in the browser. With no response at all (Strapi unreachable) there is
+// no message, so the page shows its generic server error rather than axios's
+// Node error text, which can name internal hosts.
+const getBuildErrorMessage = (err: any): string | null => {
+  const strapiError = err?.data?.error;
+  if (strapiError) {
+    return strapiError.status
+      ? `Request failed with status code ${strapiError.status}`
+      : strapiError.message ?? null;
+  }
+  return err?.status ? `Request failed with status code ${err.status}` : null;
+};
+
 export const getStaticProps: GetStaticProps = async context => {
   if (!context) {
     return {
@@ -130,21 +144,13 @@ export const getStaticProps: GetStaticProps = async context => {
       },
     };
   }
-  const content = await fetchContent().catch(err => err);
-  if (content?.data?.error) {
+  try {
+    return { props: { data: await fetchContent(), error: null } };
+  } catch (err: any) {
     return {
-      props: {
-        error: {
-          message: content.data.error?.status
-            ? `Request failed with status code ${content.data.error?.status}`
-            : content.data.error.message,
-        },
-        data: null,
-      },
+      props: { error: { message: getBuildErrorMessage(err) }, data: null },
     };
   }
-
-  return { props: { data: content, error: null } };
 };
 
 export default About;

@@ -241,7 +241,6 @@
   },
   "queryError": {
     "invalidQuery": "It looks like something may be wrong with the format of your query. Here are some suggestions:",
-    "serverError": "It’s possible that the server is experiencing some issues.",
     "retry": "Retry"
   },
   "noResults": {
