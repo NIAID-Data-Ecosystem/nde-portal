@@ -270,18 +270,6 @@
         "preventIndexing": true
       }
     },
-    "/faq": {
-      "seo": {
-        "title": "Frequently Asked Questions",
-        "description": "Find answers to common questions about finding, accessing, and contributing datasets within the NIAID Data Ecosystem.",
-        "keywords": [
-          "FAQ",
-          "frequently asked questions",
-          "NIAID",
-          "data discovery portal"
-        ]
-      }
-    },
     "/404": {
       "seo": {
         "title": "404",

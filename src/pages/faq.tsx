@@ -1,92 +1,18 @@
-import { Flex, Heading, Text } from '@chakra-ui/react';
-import axios from 'axios';
-import type { NextPage } from 'next';
-import { MDXRemoteSerializeResult } from 'next-mdx-remote';
-import { serialize } from 'next-mdx-remote/serialize';
-import ReactMarkdown from 'react-markdown';
-import rehypeRaw from 'rehype-raw';
-import remarkGfm from 'remark-gfm';
-import Empty from 'src/components/empty';
-import { Error } from 'src/components/error';
-import { useMDXComponents } from 'src/components/mdx/hooks/useMDXComponents';
-import {
-  getPageSeoConfig,
-  PageContainer,
-  PageContent,
-} from 'src/components/page-container';
+import { useRouter } from 'next/router';
+import { useEffect } from 'react';
 
-interface FrequentlyAskedProps {
-  data: {
-    compiledMDX: MDXRemoteSerializeResult;
-    id: string;
-    description: string;
-    name: string;
-    createdAt: string;
-    publishedAt: string;
-    updatedAt: string;
-  } | null;
-  error?: { message: string };
-}
+/**
+ * The FAQ lives in the Knowledge Center. This route only redirects there, so
+ * old `/faq` links keep working.
+ */
+const FrequentlyAsked = () => {
+  const router = useRouter();
 
-const FrequentlyAsked: NextPage<FrequentlyAskedProps> = props => {
-  const { data, error } = props;
-  const MDXComponents = useMDXComponents();
-  return (
-    <PageContainer meta={getPageSeoConfig('/faq')} px={0} py={0}>
-      <PageContent justifyContent='center'>
-        {error ? (
-          <Error>
-            <Flex flexDirection='column' alignItems='center'>
-              <Text>{data?.name}</Text>
-            </Flex>
-          </Error>
-        ) : data ? (
-          <Flex maxW='1000px' flexDirection='column' mb={32}>
-            <Heading as='h1' size='lg' mb={6}>
-              Frequently Asked Questions
-            </Heading>
-            <ReactMarkdown
-              components={MDXComponents}
-              rehypePlugins={[rehypeRaw, remarkGfm]}
-            >
-              {data.description}
-            </ReactMarkdown>
-          </Flex>
-        ) : (
-          <Empty message='Nothing to display.' alignSelf='center' h='50vh' />
-        )}
-      </PageContent>
-    </PageContainer>
-  );
+  useEffect(() => {
+    router.replace('/knowledge-center/frequently-asked-questions');
+  }, [router]);
+
+  return null;
 };
-
-export async function getStaticProps() {
-  const fetchDocs = async () => {
-    try {
-      const response = await axios.get(
-        `${process.env.NEXT_PUBLIC_STRAPI_API_URL}/api/docs?populate=*&filters[category][name][$eq]=FAQ`,
-      );
-      const { data } = response.data;
-      return data[0];
-    } catch (err) {
-      throw err;
-    }
-  };
-  try {
-    const data = await fetchDocs();
-    const body = await data.description;
-
-    const compiledMDX = await serialize(body);
-
-    return { props: { data: { ...data, compiledMDX } } };
-  } catch (err) {
-    return {
-      props: {
-        data: null,
-        error: { message: 'Error retrieving data' },
-      },
-    };
-  }
-}
 
 export default FrequentlyAsked;
