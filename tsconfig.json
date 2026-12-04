@@ -1,12 +1,13 @@
 {
   "compilerOptions": {
-    "baseUrl": ".",
     "paths": {
-      "src/*": ["src/*"]
+      "src/*": ["./src/*"],
+      "configs/*": ["./configs/*"],
+      "lib/*": ["./lib/*"],
+      "scripts/*": ["./scripts/*"]
     },
     "removeComments": true,
     "target": "es2018",
-    "downlevelIteration": true,
     "lib": ["dom", "dom.iterable", "esnext"],
     "allowJs": true,
     "skipLibCheck": true,

@@ -28,7 +28,11 @@
       "interactionStatistic",
       "license",
       "identifier",
-      "url"
+      "url",
+      "creditText",
+      "infectiousAgent",
+      "healthCondition",
+      "species"
     ]
   },
   "Dataset": {
@@ -64,7 +68,9 @@
       "topicCategory",
       "identifier",
       "usageInfo",
-      "interactionStatistic"
+      "interactionStatistic",
+      "sample",
+      "creditText"
     ]
   },
   "ResourceCatalog": {
@@ -105,7 +111,10 @@
       "collectionSize",
       "hasAPI",
       "hasDownload",
-      "collectionType"
+      "collectionType",
+      "creditText",
+      "creativeWorkStatus",
+      "publishingPrinciples"
     ]
   },
   "DataCollection": {
@@ -126,6 +135,7 @@
       "citation",
       "conditionsOfAccess",
       "creator",
+      "creditText",
       "dateCreated",
       "datePublished",
       "exampleOfWork",
@@ -137,6 +147,7 @@
       "license",
       "measurementTechnique",
       "sameAs",
+      "sample",
       "spatialCoverage",
       "species",
       "temporalCoverage",

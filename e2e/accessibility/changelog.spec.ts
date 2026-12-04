@@ -54,7 +54,8 @@ test.describe('a11y: Changelog — populated content', () => {
     await expect(
       page.getByRole('heading', { level: 1, name: 'Changelog', exact: true }),
     ).toBeVisible();
-    await expect(page.getByText(/^V\./)).toBeVisible();
+    // The badge is configs/content/changelog.json -> header.versionBadge.
+    await expect(page.getByText(/^Version \d/)).toBeVisible();
 
     await runSharedChecks(page, testInfo, 'populated');
   });
