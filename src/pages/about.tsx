@@ -1,6 +1,5 @@
 import { Box, Heading, Text } from '@chakra-ui/react';
 import { useQuery } from '@tanstack/react-query';
-import axios from 'axios';
 import GLOBAL_COPY from 'configs/content/global.json';
 import type { GetStaticProps, NextPage } from 'next';
 import React, { useEffect, useState } from 'react';
@@ -14,47 +13,22 @@ import {
   PageContainer,
   PageContent,
 } from 'src/components/page-container';
+import {
+  fetchStrapiPage,
+  getStrapiPageStaticProps,
+  StrapiPageProps,
+} from 'src/utils/strapi';
 
-interface AboutContent {
-  name: string;
-  description: string;
-  subtitle: string | null;
-  createdAt: string;
-  updatedAt: string;
-  publishedAt: string | null;
-}
-interface AboutProps {
-  data: AboutContent;
-  error: any;
-}
-
-const fetchContent = async (): Promise<AboutContent> => {
-  try {
-    const isProd = process.env.NEXT_PUBLIC_APP_ENV === 'production';
-
-    const { data } = await axios.get(
-      `${
-        process.env.NEXT_PUBLIC_STRAPI_API_URL
-      }/api/about-page?populate=*&status=${isProd ? 'published' : 'draft'}`,
-    );
-    return data.data;
-  } catch (err: any) {
-    throw {
-      ...err.response,
-      message: err?.message || '',
-      name: err?.name || '',
-    };
-  }
-};
-
-const About: NextPage<AboutProps> = props => {
+const About: NextPage<StrapiPageProps> = props => {
   const MDXComponents = useMDXComponents();
-  const [content, setContent] = useState<AboutProps['data']>(props.data);
-  const [contentError, setContentError] = useState<any>(props.error);
+  const [content, setContent] = useState<StrapiPageProps['data']>(props.data);
+  const [contentError, setContentError] = useState<StrapiPageProps['error']>(
+    props.error,
+  );
 
   const { error, data } = useQuery({
     queryKey: ['about-page'],
-    queryFn: () => fetchContent(),
+    queryFn: () => fetchStrapiPage('about-page'),
     refetchOnWindowFocus: true,
     refetchOnMount: true,
   });
@@ -115,42 +89,7 @@ const About: NextPage<AboutProps> = props => {
   );
 };
 
-// The message shown when the build-time fetch fails. Strapi describes its own
-// errors in the response body, and other HTTP errors get the wording axios
-// uses in the browser. With no response at all (Strapi unreachable) there is
-// no message, so the page shows its generic server error rather than axios's
-// Node error text, which can name internal hosts.
-const getBuildErrorMessage = (err: any): string | null => {
-  const strapiError = err?.data?.error;
-  if (strapiError) {
-    return strapiError.status
-      ? `Request failed with status code ${strapiError.status}`
-      : strapiError.message ?? null;
-  }
-  return err?.status ? `Request failed with status code ${err.status}` : null;
-};
-
-export const getStaticProps: GetStaticProps = async context => {
-  if (!context) {
-    return {
-      props: {
-        data: {
-          name: '',
-          description: '',
-          createdAt: '',
-          updatedAt: '',
-          publishedAt: '',
-        },
-      },
-    };
-  }
-  try {
-    return { props: { data: await fetchContent(), error: null } };
-  } catch (err: any) {
-    return {
-      props: { error: { message: getBuildErrorMessage(err) }, data: null },
-    };
-  }
-};
+export const getStaticProps: GetStaticProps<StrapiPageProps> = () =>
+  getStrapiPageStaticProps('about-page');
 
 export default About;

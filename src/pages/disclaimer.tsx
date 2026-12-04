@@ -1,6 +1,6 @@
 import { Flex, Heading, Text } from '@chakra-ui/react';
 import { useQuery } from '@tanstack/react-query';
-import axios from 'axios';
+import GLOBAL_COPY from 'configs/content/global.json';
 import type { GetStaticProps, NextPage } from 'next';
 import React, { useEffect, useState } from 'react';
 import ReactMarkdown from 'react-markdown';
@@ -13,51 +13,23 @@ import {
   PageContainer,
   PageContent,
 } from 'src/components/page-container';
+import {
+  fetchStrapiPage,
+  getStrapiPageStaticProps,
+  StrapiPageProps,
+} from 'src/utils/strapi';
 
-interface DisclaimerContent {
-  name: string;
-  description: string;
-  subtitle: string | null;
-  createdAt: string;
-  updatedAt: string;
-  publishedAt: string | null;
-}
-
-const fetchContent = async (): Promise<DisclaimerContent> => {
-  try {
-    const isProd = process.env.NEXT_PUBLIC_APP_ENV === 'production';
-    const { data } = await axios.get(
-      `${
-        process.env.NEXT_PUBLIC_STRAPI_API_URL
-      }/api/disclaimer-page?populate=*&status=${
-        isProd ? 'published' : 'draft'
-      }`,
-    );
-
-    return data.data;
-  } catch (err: any) {
-    throw {
-      ...err.response,
-      message: '' + (err?.status || '') + err.message,
-      name: '' + (err?.status || '') + err.name,
-    };
-  }
-};
-
-interface DisclaimerProps {
-  data: DisclaimerContent;
-  error: any;
-}
-
-const Disclaimer: NextPage<DisclaimerProps> = props => {
+const Disclaimer: NextPage<StrapiPageProps> = props => {
   const MDXComponents = useMDXComponents();
 
-  const [content, setContent] = useState<DisclaimerProps['data']>(props.data);
-  const [contentError, setContentError] = useState<any>(props.error);
+  const [content, setContent] = useState<StrapiPageProps['data']>(props.data);
+  const [contentError, setContentError] = useState<StrapiPageProps['error']>(
+    props.error,
+  );
 
   const { error, data } = useQuery({
     queryKey: ['disclaimer-page'],
-    queryFn: () => fetchContent(),
+    queryFn: () => fetchStrapiPage('disclaimer-page'),
     refetchOnWindowFocus: true,
     refetchOnMount: true,
   });
@@ -81,9 +53,7 @@ const Disclaimer: NextPage<DisclaimerProps> = props => {
       {contentError && !content && (
         <Error>
           <Text fontWeight='light' color='gray.600' fontSize='lg'>
-            {contentError?.name || ''}{' '}
-            {contentError?.message ||
-              'It’s possible that the server is experiencing some issues.'}{' '}
+            {contentError?.message || GLOBAL_COPY.status.serverError}
           </Text>
         </Error>
       )}
@@ -115,35 +85,7 @@ const Disclaimer: NextPage<DisclaimerProps> = props => {
   );
 };
 
-export const getStaticProps: GetStaticProps = async context => {
-  if (!context) {
-    return {
-      props: {
-        data: {
-          name: '',
-          description: '',
-          createdAt: '',
-          updatedAt: '',
-          publishedAt: '',
-        },
-      },
-    };
-  }
-  const content = await fetchContent().catch(err => err);
-  if (content?.data?.error) {
-    return {
-      props: {
-        error: {
-          message: content.data.error?.status
-            ? `Request failed with status code ${content.data.error?.status}`
-            : content.data.error.message,
-        },
-        data: null,
-      },
-    };
-  }
-
-  return { props: { data: content, error: null } };
-};
+export const getStaticProps: GetStaticProps<StrapiPageProps> = () =>
+  getStrapiPageStaticProps('disclaimer-page');
 
 export default Disclaimer;

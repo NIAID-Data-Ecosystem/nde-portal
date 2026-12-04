@@ -93,20 +93,6 @@ Decisions from the filters pass (developer, 2026-12-03). Don't flag these again:
   with the instructions as `aria-describedby` (developer, 2026-12-03). Apply the
   same fix.
 
-## `disclaimer`
-
-Same code as `src/pages/about.tsx` had. Decisions from the about pass
-(2026-12-04):
-
-- The build-time `Request failed with status code …` message stays in code as
-  technical: it copies axios's own error message, which the client-side path
-  renders as-is in the same place.
-- Its server-error fallback reads `global.json` → `status.serverError`.
-- Apply the about pass's bug fixes (approved 2026-12-04): a failed build-time
-  fetch must return `error`, never the caught error as `data`; no status glued
-  to axios's message (`404Request failed…`); drop the never-set
-  `contentError.name`.
-
 ## `home`
 
 - `formatDomainName` (`TableWithSearch/helpers.tsx`: `'IID'`, `'Generalist'`)
