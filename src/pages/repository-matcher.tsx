@@ -7,10 +7,12 @@ import {
   Tag,
   Text,
 } from '@chakra-ui/react';
+import GLOBAL_COPY from 'configs/content/global.json';
 import REPOSITORY_MATCHER_COPY from 'configs/content/repository-matcher.json';
 import { NextPage } from 'next';
 import React, { useCallback, useMemo, useState } from 'react';
 import { getPageSeoConfig, PageContainer } from 'src/components/page-container';
+import { formatText } from 'src/components/rich-text';
 import { SearchInput } from 'src/components/search-input';
 import { useTableSearch } from 'src/components/table';
 import { DataDictionary } from 'src/views/repository-matcher/components/DataDictionary';
@@ -220,9 +222,7 @@ const RepositoryMatcher: NextPage = () => {
                   colorPalette='primary'
                   borderColor='primary.100'
                 >
-                  <Tag.Label>
-                    {REPOSITORY_MATCHER_COPY.activeFilters.clearAll}
-                  </Tag.Label>
+                  <Tag.Label>{GLOBAL_COPY.actions.clearAll}</Tag.Label>
                   <Tag.EndElement>
                     <Tag.CloseTrigger
                       aria-label={
@@ -246,10 +246,11 @@ const RepositoryMatcher: NextPage = () => {
                     <Tag.Label fontWeight='medium'>{value}</Tag.Label>
                     <Tag.EndElement>
                       <Tag.CloseTrigger
-                        aria-label={
+                        aria-label={formatText(
                           REPOSITORY_MATCHER_COPY.activeFilters
-                            .removeFilterAriaLabel
-                        }
+                            .removeFilterAriaLabel,
+                          { name: value },
+                        )}
                         onClick={() => removeSingleFilter(property, value)}
                       />
                     </Tag.EndElement>

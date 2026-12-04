@@ -1,7 +1,7 @@
 import { Flex, Text } from '@chakra-ui/react';
 import REPOSITORY_MATCHER_COPY from 'configs/content/repository-matcher.json';
 import React from 'react';
-import { formatText } from 'src/components/rich-text';
+import { formatText, pluralForm } from 'src/components/rich-text';
 import {
   ColumnCustomizer,
   DataTable,
@@ -67,7 +67,9 @@ export const RepositoryMatcherTable = React.memo(
           alignItems='flex-end'
         >
           <Text fontSize='sm' fontWeight='semibold' lineHeight='normal'>
-            {formatText(COPY.resultCount, { count: table.rowCount })}
+            {formatText(pluralForm(COPY.resultCount, table.rowCount), {
+              count: table.rowCount,
+            })}
           </Text>
           <ColumnCustomizer
             columns={REPOSITORY_MATCHER_COLUMNS}

@@ -218,7 +218,7 @@ describe('RepositoryMatcher page', () => {
       'iid',
     );
     await waitFor(() =>
-      expect(screen.getByText('1 results')).toBeInTheDocument(),
+      expect(screen.getByText('1 result')).toBeInTheDocument(),
     );
     expect(rowNames()).toEqual(['Alpha Repo']);
   });

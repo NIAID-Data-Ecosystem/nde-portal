@@ -59,6 +59,15 @@ Decisions from the filters pass (developer, 2026-12-03). Don't flag these again:
   breaks the casing standard; `global.json` → `actions.clearAll` has
   `Clear All`.
 
+## `src/components/table`
+
+- Skipped by the repository-matcher pass, for its own pass (`table-copy.json`).
+
+## `src/components/search-input`
+
+- Skipped by the repository-matcher pass, for its own pass
+  (`search-input-copy.json`).
+
 ## `diseases`
 
 - `brushable-list-chart/brushable-bar-chart.tsx` names its brush with the
@@ -83,6 +92,18 @@ Decisions from the filters pass (developer, 2026-12-03). Don't flag these again:
 - The `NCBI Taxonomy` option name stays in code in `ONTOLOGY_BROWSER_OPTIONS`
   (`utils/api-helpers.ts`), the ontology's own name, shared with `/search`'s
   popup (developer, 2026-12-04). Don't flag it again.
+
+## `repository-matcher`
+
+Decisions from the repository-matcher pass (developer, 2026-12-04). Don't flag
+these again:
+
+- The dictionary terms' `label`s stay in code (`table-config.tsx`): they're the
+  data values the table and filters show, and `DataDictionary` lists a term
+  only when its label is present in the data. Only their descriptions are in
+  `repository-matcher.json`.
+- The filter drawer's `Reset` and `Done` stay page-owned for now, rather than
+  global entries.
 
 ## `resources`
 

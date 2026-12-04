@@ -124,7 +124,7 @@ test.describe('DataTable layout: desktop', () => {
     await page
       .getByRole('textbox', { name: /search repositories/i })
       .fill('bv-brc 13');
-    await expect(page.getByText('1 results')).toBeVisible();
+    await expect(page.getByText('1 result')).toBeVisible();
     const size = await viewport(page).evaluate(el => ({
       innerScroll: el.scrollHeight - el.clientHeight,
       height: el.parentElement!.getBoundingClientRect().height,
