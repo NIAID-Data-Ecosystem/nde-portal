@@ -59,8 +59,8 @@ export const SHOW_RETIRED_RESOURCE_CATALOG_UI = true;
 
 // Show the program treatments for ResourceCatalog resources in
 // non-production environments for testing/review: a cyan type banner
-// on cards and resource pages labeled "Program Info and Resource"
-// or "Program Resource". To enable in production, set this flag to `true`.
+// on cards and resource pages labeled "Program Collection".
+// To enable in production, set this flag to `true`.
 export const SHOW_PROGRAM_RESOURCE_UI = !isProd;
 
 // Show the mutual-exclusivity behavior for the "Any <filter>" (_exists_) and
@@ -105,6 +105,13 @@ export const SHOW_DATA_COLLECTIONS_VIEW_MODES = true;
 // until they save their settings there. Enabled in non-production environments
 // for testing/review. To enable in production, set this flag to `true`.
 export const SHOW_WELCOME_PAGE = true;
+
+// Show the "XLSX Format (Custom Result View)" option in the search results
+// Download Metadata menu for the Samples tab and the table view of the
+// Datasets, Computational Tools and Data Collections tabs, in non-production
+// environments for testing/review. To enable in production, set this flag
+// to `true`.
+export const SHOW_XLSX_CUSTOM_VIEW_DOWNLOAD = !isProd;
 
 // Make the "Dataset", "Sample" and "Software" Content Type values also match
 // records of @type Dataset, Sample and ComputationalTool respectively, in the

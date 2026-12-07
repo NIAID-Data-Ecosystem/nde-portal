@@ -19,12 +19,19 @@
  *   - `**\/metadata*`     the NDE metadata endpoint backing the filters sidebar
  *   - `**\/api/diseases*` the Strapi diseases lookup behind the carousel
  */
-import { test, expect, type Page, type TestInfo } from '@playwright/test';
+import { expect, type Page, test, type TestInfo } from '@playwright/test';
+
+import { SEARCH_TABLE_TABS } from '../fixtures/search-tables';
 import { runAxeScans, waitForSearchFiltersSettled } from '../utils/axe';
 import {
-  expectKeyboardOpens,
   expectEscapeReturnsFocus,
+  expectKeyboardOpens,
 } from '../utils/keyboard';
+import { gotoSearchTable, openColumnCustomizer } from '../utils/search-tables';
+import {
+  expectNoSkeletonsLoading,
+  expectSkeletonsLoading,
+} from '../utils/skeleton';
 
 // --- Per-route configuration -------------------------------------------------
 
@@ -5745,16 +5752,13 @@ test.describe('a11y: Search — loading', () => {
     }
     await page.goto(ROUTE, { waitUntil: 'domcontentloaded' });
 
-    // The header h1 renders immediately; the results cards render skeletons
-    // through src/components/skeleton with the `.custom-skeleton-loading`
-    // class — a CSS selector is acceptable here only because skeletons have no
-    // accessible surface to target.
+    // The header h1 renders immediately; the results cards render loading
+    // skeletons, which have no accessible surface to target (see
+    // e2e/utils/skeleton.ts for how they're detected).
     await expect(
       page.getByRole('heading', { level: 1, name: /showing all results/i }),
     ).toBeVisible();
-    await expect(
-      page.locator('.custom-skeleton-loading').first(),
-    ).toBeVisible();
+    await expectSkeletonsLoading(page);
 
     await runSharedChecks(page, testInfo, 'loading');
   });
@@ -5794,7 +5798,7 @@ test.describe('a11y: Search — empty', () => {
     await expect(
       page.getByText('No results found. Please try again.').last(),
     ).toBeVisible();
-    await expect(page.locator('.custom-skeleton-loading')).toHaveCount(0);
+    await expectNoSkeletonsLoading(page);
 
     await runSharedChecks(page, testInfo, 'empty');
   });
@@ -5865,7 +5869,7 @@ test.describe('a11y: Search — populated', () => {
     await expect(
       page.getByRole('link', { name: new RegExp(DATASET_NAME, 'i') }).first(),
     ).toBeVisible();
-    await expect(page.locator('.custom-skeleton-loading')).toHaveCount(0);
+    await expectNoSkeletonsLoading(page);
 
     // Scroll every card into view so each lazily renders its full body, then
     // wait for the in-view-only action ("View resource" renders once per card
@@ -5912,10 +5916,8 @@ test.describe('a11y: Search — error', () => {
 // page chrome). We deliberately DON'T re-scan "more of the same" surfaces: the
 // predictive-search dropdown (same InputWithDropdown already scanned in
 // advanced-search.spec.ts) or sibling result tabs (re-render the same card
-// list). The Customize Columns popover only appears on the Samples tab and on
-// the tabs currently in table view (feature-gated) — covered by the
-// repository-matcher spec's table popover, the same SelectAndSortPopover
-// component.
+// list). The tables (table view, and the Samples tab) and their Customize
+// Columns popover are scanned in the table-view section at the end.
 
 /** Put the page into the populated, results-rendered state used by the
  * interaction scans below (mirrors the populated describe block). */
@@ -5948,7 +5950,7 @@ async function gotoPopulated(page: Page) {
   ).toBeVisible();
 }
 
-// --- Search bar "Type" options menu (CheckboxList popover) --------------------
+// --- Search bar "Type" options menu (CheckboxMenu popover) --------------------
 
 test.describe('a11y: Search — type options menu', () => {
   test('passes axe with the search-bar type popover open', async ({
@@ -6028,8 +6030,13 @@ test.describe('a11y: Search — show metadata accordion', () => {
     // block's value. The collapsed button only carries the short "Species" tag
     // label (no value), and the other cards' panels stay collapsed, so this
     // string proves THIS panel is genuinely open before we scan.
+    // The trigger's name flips to "… hide metadata" once open, so `showMetadata`
+    // would re-resolve to the next (still collapsed) card. The only "hide
+    // metadata" button is the one just opened.
     await showMetadata.click();
-    await expect(showMetadata).toHaveAttribute('aria-expanded', 'true');
+    await expect(
+      page.getByRole('button', { name: /hide metadata/i }),
+    ).toHaveAttribute('aria-expanded', 'true');
     await expect(page.getByText('Homo sapiens').first()).toBeVisible();
 
     await runAxeScans(page, testInfo, 'show-metadata-accordion');
@@ -6060,7 +6067,7 @@ test.describe('a11y: Search — show metadata accordion', () => {
 // keeping the focus on the carousel.
 
 // The Retired catalog record. Kept separate from the non-retired set because the
-// Retired card renders on a gray `page.alt` background, which is where the
+// Retired card renders on a gray `bg.alt` background, which is where the
 // contrast regression lives — see the "resource catalog (retired)" describe.
 const RETIRED_RESOURCE_CATALOG_HIT = {
   '@type': 'ResourceCatalog',
@@ -6291,7 +6298,7 @@ async function gotoResourceCatalog(
   await expect(
     page.getByRole('link', { name: new RegExp(waitFor, 'i') }).first(),
   ).toBeVisible();
-  await expect(page.locator('.custom-skeleton-loading')).toHaveCount(0);
+  await expectNoSkeletonsLoading(page);
 }
 
 test.describe('a11y: Search — resource catalog carousel', () => {
@@ -6357,5 +6364,53 @@ test.describe('a11y: Search — resource catalog (retired)', () => {
     await expect(page.getByText('Retired').first()).toBeVisible();
 
     await runSharedChecks(page, testInfo, 'resource-catalog-retired');
+  });
+});
+
+// --- Table view ---------------------------------------------------------------
+//
+// The Datasets, Computational Tools and Data Collections tabs can show a table
+// instead of cards (the view mode persists per tab); the Samples tab is always
+// a table. Each table has its own cells (access badges, link lists, term lists
+// with "Show N More", "No data" placeholders), so each is scanned populated,
+// from the fixtures in e2e/fixtures/search-tables.ts.
+
+for (const tab of SEARCH_TABLE_TABS) {
+  test.describe(`a11y: Search — ${tab.label} table`, () => {
+    test('passes axe with the table populated', async ({ page }, testInfo) => {
+      const table = await gotoSearchTable(page, tab);
+      // A missing value shows a placeholder with an accessible "No data".
+      await expect(table.getByText('No data').first()).toBeAttached();
+      await runSharedChecks(page, testInfo, `table-${tab.id}`);
+    });
+  });
+}
+
+// --- Customize Columns popover (shared by every Search table) -----------------
+
+test.describe('a11y: Search — customize columns popover', () => {
+  const DATASETS = SEARCH_TABLE_TABS[0];
+
+  test('passes axe with the popover open', async ({ page }, testInfo) => {
+    await gotoSearchTable(page, DATASETS);
+    const dialog = await openColumnCustomizer(page);
+    // Its reorder handles and the pin switch exist only while it's open.
+    await expect(
+      dialog.getByRole('button', { name: /^reorder /i }).first(),
+    ).toBeVisible();
+    await expect(dialog.getByText('Pin first column')).toBeVisible();
+
+    await runAxeScans(page, testInfo, 'customize-columns-popover');
+  });
+
+  test('is keyboard operable and restores focus on close', async ({ page }) => {
+    await gotoSearchTable(page, DATASETS);
+    const trigger = page.getByRole('button', { name: /customize columns/i });
+    const surface = page
+      .getByRole('dialog', { name: 'Customize Columns' })
+      .getByRole('checkbox')
+      .first();
+    await expectKeyboardOpens(trigger, surface);
+    await expectEscapeReturnsFocus(page, trigger, surface);
   });
 });

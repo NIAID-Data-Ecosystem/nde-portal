@@ -3,8 +3,16 @@
  * to API preference fields.
  */
 
+import {
+  Box,
+  Heading,
+  HStack,
+  Link,
+  Switch,
+  Text,
+  VStack,
+} from '@chakra-ui/react';
 import { ReactNode } from 'react';
-import { Box, HStack, Link, Switch, Text, VStack } from '@chakra-ui/react';
 import { UserAccount, UserPreferencesKeys } from 'src/hooks/useUserData/types';
 
 export const TOGGLES_COPY = {
@@ -143,7 +151,6 @@ export function SettingToggle({
   description,
   isChecked,
   onChange,
-  showBorder,
   isDisabled,
   describedBy,
 }: {
@@ -151,34 +158,32 @@ export function SettingToggle({
   description: ReactNode;
   isChecked: boolean;
   onChange: (checked: boolean) => void;
-  showBorder?: boolean;
   isDisabled?: boolean;
   /** Id of an element explaining the toggle, e.g. why it's disabled. */
   describedBy?: string;
 }) {
   return (
-    <HStack
-      justifyContent='space-between'
-      alignItems='start'
-      py={4}
-      w='full'
-      {...(showBorder && { borderBottom: '1px', borderColor: 'gray.200' })}
-    >
+    <HStack justifyContent='space-between' alignItems='start' py={4} w='full'>
       <VStack alignItems='start' gap={1} flex={1}>
-        <Text fontWeight='medium'>{label}</Text>
+        <Heading as='h3' fontSize='md' fontWeight='medium'>
+          {label}
+        </Heading>
 
-        <Text fontSize='sm' color='gray.800'>
-          {description}
-        </Text>
+        <Text fontSize='sm'>{description}</Text>
       </VStack>
-      <Switch
-        colorScheme='primary'
-        aria-label={label}
-        aria-describedby={describedBy}
-        isChecked={isChecked}
-        isDisabled={isDisabled}
-        onChange={e => onChange(e.target.checked)}
-      />
+      <Switch.Root
+        colorPalette='primary'
+        checked={isChecked}
+        onCheckedChange={e => onChange(e.checked)}
+        disabled={isDisabled}
+      >
+        {/* On the input, not Switch.Root: the root renders the wrapping
+            <label>, so ARIA there doesn't reach the control. */}
+        <Switch.HiddenInput aria-label={label} aria-describedby={describedBy} />
+        <Switch.Control>
+          <Switch.Thumb />
+        </Switch.Control>
+      </Switch.Root>
     </HStack>
   );
 }

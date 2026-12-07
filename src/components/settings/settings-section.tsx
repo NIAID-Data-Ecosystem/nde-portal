@@ -1,5 +1,11 @@
+import {
+  Heading,
+  StackProps,
+  StackSeparator,
+  Text,
+  VStack,
+} from '@chakra-ui/react';
 import { ReactNode } from 'react';
-import { Heading, Text, VStack, StackProps } from '@chakra-ui/react';
 
 export interface SettingsSectionProps extends Omit<StackProps, 'title'> {
   title: ReactNode;
@@ -15,16 +21,25 @@ export function SettingsSection({
   ...stackProps
 }: SettingsSectionProps) {
   return (
-    <VStack alignItems='start' gap={0} w='full' mb={8} {...stackProps}>
+    <>
       <Heading as='h2' size='md' fontWeight='semibold' mb={subtitle ? 1 : 2}>
         {title}
       </Heading>
       {subtitle && (
-        <Text color='gray.800' fontSize='sm' mb={2}>
+        <Text fontSize='sm' mb={2}>
           {subtitle}
         </Text>
       )}
-      {children}
-    </VStack>
+      <VStack
+        alignItems='start'
+        gap={0}
+        w='full'
+        mb={8}
+        separator={<StackSeparator />}
+        {...stackProps}
+      >
+        {children}
+      </VStack>
+    </>
   );
 }

@@ -1,225 +1,60 @@
-import React, { useMemo, useState, useCallback } from 'react';
+import { List, VStack } from '@chakra-ui/react';
 import { useRouter } from 'next/router';
-import { Collapse, ListItem, UnorderedList, VStack } from '@chakra-ui/react';
-import Card from './components/card';
-import { ErrorMessage } from './components/error';
-import { useSearchQueryFromURL } from '../../hooks/useSearchQueryFromURL';
-import { useSearchResultsData } from '../../hooks/useSearchResultsData';
-import { EmptyState } from './components/empty';
-import { MAX_RESULTS, Pagination } from './components/pagination';
-import { TabType } from '../../types';
-import { useSearchTabsContext } from '../../context/search-tabs-context';
-import { usePaginationContext } from '../../context/pagination-context';
-import { updateRoute } from '../../utils/update-route';
-import { SearchResultsToolbar } from './components/toolbar';
-import Banner from 'src/components/banner';
-import {
-  SampleResultsTable,
-  ALL_SAMPLE_COLUMNS,
-} from './components/sample-results-table';
-import {
-  DataCollectionResultsTable,
-  ALL_DATA_COLLECTION_COLUMNS,
-} from './components/data-collection-results-table';
-import {
-  DatasetResultsTable,
-  ALL_DATASET_COLUMNS,
-} from './components/dataset-results-table';
-import {
-  ComputationalToolResultsTable,
-  ALL_COMPUTATIONAL_TOOL_COLUMNS,
-} from './components/computational-tool-results-table';
-import { useSearchResultsFetchedContext } from '../../context/search-results-fetched-context';
-import {
-  CustomizeColumnsPopover as SampleCustomizeColumnsPopover,
-  DEFAULT_VISIBLE_COLUMN_IDS as SAMPLE_DEFAULT_VISIBLE_COLUMN_IDS,
-  CUSTOM_VISIBLE_COLUMNS_STORAGE_KEY as SAMPLE_CUSTOM_VISIBLE_COLUMNS_STORAGE_KEY,
-  CUSTOM_COLUMN_ORDER_STORAGE_KEY as SAMPLE_CUSTOM_COLUMN_ORDER_STORAGE_KEY,
-} from './components/sample-results-table/components/CustomizeColumnsPopover';
-import {
-  CustomizeColumnsPopover as DataCollectionCustomizeColumnsPopover,
-  DEFAULT_VISIBLE_COLUMN_IDS as DC_DEFAULT_VISIBLE_COLUMN_IDS,
-  CUSTOM_VISIBLE_COLUMNS_STORAGE_KEY as DC_CUSTOM_VISIBLE_COLUMNS_STORAGE_KEY,
-  CUSTOM_COLUMN_ORDER_STORAGE_KEY as DC_CUSTOM_COLUMN_ORDER_STORAGE_KEY,
-} from './components/data-collection-results-table/components/CustomizeColumnsPopover';
-import {
-  CustomizeColumnsPopover as DatasetCustomizeColumnsPopover,
-  DEFAULT_VISIBLE_COLUMN_IDS as DATASET_DEFAULT_VISIBLE_COLUMN_IDS,
-  CUSTOM_VISIBLE_COLUMNS_STORAGE_KEY as DATASET_CUSTOM_VISIBLE_COLUMNS_STORAGE_KEY,
-  CUSTOM_COLUMN_ORDER_STORAGE_KEY as DATASET_CUSTOM_COLUMN_ORDER_STORAGE_KEY,
-} from './components/dataset-results-table/components/CustomizeColumnsPopover';
-import {
-  CustomizeColumnsPopover as ComputationalToolCustomizeColumnsPopover,
-  DEFAULT_VISIBLE_COLUMN_IDS as CT_DEFAULT_VISIBLE_COLUMN_IDS,
-  CUSTOM_VISIBLE_COLUMNS_STORAGE_KEY as CT_CUSTOM_VISIBLE_COLUMNS_STORAGE_KEY,
-  CUSTOM_COLUMN_ORDER_STORAGE_KEY as CT_CUSTOM_COLUMN_ORDER_STORAGE_KEY,
-} from './components/computational-tool-results-table/components/CustomizeColumnsPopover';
-import {
-  COMPUTATIONAL_TOOL_REQUIRED_COLUMN_IDS,
-  DATASET_REQUIRED_COLUMN_IDS,
-} from './components/results-table/constants';
-import {
-  resolveStoredVisibleIds,
-  resolveStoredOrderedIds,
-} from 'src/components/select-and-order-popover';
-import { BIOSAMPLE_EXTRA_FILTER } from '../../hooks/useBioSampleAggregation';
+import React, { useCallback, useMemo } from 'react';
+import { Alert } from 'src/components/alert';
 import { FetchSearchResultsResponse } from 'src/utils/api/types';
-import {
-  RESULT_FIELDS,
-  SAMPLE_FIELDS,
-  DATA_COLLECTION_FIELDS,
-} from '../../config/fields';
 import {
   SHOW_DATA_COLLECTIONS_VIEW_MODES,
   SHOW_SEARCH_VIEW_MODES,
 } from 'src/utils/feature-flags';
+
+import {
+  DATA_COLLECTION_FIELDS,
+  RESULT_FIELDS,
+  SAMPLE_FIELDS,
+} from '../../config/fields';
 import { TABS_WITH_VIEW_MODE } from '../../config/view-mode';
+import { usePaginationContext } from '../../context/pagination-context';
+import { useSearchResultsFetchedContext } from '../../context/search-results-fetched-context';
+import { useSearchTabsContext } from '../../context/search-tabs-context';
+import { BIOSAMPLE_EXTRA_FILTER } from '../../hooks/useBioSampleAggregation';
+import { useSearchQueryFromURL } from '../../hooks/useSearchQueryFromURL';
+import { useSearchResultsData } from '../../hooks/useSearchResultsData';
 import { useViewMode } from '../../hooks/useViewMode';
+import { SearchViewMode, TabType } from '../../types';
+import { updateRoute } from '../../utils/update-route';
+import Card from './components/card';
+import { EmptyState } from './components/empty';
+import { ErrorMessage } from './components/error';
+import { MAX_RESULTS, Pagination } from './components/pagination';
+import { SEARCH_TABLES } from './components/results-table/tables';
+import { SearchResultsToolbar } from './components/toolbar';
 import { ViewModeRadio } from './components/toolbar/components/view-mode-radio';
 import { getSectionFilters } from './utils/resource-type-filter';
-
-const readFromStorage = (key: string, fallback: string[]): string[] => {
-  if (typeof window === 'undefined') return fallback;
-  try {
-    const stored = window.localStorage.getItem(key);
-    if (stored) {
-      const parsed = JSON.parse(stored);
-      if (Array.isArray(parsed) && parsed.length > 0) return parsed;
-    }
-  } catch {
-    // ignore
-  }
-  return fallback;
-};
-
-// Read the persisted visible column IDs from localStorage.
-// Falls back to the default subset when no stored value exists.
-const getInitialVisibleColumnIds = (): string[] => {
-  const stored = readFromStorage(
-    SAMPLE_CUSTOM_VISIBLE_COLUMNS_STORAGE_KEY,
-    SAMPLE_DEFAULT_VISIBLE_COLUMN_IDS,
-  );
-  const allIds = ALL_SAMPLE_COLUMNS.map(c => c.id);
-  const valid = stored.filter((id: string) => allIds.includes(id));
-  return valid.length > 0 ? valid : SAMPLE_DEFAULT_VISIBLE_COLUMN_IDS;
-};
-
-// Read the persisted column order from localStorage.
-// Falls back to the master column order when no stored value exists.
-const getInitialColumnOrder = (): string[] => {
-  const allIds = ALL_SAMPLE_COLUMNS.map(c => c.id);
-  const stored = readFromStorage(
-    SAMPLE_CUSTOM_COLUMN_ORDER_STORAGE_KEY,
-    allIds,
-  );
-  const valid = stored.filter((id: string) => allIds.includes(id));
-  if (valid.length > 0) {
-    const missing = allIds.filter(id => !valid.includes(id));
-    return [...valid, ...missing];
-  }
-  return allIds;
-};
-
-const getInitialDataCollectionVisibleColumnIds = (): string[] => {
-  const stored = readFromStorage(
-    DC_CUSTOM_VISIBLE_COLUMNS_STORAGE_KEY,
-    DC_DEFAULT_VISIBLE_COLUMN_IDS,
-  );
-  const allIds = ALL_DATA_COLLECTION_COLUMNS.map(c => c.id);
-  const valid = stored.filter((id: string) => allIds.includes(id));
-  return valid.length > 0 ? valid : DC_DEFAULT_VISIBLE_COLUMN_IDS;
-};
-
-const getInitialDataCollectionColumnOrder = (): string[] => {
-  const allIds = ALL_DATA_COLLECTION_COLUMNS.map(c => c.id);
-  const stored = readFromStorage(DC_CUSTOM_COLUMN_ORDER_STORAGE_KEY, allIds);
-  const valid = stored.filter((id: string) => allIds.includes(id));
-  if (valid.length > 0) {
-    const missing = allIds.filter(id => !valid.includes(id));
-    return [...valid, ...missing];
-  }
-  return allIds;
-};
-
-// The Dataset table resolves its persisted state through the popover's own
-// exported resolvers, which apply the required-column rules (always visible,
-// pinned first) that the hand-rolled helpers above do not.
-const ALL_DATASET_COLUMN_IDS = ALL_DATASET_COLUMNS.map(c => c.id);
-const DATASET_REQUIRED_IDS = DATASET_REQUIRED_COLUMN_IDS as unknown as string[];
-
-const getInitialDatasetVisibleColumnIds = (): string[] =>
-  resolveStoredVisibleIds({
-    storageKey: DATASET_CUSTOM_VISIBLE_COLUMNS_STORAGE_KEY,
-    allIds: ALL_DATASET_COLUMN_IDS,
-    defaultVisibleIds: DATASET_DEFAULT_VISIBLE_COLUMN_IDS,
-    requiredIds: DATASET_REQUIRED_IDS,
-  });
-
-const getInitialDatasetColumnOrder = (): string[] =>
-  resolveStoredOrderedIds({
-    storageKey: DATASET_CUSTOM_COLUMN_ORDER_STORAGE_KEY,
-    allIds: ALL_DATASET_COLUMN_IDS,
-    requiredIds: DATASET_REQUIRED_IDS,
-  });
-
-const ALL_CT_COLUMN_IDS = ALL_COMPUTATIONAL_TOOL_COLUMNS.map(c => c.id);
-const CT_REQUIRED_IDS =
-  COMPUTATIONAL_TOOL_REQUIRED_COLUMN_IDS as unknown as string[];
-
-const getInitialCTVisibleColumnIds = (): string[] =>
-  resolveStoredVisibleIds({
-    storageKey: CT_CUSTOM_VISIBLE_COLUMNS_STORAGE_KEY,
-    allIds: ALL_CT_COLUMN_IDS,
-    defaultVisibleIds: CT_DEFAULT_VISIBLE_COLUMN_IDS,
-    requiredIds: CT_REQUIRED_IDS,
-  });
-
-const getInitialCTColumnOrder = (): string[] =>
-  resolveStoredOrderedIds({
-    storageKey: CT_CUSTOM_COLUMN_ORDER_STORAGE_KEY,
-    allIds: ALL_CT_COLUMN_IDS,
-    requiredIds: CT_REQUIRED_IDS,
-  });
-
-// Build the ColumnConfig list expected by each CustomizeColumnsPopover.
-const SAMPLE_COLUMN_CONFIGS = ALL_SAMPLE_COLUMNS.map(col => ({
-  id: col.id,
-  title: col.title,
-}));
-
-const DATASET_COLUMN_CONFIGS = ALL_DATASET_COLUMNS.map(col => ({
-  id: col.id,
-  title: col.title,
-}));
-
-const COMPUTATIONAL_TOOL_COLUMN_CONFIGS = ALL_COMPUTATIONAL_TOOL_COLUMNS.map(
-  col => ({
-    id: col.id,
-    title: col.title,
-  }),
-);
-
-const DATA_COLLECTION_COLUMN_CONFIGS = ALL_DATA_COLLECTION_COLUMNS.map(col => ({
-  id: col.id,
-  title: col.title,
-}));
 
 /*
 [COMPONENT INFO]:
  Search results pages displays the list of records returned by a search.
- Contains pagination and search results cards. When the active tab is the
- Samples tab ('s') or the DataCollection tab ('dc'), results are rendered
- as a table instead of cards.
+ Contains pagination and search results cards. The Samples tab always shows
+ a table; the other tabs show a table instead of cards in their table view
+ (see SEARCH_TABLES).
 */
 
 export const SearchResults = ({
   id,
   tabs,
   types,
+  tabCountsPending = false,
 }: {
   id: TabType['id'];
   tabs: TabType[];
   types: string[];
+  /**
+   * The result counts that pick the active tab are still loading for this
+   * search. They can move the page to another tab, so until they arrive an
+   * empty page here shows as loading, not as "No results found".
+   */
+  tabCountsPending?: boolean;
 }) => {
   const router = useRouter();
 
@@ -263,6 +98,13 @@ export const SearchResults = ({
     (!SHOW_SEARCH_VIEW_MODES ||
       !SHOW_DATA_COLLECTIONS_VIEW_MODES ||
       viewMode === 'table');
+  // The tab's table (see SEARCH_TABLES), when it shows one rather than cards.
+  const showsTable =
+    isSamplesTab ||
+    isDatasetTable ||
+    isComputationalToolTable ||
+    isDataCollectionTable;
+  const searchTable = showsTable ? SEARCH_TABLES[id] : undefined;
 
   // Each tab type uses a minimal, tab-specific field list rather than the
   // shared RESULT_FIELDS base (which carries many fields that other tabs never
@@ -277,45 +119,12 @@ export const SearchResults = ({
     ? DATA_COLLECTION_FIELDS
     : RESULT_FIELDS;
 
-  // Only initialize column state for the tab type that this instance actually
-  // renders. Avoid paying the localStorage read cost for the other table
-  // type on every mount.
-  const [visibleColumnIds, setVisibleColumnIds] = useState<string[]>(() =>
-    isSamplesTab
-      ? getInitialVisibleColumnIds()
-      : SAMPLE_DEFAULT_VISIBLE_COLUMN_IDS,
-  );
-  const [columnOrder, setColumnOrder] = useState<string[]>(() =>
-    isSamplesTab ? getInitialColumnOrder() : ALL_SAMPLE_COLUMNS.map(c => c.id),
-  );
-  const [dcVisibleColumnIds, setDcVisibleColumnIds] = useState<string[]>(() =>
-    isDataCollectionTable
-      ? getInitialDataCollectionVisibleColumnIds()
-      : DC_DEFAULT_VISIBLE_COLUMN_IDS,
-  );
-  const [dcColumnOrder, setDcColumnOrder] = useState<string[]>(() =>
-    isDataCollectionTable
-      ? getInitialDataCollectionColumnOrder()
-      : ALL_DATA_COLLECTION_COLUMNS.map(c => c.id),
-  );
-  const [datasetVisibleColumnIds, setDatasetVisibleColumnIds] = useState<
-    string[]
-  >(() =>
-    isDatasetTable
-      ? getInitialDatasetVisibleColumnIds()
-      : DATASET_DEFAULT_VISIBLE_COLUMN_IDS,
-  );
-  const [datasetColumnOrder, setDatasetColumnOrder] = useState<string[]>(() =>
-    isDatasetTable ? getInitialDatasetColumnOrder() : ALL_DATASET_COLUMN_IDS,
-  );
-  const [ctVisibleColumnIds, setCtVisibleColumnIds] = useState<string[]>(() =>
-    isComputationalToolTable
-      ? getInitialCTVisibleColumnIds()
-      : CT_DEFAULT_VISIBLE_COLUMN_IDS,
-  );
-  const [ctColumnOrder, setCtColumnOrder] = useState<string[]>(() =>
-    isComputationalToolTable ? getInitialCTColumnOrder() : ALL_CT_COLUMN_IDS,
-  );
+  // The table view shown, described for the XLSX "Custom Result View"
+  // download: its visible columns in the user's order, as the table shows
+  // them. Card views have none. Every tab has a table, so the hook runs in
+  // both views and the hook order never changes.
+  const tableExport = SEARCH_TABLES[id].useCustomViewExport();
+  const customViewExport = searchTable ? tableExport : undefined;
 
   // Drops results that aren't one of this section's types. Most queries are
   // already scoped to them, but when the selected `@type` filter excludes
@@ -360,8 +169,17 @@ export const SearchResults = ({
     },
   );
 
-  const { data, isLoading, isRefetching, isFetching, error, isFetched } =
-    response;
+  const { data, isRefetching, isFetching, error, isFetched } = response;
+
+  // A filter can leave this section empty while another tab has results
+  // (e.g. a source with only Data Collections, picked on the Datasets tab).
+  // The page then switches to that tab once the tab counts arrive (see the
+  // tabs controller), but this section's results often arrive first. Showing
+  // the empty state in that gap flashes "No results found" for a filter that
+  // does have results, so keep loading until the counts are in.
+  const isLoading =
+    response.isLoading ||
+    (tabCountsPending && !error && !data?.results?.length);
 
   const { markResultsFetching, markResultsFetched } =
     useSearchResultsFetchedContext();
@@ -440,42 +258,26 @@ export const SearchResults = ({
 
   return (
     <>
-      <VStack borderRadius='semi' bg='white' px={4} py={2}>
-        {/* Toolbar controls: Sort, size, download metadata, and optional extra actions. Whenever a table is being rendered (Samples, and Datasets/Computational Tools/Data Collections in table view) the "Customize Columns" button is injected via the extraActions prop so it appears to the left of Download Metadata. */}
+      <VStack borderRadius='semi' px={4} py={2}>
+        {/* Toolbar controls: Sort, size, download metadata, and optional extra actions. Whenever a table is shown, its "Customize Columns" button is injected via the extraActions prop so it appears to the left of Download Metadata. */}
         <SearchResultsToolbar
           id={id}
           params={params}
+          customViewExport={customViewExport}
           viewModeControl={
             showViewMode ? (
-              <ViewModeRadio id={id} value={viewMode} onChange={setViewMode} />
+              <ViewModeRadio
+                id={id}
+                label='View mode'
+                value={viewMode}
+                onValueChange={({ value }) => {
+                  value && setViewMode(value as SearchViewMode);
+                }}
+              />
             ) : undefined
           }
           extraActions={
-            isSamplesTab ? (
-              <SampleCustomizeColumnsPopover
-                columnsList={SAMPLE_COLUMN_CONFIGS}
-                onVisibleColumnsChange={setVisibleColumnIds}
-                onColumnOrderChange={setColumnOrder}
-              />
-            ) : isDataCollectionTable ? (
-              <DataCollectionCustomizeColumnsPopover
-                columnsList={DATA_COLLECTION_COLUMN_CONFIGS}
-                onVisibleColumnsChange={setDcVisibleColumnIds}
-                onColumnOrderChange={setDcColumnOrder}
-              />
-            ) : isDatasetTable ? (
-              <DatasetCustomizeColumnsPopover
-                columnsList={DATASET_COLUMN_CONFIGS}
-                onVisibleColumnsChange={setDatasetVisibleColumnIds}
-                onColumnOrderChange={setDatasetColumnOrder}
-              />
-            ) : isComputationalToolTable ? (
-              <ComputationalToolCustomizeColumnsPopover
-                columnsList={COMPUTATIONAL_TOOL_COLUMN_CONFIGS}
-                onVisibleColumnsChange={setCtVisibleColumnIds}
-                onColumnOrderChange={setCtColumnOrder}
-              />
-            ) : undefined
+            searchTable ? <searchTable.ColumnCustomizer /> : undefined
           }
         />
 
@@ -486,88 +288,62 @@ export const SearchResults = ({
           selectedPage={from}
           selectedPerPage={size}
           handleSelectedPage={handlePageChange}
-          isLoading={isLoading || isRefetching}
+          loading={isLoading || isRefetching}
           total={data?.total || 0}
         />
 
         {/* Display banner on last page if results exceed amount allotted by API */}
-        <Collapse in={from === Math.floor(MAX_RESULTS / size)} animateOpacity>
-          <Banner status='info'>
+        {from === Math.floor(MAX_RESULTS / size) && (
+          <Alert status='info' title='Results Limit Reached'>
             Only the first {MAX_RESULTS.toLocaleString()} results are displayed,
             please limit your query to get better results or use our API to
             download all results.
-          </Banner>
-        </Collapse>
+          </Alert>
+        )}
 
-        {/* Samples tab */}
-        {isSamplesTab ? (
-          <SampleResultsTable
+        {searchTable ? (
+          <searchTable.Table
             results={data?.results || []}
-            isLoading={!router.isReady || isLoading}
-            visibleColumnIds={visibleColumnIds}
-            columnOrder={columnOrder}
+            // Any fetch, not just the first: a refetch of cached results
+            // keeps them up with a small loading indicator over the rows.
+            // `isLoading` adds an empty page held for the tab counts.
+            loading={!router.isReady || isFetching || isLoading}
             currentSort={sort}
             onSortChange={handleSortChange}
-          />
-        ) : isDataCollectionTable ? (
-          /* DataCollection tab in table view */
-          <DataCollectionResultsTable
-            results={data?.results || []}
-            isLoading={!router.isReady || isLoading}
-            visibleColumnIds={dcVisibleColumnIds}
-            columnOrder={dcColumnOrder}
-            currentSort={sort}
-            onSortChange={handleSortChange}
-            referrerPath={router.asPath}
-          />
-        ) : isDatasetTable ? (
-          /* Datasets tab in table view */
-          <DatasetResultsTable
-            results={data?.results || []}
-            isLoading={!router.isReady || isLoading}
-            visibleColumnIds={datasetVisibleColumnIds}
-            columnOrder={datasetColumnOrder}
-            currentSort={sort}
-            onSortChange={handleSortChange}
-            referrerPath={router.asPath}
-          />
-        ) : isComputationalToolTable ? (
-          /* Computational Tools tab in table view */
-          <ComputationalToolResultsTable
-            results={data?.results || []}
-            isLoading={!router.isReady || isLoading}
-            visibleColumnIds={ctVisibleColumnIds}
-            columnOrder={ctColumnOrder}
-            currentSort={sort}
-            onSortChange={handleSortChange}
-            referrerPath={router.asPath}
           />
         ) : (
           /* Dataset / ComputationalTool / DataCollection tabs in card view: render result cards */
           numCards > 0 && (
             <VStack
-              as={UnorderedList}
               className='search-results-cards'
               alignItems='flex-start'
               flex={3}
               ml={0}
-              spacing={4}
+              gap={4}
               w='100%'
+              asChild
             >
-              {Array(numCards)
-                .fill(null)
-                .map((_, idx) => {
-                  return (
-                    <ListItem key={data?.results?.[idx]._id || idx} w='100%'>
-                      <Card
-                        isLoading={!router.isReady || isLoading}
-                        data={data?.results[idx]}
-                        referrerPath={router.asPath}
-                        querystring={urlQueryParams.q}
-                      />
-                    </ListItem>
-                  );
-                })}
+              <List.Root as='ul' pl={0}>
+                {Array(numCards)
+                  .fill(null)
+                  .map((_, idx) => {
+                    return (
+                      // No result at `idx` while loading, including an empty
+                      // page held for the tab counts.
+                      <List.Item
+                        key={data?.results?.[idx]?._id || idx}
+                        w='100%'
+                      >
+                        <Card
+                          loading={!router.isReady || isLoading}
+                          data={data?.results[idx]}
+                          referrerPath={router.asPath}
+                          querystring={urlQueryParams.q}
+                        />
+                      </List.Item>
+                    );
+                  })}
+              </List.Root>
             </VStack>
           )
         )}
@@ -579,7 +355,7 @@ export const SearchResults = ({
           selectedPage={from}
           selectedPerPage={size}
           handleSelectedPage={handlePageChange}
-          isLoading={isLoading || isRefetching}
+          loading={isLoading || isRefetching}
           total={data?.total || 0}
         />
       </VStack>

@@ -1,131 +1,112 @@
+import { Tabs, Tag, Text } from '@chakra-ui/react';
 import React from 'react';
-import {
-  Tabs,
-  TabList,
-  TabPanels,
-  Tab,
-  Tag,
-  Text,
-  TabsProps,
-} from '@chakra-ui/react';
-import { TabType } from '../../types';
+
 import { TAB_LABELS } from '../../config/tabs';
+import { TabType } from '../../types';
+import { Count, sumCounts } from './count';
 
 interface TabWithCounts extends Omit<TabType, 'types'> {
   types: (TabType['types'][number] & {
-    count: number;
+    // `undefined` until it first loads.
+    count: number | undefined;
   })[];
 }
 
-interface SearchTabsProps extends Omit<TabsProps, 'children'> {
-  colorScheme?: string;
+interface SearchTabsProps extends Omit<Tabs.RootProps, 'children'> {
   tabs: TabWithCounts[];
-  // Number of Program Info cards shown with the Other Resources.
-  programInfoCount?: number;
+  // Number of Program Info cards shown with the Other Resources, `undefined`
+  // until it first loads.
+  programInfoCount: number | undefined;
   renderTabPanels: () => React.ReactNode;
 }
 
 export const SearchTabs = ({
-  colorScheme = 'secondary',
-  index,
-  onChange,
-  programInfoCount = 0,
-  renderTabPanels,
+  colorPalette = 'secondary',
   tabs,
-}: SearchTabsProps) => {
-  return (
-    <Tabs
-      index={index}
-      onChange={onChange}
-      colorScheme={colorScheme}
-      bg='#fff'
-      isLazy
-      lazyBehavior='keepMounted'
-    >
-      {/* Render each tab with its label(s) and count(s) */}
-      <TabList
-        borderTop='1px solid'
-        borderTopColor='gray.100'
-        borderBottom='hidden'
-        bg='page.alt'
-      >
-        {tabs.map(tab => (
-          <Tab
-            key={tab.id}
-            id={tab.id}
-            aria-label={tab.types.map(t => t.label).join(', ')}
-            sx={{
-              _selected: {
-                color: `${colorScheme}.500`,
-                bg: '#fff',
-              },
-            }}
-          >
-            <TabLabels
-              types={tab.types}
-              colorScheme={colorScheme}
-              programInfoCount={programInfoCount}
-            />
-          </Tab>
-        ))}
-      </TabList>
-      <TabPanels>{renderTabPanels()}</TabPanels>
-    </Tabs>
-  );
+  programInfoCount,
+  renderTabPanels,
+  ...props
+}: SearchTabsProps) => (
+  <Tabs.Root
+    colorPalette={colorPalette}
+    lazyMount
+    borderTop='1px solid'
+    borderTopColor='gray.100'
+    size='md'
+    {...props}
+  >
+    <Tabs.List>
+      {tabs.map(tab => (
+        <Tabs.Trigger
+          key={tab.id}
+          id={tab.id}
+          value={tab.id}
+          color='text.body'
+          _selected={{ color: 'colorPalette.solid', bg: 'white' }}
+        >
+          <TabLabel types={tab.types} programInfoCount={programInfoCount} />
+        </Tabs.Trigger>
+      ))}
+    </Tabs.List>
+    <Tabs.ContentGroup>{renderTabPanels()}</Tabs.ContentGroup>
+  </Tabs.Root>
+);
+
+const isOtherResourceType = (type: string): boolean => {
+  return type === 'ResourceCatalog' || type === 'Disease';
 };
 
-const TabLabels = ({
+// Each tab is labelled with one or more resource types and their result counts.
+const TabLabel = ({
   types,
-  colorScheme,
   programInfoCount,
 }: {
   types: TabWithCounts['types'];
-  colorScheme: string;
-  programInfoCount: number;
+  programInfoCount: number | undefined;
 }) => {
-  const datasetType = types.find(type => type.type === 'Dataset');
-  const resourceCatalogType = types.find(
-    type => type.type === 'ResourceCatalog',
-  );
-  const diseaseType = types.find(type => type.type === 'Disease');
+  const dataset = types.find(type => type.type === 'Dataset');
+  const otherResources = types.filter(type => isOtherResourceType(type.type));
 
-  const tagStyles = {
-    borderRadius: 'full',
-    colorScheme,
-    ml: 1.5,
-    my: 1,
-    size: 'sm',
-    variant: 'subtle',
-  };
-  const textStyles = {
-    color: 'inherit',
-    fontSize: 'sm',
-    noOfLines: 1,
-  };
+  // The default tab folds Resource Catalogs, Disease Overviews and Program
+  // Info cards into a single "Other Resources" count alongside Datasets (the
+  // same total as that section's accordion title); every other tab has one
+  // type.
+  const segments =
+    dataset && otherResources.length === 2
+      ? [
+          { label: `${TAB_LABELS.DATASET}s`, count: dataset.count },
+          {
+            label: `and ${TAB_LABELS.OTHER_RESOURCES}`,
+            count: sumCounts(
+              ...otherResources.map(type => type.count),
+              programInfoCount,
+            ),
+          },
+        ]
+      : [{ label: types[0].label, count: types[0].count }];
 
-  if (datasetType && resourceCatalogType && diseaseType) {
-    const datasetCount = datasetType.count || 0;
-    const resourceCatalogCount = resourceCatalogType.count || 0;
-    const diseaseCount = diseaseType.count || 0;
-    const otherResourcesCount =
-      resourceCatalogCount + diseaseCount + programInfoCount;
-
-    return (
-      <Text as='h2' {...textStyles}>
-        {`${TAB_LABELS.DATASET}s`}
-        <Tag {...tagStyles}>{datasetCount.toLocaleString()}</Tag>
-        {` and ${TAB_LABELS.OTHER_RESOURCES} `}
-        <Tag {...tagStyles}>{otherResourcesCount.toLocaleString()}</Tag>
-      </Text>
-    );
-  }
-
-  // Single-type tabs
-  const type = types[0];
   return (
-    <Text as='h2' {...textStyles}>
-      {type.label}
-      <Tag {...tagStyles}>{type.count.toLocaleString()}</Tag>
+    // `color: inherit` lets the trigger's selected color win over the Text
+    // recipe's `text.body`; `lineClamp` keeps long labels on the trigger's
+    // single fixed-height row. The Tag recipe sets `verticalAlign: top`, so
+    // reset it to `baseline` to line the count up with the label text.
+    <Text as='span' color='inherit' lineClamp={1} textAlign='left'>
+      {segments.map(({ label, count }) => (
+        <React.Fragment key={label}>
+          {label}
+          <Tag.Root
+            mx={1}
+            size='sm'
+            variant='surface'
+            rounded='full'
+            verticalAlign='baseline'
+          >
+            <Tag.Label>
+              <Count count={count} />
+            </Tag.Label>
+          </Tag.Root>
+        </React.Fragment>
+      ))}
     </Text>
   );
 };

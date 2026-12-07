@@ -4,22 +4,23 @@
  * request. Shared by the Settings and Welcome pages.
  */
 
+import { Button, chakra, HStack, Icon, Text } from '@chakra-ui/react';
 import {
   FormEvent,
   ReactNode,
   useEffect,
   useId,
   useMemo,
-  useRef,
   useState,
 } from 'react';
-import { Button, chakra, HStack, Icon, Text } from '@chakra-ui/react';
+import { FaCircleCheck } from 'react-icons/fa6';
 import { useUserData } from 'src/hooks/useUserData';
 import {
   SavePreferencesOptions,
   UserPreferences,
   UserPreferencesKeys,
 } from 'src/hooks/useUserData/types';
+
 import { SettingsSection } from './settings-section';
 import {
   EMAIL_TOGGLE_KEYS,
@@ -27,10 +28,9 @@ import {
   SettingAlert,
   SettingToggle,
   TOGGLE_TO_PREF,
-  TOGGLES_COPY,
   ToggleKey,
+  TOGGLES_COPY,
 } from './toggles';
-import { FaCircleCheck } from 'react-icons/fa6';
 
 export const PREFERENCES_FORM_COPY = {
   saveButton: 'Save Settings',
@@ -106,12 +106,14 @@ export function PreferencesForm({
   // Re-seed once when the profile loads (unless it had already loaded on
   // mount), so the toggles show the real values rather than the pre-load ones.
   // Seed only once so later preference updates never overwrite edits.
-  const hasSeededRef = useRef(hasLoadedProfile);
-  useEffect(() => {
-    if (!hasLoadedProfile || hasSeededRef.current) return;
-    hasSeededRef.current = true;
+  // Done during render, not in an effect: an effect would first commit the
+  // pre-load draft against the loaded preferences, which reads as unsaved
+  // changes and briefly arms the page's leave warning.
+  const [hasSeeded, setHasSeeded] = useState(hasLoadedProfile);
+  if (hasLoadedProfile && !hasSeeded) {
+    setHasSeeded(true);
     setDraft(pickValues({ ...preferences, ...initialValues }, prefKeys));
-  }, [hasLoadedProfile, preferences, initialValues, prefKeys]);
+  }
 
   const emailToggle = getEmailToggleState(account);
   const emailAlertId = useId();
@@ -181,7 +183,6 @@ export function PreferencesForm({
               description={TOGGLES_COPY[key].description}
               isChecked={Boolean(values[TOGGLE_TO_PREF[key]])}
               onChange={checked => handleToggle(key, checked)}
-              showBorder={index < section.toggleKeys.length - 1}
               // Nothing to edit until the profile loads: its values would
               // replace any change made before then.
               isDisabled={
@@ -210,10 +211,10 @@ export function PreferencesForm({
       <HStack gap={4} flexWrap='wrap'>
         <Button
           type='submit'
-          colorScheme='primary'
+          colorPalette='primary'
           // Don't let a save send defaults before the real values have loaded.
-          isDisabled={!hasLoadedProfile || (!allowUnchangedSave && !hasChanges)}
-          isLoading={status === 'saving'}
+          disabled={!hasLoadedProfile || (!allowUnchangedSave && !hasChanges)}
+          loading={status === 'saving'}
           loadingText={PREFERENCES_FORM_COPY.saving}
         >
           {saveLabel}
