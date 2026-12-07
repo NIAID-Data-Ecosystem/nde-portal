@@ -39,9 +39,9 @@ Ownership details:
   from `src/…`.
 - **`global.json`** holds only vocabulary standardized on purpose
   (`toggles.showMore`: `Show more`; `resourceTypes`, the `@type` labels; later
-  `Cancel`, `Close`) and the brand name. Before adding an entry anywhere, check
-  whether `global.json` already has one that fits. A new global entry needs the
-  developer's approval.
+  `Cancel`, `Close`), the brand name and the contact email. Before adding an
+  entry anywhere, check whether `global.json` already has one that fits. A new
+  global entry needs the developer's approval.
 - **The same text isn't the same copy.** Share a string only when it's the same
   concept and should always change together. Matches by coincidence stay in
   their own files and sections.
@@ -133,9 +133,10 @@ SKILL.md, step 2). If a target can't be resolved unambiguously, ask.
 - **A standard UI word or phrase** (`Show more`, `Hide`, `Close`):
   `global.json`, reusing an existing entry. A new entry only with the
   developer's approval.
-- **Text that must change together everywhere** (contact email, portal name in
-  prose): stays in the page file. Suggest `global.json` in the report, and move
-  it only with the developer's approval.
+- **Text that must change together everywhere** (portal name in prose): stays in
+  the page file. Suggest `global.json` in the report, and move it only with the
+  developer's approval. The contact email is already there: `contact.email`,
+  filled into `mailto:{{email}}` hrefs (`formatText`, or RichText `values`).
 - **Identical by coincidence on two pages:** each page's own file.
 - **Route nav labels, breadcrumbs, SEO:** `site.config.json`. Reference it,
   never copy it.

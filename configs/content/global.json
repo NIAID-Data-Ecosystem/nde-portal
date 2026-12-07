@@ -15,6 +15,9 @@
   "brand": {
     "ecosystemName": "NIAID Data Ecosystem"
   },
+  "contact": {
+    "email": "NIAIDDataEcosystem@mail.nih.gov"
+  },
   "resourceTypes": {
     "dataset": "Dataset",
     "resourceCatalog": "Resource Catalog",

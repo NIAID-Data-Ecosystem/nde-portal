@@ -97,6 +97,14 @@ Decisions from the filters pass (developer, 2026-12-03). Don't flag these again:
 
 - `formatDomainName` (`TableWithSearch/helpers.tsx`: `'IID'`, `'Generalist'`)
   stays in code as it is (developer, 2026-12-02). Don't flag it again.
+- `global.json` → `contact.email` holds the contact address (developer,
+  2026-12-07); the updates page reads it. `home.json` → `resources.helpLinks`
+  (`ask-question`) still hard-codes it: switch to `mailto:{{email}}`. The
+  footer's copy in `site.config.json` stays.
+- `fetchNews` (`NewsCarousel.tsx`) rethrows `err.response`, which is undefined
+  when a request gets no response. The updates page guards against it
+  (`error?.message`). Home's carousel query still reads `error.message`. Flag it
+  in the home pass.
 
 ## `knowledge-center`
 
