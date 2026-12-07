@@ -324,6 +324,7 @@
       }
     },
     "sourcesPageLink": "Learn more about {{name}} on the Sources page",
+    "programCollectionsPageLink": "Learn more about {{name}} on the Program Collections page",
     "previousSearches": {
       "heading": "Previous Searches"
     }

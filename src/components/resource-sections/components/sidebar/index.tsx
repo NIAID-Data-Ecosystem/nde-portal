@@ -94,7 +94,10 @@ export const Sidebar = ({
                   )}`}
                   loading={loading}
                 >
-                  Learn more about {data?.name} in the program collections page
+                  {formatText(
+                    RESOURCES_COPY.sidebar.programCollectionsPageLink,
+                    { name: data?.name ?? '' },
+                  )}
                 </LinkToSourcePage>
               ) : (
                 <LinkToSourcePage
