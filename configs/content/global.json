@@ -6,7 +6,8 @@
   },
   "actions": {
     "clearAll": "Clear All",
-    "cancel": "Cancel"
+    "cancel": "Cancel",
+    "retry": "Retry"
   },
   "status": {
     "loading": "Loading...",

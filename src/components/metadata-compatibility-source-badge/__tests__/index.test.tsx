@@ -256,7 +256,7 @@ describe('CompatibilityBadge', () => {
     // Assert that the tooltip is visible
     expect(
       screen.getByText(
-        /metadata was not found for this source, but was augmented for this source./i,
+        /metadata was not found for this source, but was augmented\./i,
       ),
     ).toBeInTheDocument();
   });

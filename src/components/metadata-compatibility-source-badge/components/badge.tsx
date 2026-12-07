@@ -1,17 +1,20 @@
-import { Box, Icon, Stack, Text } from '@chakra-ui/react';
+import { Box, Icon, Stack, Text, VisuallyHidden } from '@chakra-ui/react';
 import { Group } from '@visx/group';
 import { PatternLines } from '@visx/pattern';
 import { scaleLinear } from '@visx/scale';
 import { useTooltip, useTooltipInPortal } from '@visx/tooltip';
+import SOURCES_COPY from 'configs/content/sources.json';
 import SCHEMA_DEFINITIONS from 'configs/schema-definitions.json';
 import React, { useCallback, useMemo } from 'react';
 import { FaCircleCheck, FaRegCircleUp } from 'react-icons/fa6';
 import { SchemaDefinitions } from 'scripts/generate-schema-definitions/types';
+import { formatText, RichText } from 'src/components/rich-text';
 import Tooltip from 'src/components/tooltip';
 import { MetadataSource } from 'src/hooks/api/types';
 import { system } from 'src/theme';
 
 const schema = SCHEMA_DEFINITIONS as SchemaDefinitions;
+const COPY = SOURCES_COPY.compatibilityBadge;
 
 interface Bin {
   count: number;
@@ -60,9 +63,16 @@ const ICON_SIZE = 10;
 let tooltipTimeout: number;
 
 interface ToolTipData extends Bin {
-  percent: string;
+  categoryLabel: string;
   theme: string;
 }
+
+// Field names, for the screen-reader summary.
+const listFields = (bins: Bin[]) =>
+  bins
+    .map(bin => bin.label)
+    .filter(Boolean)
+    .join(', ');
 
 export const CompatibilityBadge = ({
   width,
@@ -146,8 +156,10 @@ export const CompatibilityBadge = ({
         tooltipTop: y,
         tooltipData: {
           ...data,
-          percent: `${Math.round(data.count * 100)}%`,
-          type: data.type === 'required' ? 'Fundamental' : 'Recommended',
+          categoryLabel:
+            data.type === 'required'
+              ? COPY.categories.fundamental
+              : COPY.categories.recommended,
           theme,
         },
       });
@@ -219,6 +231,21 @@ export const CompatibilityBadge = ({
       );
     });
 
+  // The heatmap and its tooltips are mouse- and touch-only, so screen readers
+  // get the same information as text instead.
+  const summaryCategories = [
+    {
+      label: COPY.categories.fundamental,
+      percent: Math.round(data.percent_required_fields * 100),
+      bins: required,
+    },
+    {
+      label: COPY.categories.recommended,
+      percent: Math.round(data.percent_recommended_fields * 100),
+      bins: recommended,
+    },
+  ];
+
   return width < 10 ? null : (
     <Box
       width={`${width}px`}
@@ -232,7 +259,34 @@ export const CompatibilityBadge = ({
       }}
       onMouseLeave={handleMouseLeave}
     >
-      <svg ref={containerRef} width={width} height={totalHeight}>
+      <VisuallyHidden as='div'>
+        {summaryCategories.map(({ label, percent, bins }) => {
+          const collected = listFields(bins.filter(bin => bin.count > 0));
+          const missing = listFields(bins.filter(bin => !(bin.count > 0)));
+          const augmented = listFields(bins.filter(bin => bin.augmented));
+          return (
+            <p key={label}>
+              {[
+                formatText(COPY.summary.category, { label, percent }),
+                collected &&
+                  formatText(COPY.summary.collected, { fields: collected }),
+                missing &&
+                  formatText(COPY.summary.missing, { fields: missing }),
+                augmented &&
+                  formatText(COPY.summary.augmented, { fields: augmented }),
+              ]
+                .filter(Boolean)
+                .join(' ')}
+            </p>
+          );
+        })}
+      </VisuallyHidden>
+      <svg
+        ref={containerRef}
+        width={width}
+        height={totalHeight}
+        aria-hidden='true'
+      >
         <PatternLines
           id='fundamental-lines'
           height={5}
@@ -256,13 +310,17 @@ export const CompatibilityBadge = ({
           left={margin.left}
         >
           <Tooltip
-            content='Recommended fields coverage.'
+            content={formatText(COPY.categoryTooltip, {
+              label: COPY.categories.recommended,
+            })}
             positioning={{ placement: 'top-start' }}
           >
             <Box fontSize='12px' fill='gray.600' asChild>
               <text x={0} y={LABEL_HEIGHT - 4}>
-                Recommended{' | '}
-                {Math.round(data.percent_recommended_fields * 100)}%
+                {formatText(COPY.categoryLabel, {
+                  label: COPY.categories.recommended,
+                  percent: Math.round(data.percent_recommended_fields * 100),
+                })}
               </text>
             </Box>
           </Tooltip>
@@ -276,13 +334,17 @@ export const CompatibilityBadge = ({
 
         <Group className='required-fields' top={requiredTop} left={margin.left}>
           <Tooltip
-            content='Fundamental fields coverage.'
+            content={formatText(COPY.categoryTooltip, {
+              label: COPY.categories.fundamental,
+            })}
             positioning={{ placement: 'top-start' }}
           >
             <Box fontSize='12px' fill='gray.600' asChild>
               <text x={0} y={LABEL_HEIGHT - 4}>
-                Fundamental{' | '}
-                {Math.round(data.percent_required_fields * 100)}%
+                {formatText(COPY.categoryLabel, {
+                  label: COPY.categories.fundamental,
+                  percent: Math.round(data.percent_required_fields * 100),
+                })}
               </text>
             </Box>
           </Tooltip>
@@ -322,8 +384,7 @@ export const CompatibilityBadge = ({
                 px={2}
                 py={1.5}
               >
-                {tooltipData.type.charAt(0).toUpperCase() +
-                  tooltipData.type.slice(1)}
+                {tooltipData.categoryLabel}
               </Text>
               <Stack p={2} gap={1} fontSize='sm'>
                 {tooltipData.count ? (
@@ -335,8 +396,10 @@ export const CompatibilityBadge = ({
                         boxSize={3}
                         mr={0.5}
                       />
-                      <strong>{tooltipData.label} </strong>
-                      metadata is collected and available for this source.
+                      <RichText
+                        text={COPY.field.collected}
+                        values={{ field: tooltipData.label }}
+                      />
                     </Text>
                     {tooltipData.augmented ? (
                       <Text mt={1} lineHeight='shorter'>
@@ -346,8 +409,10 @@ export const CompatibilityBadge = ({
                           boxSize={3}
                           mr={0.5}
                         />
-                        <strong>{tooltipData.label} </strong>
-                        was also augmented for this source.
+                        <RichText
+                          text={COPY.field.augmented}
+                          values={{ field: tooltipData.label }}
+                        />
                       </Text>
                     ) : (
                       <></>
@@ -363,14 +428,17 @@ export const CompatibilityBadge = ({
                           boxSize={3}
                           mr={0.5}
                         />
-                        <strong>{tooltipData.label} </strong> metadata was not
-                        found for this source, but was augmented for this
-                        source.
+                        <RichText
+                          text={COPY.field.missingButAugmented}
+                          values={{ field: tooltipData.label }}
+                        />
                       </Text>
                     ) : (
                       <Text as='span' mt={1}>
-                        <strong>{tooltipData.label} </strong> metadata was not
-                        found for this source.
+                        <RichText
+                          text={COPY.field.missing}
+                          values={{ field: tooltipData.label }}
+                        />
                       </Text>
                     )}
                   </Text>

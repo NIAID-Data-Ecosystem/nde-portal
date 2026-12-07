@@ -1,0 +1,77 @@
+{
+  "common": {
+    "niaidBadge": {
+      "label": "NIAID",
+      "description": "Funded by NIAID"
+    },
+    "releaseDates": {
+      "latestRelease": "Latest Release",
+      "lastCurated": "Last Curated",
+      "firstReleased": "First Released"
+    }
+  },
+  "sidebar": {
+    "ariaLabel": "Data sources",
+    "releaseDate": "{{label}} {{date}}"
+  },
+  "header": {
+    "heading": "Data Sources",
+    "suggestSource": {
+      "label": "Suggest a New Source",
+      "href": "https://github.com/NIAID-Data-Ecosystem/nde-crawlers/issues/new?template=suggest-a-source.yml"
+    }
+  },
+  "buildInfo": {
+    "apiVersionLabel": "API Version:",
+    "apiVersion": "V.{{version}}",
+    "lastHarvestedLabel": "Data Last Harvested:"
+  },
+  "search": {
+    "ariaLabel": "Search for a source",
+    "placeholder": "Search for a source"
+  },
+  "sourceCard": {
+    "resourceCount": {
+      "one": "{{count}} resource available",
+      "other": "{{count}} resources available"
+    },
+    "releaseDate": "{{label}}: <date>{{date}}</date>",
+    "visitWebsite": "Visit {{name}} website",
+    "learnAbout": {
+      "label": "Learn About Source",
+      "ariaLabel": "Learn About Source: {{name}}"
+    },
+    "searchResults": {
+      "label": "See Search Results",
+      "ariaLabel": "See Search Results for {{name}}"
+    },
+    "mapping": {
+      "summary": "Mapping of {{name}} Properties to NIAID Data Ecosystem Properties",
+      "sourceProperty": "{{name}} Property",
+      "ecosystemProperty": "NIAID Data Ecosystem Property"
+    }
+  },
+  "compatibilityBadge": {
+    "label": "Metadata Compatibility",
+    "href": "/knowledge-center/metadata-compatibility-badge",
+    "tooltip": "The metadata compatibility badge is a quantitative measure that represents how well a repository aligns with the metadata standards of the NIAID Data Ecosystem.",
+    "categories": {
+      "fundamental": "Fundamental",
+      "recommended": "Recommended"
+    },
+    "categoryLabel": "{{label}} | {{percent}}%",
+    "categoryTooltip": "{{label}} fields coverage.",
+    "field": {
+      "collected": "**{{field}}** metadata is collected and available for this source.",
+      "augmented": "**{{field}}** was also augmented for this source.",
+      "missingButAugmented": "**{{field}}** metadata was not found for this source, but was augmented.",
+      "missing": "**{{field}}** metadata was not found for this source."
+    },
+    "summary": {
+      "category": "{{label}} fields: {{percent}}% coverage.",
+      "collected": "Collected: {{fields}}.",
+      "missing": "Not found: {{fields}}.",
+      "augmented": "Augmented: {{fields}}."
+    }
+  }
+}

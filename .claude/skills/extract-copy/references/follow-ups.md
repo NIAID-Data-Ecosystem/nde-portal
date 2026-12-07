@@ -20,6 +20,14 @@ the strings themselves.
   (developer, 2026-12-07). Diseases, features and program collections still show
   it: flag it in their passes.
 
+## Suggest-a-source link
+
+- `home.json` → `resources.helpLinks` (`suggest-source`) and `sources.json` →
+  `header.suggestSource` both link to the GitHub `suggest-a-source.yml`
+  template, the current one (developer, 2026-12-07), with the same label. They
+  are separate entries, so change both together. Moving them to one
+  `global.json` entry wasn't decided.
+
 ## `src/views/search/components/filters`
 
 Decisions from the filters pass (developer, 2026-12-03). Don't flag these again:
@@ -82,6 +90,21 @@ Decisions from the filters pass (developer, 2026-12-03). Don't flag these again:
 ## `src/components/table`
 
 - Skipped by the repository-matcher pass, for its own pass (`table-copy.json`).
+
+## `src/components/table-of-contents`
+
+- Skipped by the sources pass, for its own pass (`table-of-contents-copy.json`).
+  Resources, program collections, diseases and features render it too.
+- The sources page appends a markdown link (`Visit {{name}} website`) to each
+  API description it passes to `StyledCardDescription`, so that component must
+  keep rendering markdown. It renders with `rehype-raw`, so raw HTML in an API
+  description renders too: flag it.
+
+## `src/components/badges`
+
+- Skipped by the sources pass, for its own pass (`badges-copy.json`): the preset
+  labels and tooltips in `config.ts`. The sources page's NIAID badge is page
+  copy (`sources.json` → `common.niaidBadge`), not a preset.
 
 ## `src/components/search-input`
 

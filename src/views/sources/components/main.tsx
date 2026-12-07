@@ -9,14 +9,15 @@ import {
   Text,
   VStack,
 } from '@chakra-ui/react';
+import SOURCES_COPY from 'configs/content/sources.json';
 import NextLink from 'next/link';
 import React, { useState } from 'react';
 import { FaUpRightFromSquare } from 'react-icons/fa6';
-import { BadgeWithTooltip } from 'src/components/badges';
 import { DetailsAccordion } from 'src/components/details-accordion';
 import { InternalLinkButton } from 'src/components/internal-link-button';
 import { Link } from 'src/components/link';
 import { MetadataCompatibilitySourceBadge } from 'src/components/metadata-compatibility-source-badge';
+import { formatText, pluralForm, RichText } from 'src/components/rich-text';
 import {
   StyledCard,
   StyledCardDescription,
@@ -26,6 +27,11 @@ import { SectionHeader } from 'src/components/table-of-contents/layouts/section-
 import { SectionSearch } from 'src/components/table-of-contents/layouts/section-search';
 import type { SourceDisplayItem } from 'src/pages/sources';
 import { formatDate } from 'src/utils/api/helpers';
+
+import { NiaidBadge } from './niaid-badge';
+
+const { releaseDates } = SOURCES_COPY.common;
+const dateLabel = <Text as='span' fontWeight='normal' />;
 
 interface Main {
   data?: SourceDisplayItem[];
@@ -46,14 +52,14 @@ const Main: React.FC<Main> = ({ data, loading, metadata }) => {
 
   return (
     <Box id='sources-main' mb={10} width='100%' height='100%'>
-      <SectionHeader title='Data Sources'>
+      <SectionHeader title={SOURCES_COPY.header.heading}>
         <Button asChild colorPalette='secondary' size='sm' variant='outline'>
           <NextLink
-            href='https://github.com/NIAID-Data-Ecosystem/nde-crawlers/issues/new?assignees=&labels=&template=suggest-a-new-resource.md&title=%5BSOURCE%5D'
+            href={SOURCES_COPY.header.suggestSource.href}
             target='_blank'
             rel='noopener noreferrer'
           >
-            Suggest a new source
+            {SOURCES_COPY.header.suggestSource.label}
             <Icon as={FaUpRightFromSquare} boxSize={3} />
           </NextLink>
         </Button>
@@ -62,13 +68,17 @@ const Main: React.FC<Main> = ({ data, loading, metadata }) => {
         <VStack minW='250px' alignItems='flex-start' m={0.5} flex={1}>
           <SkeletonText loading={loading} noOfLines={1} height={5}>
             <HStack alignItems='center' fontSize='sm' gap={1}>
-              <Text fontWeight='semibold'>API Version:</Text>
+              <Text fontWeight='semibold'>
+                {SOURCES_COPY.buildInfo.apiVersionLabel}
+              </Text>
               {metadata?.version && (
                 <Link
                   href={`${process.env.NEXT_PUBLIC_API_URL}/metadata`}
                   isExternal
                 >
-                  V.{metadata.version}
+                  {formatText(SOURCES_COPY.buildInfo.apiVersion, {
+                    version: metadata.version,
+                  })}
                 </Link>
               )}
             </HStack>
@@ -77,7 +87,7 @@ const Main: React.FC<Main> = ({ data, loading, metadata }) => {
             {metadata?.date && (
               <HStack fontSize='sm' gap={1}>
                 <Text lineHeight='moderate' fontWeight='semibold'>
-                  Data last harvested:
+                  {SOURCES_COPY.buildInfo.lastHarvestedLabel}
                 </Text>
                 <Text>{formatDate(metadata?.date)}</Text>
               </HStack>
@@ -87,8 +97,8 @@ const Main: React.FC<Main> = ({ data, loading, metadata }) => {
         <SectionSearch
           data={sources}
           size='sm'
-          ariaLabel='Search for a source'
-          placeholder='Search for a source'
+          ariaLabel={SOURCES_COPY.search.ariaLabel}
+          placeholder={SOURCES_COPY.search.placeholder}
           value={searchValue}
           handleChange={e => setSearchValue(e.currentTarget.value)}
         />
@@ -124,19 +134,16 @@ const Main: React.FC<Main> = ({ data, loading, metadata }) => {
               title={sourceObj.name}
               subtitle={
                 numberOfRecords > 0
-                  ? `${numberOfRecords.toLocaleString()} resources
-                        available`
+                  ? formatText(
+                      pluralForm(
+                        SOURCES_COPY.sourceCard.resourceCount,
+                        numberOfRecords,
+                      ),
+                      { count: numberOfRecords.toLocaleString() },
+                    )
                   : ''
               }
-              tags={
-                <>
-                  {sourceObj.isNiaidFunded && (
-                    <BadgeWithTooltip colorPalette='blue' variant='subtle'>
-                      NIAID
-                    </BadgeWithTooltip>
-                  )}
-                </>
-              }
+              tags={<>{sourceObj.isNiaidFunded && <NiaidBadge />}</>}
               renderCTA={() =>
                 sourceObj.searchURL ? (
                   <ButtonGroup
@@ -152,16 +159,26 @@ const Main: React.FC<Main> = ({ data, loading, metadata }) => {
                         },
                       }}
                       variant='outline'
+                      aria-label={formatText(
+                        SOURCES_COPY.sourceCard.learnAbout.ariaLabel,
+                        { name: sourceObj.name },
+                      )}
                       visibility={
                         sourceObj.resourceCatalogIdentifier
                           ? 'visible'
                           : 'hidden'
                       }
                     >
-                      Learn about source
+                      {SOURCES_COPY.sourceCard.learnAbout.label}
                     </InternalLinkButton>
-                    <InternalLinkButton href={sourceObj.searchURL}>
-                      See search results
+                    <InternalLinkButton
+                      href={sourceObj.searchURL}
+                      aria-label={formatText(
+                        SOURCES_COPY.sourceCard.searchResults.ariaLabel,
+                        { name: sourceObj.name },
+                      )}
+                    >
+                      {SOURCES_COPY.sourceCard.searchResults.label}
                     </InternalLinkButton>
                   </ButtonGroup>
                 ) : (
@@ -174,30 +191,38 @@ const Main: React.FC<Main> = ({ data, loading, metadata }) => {
                 <HStack>
                   {sourceObj.latestRelease && (
                     <Text fontSize='sm' fontWeight='semibold' color='text.body'>
-                      Latest Release:{' '}
-                      <Text as='span' fontWeight='normal'>
-                        {sourceObj.latestRelease
-                          ? sourceObj.latestRelease
-                          : 'N/A'}
-                      </Text>
+                      <RichText
+                        text={SOURCES_COPY.sourceCard.releaseDate}
+                        values={{
+                          label: releaseDates.latestRelease,
+                          date: sourceObj.latestRelease,
+                        }}
+                        components={{ date: dateLabel }}
+                      />
                     </Text>
                   )}
                   {sourceObj.lastCurated && (
                     <Text fontSize='sm' fontWeight='semibold' color='text.body'>
-                      Last Curated:{' '}
-                      <Text as='span' fontWeight='normal'>
-                        {sourceObj.lastCurated ? sourceObj.lastCurated : 'N/A'}
-                      </Text>
+                      <RichText
+                        text={SOURCES_COPY.sourceCard.releaseDate}
+                        values={{
+                          label: releaseDates.lastCurated,
+                          date: sourceObj.lastCurated,
+                        }}
+                        components={{ date: dateLabel }}
+                      />
                     </Text>
                   )}
                   {sourceObj.firstReleased && (
                     <Text fontSize='sm' fontWeight='semibold' color='text.body'>
-                      First Released:{' '}
-                      <Text as='span' fontWeight='normal'>
-                        {sourceObj.firstReleased
-                          ? sourceObj.firstReleased
-                          : 'N/A'}
-                      </Text>
+                      <RichText
+                        text={SOURCES_COPY.sourceCard.releaseDate}
+                        values={{
+                          label: releaseDates.firstReleased,
+                          date: sourceObj.firstReleased,
+                        }}
+                        components={{ date: dateLabel }}
+                      />
                     </Text>
                   )}
                 </HStack>
@@ -207,9 +232,10 @@ const Main: React.FC<Main> = ({ data, loading, metadata }) => {
                 {sourceObj?.description && (
                   <StyledCardDescription>
                     {sourceObj.url
-                      ? `${sourceObj.description.trimEnd()} [Visit ${
-                          sourceObj.name
-                        } website](<${sourceObj.url}>)`
+                      ? `${sourceObj.description.trimEnd()} [${formatText(
+                          SOURCES_COPY.sourceCard.visitWebsite,
+                          { name: sourceObj.name },
+                        )}](<${sourceObj.url}>)`
                       : sourceObj.description}
                   </StyledCardDescription>
                 )}
@@ -234,8 +260,9 @@ const Main: React.FC<Main> = ({ data, loading, metadata }) => {
                         color='text.heading'
                         lineHeight='moderate'
                       >
-                        Mapping of {sourceObj.name} Properties to NIAID Data
-                        Ecosystem Properties
+                        {formatText(SOURCES_COPY.sourceCard.mapping.summary, {
+                          name: sourceObj.name,
+                        })}
                       </Text>
                     }
                   >
@@ -257,10 +284,16 @@ const Main: React.FC<Main> = ({ data, loading, metadata }) => {
                         <Box as='thead' textTransform='uppercase' color='#fff'>
                           <tr>
                             <Box as='th' px={6} py={3}>
-                              {sourceObj.name} Property
+                              {formatText(
+                                SOURCES_COPY.sourceCard.mapping.sourceProperty,
+                                { name: sourceObj.name },
+                              )}
                             </Box>
                             <Box as='th' px={6} py={3}>
-                              NIAID Data Ecosystem Property
+                              {
+                                SOURCES_COPY.sourceCard.mapping
+                                  .ecosystemProperty
+                              }
                             </Box>
                           </tr>
                         </Box>
