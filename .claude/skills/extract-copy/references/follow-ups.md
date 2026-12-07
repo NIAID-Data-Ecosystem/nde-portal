@@ -16,9 +16,13 @@ the strings themselves.
   (`It’s possible that the server is experiencing some issues.`) is the one copy
   of this fallback (developer, 2026-12-04). Pages that render it read the global
   entry.
-- Knowledge center dropped the `API Request:` prefix before the error message
-  (developer, 2026-12-07). Diseases, features and program collections still show
-  it: flag it in their passes.
+- Knowledge center and program collections dropped the `API Request:` prefix
+  before the error message (developer, 2026-12-07). Diseases and features still
+  show it: flag it in their passes.
+- Program collections also stopped showing `error.message`, the developer error
+  its fetcher throws (`Unable to fetch program collections list`): it always
+  shows `status.serverError`, and the fetcher logs the details (developer,
+  2026-12-07). Flag the same in pages whose fetchers throw developer messages.
 
 ## Suggest-a-source link
 
@@ -110,6 +114,9 @@ Decisions from the filters pass (developer, 2026-12-03). Don't flag these again:
 
 - Skipped by the repository-matcher pass, for its own pass
   (`search-input-copy.json`).
+- `SearchInput` uses the caller's `ariaLabel` copy as the input's `id` and its
+  hidden label's `htmlFor` (seen in the program-collections pass), so the id
+  has spaces and changes whenever the copy does. Flag it in this pass.
 
 ## `diseases`
 

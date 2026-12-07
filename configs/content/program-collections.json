@@ -1,0 +1,30 @@
+{
+  "sidebar": {
+    "ariaLabel": "Program collections"
+  },
+  "header": {
+    "heading": "Program Collections"
+  },
+  "search": {
+    "ariaLabel": "Search for a program collection",
+    "placeholder": "Search for a program collection"
+  },
+  "collectionCard": {
+    "resourceCount": {
+      "one": "{{count}} resource available",
+      "other": "{{count}} resources available"
+    },
+    "parentOrganizations": {
+      "one": "Parent Organization: {{names}}",
+      "other": "Parent Organizations: {{names}}"
+    },
+    "websiteLink": "{{name}} website",
+    "learnAbout": {
+      "label": "Learn About Program",
+      "ariaLabel": "Learn About Program: {{name}}"
+    },
+    "searchResources": {
+      "label": "Search for Resources Related to {{name}}"
+    }
+  }
+}
