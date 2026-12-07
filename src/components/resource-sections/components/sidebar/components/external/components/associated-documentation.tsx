@@ -34,6 +34,7 @@ export const AssociatedDocumentation: React.FC<AssociatedDocumentation> = ({
         <Stack gap={1}>
           <InfoLabel
             label='Associated Website'
+            fontWeight='medium'
             tooltipProps={{
               content:
                 schema?.['mainEntityOfPage']?.description?.[
