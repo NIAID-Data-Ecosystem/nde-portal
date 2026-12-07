@@ -11,7 +11,6 @@ import {
   useEffect,
   useId,
   useMemo,
-  useRef,
   useState,
 } from 'react';
 import { FaCircleCheck } from 'react-icons/fa6';
@@ -107,12 +106,14 @@ export function PreferencesForm({
   // Re-seed once when the profile loads (unless it had already loaded on
   // mount), so the toggles show the real values rather than the pre-load ones.
   // Seed only once so later preference updates never overwrite edits.
-  const hasSeededRef = useRef(hasLoadedProfile);
-  useEffect(() => {
-    if (!hasLoadedProfile || hasSeededRef.current) return;
-    hasSeededRef.current = true;
+  // Done during render, not in an effect: an effect would first commit the
+  // pre-load draft against the loaded preferences, which reads as unsaved
+  // changes and briefly arms the page's leave warning.
+  const [hasSeeded, setHasSeeded] = useState(hasLoadedProfile);
+  if (hasLoadedProfile && !hasSeeded) {
+    setHasSeeded(true);
     setDraft(pickValues({ ...preferences, ...initialValues }, prefKeys));
-  }, [hasLoadedProfile, preferences, initialValues, prefKeys]);
+  }
 
   const emailToggle = getEmailToggleState(account);
   const emailAlertId = useId();

@@ -24,7 +24,6 @@ interface AccountDetailProps {
   isLoading: boolean;
   /** Placeholder width while loading, roughly that of the expected value. */
   skeletonWidth: string;
-  showBorder?: boolean;
   children: ReactNode;
 }
 
@@ -70,7 +69,14 @@ export function AccountDetails() {
   const showMethod = method.isReady || !hasLoadedProfile;
 
   return (
-    <SettingsSection title={ACCOUNT_DETAILS_COPY.title} mb={4}>
+    // The section's stack is the <dl>, so its separators fall between the
+    // details. A plain <div> separator is allowed there (axe flattens them).
+    <SettingsSection
+      title={ACCOUNT_DETAILS_COPY.title}
+      mb={4}
+      as='dl'
+      aria-busy={!hasLoadedProfile}
+    >
       <AccountDetail
         label={ACCOUNT_DETAILS_COPY.email}
         // Whether there's an email is only known once the profile loads.
