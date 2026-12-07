@@ -33,15 +33,10 @@ function AccountDetail({
   label,
   isLoading,
   skeletonWidth,
-  showBorder,
   children,
 }: AccountDetailProps) {
   return (
-    <chakra.div
-      py={4}
-      w='full'
-      {...(showBorder && { borderBottom: '1px', borderColor: 'gray.200' })}
-    >
+    <chakra.div py={4} w='full'>
       <chakra.dt fontWeight='medium'>{label}</chakra.dt>
       <chakra.dd fontSize='sm' mt={1} overflowWrap='anywhere'>
         {isLoading ? (
@@ -76,29 +71,26 @@ export function AccountDetails() {
 
   return (
     <SettingsSection title={ACCOUNT_DETAILS_COPY.title} mb={4}>
-      <chakra.dl w='full' aria-busy={!hasLoadedProfile}>
+      <AccountDetail
+        label={ACCOUNT_DETAILS_COPY.email}
+        // Whether there's an email is only known once the profile loads.
+        isLoading={!hasLoadedProfile}
+        skeletonWidth='14rem'
+      >
+        {email || ACCOUNT_DETAILS_COPY.noEmail}
+      </AccountDetail>
+      {showMethod && (
         <AccountDetail
-          label={ACCOUNT_DETAILS_COPY.email}
-          // Whether there's an email is only known once the profile loads.
-          isLoading={!hasLoadedProfile}
-          skeletonWidth='14rem'
-          showBorder={showMethod}
+          label={ACCOUNT_DETAILS_COPY.signInMethod}
+          isLoading={!method.isReady}
+          skeletonWidth='7rem'
         >
-          {email || ACCOUNT_DETAILS_COPY.noEmail}
+          <HStack as='span' gap={2}>
+            <ProviderIcon providerId={method.id} boxSize={4} />
+            <span>{method.label}</span>
+          </HStack>
         </AccountDetail>
-        {showMethod && (
-          <AccountDetail
-            label={ACCOUNT_DETAILS_COPY.signInMethod}
-            isLoading={!method.isReady}
-            skeletonWidth='7rem'
-          >
-            <HStack as='span' gap={2}>
-              <ProviderIcon providerId={method.id} boxSize={4} />
-              <span>{method.label}</span>
-            </HStack>
-          </AccountDetail>
-        )}
-      </chakra.dl>
+      )}
     </SettingsSection>
   );
 }

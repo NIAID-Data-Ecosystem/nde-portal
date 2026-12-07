@@ -182,7 +182,6 @@ export function PreferencesForm({
               description={TOGGLES_COPY[key].description}
               isChecked={Boolean(values[TOGGLE_TO_PREF[key]])}
               onChange={checked => handleToggle(key, checked)}
-              showBorder={index < section.toggleKeys.length - 1}
               // Nothing to edit until the profile loads: its values would
               // replace any change made before then.
               isDisabled={
