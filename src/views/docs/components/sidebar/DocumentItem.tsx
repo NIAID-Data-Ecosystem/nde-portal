@@ -6,10 +6,13 @@ import {
   List,
   SkeletonText,
 } from '@chakra-ui/react';
+import GLOBAL_COPY from 'configs/content/global.json';
+import KNOWLEDGE_CENTER_COPY from 'configs/content/knowledge-center.json';
 import NextLink from 'next/link';
 import { useEffect, useState } from 'react';
 import { FaAngleDown, FaAngleRight } from 'react-icons/fa6';
 import { Link } from 'src/components/link';
+import { formatText } from 'src/components/rich-text';
 
 import { MAX_HEADING_DEPTH } from '../../constants';
 import type { ContentHeading, DocumentItemProps } from '../../types';
@@ -60,7 +63,7 @@ export const DocumentItem = ({
           bg={bg}
           // While loading the item name is hidden by the skeleton, so give the
           // link an accessible name to satisfy link-name.
-          aria-label={loading ? 'Loading' : undefined}
+          aria-label={loading ? GLOBAL_COPY.status.loading : undefined}
           _hover={{
             bg: isSelected ? bg : 'blackAlpha.50',
             borderRadius: 'sm',
@@ -81,7 +84,13 @@ export const DocumentItem = ({
         >
           {hasToc && !loading && (
             <IconButton
-              aria-label={isExpanded ? 'Collapse sections' : 'Expand sections'}
+              aria-label={formatText(
+                isExpanded
+                  ? KNOWLEDGE_CENTER_COPY.sidebar.sections.collapseAriaLabel
+                  : KNOWLEDGE_CENTER_COPY.sidebar.sections.expandAriaLabel,
+                { name: item.name },
+              )}
+              aria-expanded={isExpanded}
               size='sm'
               variant='ghost'
               onClick={() => setIsExpanded(!isExpanded)}

@@ -1,12 +1,14 @@
 import { Box, Flex, Heading, Separator, Text } from '@chakra-ui/react';
+import GLOBAL_COPY from 'configs/content/global.json';
+import KNOWLEDGE_CENTER_COPY from 'configs/content/knowledge-center.json';
 import React, { useEffect, useState } from 'react';
 import ReactMarkdown from 'react-markdown';
 import rehypeRaw from 'rehype-raw';
 import remarkGfm from 'remark-gfm';
-import Empty from 'src/components/empty';
 import { Error } from 'src/components/error';
 import { MDXComponents as DefaultMDXComponents } from 'src/components/mdx/components';
 import { useMDXComponents } from 'src/components/mdx/hooks/useMDXComponents';
+import { RichText } from 'src/components/rich-text';
 
 import { useDocumentation } from '../hooks/useDocumentation';
 import type { DocumentationProps } from '../types';
@@ -60,18 +62,16 @@ const MainContent = ({ slug, data: initialData }: MainContentProps) => {
       <Error>
         <Flex flexDirection='column' alignItems='center'>
           <Text fontWeight='light' color='gray.600' fontSize='lg'>
-            API Request:{' '}
-            {error?.message ||
-              "It's possible that the server is experiencing some issues."}{' '}
+            {error?.statusText || GLOBAL_COPY.status.serverError}{' '}
           </Text>
         </Flex>
       </Error>
     );
   }
 
-  if (!data?.id) {
-    return <Empty>No documentation for this page exists.</Empty>;
-  }
+  // Never true: `placeholderData` keeps `data` set until a fetch fails, and a
+  // failure returns above. It only narrows the type.
+  if (!data) return null;
 
   return (
     <Flex
@@ -96,10 +96,11 @@ const MainContent = ({ slug, data: initialData }: MainContentProps) => {
       </ReactMarkdown>
       <Separator orientation='horizontal' mt={8} mb={4} />
       <Text fontStyle='italic' fontSize='xs' color='gray.600' textAlign='end'>
-        Last updated on{' '}
-        <Text as='span' fontWeight='semibold'>
-          {updatedAt}
-        </Text>
+        <RichText
+          text={KNOWLEDGE_CENTER_COPY.common.lastUpdated}
+          values={{ date: updatedAt }}
+          components={{ date: <Text as='span' fontWeight='semibold' /> }}
+        />
       </Text>
     </Flex>
   );

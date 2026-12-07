@@ -1,15 +1,26 @@
-import { Box, Flex, Heading, Image, Tabs, Text } from '@chakra-ui/react';
+import {
+  Box,
+  Flex,
+  Heading,
+  Image,
+  Tabs,
+  Text,
+  VisuallyHidden,
+} from '@chakra-ui/react';
+import KNOWLEDGE_CENTER_COPY from 'configs/content/knowledge-center.json';
 import React from 'react';
 import ReactMarkdown from 'react-markdown';
 import rehypeRaw from 'rehype-raw';
 import remarkGfm from 'remark-gfm';
 import { useMDXComponents } from 'src/components/mdx/hooks/useMDXComponents';
+import { formatText } from 'src/components/rich-text';
 
 import type { Card } from '../types';
 import { customMDX } from './Blocks';
 
 interface StepCardProps extends Card {
-  step: string;
+  stepIndex: number;
+  totalSteps: number;
   children?: React.ReactNode;
 }
 
@@ -18,7 +29,8 @@ export const StepCard = ({
   title,
   isRequired,
   tabItems,
-  step,
+  stepIndex,
+  totalSteps,
 }: StepCardProps) => {
   const MDXComponents = useMDXComponents(customMDX);
   if (!content) {
@@ -54,7 +66,20 @@ export const StepCard = ({
           top={1}
           right={2}
         >
-          {isRequired ? step : 'Optional'}
+          {isRequired ? (
+            <>
+              {/* Read as "Step 1 of 3", not "1 slash 3". */}
+              <VisuallyHidden>
+                {formatText(KNOWLEDGE_CENTER_COPY.integration.stepLabel, {
+                  index: stepIndex,
+                  total: totalSteps,
+                })}
+              </VisuallyHidden>
+              <span aria-hidden='true'>{`${stepIndex}/${totalSteps}`}</span>
+            </>
+          ) : (
+            KNOWLEDGE_CENTER_COPY.integration.optionalStep
+          )}
         </Text>
       </Flex>
       {tabItems.length > 0 ? (

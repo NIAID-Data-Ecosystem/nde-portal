@@ -1,0 +1,52 @@
+{
+  "common": {
+    "lastUpdated": "Last updated on <date>{{date}}</date>"
+  },
+  "hero": {
+    "heading": "Knowledge Center",
+    "body": "Comprehensive guides and documentation to help you start working with the NIAID Data Ecosystem Discovery Portal, and support you if you get stuck."
+  },
+  "searchBar": {
+    "placeholder": "Search Knowledge Center",
+    "ariaLabel": "Search Knowledge Center",
+    "submitLabel": "Search Knowledge Center",
+    "historyButtonLabel": "View Search History",
+    "history": {
+      "label": "Previous searches",
+      "emptyState": {
+        "title": "No previous searches."
+      }
+    },
+    "results": {
+      "prompt": "Start typing to search…",
+      "emptyState": {
+        "title": "No search results for \"{{term}}\"."
+      }
+    }
+  },
+  "sidebar": {
+    "showMenuAriaLabel": "Show Menu",
+    "hideMenuLabel": "Hide Menu",
+    "mobileMenuLabel": "Documentation Menu",
+    "sections": {
+      "expandAriaLabel": "Expand {{name}} Sections",
+      "collapseAriaLabel": "Collapse {{name}} Sections"
+    },
+    "subsections": {
+      "expandAriaLabel": "Expand {{name}} Subsections",
+      "collapseAriaLabel": "Collapse {{name}} Subsections"
+    }
+  },
+  "integration": {
+    "stepLabel": "Step {{index}} of {{total}}",
+    "optionalStep": "Optional",
+    "emptyState": {
+      "title": "No content for this page exists."
+    }
+  },
+  "categoryList": {
+    "emptyState": {
+      "title": "No documentation currently available."
+    }
+  }
+}

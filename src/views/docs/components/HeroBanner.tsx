@@ -23,8 +23,9 @@ export const HeroBanner = ({
       minHeight='unset'
     >
       <Box width='100%' height='100%' overflow='hidden' position='absolute'>
+        {/* Nodes background image (decorative) */}
         <Image
-          alt='A complex network of interconnected lines and nodes, resembling a molecular or neural network structure. The image features various shades of blue and white, with nodes of different sizes connected by thin lines, creating a web-like pattern.'
+          alt=''
           src='/assets/homepage/ecosystem-hero-nodes.png'
           position='absolute'
           objectFit='cover'

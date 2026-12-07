@@ -341,7 +341,6 @@ Also:
 Migrate a legacy source when its page is the target, but only after grepping
 `src`, `e2e`, `scripts`, `configs` and root config files for every user.
 
-- `configs/docs.json` → `knowledge-center.json`.
 - `src/views/diseases/disease/disease-page.json` → `diseases.json`. Move the
   values as they are, and keep its `MarkdownContent`/`fillTemplatePlaceholders`
   rendering (react-markdown + `rehype-raw`, with `{{Topic}}` capitalizing).
@@ -411,7 +410,13 @@ space, a changed element).
 - Components that use react-query need a `QueryClientProvider` with
   `staleTime: Infinity`, so `initialData` isn't refetched.
 - For changes the developer asked for, assert the new markup, undo it with
-  `replaceAll`, and require the rest to be identical.
+  `replaceAll`, and require the rest to be identical. When fixes add or remove
+  attributes, reconcile the two DOMs instead: remove the attribute from the side
+  that has it, since adding one moves it to the end of the serialization.
+- `jest.setup.js` stubs `remark` as a no-op, so markdown parsed with it (the
+  docs sidebar's table of contents) never renders: mock it in the test with a
+  small stand-in. RTL's `unmount()` leaves its container in `<body>`; remove it
+  before rendering the other version.
 
 Delete your run folder after the test passes, and only yours.
 

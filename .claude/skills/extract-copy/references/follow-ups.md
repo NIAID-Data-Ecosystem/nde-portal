@@ -15,8 +15,10 @@ the strings themselves.
 - `global.json` → `status.serverError`
   (`It’s possible that the server is experiencing some issues.`) is the one copy
   of this fallback (developer, 2026-12-04). Pages that render it read the global
-  entry. Knowledge center's two fallbacks use a straight `'`, so switching them
-  changes it to `’`.
+  entry.
+- Knowledge center dropped the `API Request:` prefix before the error message
+  (developer, 2026-12-07). Diseases, features and program collections still show
+  it: flag it in their passes.
 
 ## `src/views/search/components/filters`
 
@@ -105,13 +107,6 @@ Decisions from the filters pass (developer, 2026-12-03). Don't flag these again:
   when a request gets no response. The updates page guards against it
   (`error?.message`). Home's carousel query still reads `error.message`. Flag it
   in the home pass.
-
-## `knowledge-center`
-
-- The hero background, `ecosystem-hero-nodes.png`, is decorative (developer,
-  2026-12-02). Home and login render it with `alt=''`, but
-  `src/views/docs/components/HeroBanner.tsx` still gives it the long descriptive
-  alt. Flag it so the same fix can be applied.
 
 ## `ontology-browser`
 

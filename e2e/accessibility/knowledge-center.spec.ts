@@ -45,7 +45,7 @@
  *     frame is just static hero + search chrome — no distinct accessible surface
  *     to wait on. It is documented here rather than dropped silently.
  *   - ERROR is scanned once: a 5xx on `**\/api/categories*` makes the `['docs']`
- *     query throw a truthy `err.response`, so the page swaps its whole content
+ *     query reject with the axios response, so the page swaps its whole content
  *     area for the shared `<Error>` block. That path is route-agnostic (it
  *     replaces both the index grid and a slug route's MainContent), so a single
  *     error scan covers both shapes.
@@ -356,11 +356,11 @@ test.describe('a11y: Knowledge Center doc page — populated', () => {
 
 test.describe('a11y: Knowledge Center — error', () => {
   test('passes axe in the error state', async ({ page }, testInfo) => {
-    // A 5xx makes the `['docs']` query throw a truthy `err.response`, so the page
-    // swaps its content area for the shared <Error> block. (A bare abort would
-    // throw `undefined`, which react-query does not register as an error.) This
-    // path replaces both the index grid and a slug route's MainContent; we scan
-    // it on the doc route so the replacement of MainContent is exercised too.
+    // A 5xx makes the `['docs']` query reject with the axios response, so the
+    // page swaps its content area for the shared <Error> block. (A bare abort
+    // rejects with the axios error and shows the same block.) This path replaces
+    // both the index grid and a slug route's MainContent; we scan it on the doc
+    // route so the replacement of MainContent is exercised too.
     for (const glob of API_GLOBS) {
       await page.route(glob, route =>
         route.fulfill({
@@ -372,12 +372,16 @@ test.describe('a11y: Knowledge Center — error', () => {
     }
     await page.goto(DOC_ROUTE, { waitUntil: 'domcontentloaded' });
 
-    // The shared <Error> renders an h2 "Something went wrong." plus the route's
-    // "API Request:" detail text.
+    // The shared <Error> renders an h2 "Something went wrong." plus the
+    // response's status text, or the global server-error fallback without one.
     await expect(
       page.getByRole('heading', { name: /something went wrong/i }),
     ).toBeVisible();
-    await expect(page.getByText(/API Request:/i)).toBeVisible();
+    await expect(
+      page.getByText(
+        /internal server error|server is experiencing some issues/i,
+      ),
+    ).toBeVisible();
 
     await runSharedChecks(page, testInfo, 'error');
   });

@@ -6,6 +6,15 @@ const isProd = process.env.NEXT_PUBLIC_APP_ENV === 'production';
 const baseUrl = process.env.NEXT_PUBLIC_STRAPI_API_URL;
 const status = isProd ? 'published' : 'draft';
 
+/*
+What the fetchers reject with: the axios response for an HTTP error (the page
+shows its `statusText`), or the axios error when the request got no response.
+Rethrowing `err.response` alone threw `undefined` then, which react-query
+doesn't treat as an error, so the page showed an empty state instead.
+*/
+export type DocsFetchError = { statusText?: string };
+const toFetchError = (err: any) => err.response ?? err;
+
 // Fetch all documentation categories with their associated documents
 export const fetchCategories = async (): Promise<
   DocumentationByCategories[]
@@ -16,7 +25,7 @@ export const fetchCategories = async (): Promise<
     );
     return data.data;
   } catch (err: any) {
-    throw err.response;
+    throw toFetchError(err);
   }
 };
 
@@ -30,7 +39,7 @@ export const fetchDocumentation = async (
     );
     return data.data;
   } catch (err: any) {
-    throw err.response;
+    throw toFetchError(err);
   }
 };
 
@@ -44,7 +53,7 @@ export const searchDocumentation = async (
     );
     return data.data;
   } catch (err: any) {
-    throw err.response;
+    throw toFetchError(err);
   }
 };
 

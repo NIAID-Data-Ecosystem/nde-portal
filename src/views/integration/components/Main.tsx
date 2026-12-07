@@ -11,6 +11,8 @@ import {
 } from '@chakra-ui/react';
 import { useQuery } from '@tanstack/react-query';
 import axios from 'axios';
+import GLOBAL_COPY from 'configs/content/global.json';
+import KNOWLEDGE_CENTER_COPY from 'configs/content/knowledge-center.json';
 import type { NextPage } from 'next';
 import React, { useEffect, useState } from 'react';
 import { FaLightbulb } from 'react-icons/fa6';
@@ -21,6 +23,7 @@ import Empty from 'src/components/empty';
 import { Error } from 'src/components/error';
 import { useMDXComponents } from 'src/components/mdx/hooks/useMDXComponents';
 import LocalNavigation from 'src/components/resource-sections/components/navigation';
+import { RichText } from 'src/components/rich-text';
 import {
   ListBlock,
   ParagraphSection,
@@ -94,9 +97,7 @@ const IntegrationMain: NextPage<IntegrationProps> = props => {
           <Error bg='#fff'>
             <Flex flexDirection='column' alignItems='center'>
               <Text fontWeight='light' color='gray.600' fontSize='lg'>
-                API Request:{' '}
-                {error?.message ||
-                  'It’s possible that the server is experiencing some issues.'}{' '}
+                {error?.message || GLOBAL_COPY.status.serverError}{' '}
               </Text>
             </Flex>
           </Error>
@@ -159,9 +160,11 @@ const IntegrationMain: NextPage<IntegrationProps> = props => {
                   <Tabs.ContentGroup>
                     {content.tabs.panels?.map(({ id, cards }) => {
                       let stepIndex = 0;
-                      const total_steps = cards?.filter(
-                        card => card.content && card.isRequired,
-                      ).length;
+                      // `?? 0` only narrows the type: `cards` is defined
+                      // wherever its cards render.
+                      const total_steps =
+                        cards?.filter(card => card.content && card.isRequired)
+                          .length ?? 0;
                       return (
                         <Tabs.Content
                           key={id}
@@ -203,7 +206,8 @@ const IntegrationMain: NextPage<IntegrationProps> = props => {
                                   </Flex>
                                 )}
                                 <StepCard
-                                  step={`${stepIndex}/${total_steps}`}
+                                  stepIndex={stepIndex}
+                                  totalSteps={total_steps}
                                   {...card}
                                 />
                               </React.Fragment>
@@ -233,16 +237,17 @@ const IntegrationMain: NextPage<IntegrationProps> = props => {
               color='gray.600'
               textAlign='end'
             >
-              Last updated on{' '}
-              <Text as='span' fontWeight='semibold'>
-                {updatedAt}
-              </Text>
+              <RichText
+                text={KNOWLEDGE_CENTER_COPY.common.lastUpdated}
+                values={{ date: updatedAt }}
+                components={{ date: <Text as='span' fontWeight='semibold' /> }}
+              />
             </Text>
           </Flex>
         ) : isLoading || isFetching ? (
           <Spinner />
         ) : (
-          <Empty>No content for this page exists.</Empty>
+          <Empty message={KNOWLEDGE_CENTER_COPY.integration.emptyState.title} />
         )}
       </Flex>
       <Box

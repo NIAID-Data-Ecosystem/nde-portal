@@ -1,4 +1,5 @@
 import { Flex, Icon, Menu, Portal, Text } from '@chakra-ui/react';
+import KNOWLEDGE_CENTER_COPY from 'configs/content/knowledge-center.json';
 import NextLink from 'next/link';
 import { FaArrowsUpDown } from 'react-icons/fa6';
 
@@ -27,7 +28,7 @@ export const SidebarMobile = ({
         >
           <Flex px={4} py={2} alignItems='center' justifyContent='center'>
             <Text as='span' fontSize='sm' flex={1} color='inherit'>
-              {menuTitle || 'Documentation Menu'}
+              {menuTitle || KNOWLEDGE_CENTER_COPY.sidebar.mobileMenuLabel}
             </Text>
             <Icon as={FaArrowsUpDown} />
           </Flex>
