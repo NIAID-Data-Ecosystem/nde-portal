@@ -151,7 +151,6 @@ export function SettingToggle({
   description,
   isChecked,
   onChange,
-  showBorder,
   isDisabled,
   describedBy,
 }: {
@@ -159,19 +158,12 @@ export function SettingToggle({
   description: ReactNode;
   isChecked: boolean;
   onChange: (checked: boolean) => void;
-  showBorder?: boolean;
   isDisabled?: boolean;
   /** Id of an element explaining the toggle, e.g. why it's disabled. */
   describedBy?: string;
 }) {
   return (
-    <HStack
-      justifyContent='space-between'
-      alignItems='start'
-      py={4}
-      w='full'
-      {...(showBorder && { borderBottom: '1px', borderColor: 'gray.200' })}
-    >
+    <HStack justifyContent='space-between' alignItems='start' py={4} w='full'>
       <VStack alignItems='start' gap={1} flex={1}>
         <Heading as='h3' fontSize='md' fontWeight='medium'>
           {label}

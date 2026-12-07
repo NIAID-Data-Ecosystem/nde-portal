@@ -104,6 +104,7 @@ export const CreditText = ({
       {label && (
         <InfoLabel
           label={label}
+          fontWeight='medium'
           tooltipProps={{ content: tooltipLabel || '' }}
         />
       )}

@@ -25,7 +25,8 @@ export type CollectionType =
   | 'Data Warehouse'
   | 'Data Store'
   | 'Data Collection'
-  | 'Portal';
+  | 'Portal'
+  | 'Program Collection';
 
 const RESOURCE_TYPES = GLOBAL_COPY.resourceTypes;
 

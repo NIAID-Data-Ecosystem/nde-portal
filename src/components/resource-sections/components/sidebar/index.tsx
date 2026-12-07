@@ -19,9 +19,11 @@ import { CardContainer } from 'src/components/resource-sections/components/card-
 import { Route } from 'src/components/resource-sections/helpers';
 import { formatText } from 'src/components/rich-text';
 import { ScrollContainer } from 'src/components/scroll-container';
+import { isProgramCollectionResource } from 'src/components/type-banner/helpers';
 import { ResourceData } from 'src/pages/resources';
 import { formatIdentifierAsAnchorSlug } from 'src/pages/sources';
 import { USE_MERGED_SOURCES_AND_CATALOGS } from 'src/utils/feature-flags';
+import { transformTermToId } from 'src/views/program-collections/helpers';
 import { useLocalStorage } from 'usehooks-ts';
 
 import {
@@ -84,7 +86,17 @@ export const Sidebar = ({
             <ExternalAccess data={data} loading={loading} />
             <UsageInfo data={data} loading={loading} />
             {data?.['@type'] === 'ResourceCatalog' &&
-              USE_MERGED_SOURCES_AND_CATALOGS && (
+              USE_MERGED_SOURCES_AND_CATALOGS &&
+              (isProgramCollectionResource(data) ? (
+                <LinkToSourcePage
+                  href={`/program-collections#${transformTermToId(
+                    data?.name || '',
+                  )}`}
+                  loading={loading}
+                >
+                  Learn more about {data?.name} in the program collections page
+                </LinkToSourcePage>
+              ) : (
                 <LinkToSourcePage
                   href={`/sources#${formatIdentifierAsAnchorSlug(
                     data?._id || '',
@@ -95,7 +107,7 @@ export const Sidebar = ({
                     name: data?.name ?? '',
                   })}
                 </LinkToSourcePage>
-              )}
+              ))}
           </Stack>
         </Card.Root>
 

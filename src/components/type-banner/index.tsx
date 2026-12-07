@@ -1,12 +1,15 @@
 import { Flex, Span } from '@chakra-ui/react';
 import React from 'react';
 import Tooltip from 'src/components/tooltip';
-import { SHOW_RETIRED_RESOURCE_CATALOG_UI } from 'src/utils/feature-flags';
+import {
+  SHOW_PROGRAM_RESOURCE_UI,
+  SHOW_RETIRED_RESOURCE_CATALOG_UI,
+} from 'src/utils/feature-flags';
 
 import {
   getTypeColors,
   getTypeDefinition,
-  PROGRAM_VARIANT_LABELS,
+  PROGRAM_COLLECTION_TYPE,
 } from './helpers';
 import { TypeBannerProps } from './types';
 
@@ -45,7 +48,7 @@ const TypeBanner: React.FC<TypeBannerProps> = ({
   type,
   isNiaidFunded,
   creativeWorkStatus,
-  programVariant,
+  isProgramCollection,
   pl,
   children,
   ...props
@@ -55,9 +58,12 @@ const TypeBanner: React.FC<TypeBannerProps> = ({
     SHOW_RETIRED_RESOURCE_CATALOG_UI &&
     type === 'ResourceCatalog' &&
     creativeWorkStatus === 'Retired';
+  // Gated behind SHOW_PROGRAM_RESOURCE_UI until approved for production.
+  const showProgramCollection =
+    SHOW_PROGRAM_RESOURCE_UI && !!isProgramCollection;
   const colors = getTypeColors(type, {
     isRetired,
-    isProgram: !!programVariant,
+    isProgramCollection: showProgramCollection,
   });
   const definition = getTypeDefinition(type);
 
@@ -70,9 +76,9 @@ const TypeBanner: React.FC<TypeBannerProps> = ({
             {/* Without a type (e.g. while a card loads), keep the label's
             footprint but hide its text. */}
             <Span visibility={type ? 'visible' : 'hidden'}>
-              {(programVariant && PROGRAM_VARIANT_LABELS[programVariant]) ||
-                label ||
-                'Unknown'}
+              {showProgramCollection
+                ? PROGRAM_COLLECTION_TYPE
+                : label || 'Unknown'}
             </Span>
           </Tooltip>
         </Label>

@@ -314,11 +314,15 @@ const Main: React.FC<Main> = ({ data, loading, metadata }) => {
                                       key={`${field[0]}-${field[1]}`}
                                       px={6}
                                       py={2}
-                                      fontWeight='medium'
-                                      color='#fff'
-                                      whiteSpace='nowrap'
                                     >
-                                      {field[1]}
+                                      <Text
+                                        fontWeight='medium'
+                                        color='#fff'
+                                        wordBreak='break-word'
+                                        whiteSpace='break'
+                                      >
+                                        {field[1]}
+                                      </Text>
                                     </Box>
                                   );
                                 })}

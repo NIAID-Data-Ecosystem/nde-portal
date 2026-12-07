@@ -1,21 +1,22 @@
 import { Skeleton, Text } from '@chakra-ui/react';
 import React from 'react';
-import { PROGRAM_VARIANT_LABELS } from 'src/components/type-banner/helpers';
+import { PROGRAM_COLLECTION_TYPE } from 'src/components/type-banner/helpers';
 import { ProgramCollection } from 'src/views/program-collections/helpers';
 
 import { CompactCard } from '../compact-card';
 
-interface ProgramInfoCardProps {
+interface ProgramCollectionCardProps {
   data?: ProgramCollection | null;
   loading?: boolean;
 }
 
-// Card for program collections without a resource catalog. Links to the
-// program's anchored entry on the program collections page.
-export const ProgramInfoCard = ({
+// Program Collection card for a sourceOrganization without a resource catalog
+// (none of its sameAs URLs contain "dde_"). Links to the program's anchored
+// entry on the program collections page.
+export const ProgramCollectionCard = ({
   data,
   loading = false,
-}: ProgramInfoCardProps) => {
+}: ProgramCollectionCardProps) => {
   const { id, term, sourceOrganization } = data || {};
 
   const title = sourceOrganization?.name || term;
@@ -26,9 +27,9 @@ export const ProgramInfoCard = ({
   return (
     <CompactCard.Base loading={loading}>
       <CompactCard.Banner
-        label={PROGRAM_VARIANT_LABELS.info}
-        type='ProgramInfo'
-        programVariant='info'
+        label={PROGRAM_COLLECTION_TYPE}
+        type='ProgramCollection'
+        isProgramCollection
         loading={loading}
       />
 

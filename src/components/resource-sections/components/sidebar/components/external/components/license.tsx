@@ -31,6 +31,7 @@ export const License: React.FC<LicenseProps> = ({ loading, license, type }) => {
             ] ?? ''
           }`,
         }}
+        fontWeight='medium'
       />
 
       {licenseInfo?.img && (

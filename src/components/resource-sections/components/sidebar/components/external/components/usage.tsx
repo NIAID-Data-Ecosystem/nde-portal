@@ -37,6 +37,7 @@ export const DataUsage: React.FC<DataUsageProps> = ({
     <VStack align='start' gap={0.5}>
       <InfoLabel
         label={RESOURCES_COPY.sidebar.usage.usageLabel}
+        fontWeight='medium'
         tooltipProps={{ content: tooltipLabel }}
       />
       {usageAgreement.map((usageInfo, idx) => {

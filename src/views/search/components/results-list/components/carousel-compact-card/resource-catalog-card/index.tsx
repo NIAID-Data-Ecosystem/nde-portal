@@ -8,7 +8,7 @@ import {
 } from 'src/components/badges';
 import { formatText } from 'src/components/rich-text';
 import { SearchableItems } from 'src/components/searchable-items';
-import { getProgramResourceVariant } from 'src/components/type-banner/helpers';
+import { isProgramCollectionResource } from 'src/components/type-banner/helpers';
 import { FormattedResource } from 'src/utils/api/types';
 import { SHOW_RETIRED_RESOURCE_CATALOG_UI } from 'src/utils/feature-flags';
 import { formatAPIResourceTypeForDisplay } from 'src/utils/formatting/formatResourceType';
@@ -43,10 +43,9 @@ export const ResourceCatalogCard = ({
     description,
   } = data || {};
 
-  // ResourceCatalogs with a sourceOrganization are displayed as
-  // "Program Collection" (resource or info-and-resource variant) with cyan banner
-  // styling instead of the default ResourceCatalog treatment.
-  const programVariant = getProgramResourceVariant(data ?? undefined);
+  // ResourceCatalogs whose collectionType is "Program Collection" are labeled
+  // as such, with cyan banner styling.
+  const isProgramCollection = isProgramCollectionResource(data ?? undefined);
 
   const handleTypesToggle = (expanded: boolean) => {
     setShowAllTypes(expanded);
@@ -92,7 +91,7 @@ export const ResourceCatalogCard = ({
         isNiaidFunded={isSourceFundedByNiaid(includedInDataCatalog)}
         loading={loading}
         creativeWorkStatus={creativeWorkStatus}
-        programVariant={programVariant}
+        isProgramCollection={isProgramCollection}
       />
       <CompactCard.Header loading={loading}>
         {name && (
