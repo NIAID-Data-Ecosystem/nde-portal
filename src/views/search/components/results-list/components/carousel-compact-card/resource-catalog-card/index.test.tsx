@@ -1,11 +1,14 @@
-import React from 'react';
-import { render, screen } from '@testing-library/react';
-import { ChakraProvider } from '@chakra-ui/react';
 import '@testing-library/jest-dom';
+
+import { ChakraProvider } from '@chakra-ui/react';
+import { render, screen } from '@testing-library/react';
+import React from 'react';
+import { system } from 'src/theme';
+
 import { ResourceCatalogCard } from '.';
 
 const renderWithChakra = (ui: React.ReactElement) =>
-  render(<ChakraProvider>{ui}</ChakraProvider>);
+  render(<ChakraProvider value={system}>{ui}</ChakraProvider>);
 
 const makeData = (overrides: Record<string, unknown> = {}) =>
   ({
@@ -68,7 +71,7 @@ describe('ResourceCatalogCard', () => {
       expect(screen.getByText('Resource Catalog')).toBeInTheDocument();
     });
 
-    it('labels catalogs with a sourceOrganization as Program Resource', () => {
+    it('labels catalogs with a sourceOrganization (resource variant) as Program Collection', () => {
       renderWithChakra(
         <ResourceCatalogCard
           data={makeData({
@@ -78,10 +81,10 @@ describe('ResourceCatalogCard', () => {
         />,
       );
 
-      expect(screen.getByText('Program Resource')).toBeInTheDocument();
+      expect(screen.getByText('Program Collection')).toBeInTheDocument();
     });
 
-    it('labels catalogs linked to a program collection as Program Info and Resource', () => {
+    it('labels catalogs linked to a program collection (info-and-resource variant) as Program Collection', () => {
       renderWithChakra(
         <ResourceCatalogCard
           data={makeData({
@@ -91,7 +94,7 @@ describe('ResourceCatalogCard', () => {
         />,
       );
 
-      expect(screen.getByText('Program Info and Resource')).toBeInTheDocument();
+      expect(screen.getByText('Program Collection')).toBeInTheDocument();
     });
   });
 });

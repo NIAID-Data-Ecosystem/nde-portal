@@ -1,22 +1,10 @@
+import { Box, Flex, Stack, Tag, Text } from '@chakra-ui/react';
 import React, { useCallback, useState } from 'react';
-import NextLink from 'next/link';
-import {
-  Box,
-  Flex,
-  SkeletonText,
-  Stack,
-  Tag,
-  TagLabel,
-  TagCloseButton,
-  Text,
-} from '@chakra-ui/react';
-import { Link } from 'src/components/link';
-import { Table } from 'src/components/table';
-import { SearchInput, SearchInputProps } from 'src/components/search-input';
-import { formatDomainName, formatTypeName } from './helpers';
+import { SearchInput } from 'src/components/search-input';
+import { ColumnDef, DataTable, SortState } from 'src/components/table';
+
 import { Filters } from './filters/';
 import useFilteredData from './hooks/useFilteredData';
-import { getTabIdFromResourceType } from 'src/views/search/config/tabs';
 
 export interface TableData {
   _id: string;
@@ -30,27 +18,25 @@ export interface TableData {
 [];
 
 interface TableWithSearchProps {
-  ariaLabel: string;
-  caption: string;
-  columns: Column[];
+  /** The table's accessible name (its visually hidden caption). */
+  label: string;
+  /** Keep the array stable (a module constant): cells memoize on it. */
+  columns: ColumnDef<TableData>[];
   data?: TableData[];
-  isLoading?: boolean;
-  getCells?: (props: {
-    column: Column;
-    data: any;
-    isLoading?: boolean;
-  }) => React.ReactNode;
-  searchInputProps?: Partial<SearchInputProps>;
+  loading?: boolean;
+  /** Shown in the table when search and filters leave no rows. */
   emptyState?: React.ReactNode;
 }
 
+const INITIAL_SORT: SortState = { columnId: 'name', direction: 'asc' };
+const getRowId = (row: TableData, index: number) => row._id || `row-${index}`;
+
 export const TableWithSearch: React.FC<TableWithSearchProps> = ({
   data = [],
-  isLoading,
+  loading,
   columns,
-  searchInputProps,
   emptyState,
-  ...props
+  label,
 }) => {
   /****** Handle Filters ******/
   const [filters, setFilters] = useState<
@@ -88,7 +74,7 @@ export const TableWithSearch: React.FC<TableWithSearchProps> = ({
 
   return (
     <>
-      {!isLoading && !data?.length ? (
+      {!loading && !data?.length ? (
         <Flex justifyContent='center'>
           <Text py={2}>No results found.</Text>
         </Flex>
@@ -96,27 +82,28 @@ export const TableWithSearch: React.FC<TableWithSearchProps> = ({
         <Flex flexDirection='column'>
           <Stack
             direction='row'
-            spacing={2}
+            gap={2}
             mb={2}
             flexWrap='wrap'
             alignItems='center'
           >
             {/* <!-- Search Bar --> */}
             <SearchInput
-              size='md'
+              size='sm'
               placeholder='Search table'
               ariaLabel='Search table'
               value={searchTerm}
               handleChange={handleSearchChange}
               isResponsive={false}
               alignItems='flex-end'
+              colorPalette='primary'
               onClose={() => setSearchTerm('')}
             />
             {/* <!-- Filters --> */}
             <Filters data={data} filters={filters} setFilters={setFilters} />
           </Stack>
 
-          <Stack direction='column' flexWrap='wrap' py={2} spacing={2}>
+          <Stack direction='column' flexWrap='wrap' py={2} gap={2}>
             <Box>
               {/* <!-- Number of results --> */}
               <Text fontSize='sm' fontWeight='semibold' lineHeight='normal'>
@@ -128,154 +115,61 @@ export const TableWithSearch: React.FC<TableWithSearchProps> = ({
             </Box>
 
             {/* <!-- Filter Tags--> */}
-            <Stack
-              direction='row'
-              spacing={2}
-              flex={1}
-              flexWrap='wrap'
-              minW='300px'
-            >
+            <Stack direction='row' flexWrap='wrap'>
               {filters.length > 0 && (
-                <Tag
-                  key='clear'
-                  size='lg'
+                <Tag.Root
+                  key='clear-all'
+                  size='md'
                   variant='outline'
                   borderRadius='full'
-                  colorScheme='primary'
+                  colorPalette='primary'
                   borderColor='primary.100'
                 >
-                  <TagLabel>Clear all</TagLabel>
-                  <TagCloseButton onClick={() => setFilters([])} />
-                </Tag>
+                  <Tag.Label>Clear all</Tag.Label>
+                  <Tag.EndElement>
+                    <Tag.CloseTrigger
+                      aria-label='close'
+                      onClick={() => setFilters([])}
+                    />
+                  </Tag.EndElement>
+                </Tag.Root>
               )}
               {filters.map(filter => {
                 const { name, property, value } = filter;
                 return (
-                  <Tag
+                  <Tag.Root
                     key={property + '-' + value}
-                    size='lg'
+                    size='md'
                     variant='subtle'
                     borderRadius='full'
-                    colorScheme='primary'
+                    colorPalette='primary'
                   >
-                    <TagLabel fontWeight='medium'>{name}</TagLabel>
-                    <TagCloseButton
-                      onClick={() => removeSingleFilter(filter)}
-                    />
-                  </Tag>
+                    <Tag.Label fontWeight='medium'>{name}</Tag.Label>
+                    <Tag.EndElement>
+                      <Tag.CloseTrigger
+                        aria-label='close'
+                        onClick={() => removeSingleFilter(filter)}
+                      />
+                    </Tag.EndElement>
+                  </Tag.Root>
                 );
               })}
             </Stack>
           </Stack>
 
           {/* <!-- Table --> */}
-          <Table
-            emptyState={emptyState}
-            stickyHeader
-            data={isLoading ? Array(10).fill({}) : filteredData}
-            tableHeadProps={{ bg: 'page.alt' }}
-            getTableRowProps={(_, idx: number) => ({
-              bg: idx % 2 ? 'page.alt' : 'white',
-            })}
-            tableContainerProps={{ overflowY: 'auto', maxHeight: '500px' }}
-            getCells={props => (
-              <RepositoryCells {...props} isLoading={isLoading} />
-            )}
+          <DataTable
+            label={label}
+            data={filteredData}
             columns={columns}
-            {...props}
+            getRowId={getRowId}
+            sort={{ initial: INITIAL_SORT }}
+            maxHeight='500px'
+            skeletonRows={10}
+            status={{ loading, empty: emptyState }}
           />
         </Flex>
       )}
     </>
-  );
-};
-
-interface Column {
-  title: string;
-  property: string;
-  isSortable?: boolean;
-  props?: any;
-  fields?: (keyof TableData)[];
-}
-export const RepositoryCells = ({
-  column,
-  data,
-  isLoading,
-}: {
-  column: Column;
-  data: TableData;
-  isLoading?: boolean;
-}) => {
-  const tab = data?.type?.includes('Computational Tool Repository')
-    ? getTabIdFromResourceType('ComputationalTool')
-    : undefined;
-
-  return (
-    <Flex id={`cell-${data._id}-${column.property}`} py={1}>
-      {/* Repository/Resource Catalog name */}
-      {column.property === 'name' && (
-        <SkeletonText
-          data-testid={isLoading ? 'loading' : 'loaded'}
-          isLoaded={Boolean(!isLoading && data._id)}
-          noOfLines={2}
-          w='100%'
-          fontSize='sm'
-        >
-          {data?.url ? (
-            <NextLink href={data.url} prefetch={false} passHref>
-              <Link as='div'>{data[column.property]}</Link>
-            </NextLink>
-          ) : (
-            <Text>{data[column.property]}</Text>
-          )}
-        </SkeletonText>
-      )}
-
-      {/* Repository/Resource Catalog brief description */}
-      {column.property === 'abstract' && (
-        <SkeletonText
-          data-testid={isLoading ? 'loading' : 'loaded'}
-          isLoaded={Boolean(!isLoading && data._id)}
-          spacing='2'
-          w='100%'
-          fontSize='sm'
-        >
-          <Text noOfLines={3}>{data[column.property]}</Text>
-        </SkeletonText>
-      )}
-
-      {/* Repository / Resource Catalog type, domain and conditions of access */}
-      {(column.property === 'type' ||
-        column.property === 'domain' ||
-        column.property === 'conditionsOfAccess') && (
-        <SkeletonText
-          fontWeight='semibold'
-          data-testid={isLoading ? 'loading' : 'loaded'}
-          isLoaded={Boolean(!isLoading && data._id)}
-          w='100%'
-          h='100%'
-          fontSize='sm'
-          noOfLines={2}
-        >
-          {column.property === 'type' &&
-            (data.type && data.type.length > 0
-              ? data.type
-                  .map(type => formatTypeName(type))
-                  .sort((a, b) => a.localeCompare(b))
-                  .join(', ')
-              : '-')}
-          {column.property === 'domain' &&
-            (data.domain
-              ? formatDomainName(data.domain)
-                  .sort((a, b) => a.localeCompare(b))
-                  .join(', ')
-              : '-')}
-          {column.property === 'conditionsOfAccess' &&
-            (data['conditionsOfAccess']
-              ? `${data['conditionsOfAccess']}`
-              : '-')}
-        </SkeletonText>
-      )}
-    </Flex>
   );
 };

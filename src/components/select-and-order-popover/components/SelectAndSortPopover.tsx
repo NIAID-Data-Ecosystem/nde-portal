@@ -1,26 +1,24 @@
-import React, { useEffect, useMemo } from 'react';
 import {
   Button,
   ButtonProps,
+  CloseButton,
+  Flex,
   Icon,
   Popover,
-  PopoverArrow,
-  PopoverBody,
-  PopoverCloseButton,
-  PopoverContent,
   PopoverContentProps,
-  PopoverHeader,
-  PopoverProps,
-  PopoverTrigger,
+  Portal,
+  Separator,
   Text,
 } from '@chakra-ui/react';
+import React, { useEffect, useMemo } from 'react';
 import { FaSliders } from 'react-icons/fa6';
-import { useSelectableList } from '../hooks/useSelectableList';
+
 import { usePopoverSearch } from '../hooks/usePopoverSearch';
-import { PopoverSearchInput } from './PopoverSearchInput';
-import { PopoverSelectAll } from './PopoverSelectAll';
-import { PopoverSelectableList } from './PopoverSelectableList';
+import { useSelectableList } from '../hooks/useSelectableList';
 import type { PopoverItem } from '../types';
+import { PopoverSearchInput } from './PopoverSearchInput';
+import { PopoverSelectableList } from './PopoverSelectableList';
+import { PopoverSelectAll } from './PopoverSelectAll';
 
 export interface SelectAndSortPopoverCopy {
   /** Trigger button label. Default: 'Customize'. */
@@ -39,7 +37,253 @@ export interface SelectAndSortPopoverCopy {
   clearAll?: string;
 }
 
-export interface SelectAndSortPopoverProps {
+/** Presentation options shared by the stateful popover and the controlled view. */
+interface SelectAndSortPopoverDisplayProps {
+  /** Override any of the default UI strings. */
+  copy?: SelectAndSortPopoverCopy;
+
+  /** Show the `(selected/total)` count next to the trigger label. Default: true. */
+  showCount?: boolean;
+
+  /** Show the search input inside the popover. Default: true. */
+  showSearch?: boolean;
+
+  /** Show the select-all/clear-all toggle. Default: true. */
+  showSelectAll?: boolean;
+
+  /**
+   * Force grouped or flat rendering. When omitted, grouping is auto-detected
+   * from whether any item carries a `groupKey`.
+   */
+  enableGrouping?: boolean;
+
+  /** Override props on the trigger button (color scheme, size, layout, etc.). */
+  triggerProps?: Omit<ButtonProps, 'children'>;
+
+  /** Forwarded to Chakra's `Popover`. */
+  popoverProps?: Omit<Popover.RootProps, 'children'>;
+
+  /** Forwarded to Chakra's `PopoverContent` (sizing, etc.). */
+  popoverContentProps?: PopoverContentProps;
+
+  /** Max height of the scrollable list area. Defaults to PopoverSelectableList's default. */
+  maxListHeight?: string;
+}
+
+export interface SelectAndSortPopoverViewProps
+  extends SelectAndSortPopoverDisplayProps {
+  /** Items to display, already in display order. */
+  items: PopoverItem[];
+  selectedIds: string[];
+  /** IDs that cannot be deselected and (when ordering) stay pinned at top. */
+  requiredIds?: string[];
+  /**
+   * IDs restored by "Clear All". Labelled "(shown by default)" but stay
+   * individually checkable and movable.
+   */
+  fallbackIds?: string[];
+  /** Enables drag-and-drop and up/down reordering. */
+  enableOrdering?: boolean;
+  onCheck: (id: string, checked: boolean) => void;
+  onToggleAll: () => void;
+  onMoveUp?: (id: string) => void;
+  onMoveDown?: (id: string) => void;
+  onDragEnd?: (event: {
+    active: { id: string | number };
+    over: { id: string | number } | null;
+  }) => void;
+  /** Extra controls rendered below the list (e.g. pinning, reset). */
+  footer?: React.ReactNode;
+}
+
+const DEFAULT_COPY: Required<SelectAndSortPopoverCopy> = {
+  button: 'Customize',
+  header: 'Customize',
+  description: 'Select items to display.',
+  searchPlaceholder: 'Search',
+  noItemsFound: 'No items found',
+  selectAll: 'Select All',
+  clearAll: 'Clear All',
+};
+
+/**
+ * The popover shell, fully controlled: it renders the given selection and
+ * order and reports changes, but owns no state beyond its search box. Used by
+ * `SelectAndSortPopover` (which persists its own state) and by the shared
+ * table's `ColumnCustomizer` (whose state lives in `useColumnPreferences`).
+ */
+export const SelectAndSortPopoverView = ({
+  items,
+  selectedIds,
+  requiredIds = [],
+  fallbackIds = [],
+  enableOrdering = false,
+  enableGrouping,
+  onCheck,
+  onToggleAll,
+  onMoveUp,
+  onMoveDown,
+  onDragEnd,
+  footer,
+  copy: copyOverrides,
+  showCount = true,
+  showSearch = true,
+  showSelectAll = true,
+  triggerProps,
+  popoverProps,
+  popoverContentProps,
+  maxListHeight,
+}: SelectAndSortPopoverViewProps) => {
+  const copy = { ...DEFAULT_COPY, ...copyOverrides };
+
+  // Auto-detect grouping unless explicitly overridden.
+  const useGrouping = enableGrouping ?? items.some(i => Boolean(i.groupKey));
+
+  const {
+    searchTerm,
+    setSearchTerm,
+    isSearching,
+    filteredItems,
+    filteredGroups,
+  } = usePopoverSearch({ items });
+
+  const selectedCount = selectedIds.length;
+  const totalCount = items.length;
+  const allSelected = selectedCount === totalCount;
+  const orderedIds = useMemo(
+    () => (enableOrdering ? items.map(i => i.id) : undefined),
+    [enableOrdering, items],
+  );
+
+  return (
+    <Popover.Root
+      lazyMount
+      {...popoverProps}
+      positioning={{
+        placement: 'bottom-end',
+      }}
+    >
+      <Popover.Trigger asChild>
+        {/*
+          The visible label is hidden below `sm`, which would otherwise leave an
+          icon-only button with no accessible name on mobile. The count is
+          folded in so the label still conveys everything the visible content
+          does. Declared before triggerProps so a caller can override it.
+        */}
+        <Button
+          colorPalette='primary'
+          variant='outline'
+          size='sm'
+          aria-label={
+            showCount
+              ? `${copy.button} (${selectedCount}/${totalCount})`
+              : copy.button
+          }
+          {...triggerProps}
+        >
+          <Icon as={FaSliders} boxSize={3.5} />
+          <Text
+            as='span'
+            color='inherit'
+            display={{ base: 'none', sm: 'inline' }}
+          >
+            {copy.button}
+          </Text>
+          {showCount ? ` (${selectedCount}/${totalCount})` : ''}
+        </Button>
+      </Popover.Trigger>
+      {/*
+        Portalled so the panel escapes any `overflow: hidden` ancestor (e.g. the
+        search filters accordion), which otherwise clips and offsets it.
+      */}
+      <Portal>
+        <Popover.Positioner>
+          {/*
+            Named explicitly: zag only looks for Popover.Title when the machine
+            starts, and under `lazyMount` the title isn't mounted yet, so it
+            never sets `aria-labelledby`.
+          */}
+          <Popover.Content
+            minW='280px'
+            maxW='320px'
+            aria-label={copy.header}
+            {...popoverContentProps}
+          >
+            <Popover.Arrow />
+
+            {/*
+              v3's popover recipe caps Content at `--available-height` but
+              leaves it `overflow: visible`, so an unconstrained Body spills
+              its last rows outside the panel. Make the Body the scroll box.
+            */}
+            <Popover.Header>
+              <Flex>
+                <Flex flexDirection='column' flex={1}>
+                  <Popover.Title fontWeight='semibold'>
+                    {copy.header}
+                  </Popover.Title>
+                  <Text fontSize='sm' fontWeight='normal'>
+                    {copy.description}
+                  </Text>
+                </Flex>
+                <Popover.CloseTrigger asChild>
+                  <CloseButton size='xs' />
+                </Popover.CloseTrigger>
+              </Flex>
+              {showSelectAll && (
+                <PopoverSelectAll
+                  allSelected={allSelected}
+                  totalCount={totalCount}
+                  onToggle={onToggleAll}
+                  selectAllLabel={copy.selectAll}
+                  clearAllLabel={copy.clearAll}
+                />
+              )}
+            </Popover.Header>
+            <Separator />
+            <Popover.Body overflowY='auto'>
+              {showSearch && (
+                <PopoverSearchInput
+                  value={searchTerm}
+                  onChange={setSearchTerm}
+                  placeholder={copy.searchPlaceholder}
+                />
+              )}
+
+              <PopoverSelectableList
+                items={filteredItems}
+                groups={useGrouping ? filteredGroups : undefined}
+                selectedIds={selectedIds}
+                requiredIds={requiredIds}
+                fallbackIds={fallbackIds}
+                enableOrdering={enableOrdering}
+                isSearching={isSearching}
+                orderedIds={orderedIds}
+                onCheck={onCheck}
+                onMoveUp={onMoveUp}
+                onMoveDown={onMoveDown}
+                onDragEnd={onDragEnd}
+                emptyMessage={copy.noItemsFound}
+                maxHeight={maxListHeight}
+              />
+            </Popover.Body>
+            {footer && (
+              <>
+                <Separator />
+                <Popover.Footer py={2} px={3}>
+                  {footer}
+                </Popover.Footer>
+              </>
+            )}
+          </Popover.Content>
+        </Popover.Positioner>
+      </Portal>
+    </Popover.Root>
+  );
+};
+
+export interface SelectAndSortPopoverProps
+  extends SelectAndSortPopoverDisplayProps {
   /** Items to display. Set `groupKey` on items to enable grouped rendering. */
   items: PopoverItem[];
 
@@ -64,58 +308,18 @@ export interface SelectAndSortPopoverProps {
   /** Enables drag-and-drop and up/down reordering. Default: false. */
   enableOrdering?: boolean;
 
-  /**
-   * Force grouped or flat rendering. When omitted, grouping is auto-detected
-   * from whether any item carries a `groupKey`.
-   */
-  enableGrouping?: boolean;
-
   /** Called whenever the visible-IDs set changes. */
   onVisibleChange?: (visibleIds: string[]) => void;
 
   /** Called whenever the display order changes. Only fires when ordering is enabled. */
   onOrderChange?: (orderedIds: string[]) => void;
-
-  /** Override any of the default UI strings. */
-  copy?: SelectAndSortPopoverCopy;
-
-  /** Show the `(selected/total)` count next to the trigger label. Default: true. */
-  showCount?: boolean;
-
-  /** Show the search input inside the popover. Default: true. */
-  showSearch?: boolean;
-
-  /** Show the select-all/clear-all toggle. Default: true. */
-  showSelectAll?: boolean;
-
-  /** Override props on the trigger button (color scheme, size, layout, etc.). */
-  triggerProps?: Omit<ButtonProps, 'children'>;
-
-  /** Forwarded to Chakra's `Popover`. */
-  popoverProps?: Omit<PopoverProps, 'children'>;
-
-  /** Forwarded to Chakra's `PopoverContent` (sizing, etc.). */
-  popoverContentProps?: PopoverContentProps;
-
-  /** Max height of the scrollable list area. Defaults to PopoverSelectableList's default. */
-  maxListHeight?: string;
 }
 
-const DEFAULT_COPY: Required<SelectAndSortPopoverCopy> = {
-  button: 'Customize',
-  header: 'Customize',
-  description: 'Select items to display.',
-  searchPlaceholder: 'Search',
-  noItemsFound: 'No items found',
-  selectAll: 'Select All',
-  clearAll: 'Clear All',
-};
-
 /**
- * Generic popover for selecting (and optionally reordering) a set of items.
- * Used to power both the search-filters customization popover and the
- * repository-matcher column customization popover. Wrap with a
- * context-specific component to pre-fill storage keys, copy, and defaults.
+ * Generic popover for selecting (and optionally reordering) a set of items,
+ * persisting its own state to localStorage. Used by the search-filters
+ * customization popover. Wrap with a context-specific component to pre-fill
+ * storage keys, copy, and defaults.
  */
 export const SelectAndSortPopover = ({
   items,
@@ -124,25 +328,10 @@ export const SelectAndSortPopover = ({
   defaultVisibleIds,
   requiredIds = [],
   enableOrdering = false,
-  enableGrouping,
   onVisibleChange,
   onOrderChange,
-  copy: copyOverrides,
-  showCount = true,
-  showSearch = true,
-  showSelectAll = true,
-  triggerProps,
-  popoverProps,
-  popoverContentProps,
-  maxListHeight,
+  ...displayProps
 }: SelectAndSortPopoverProps) => {
-  const copy = { ...DEFAULT_COPY, ...copyOverrides };
-
-  const allIds = useMemo(() => items.map(i => i.id), [items]);
-
-  // Auto-detect grouping unless explicitly overridden.
-  const useGrouping = enableGrouping ?? items.some(i => Boolean(i.groupKey));
-
   const {
     selectedIds,
     order,
@@ -182,85 +371,18 @@ export const SelectAndSortPopover = ({
       .filter((i): i is PopoverItem => Boolean(i));
   }, [order, items]);
 
-  const {
-    searchTerm,
-    setSearchTerm,
-    isSearching,
-    filteredItems,
-    filteredGroups,
-  } = usePopoverSearch({ items: orderedItems });
-
-  const selectedCount = selectedIds.length;
-  const totalCount = allIds.length;
-  const allSelected = selectedCount === totalCount;
-
   return (
-    <Popover placement='bottom-end' isLazy {...popoverProps}>
-      <PopoverTrigger>
-        <Button
-          colorScheme='primary'
-          variant='outline'
-          size='sm'
-          leftIcon={<Icon as={FaSliders} boxSize={3.5} />}
-          {...triggerProps}
-        >
-          <Text
-            as='span'
-            color='inherit'
-            display={{ base: 'none', sm: 'inline' }}
-          >
-            {copy.button}
-          </Text>
-          {showCount ? ` (${selectedCount}/${totalCount})` : ''}
-        </Button>
-      </PopoverTrigger>
-
-      <PopoverContent minW='280px' maxW='320px' {...popoverContentProps}>
-        <PopoverArrow />
-        <PopoverCloseButton />
-
-        <PopoverHeader fontWeight='semibold'>
-          <Text>{copy.header}</Text>
-          <Text fontSize='sm' fontWeight='normal'>
-            {copy.description}
-          </Text>
-          {showSelectAll && (
-            <PopoverSelectAll
-              allSelected={allSelected}
-              totalCount={totalCount}
-              onToggle={toggleAll}
-              selectAllLabel={copy.selectAll}
-              clearAllLabel={copy.clearAll}
-            />
-          )}
-        </PopoverHeader>
-
-        <PopoverBody p={0} py={1}>
-          {showSearch && (
-            <PopoverSearchInput
-              value={searchTerm}
-              onChange={setSearchTerm}
-              placeholder={copy.searchPlaceholder}
-            />
-          )}
-
-          <PopoverSelectableList
-            items={filteredItems}
-            groups={useGrouping ? filteredGroups : undefined}
-            selectedIds={selectedIds}
-            requiredIds={requiredIds as string[]}
-            enableOrdering={enableOrdering}
-            isSearching={isSearching}
-            orderedIds={order}
-            onCheck={toggle}
-            onMoveUp={moveUp}
-            onMoveDown={moveDown}
-            onDragEnd={handleDragEnd}
-            emptyMessage={copy.noItemsFound}
-            maxHeight={maxListHeight}
-          />
-        </PopoverBody>
-      </PopoverContent>
-    </Popover>
+    <SelectAndSortPopoverView
+      {...displayProps}
+      items={orderedItems}
+      selectedIds={selectedIds}
+      requiredIds={requiredIds as string[]}
+      enableOrdering={enableOrdering}
+      onCheck={toggle}
+      onToggleAll={toggleAll}
+      onMoveUp={moveUp}
+      onMoveDown={moveDown}
+      onDragEnd={handleDragEnd}
+    />
   );
 };

@@ -6,22 +6,24 @@
  * build on `serious` or `critical` impact, so minor/moderate noise doesn't block
  * CI. See e2e/utils/axe.ts and the canonical about.spec.ts.
  *
- * The route reads two client-side endpoints, both mocked per state so the page
- * is deterministic and never touches the live network:
+ * The route reads two client-side endpoints (both via `useSourcesList`), mocked
+ * per state so the page is deterministic and never touches the live network:
  *   - `**​/query*`    — ResourceCatalog search (useResourceCatalogs)
- *   - `**​/metadata*` — repository metadata (useRepoData)
+ *   - `**​/metadata*` — repository metadata (fetchMetadata)
  *
- * State coverage note — this route covers loading / empty / populated but NOT a
- * distinct error state. `src/pages/repository-matcher.tsx` destructures only
- * `{ data, isLoading }` from `useRepositoryMatcherData` and ignores the hook's
- * `error`. When a request fails, `data` resolves to `[]` and `isLoading`
- * becomes false, so the page renders the same "No repositories match" empty UI
- * — there is no error-specific surface (alert, retry) to scan. The empty-state
- * scan below already covers that DOM, so a separate error describe would only
- * re-scan the empty state (with added retry-backoff flakiness).
+ * State coverage: loading / empty / populated / error, plus the customize
+ * columns popover. The error state used to be indistinguishable from the empty
+ * one (the page ignored the hook's `error`); the shared DataTable now renders
+ * an alert in its place. The mocks answer 404, which the fetch helpers don't
+ * retry, so only React Query's own backoff (~7s) delays it.
  */
-import { test, expect, type Page, type TestInfo } from '@playwright/test';
+import { expect, type Page, test, type TestInfo } from '@playwright/test';
+
 import { runAxeScans } from '../utils/axe';
+import {
+  expectNoSkeletonsLoading,
+  expectSkeletonsLoading,
+} from '../utils/skeleton';
 
 // --- Per-route configuration -------------------------------------------------
 
@@ -68,7 +70,7 @@ const METADATA_FIXTURE = {
         url: '/resources/fixture-repository',
         _repoMatcherApproved: true,
         creativeWorkStatus: 'Accepting Data',
-        type: ['Resource Catalog'],
+        collectionType: ['Resource Catalog'],
         genre: ['Generalist'],
         conditionsOfAccess: 'Registered',
         healthCondition: [{ name: 'COVID-19' }],
@@ -146,15 +148,13 @@ test.describe('a11y: Repository Matcher — loading', () => {
     }
     await page.goto(ROUTE, { waitUntil: 'domcontentloaded' });
 
-    // Wait for the heading plus a skeleton row. Skeletons render through
-    // src/components/skeleton with `.custom-skeleton-loading` and have no
-    // accessible surface, so a CSS selector is acceptable for that marker only.
+    // Wait for the heading plus a loading skeleton row. Skeletons have no
+    // accessible surface, so e2e/utils/skeleton.ts detects them by their
+    // styles instead.
     await expect(
       page.getByRole('heading', { level: 1, name: 'Repository Matcher' }),
     ).toBeVisible();
-    await expect(
-      page.locator('.custom-skeleton-loading').first(),
-    ).toBeVisible();
+    await expectSkeletonsLoading(page);
     // Prove we're not already in the empty or populated DOM.
     await expect(page.getByText('No repositories match')).toHaveCount(0);
     await expect(
@@ -199,7 +199,7 @@ test.describe('a11y: Repository Matcher — empty', () => {
     await expect(
       page.getByText('Try clearing some filters or broadening your search.'),
     ).toBeVisible();
-    await expect(page.locator('.custom-skeleton-loading')).toHaveCount(0);
+    await expectNoSkeletonsLoading(page);
 
     await runSharedChecks(page, testInfo, 'empty');
   });
@@ -242,7 +242,7 @@ test.describe('a11y: Repository Matcher — populated', () => {
       page.getByRole('link', { name: 'Accessibility Fixture Repository' }),
     ).toBeVisible();
     await expect(page.getByText('No repositories match')).toHaveCount(0);
-    await expect(page.locator('.custom-skeleton-loading')).toHaveCount(0);
+    await expectNoSkeletonsLoading(page);
 
     await runSharedChecks(page, testInfo, 'populated');
   });
@@ -262,6 +262,26 @@ test.describe('a11y: Repository Matcher — populated', () => {
 // same".
 
 // --- Customize Columns popover (SelectAndSortPopover) -------------------------
+
+test.describe('a11y: Repository Matcher — error', () => {
+  test('passes axe when the repositories fail to load', async ({
+    page,
+  }, testInfo) => {
+    for (const glob of API_GLOBS) {
+      await page.route(glob, route =>
+        route.fulfill({ status: 404, json: { message: 'Not found' } }),
+      );
+    }
+    await page.goto(ROUTE, { waitUntil: 'domcontentloaded' });
+
+    await expect(
+      page.getByRole('alert').filter({ hasText: /could not be loaded/i }),
+    ).toBeVisible({ timeout: 20_000 });
+    await expect(page.getByText('No repositories match')).toHaveCount(0);
+
+    await runSharedChecks(page, testInfo, 'error');
+  });
+});
 
 test.describe('a11y: Repository Matcher — customize columns popover', () => {
   test('passes axe with the customize-columns popover open', async ({

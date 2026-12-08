@@ -1,82 +1,108 @@
 # Changelog
 
-All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
+All notable changes to this project will be documented in this file. See
+[standard-version](https://github.com/conventional-changelog/standard-version)
+for commit guidelines.
 
 ## [7.5.0](https://github.com/NIAID-Data-Ecosystem/nde-portal/compare/v7.4.0...v7.5.0) (2026-11-17)
 
-
 ### 🐛 Bugfixes
 
-* **search:** type menu selection and align default tab with filters [#587](https://github.com/NIAID-Data-Ecosystem/nde-portal/issues/587) ([#588](https://github.com/NIAID-Data-Ecosystem/nde-portal/issues/588)) ([e3ffed6](https://github.com/NIAID-Data-Ecosystem/nde-portal/commit/e3ffed6b2ac0c8e559a4834183a34184e68e53b3))
-* **settings:** show the ORCID email alert to NIH Login ORCID users ([fcae64c](https://github.com/NIAID-Data-Ecosystem/nde-portal/commit/fcae64c6dd1c517807dff13422d65df12605b1cf))
-
+- **search:** type menu selection and align default tab with filters
+  [#587](https://github.com/NIAID-Data-Ecosystem/nde-portal/issues/587)
+  ([#588](https://github.com/NIAID-Data-Ecosystem/nde-portal/issues/588))
+  ([e3ffed6](https://github.com/NIAID-Data-Ecosystem/nde-portal/commit/e3ffed6b2ac0c8e559a4834183a34184e68e53b3))
+- **settings:** show the ORCID email alert to NIH Login ORCID users
+  ([fcae64c](https://github.com/NIAID-Data-Ecosystem/nde-portal/commit/fcae64c6dd1c517807dff13422d65df12605b1cf))
 
 ### 🚀 Features
 
-* add okta authentication ([7736720](https://github.com/NIAID-Data-Ecosystem/nde-portal/commit/7736720aa85185801bc77abcc36c131328be3dab))
-* add okta authentication ([ffbb38b](https://github.com/NIAID-Data-Ecosystem/nde-portal/commit/ffbb38bbd694d7a13ac8263f316667c0672e4f28))
-* add Okta integration + refactor authentication config ([#578](https://github.com/NIAID-Data-Ecosystem/nde-portal/issues/578)) ([d506de5](https://github.com/NIAID-Data-Ecosystem/nde-portal/commit/d506de59965208b3aa779838340f39bc1217cb54))
-* **settings:** add account details section to settings page ([77549da](https://github.com/NIAID-Data-Ecosystem/nde-portal/commit/77549da4fa335c843c11614c181339533a27ed75))
-* shorten welcome page titles ([#586](https://github.com/NIAID-Data-Ecosystem/nde-portal/issues/586)) ([0ecb89f](https://github.com/NIAID-Data-Ecosystem/nde-portal/commit/0ecb89f045ae6491c1bc9069aefefe2fca73afbb))
-* show Welcome page based on onboarding boolean ([#585](https://github.com/NIAID-Data-Ecosystem/nde-portal/issues/585)) ([7e73dfb](https://github.com/NIAID-Data-Ecosystem/nde-portal/commit/7e73dfba81f8ee940a87397ff0e20a17196f8fc7))
+- add okta authentication
+  ([7736720](https://github.com/NIAID-Data-Ecosystem/nde-portal/commit/7736720aa85185801bc77abcc36c131328be3dab))
+- add okta authentication
+  ([ffbb38b](https://github.com/NIAID-Data-Ecosystem/nde-portal/commit/ffbb38bbd694d7a13ac8263f316667c0672e4f28))
+- add Okta integration + refactor authentication config
+  ([#578](https://github.com/NIAID-Data-Ecosystem/nde-portal/issues/578))
+  ([d506de5](https://github.com/NIAID-Data-Ecosystem/nde-portal/commit/d506de59965208b3aa779838340f39bc1217cb54))
+- **settings:** add account details section to settings page
+  ([77549da](https://github.com/NIAID-Data-Ecosystem/nde-portal/commit/77549da4fa335c843c11614c181339533a27ed75))
+- shorten welcome page titles
+  ([#586](https://github.com/NIAID-Data-Ecosystem/nde-portal/issues/586))
+  ([0ecb89f](https://github.com/NIAID-Data-Ecosystem/nde-portal/commit/0ecb89f045ae6491c1bc9069aefefe2fca73afbb))
+- show Welcome page based on onboarding boolean
+  ([#585](https://github.com/NIAID-Data-Ecosystem/nde-portal/issues/585))
+  ([7e73dfb](https://github.com/NIAID-Data-Ecosystem/nde-portal/commit/7e73dfba81f8ee940a87397ff0e20a17196f8fc7))
 
 ### 7.4.1 (2026-11-04)
 
 ### 🐛 Bugfixes
 
-* **search:** type menu selection and align default tab with filters [#587](https://github.com/NIAID-Data-Ecosystem/nde-portal/issues/587) ([#588](https://github.com/NIAID-Data-Ecosystem/nde-portal/issues/588)) ([e3ffed6](https://github.com/NIAID-Data-Ecosystem/nde-portal/commit/e3ffed6b2ac0c8e559a4834183a34184e68e53b3))
+- **search:** type menu selection and align default tab with filters
+  [#587](https://github.com/NIAID-Data-Ecosystem/nde-portal/issues/587)
+  ([#588](https://github.com/NIAID-Data-Ecosystem/nde-portal/issues/588))
+  ([e3ffed6](https://github.com/NIAID-Data-Ecosystem/nde-portal/commit/e3ffed6b2ac0c8e559a4834183a34184e68e53b3))
 
 ## [7.4.0](https://github.com/NIAID-Data-Ecosystem/nde-portal/compare/v7.3.1...v7.4.0) (2026-10-20)
 
-
 ### 🚀 Features
 
-* update filters for source reconciliation ([#570](https://github.com/NIAID-Data-Ecosystem/nde-portal/issues/570)) ([5d391f3](https://github.com/NIAID-Data-Ecosystem/nde-portal/commit/5d391f3d9a73c39f625bb1b1b5805badfb45178d))
-
+- update filters for source reconciliation
+  ([#570](https://github.com/NIAID-Data-Ecosystem/nde-portal/issues/570))
+  ([5d391f3](https://github.com/NIAID-Data-Ecosystem/nde-portal/commit/5d391f3d9a73c39f625bb1b1b5805badfb45178d))
 
 ### 🐛 Bugfixes
 
-* **deps:** bump packages to address vulnerabilities ([#568](https://github.com/NIAID-Data-Ecosystem/nde-portal/issues/568)) ([b9fe330](https://github.com/NIAID-Data-Ecosystem/nde-portal/commit/b9fe3309e992b201fa6b5d8dd211f717523a5ba7))
-* prevent inference records from being counted ([713c4cd](https://github.com/NIAID-Data-Ecosystem/nde-portal/commit/713c4cdd2882a400373ed34b136711d6087bfc6a))
-* **repository-matcher:** omit DefinedTerm objects missing name property ([d1aff44](https://github.com/NIAID-Data-Ecosystem/nde-portal/commit/d1aff449f408ed4e962afc78babefcbb0bee1809))
-* **repository-matcher:** standardize type across sources ([304a412](https://github.com/NIAID-Data-Ecosystem/nde-portal/commit/304a412e849e335223b4042e3b6c0b153cea1023))
-* **resource:** handle genre array ([47e108c](https://github.com/NIAID-Data-Ecosystem/nde-portal/commit/47e108c9e37975ae793658bd6f507af8716eaebb))
+- **deps:** bump packages to address vulnerabilities
+  ([#568](https://github.com/NIAID-Data-Ecosystem/nde-portal/issues/568))
+  ([b9fe330](https://github.com/NIAID-Data-Ecosystem/nde-portal/commit/b9fe3309e992b201fa6b5d8dd211f717523a5ba7))
+- prevent inference records from being counted
+  ([713c4cd](https://github.com/NIAID-Data-Ecosystem/nde-portal/commit/713c4cdd2882a400373ed34b136711d6087bfc6a))
+- **repository-matcher:** omit DefinedTerm objects missing name property
+  ([d1aff44](https://github.com/NIAID-Data-Ecosystem/nde-portal/commit/d1aff449f408ed4e962afc78babefcbb0bee1809))
+- **repository-matcher:** standardize type across sources
+  ([304a412](https://github.com/NIAID-Data-Ecosystem/nde-portal/commit/304a412e849e335223b4042e3b6c0b153cea1023))
+- **resource:** handle genre array
+  ([47e108c](https://github.com/NIAID-Data-Ecosystem/nde-portal/commit/47e108c9e37975ae793658bd6f507af8716eaebb))
 
 ### [7.3.1](https://github.com/NIAID-Data-Ecosystem/nde-portal/compare/v7.3.0...v7.3.1) (2026-10-12)
 
-
 ### 🚀 Features
 
-* make program info searches stricter ([e4440e4](https://github.com/NIAID-Data-Ecosystem/nde-portal/commit/e4440e495b729c31cdeeb4107cea886b6be77b85))
+- make program info searches stricter
+  ([e4440e4](https://github.com/NIAID-Data-Ecosystem/nde-portal/commit/e4440e495b729c31cdeeb4107cea886b6be77b85))
 
 ## [7.3.0](https://github.com/NIAID-Data-Ecosystem/nde-portal/compare/v7.2.0...v7.3.0) (2026-10-06)
 
-
 ### 🐛 Bugfixes
 
-* show Learn about button ([#558](https://github.com/NIAID-Data-Ecosystem/nde-portal/issues/558)) ([1b3a232](https://github.com/NIAID-Data-Ecosystem/nde-portal/commit/1b3a232ee552a55334bfc952b0132f464254d663))
+- show Learn about button
+  ([#558](https://github.com/NIAID-Data-Ecosystem/nde-portal/issues/558))
+  ([1b3a232](https://github.com/NIAID-Data-Ecosystem/nde-portal/commit/1b3a232ee552a55334bfc952b0132f464254d663))
 
 ## [7.2.0](https://github.com/NIAID-Data-Ecosystem/nde-portal/compare/v7.1.0...v7.2.0) (2026-10-01)
 
-
 ### 🚀 Features
 
-* change searches related to content type buttons ([5303072](https://github.com/NIAID-Data-Ecosystem/nde-portal/commit/53030728e1d9a944fa42126790fb269a7460fb4a))
-* enable content type searches on ResourceCatalog and DataCollection pages ([d262b91](https://github.com/NIAID-Data-Ecosystem/nde-portal/commit/d262b913ecf0e954115e89d1b9090f0ba5b3f77c))
-
+- change searches related to content type buttons
+  ([5303072](https://github.com/NIAID-Data-Ecosystem/nde-portal/commit/53030728e1d9a944fa42126790fb269a7460fb4a))
+- enable content type searches on ResourceCatalog and DataCollection pages
+  ([d262b91](https://github.com/NIAID-Data-Ecosystem/nde-portal/commit/d262b913ecf0e954115e89d1b9090f0ba5b3f77c))
 
 ### 🐛 Bugfixes
 
-* render program info and resource cards ([#554](https://github.com/NIAID-Data-Ecosystem/nde-portal/issues/554)) ([856410a](https://github.com/NIAID-Data-Ecosystem/nde-portal/commit/856410ad6dad0234715fbffed725f82ae34b28c3))
+- render program info and resource cards
+  ([#554](https://github.com/NIAID-Data-Ecosystem/nde-portal/issues/554))
+  ([856410a](https://github.com/NIAID-Data-Ecosystem/nde-portal/commit/856410ad6dad0234715fbffed725f82ae34b28c3))
 
 ## [7.1.0](https://github.com/NIAID-Data-Ecosystem/nde-portal/compare/v7.0.1...v7.1.0) (2026-09-16)
 
 ### [7.0.1](https://github.com/NIAID-Data-Ecosystem/nde-portal/compare/v7.0.0...v7.0.1) (2026-09-10)
 
-
 ### 🐛 Bugfixes
 
-* ensure tables have at least one column ([#541](https://github.com/NIAID-Data-Ecosystem/nde-portal/issues/541)) ([8b728ee](https://github.com/NIAID-Data-Ecosystem/nde-portal/commit/8b728ee5bba641005ae40f43d3a7bb0b81f8bdd8))
+- ensure tables have at least one column
+  ([#541](https://github.com/NIAID-Data-Ecosystem/nde-portal/issues/541))
+  ([8b728ee](https://github.com/NIAID-Data-Ecosystem/nde-portal/commit/8b728ee5bba641005ae40f43d3a7bb0b81f8bdd8))
 
 ## [7.0.0](https://github.com/NIAID-Data-Ecosystem/nde-portal/compare/v6.5.0...v7.0.0) (2026-09-08)
 

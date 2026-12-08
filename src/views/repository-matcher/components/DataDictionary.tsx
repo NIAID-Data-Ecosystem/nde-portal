@@ -1,5 +1,6 @@
-import React from 'react';
 import { Box, Heading, Text, VStack } from '@chakra-ui/react';
+import React from 'react';
+
 import { RepositoryMatcherColumn } from '../types';
 
 interface DataDictionaryProps {
@@ -25,15 +26,15 @@ export const DataDictionary: React.FC<DataDictionaryProps> = ({
         <Heading as='h2' fontSize='lg'>
           Table Dictionary
         </Heading>
-        <Text lineHeight='short'>
+        <Text lineHeight='moderate'>
           Definitions of fields and values used in the Repository Matcher
         </Text>
       </VStack>
-      {columns
-        .sort((a, b) => a.label.localeCompare(b.label))
-        .map(({ id, label, info }) => {
-          if (!info) return null;
-          const { description, terms } = info;
+      {[...columns]
+        .sort((a, b) => a.header.localeCompare(b.header))
+        .map(({ id, header, description, info }) => {
+          const terms = info?.terms;
+          if (!description && !terms) return null;
           // Restrict the listed terms to those present in the data when we
           // have a value set for this column; otherwise list all terms.
           const presentTerms = presentTermsByColumnId?.[id];
@@ -41,7 +42,7 @@ export const DataDictionary: React.FC<DataDictionaryProps> = ({
             ? terms?.filter(term => presentTerms.has(term.label || ''))
             : terms;
           return (
-            <Box key={label} lineHeight='tall' width='100%'>
+            <Box key={id} lineHeight='tall' width='100%'>
               <Box
                 bg='niaid.50'
                 borderTop='1px solid'
@@ -51,16 +52,16 @@ export const DataDictionary: React.FC<DataDictionaryProps> = ({
                 px={4}
                 width='100%'
               >
-                {label && (
+                {header && (
                   <Text
                     fontWeight='semibold'
                     color='text.heading'
                     fontSize='md'
                   >
-                    {label}
+                    {header}
                   </Text>
                 )}
-                {description && <Text color='gray.800'>{description}</Text>}
+                {description && <Text color='gray.600'>{description}</Text>}
               </Box>
               {visibleTerms && visibleTerms.length > 0 && (
                 <VStack mx={6} my={4} alignItems='flex-start'>

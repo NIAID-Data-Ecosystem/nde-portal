@@ -1,39 +1,46 @@
-import React, { useMemo, useEffect, useRef } from 'react';
+import { Tabs } from '@chakra-ui/react';
+import { keepPreviousData, useQueryClient } from '@tanstack/react-query';
 import { useRouter } from 'next/router';
-import { TabPanel } from '@chakra-ui/react';
-import { useQueryClient } from '@tanstack/react-query';
-import { useSearchTabsContext } from '../../context/search-tabs-context';
-import { useSearchQueryFromURL } from '../../hooks/useSearchQueryFromURL';
-import { SearchResults } from '../results-list';
-import { AccordionContent, AccordionWrapper } from '../layout/accordion';
-import { useSearchResultsData } from '../../hooks/useSearchResultsData';
-import { usePaginationContext } from '../../context/pagination-context';
-import { SearchTabs } from '../layout/tabs';
-import { FetchSearchResultsResponse } from 'src/utils/api/types';
-import { ResourceCatalogCard } from '../results-list/components/carousel-compact-card/resource-catalog-card';
-import { DiseaseOverviewCard } from '../results-list/components/carousel-compact-card/disease-overview-card';
-import { ProgramInfoCard } from '../results-list/components/carousel-compact-card/program-info-card';
+import React, { useEffect, useMemo, useRef } from 'react';
 import { Carousel } from 'src/components/carousel';
-import { CarouselWrapper } from '../layout/carousel-wrapper';
-import { EmptyState } from '../results-list/components/empty';
-import { TabType } from '../../types';
-import { generateOtherResourcesTitle, tabs } from '../../config/tabs';
-import { getDefaultTabId } from '../../utils/get-default-tab';
-import { useDiseaseData } from '../../hooks/useDiseaseData';
-import { useProgramInfoCollections } from '../../hooks/useProgramInfoCollections';
+import { fetchSearchResults, Params } from 'src/utils/api';
+import { FetchSearchResultsResponse } from 'src/utils/api/types';
 import {
-  SHOW_SAMPLES_TAB,
   SHOW_DATA_COLLECTIONS_TAB,
   SHOW_PROGRAM_RESOURCE_UI,
+  SHOW_SAMPLES_TAB,
 } from 'src/utils/feature-flags';
-import {
-  useBioSampleAggregation,
-  BIOSAMPLE_EXTRA_FILTER,
-} from '../../hooks/useBioSampleAggregation';
-import { queryFilterObject2String } from '../filters/utils/query-string';
-import { fetchSearchResults, Params } from 'src/utils/api';
+import { useIsomorphicLayoutEffect } from 'usehooks-ts';
+
 import { defaultQuery, getDefaultSizeForTab } from '../../config/defaultQuery';
-import { SAMPLE_FIELDS, DATA_COLLECTION_FIELDS } from '../../config/fields';
+import { DATA_COLLECTION_FIELDS, SAMPLE_FIELDS } from '../../config/fields';
+import {
+  generateOtherResourcesTitle,
+  TAB_LABELS,
+  tabs,
+} from '../../config/tabs';
+import { usePaginationContext } from '../../context/pagination-context';
+import { useSearchTabsContext } from '../../context/search-tabs-context';
+import {
+  BIOSAMPLE_EXTRA_FILTER,
+  useBioSampleAggregation,
+} from '../../hooks/useBioSampleAggregation';
+import { useDiseaseData } from '../../hooks/useDiseaseData';
+import { useProgramInfoCollections } from '../../hooks/useProgramInfoCollections';
+import { useSearchQueryFromURL } from '../../hooks/useSearchQueryFromURL';
+import { useSearchResultsData } from '../../hooks/useSearchResultsData';
+import { TabType } from '../../types';
+import { getDefaultTabId } from '../../utils/get-default-tab';
+import { queryFilterObject2String } from '../filters/utils/query-string';
+import { AccordionContent, AccordionWrapper } from '../layout/accordion';
+import { CarouselWrapper } from '../layout/carousel-wrapper';
+import { Count, sumCounts } from '../layout/count';
+import { SearchTabs } from '../layout/tabs';
+import { SearchResults } from '../results-list';
+import { DiseaseOverviewCard } from '../results-list/components/carousel-compact-card/disease-overview-card';
+import { ProgramInfoCard } from '../results-list/components/carousel-compact-card/program-info-card';
+import { ResourceCatalogCard } from '../results-list/components/carousel-compact-card/resource-catalog-card';
+import { EmptyState } from '../results-list/components/empty';
 import { getSectionFilters } from '../results-list/utils/resource-type-filter';
 
 const CAROUSEL_RESULTS_FIELDS = [
@@ -58,17 +65,36 @@ const CAROUSEL_RESULTS_FIELDS = [
 // on every render.
 const EMPTY_DISEASES: never[] = [];
 
+// Result types whose accordion section is expanded by default, regardless of
+// how many results it has.
+const ALWAYS_EXPANDED_TYPES = new Set([
+  'Dataset',
+  'ComputationalTool',
+  'Sample',
+  'DataCollection',
+]);
+
+// Sections that never get their own accordion item: Disease is folded into the
+// ResourceCatalog "Other Resources" item, and Sample/DataCollection are gated
+// behind feature flags.
+const isRenderedSection = (section: TabType['types'][number]) => {
+  if (section.type === 'Disease') return false;
+  if (section.type === 'Sample') return SHOW_SAMPLES_TAB;
+  if (section.type === 'DataCollection') return SHOW_DATA_COLLECTIONS_TAB;
+  return true;
+};
+
 interface SearchResultsControllerProps {
-  colorScheme?: string;
+  colorPalette?: string;
   initialData: FetchSearchResultsResponse;
 }
 
 export const SearchResultsController = ({
-  colorScheme = 'secondary',
+  colorPalette = 'secondary',
   initialData,
 }: SearchResultsControllerProps) => {
   const router = useRouter();
-  const { selectedIndex, setSelectedIndex } = useSearchTabsContext();
+  const { selectedTab, setSelectedTab } = useSearchTabsContext();
   const { getPagination, setPagination } = usePaginationContext();
   const queryClient = useQueryClient();
 
@@ -76,23 +102,37 @@ export const SearchResultsController = ({
   // override the user choice if there are no results for that tab.
   const userSelectedTabRef = useRef<string | null>(null);
 
-  const handleTabChange = (index: number) => {
-    setSelectedIndex(index);
-    const selectedTab = tabs[index];
+  // The results the auto-tab last ran against. The auto-tab only picks a tab
+  // when the results change, so that its other dependencies (the selected tab,
+  // the router) re-running it after a tab click do not switch the user away
+  // from a tab with no results — that tab should show its empty state.
+  const autoTabResultsRef = useRef<{
+    facets: FetchSearchResultsResponse['facets'];
+    bioSampleTotal: number;
+  } | null>(null);
+
+  // v3 Tabs are value-based: the id string is the source of truth, not the
+  // index. Indexing into `tabs` here would also be wrong because the rendered
+  // list is filtered by feature flags, so its indices need not line up.
+  const handleTabChange = (tabId: string) => {
+    const nextTab = tabs.find(t => t.id === tabId);
+    if (!nextTab) return;
+
+    setSelectedTab(nextTab.id);
 
     // Record the user choice so the auto-tab respects it.
-    userSelectedTabRef.current = selectedTab.id;
+    userSelectedTabRef.current = nextTab.id;
 
-    const paginationState = getPagination(selectedTab.id);
+    const paginationState = getPagination(nextTab.id);
 
-    setPagination(selectedTab.id, paginationState);
+    setPagination(nextTab.id, paginationState);
 
     return router.replace(
       {
         query: {
           ...router.query,
           ...paginationState,
-          tab: selectedTab.id,
+          tab: nextTab.id,
         },
       },
       undefined,
@@ -110,10 +150,17 @@ export const SearchResultsController = ({
       size: 0,
       use_ai_search: queryParams.use_ai_search ?? 'false',
     },
-    { enabled: router.isReady },
+    // A new search keeps showing the previous counts until its own arrive,
+    // rather than dropping every tab and section to zero.
+    { enabled: router.isReady, placeholderData: keepPreviousData },
   );
 
   const { data: facetData } = searchResultsData.response;
+  // No `@type` counts for this search yet: none at all, or the previous
+  // search's, still showing.
+  const facetCountsPending =
+    searchResultsData.response.isPending ||
+    searchResultsData.response.isPlaceholderData;
 
   // Serialize the currently selected filters so the BioSample aggregation
   // respects them.
@@ -137,6 +184,14 @@ export const SearchResultsController = ({
   );
 
   const bioSampleTotal = bioSampleAgg.data?.total ?? 0;
+
+  // The counts the auto-tab below picks a tab from haven't arrived for this
+  // search yet. Both show the previous search's counts in the meantime
+  // (`keepPreviousData`), so that counts as pending too.
+  const tabCountsPending =
+    facetCountsPending ||
+    bioSampleAgg.isPending ||
+    bioSampleAgg.isPlaceholderData;
 
   // The Sample and DataCollection prefetches below only help if their params
   // match the first page the tab's results section requests (see
@@ -218,6 +273,18 @@ export const SearchResultsController = ({
   // Determine the correct tab based on actual search results.
   useEffect(() => {
     if (!facetData?.facets || !router.isReady) return;
+
+    // Filter changes need no check of their own: the facets are fetched
+    // with the filters, so new filters bring new facets.
+    const lastResults = autoTabResultsRef.current;
+    if (
+      lastResults?.facets === facetData.facets &&
+      lastResults.bioSampleTotal === bioSampleTotal
+    ) {
+      return;
+    }
+    autoTabResultsRef.current = { facets: facetData.facets, bioSampleTotal };
+
     const facetCounts =
       facetData?.facets?.['@type']?.terms?.map(term => ({
         type: term.term,
@@ -238,7 +305,7 @@ export const SearchResultsController = ({
     // If the user has selected a tab, only leave it when that tab
     // has no associated results anymore.
     if (userSelectedTabRef.current !== null) {
-      const currentTab = tabs[selectedIndex];
+      const currentTab = selectedTab;
       const currentTabHasResults = currentTab?.types.some(({ type }) =>
         facetCountsWithBioSample.some(f => f.type === type && f.count > 0),
       );
@@ -261,12 +328,9 @@ export const SearchResultsController = ({
       selectedTypes,
     );
 
-    // Find the index for the tab
-    const calculatedIndex = tabs.findIndex(t => t.id === calculatedTabId);
-
     // Only update if different from current
-    if (calculatedIndex !== -1 && calculatedIndex !== selectedIndex) {
-      setSelectedIndex(calculatedIndex);
+    if (calculatedTabId && calculatedTabId !== selectedTab.id) {
+      setSelectedTab(calculatedTabId);
 
       // Update URL if needed
       if (router.query.tab !== calculatedTabId) {
@@ -283,11 +347,15 @@ export const SearchResultsController = ({
       }
     }
   }, [
+    tabCountsPending,
     facetData?.facets,
     bioSampleTotal,
     queryParams.filters,
     router.isReady,
     router.query.q,
+    router,
+    selectedTab,
+    setSelectedTab,
   ]);
 
   const hasResourceCatalogRecords = useMemo(() => {
@@ -324,7 +392,8 @@ export const SearchResultsController = ({
 
   const {
     diseases: matchingDiseasesRaw,
-    isLoading: diseaseIsLoading,
+    loading: diseaseIsLoading,
+    count: diseaseCount,
     hasMatchingDiseases,
   } = useDiseaseData({
     searchQuery: queryParams.q || '',
@@ -339,14 +408,21 @@ export const SearchResultsController = ({
 
   // Program collections without a resource catalog, shown as "Program Info"
   // cards after the resource catalogs.
-  const { programCollections, hasProgramInfo } = useProgramInfoCollections({
+  const {
+    programCollections,
+    hasProgramInfo,
+    isLoading: programInfoIsLoading,
+  } = useProgramInfoCollections({
     q: queryParams.q,
     filters: queryParams.filters,
     enabled: router.isReady,
   });
-  const programInfoCount = SHOW_PROGRAM_RESOURCE_UI
-    ? programCollections.length
-    : 0;
+  // `undefined` until the collections first load.
+  const programInfoCount = !SHOW_PROGRAM_RESOURCE_UI
+    ? 0
+    : programInfoIsLoading
+    ? undefined
+    : programCollections.length;
 
   const carouselItems = useMemo(() => {
     const items: Array<{
@@ -379,9 +455,17 @@ export const SearchResultsController = ({
   const shouldShowCarousel =
     hasResourceCatalogRecords || hasMatchingDiseases || hasProgramInfo;
 
+  // Whether there are resource catalogs comes from the `@type` counts, so
+  // until those are in for this search the carousel is loading, not empty.
   const isCarouselLoading =
+    facetCountsPending ||
     (hasResourceCatalogRecords && (carouselIsLoading || carouselIsPending)) ||
     diseaseIsLoading;
+
+  // The open sections come from the counts and the disease matches (see
+  // `getAccordionDefaultValues`), which read as zero while they load. Waiting
+  // for them keeps a section from collapsing and re-opening on every search.
+  const holdAccordionDefaults = tabCountsPending || diseaseIsLoading;
 
   const tabsWithFacetCounts = useMemo(
     () =>
@@ -409,18 +493,24 @@ export const SearchResultsController = ({
                 (type !== 'DataCollection' || SHOW_DATA_COLLECTIONS_TAB),
             )
             .map(({ label, accordionLabel, type }) => {
+              // `undefined` until the counts first load. A later search shows
+              // the previous counts until its own arrive.
               const terms = facetData?.facets?.['@type']?.terms ?? [];
               const facet = terms.find(t => t.term === type);
-              let count = facet?.count || 0;
+              let count: number | undefined = facetData
+                ? facet?.count || 0
+                : searchResultsData.response.isPending
+                ? undefined
+                : 0;
 
               if (type === 'Disease') {
-                count = matchingDiseases.length;
+                count = diseaseCount;
               }
 
               // Use the BioSample-scoped total for the Sample type so the tab
               // label reflects only @type:Sample AND additionalType:"BioSample".
               if (type === 'Sample') {
-                count = bioSampleTotal;
+                count = bioSampleAgg.isPending ? undefined : bioSampleTotal;
               }
 
               return { label, accordionLabel, type, count };
@@ -431,81 +521,102 @@ export const SearchResultsController = ({
             types: tabTypesWithCount,
           };
         }),
-    [facetData?.facets, matchingDiseases.length, bioSampleTotal],
+    [
+      facetData,
+      searchResultsData.response.isPending,
+      diseaseCount,
+      bioSampleAgg.isPending,
+      bioSampleTotal,
+    ],
   );
 
-  const getAccordionDefaultIndices = (
-    sections: (TabType['types'][number] & { count: number })[],
+  // Types of the sections that should start expanded — these match the `value`
+  // given to each accordion item. Types rather than labels: zag builds element
+  // ids from the value, and a label's space splits `aria-controls` in two. Primary result types stay open even with no
+  // results so their empty state is visible; every other type only opens when
+  // it has results (ResourceCatalog also opens when there are matching diseases
+  // to show in its carousel).
+  const getAccordionDefaultValues = (
+    sections: (TabType['types'][number] & { count: number | undefined })[],
   ) =>
-    sections.reduce((indices: number[], section, index) => {
-      if (section.type === 'ResourceCatalog') {
-        if (section.count > 0 || hasMatchingDiseases || hasProgramInfo) {
-          indices.push(index);
-        }
-      } else if (section.type === 'Dataset') {
-        if (section.count > 0 || section.count === 0) {
-          indices.push(index);
-        }
-      } else if (section.type === 'ComputationalTool') {
-        if (section.count > 0 || section.count === 0) {
-          indices.push(index);
-        }
-      } else if (section.type === 'Sample') {
-        if (section.count > 0 || section.count === 0) {
-          indices.push(index);
-        }
-      } else if (section.type === 'DataCollection') {
-        if (section.count > 0 || section.count === 0) {
-          indices.push(index);
-        }
-      } else if (section.count > 0) {
-        indices.push(index);
-      }
-      return indices;
-    }, []);
+    sections
+      .filter(
+        section =>
+          isRenderedSection(section) &&
+          (ALWAYS_EXPANDED_TYPES.has(section.type) ||
+            (section.count ?? 0) > 0 ||
+            (section.type === 'ResourceCatalog' && hasMatchingDiseases)),
+      )
+      .map(section => section.type);
 
   return (
     <>
       <SearchTabs
-        index={selectedIndex}
-        onChange={handleTabChange}
-        colorScheme={colorScheme}
+        value={selectedTab.id}
+        onValueChange={e => handleTabChange(e.value)}
+        colorPalette={colorPalette}
         tabs={tabsWithFacetCounts}
         programInfoCount={programInfoCount}
         renderTabPanels={() =>
           tabsWithFacetCounts.map(tab => {
             const sections = tab.types;
-            const defaultIndices = getAccordionDefaultIndices(sections);
+            const defaultValues = getAccordionDefaultValues(sections);
 
             return (
-              <TabPanel key={tab.id}>
+              <Tabs.Content
+                key={tab.id}
+                value={tab.id}
+                pt={0}
+                // Ark leaves a tab's panel on screen until an animation frame
+                // after the switch (its presence machine, for exit
+                // animations, which these panels don't have). That frame can
+                // wait on the new tab's first render, so the old panel stays
+                // up beside it, often showing an empty state. Hide it in the
+                // same render instead.
+                hidden={tab.id !== selectedTab.id}
+              >
                 <AccordionWrapper
-                  key={`${tab.id}-${defaultIndices.join('-')}`}
-                  defaultIndex={defaultIndices}
+                  defaultValue={defaultValues}
+                  holdDefaultValue={holdAccordionDefaults}
                 >
-                  {sections.map(section => {
-                    if (section.type === 'Disease') return null;
-                    if (section.type === 'Sample' && !SHOW_SAMPLES_TAB)
-                      return null;
-                    if (
-                      section.type === 'DataCollection' &&
-                      !SHOW_DATA_COLLECTIONS_TAB
-                    )
-                      return null;
-
+                  {sections.filter(isRenderedSection).map(section => {
                     // For ResourceCatalog, render "Other Resources" with carousel
                     if (section.type === 'ResourceCatalog') {
+                      const otherResourcesCount = sumCounts(
+                        ...sections
+                          .filter(
+                            ({ type }) =>
+                              type === 'ResourceCatalog' || type === 'Disease',
+                          )
+                          .map(({ count }) => count),
+                        programInfoCount,
+                      );
                       return (
                         <AccordionContent
-                          key='resource-catalog'
-                          title={generateOtherResourcesTitle(
-                            sections,
-                            programInfoCount,
-                          )}
+                          key={section.label}
+                          value={section.type}
+                          title={
+                            otherResourcesCount === undefined ? (
+                              // Which parts the title breaks down depends on
+                              // the counts, so it waits for all of them.
+                              <>
+                                {TAB_LABELS.OTHER_RESOURCES} (
+                                <Count count={undefined} />)
+                              </>
+                            ) : (
+                              generateOtherResourcesTitle(
+                                sections.map(({ type, count }) => ({
+                                  type,
+                                  count: count ?? 0,
+                                })),
+                                programInfoCount,
+                              )
+                            )
+                          }
                         >
                           {isCarouselLoading || shouldShowCarousel ? (
                             <CarouselWrapper>
-                              <Carousel gap={8} isLoading={isCarouselLoading}>
+                              <Carousel gap={8} loading={isCarouselLoading}>
                                 {(isCarouselLoading
                                   ? Array(3).fill({
                                       type: 'resource',
@@ -523,18 +634,18 @@ export const SearchResultsController = ({
                                     {carouselItem.type === 'resource' ? (
                                       <ResourceCatalogCard
                                         data={carouselItem.data}
-                                        isLoading={isCarouselLoading}
+                                        loading={isCarouselLoading}
                                         referrerPath={router.asPath}
                                       />
                                     ) : carouselItem.type === 'program-info' ? (
                                       <ProgramInfoCard
                                         data={carouselItem.data}
-                                        isLoading={isCarouselLoading}
+                                        loading={isCarouselLoading}
                                       />
                                     ) : (
                                       <DiseaseOverviewCard
                                         data={carouselItem.data}
-                                        isLoading={isCarouselLoading}
+                                        loading={isCarouselLoading}
                                       />
                                     )}
                                   </div>
@@ -549,32 +660,31 @@ export const SearchResultsController = ({
                     }
 
                     // For Dataset, ComputationalTool, Sample, and DataCollection
-                    // render normal search results.
-                    // The Sample accordion title uses bioSampleTotal so it matches the tab label.
-                    const sectionCount =
-                      section.type === 'Sample'
-                        ? bioSampleTotal
-                        : section.count;
-
-                    // For Dataset and ComputationalTool, render normal search results
+                    // render normal search results, titled with the same count
+                    // as the tab label (the BioSample-scoped total for Sample).
                     // Use accordionLabel if provided, otherwise fall back to label.
                     return (
                       <AccordionContent
-                        key={section.type}
-                        title={`${
-                          section.accordionLabel ?? section.label
-                        } (${sectionCount.toLocaleString()})`}
+                        key={section.label}
+                        value={section.type}
+                        title={
+                          <>
+                            {section.accordionLabel ?? section.label} (
+                            <Count count={section.count} />)
+                          </>
+                        }
                       >
                         <SearchResults
                           id={tab.id}
                           tabs={tabs}
                           types={[section.type]}
+                          tabCountsPending={tabCountsPending}
                         />
                       </AccordionContent>
                     );
                   })}
                 </AccordionWrapper>
-              </TabPanel>
+              </Tabs.Content>
             );
           })
         }

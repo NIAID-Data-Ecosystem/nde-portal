@@ -1,4 +1,4 @@
-import { SAMPLE_TABLE_CONFIG, SAMPLE_COLLECTION_TABLE_CONFIG } from './config';
+import { SAMPLE_COLLECTION_TABLE_CONFIG, SAMPLE_TABLE_CONFIG } from './config';
 
 jest.mock('src/utils/formatting/formatSample', () => ({
   formatSampleLabelFromProperty: jest.fn(() => 'CAPTION(itemListElement)'),
@@ -56,7 +56,7 @@ describe('samples config', () => {
       { identifier: { identifier: 'S2', url: '' }, a: 1, b: 2 },
     ]);
 
-    expect(SAMPLE_COLLECTION_TABLE_CONFIG.caption).toBe(
+    expect(SAMPLE_COLLECTION_TABLE_CONFIG.label).toBe(
       'CAPTION(itemListElement)',
     );
   });
