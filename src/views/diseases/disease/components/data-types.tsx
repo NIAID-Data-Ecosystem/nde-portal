@@ -1,5 +1,7 @@
 import { Box, Flex } from '@chakra-ui/react';
 import { useQuery } from '@tanstack/react-query';
+import DISEASES_COPY from 'configs/content/diseases.json';
+import GLOBAL_COPY from 'configs/content/global.json';
 import NextLink from 'next/link';
 import React from 'react';
 import { Link } from 'src/components/link';
@@ -10,13 +12,13 @@ import {
   formatAPIResourceTypeForDisplay,
 } from 'src/utils/formatting/formatResourceType';
 import {
+  DISEASE_ANALYTICS_CATEGORIES,
   getSearchResultsRoute,
   trackDiseasesEvent,
 } from 'src/views/diseases/helpers';
 
 import { getFillColor } from '../../chart-utils';
 import { TopicQueryProps } from '../../types';
-import DISEASE_PAGE_COPY from '../disease-page.json';
 import { ChartWrapper } from '../layouts/chart-wrapper';
 import { MarkdownContent } from '../layouts/markdown-content';
 import { DonutChart } from '../visualizations/donut-chart';
@@ -75,12 +77,13 @@ export const DataTypes = ({ query, topic }: TopicQueryProps) => {
   return (
     <Flex width='100%' flexDirection='column' minWidth={250}>
       <ChartWrapper
-        title={DISEASE_PAGE_COPY['charts']['types']['title']}
+        title={DISEASES_COPY.charts.dataTypes.heading}
         description={
           <MarkdownContent
-            template={DISEASE_PAGE_COPY['charts']['types']['description']}
+            template={DISEASES_COPY.charts.dataTypes.description}
             replacements={{
               topic,
+              ecosystemName: GLOBAL_COPY.brand.ecosystemName,
             }}
           />
         }
@@ -103,10 +106,8 @@ export const DataTypes = ({ query, topic }: TopicQueryProps) => {
           >
             {data?.terms && (
               <DonutChart
-                title='Resource Type Distribution'
-                description=' A donut chart showing the distribution of different resource types
-            by count. The chart is interactive and allows users to click on each segment to
-            view more details about that resource type.'
+                title={DISEASES_COPY.charts.dataTypes.chart.title}
+                description={DISEASES_COPY.charts.dataTypes.chart.description}
                 width={400}
                 height={280}
                 donutThickness={20}
@@ -127,7 +128,7 @@ export const DataTypes = ({ query, topic }: TopicQueryProps) => {
                 handleGATracking={({ label, count }) => {
                   trackDiseasesEvent({
                     label: label,
-                    category: DISEASE_PAGE_COPY['charts']['types']['title'],
+                    category: DISEASE_ANALYTICS_CATEGORIES.dataTypes,
                     linkType: 'chart',
                     value: count,
                   });
@@ -138,7 +139,9 @@ export const DataTypes = ({ query, topic }: TopicQueryProps) => {
 
           {/* legend */}
           <Box flex={1} minWidth={250}>
-            <LegendContainer tableHeader='Data Types and Resources'>
+            <LegendContainer
+              tableHeader={DISEASES_COPY.charts.dataTypes.legend.tableHeader}
+            >
               {data?.terms
                 ?.sort((a, b) => {
                   return b.count - a.count;
@@ -160,8 +163,7 @@ export const DataTypes = ({ query, topic }: TopicQueryProps) => {
                           onClick={() => {
                             trackDiseasesEvent({
                               label,
-                              category:
-                                DISEASE_PAGE_COPY['charts']['types']['title'],
+                              category: DISEASE_ANALYTICS_CATEGORIES.dataTypes,
                               linkType: 'legend',
                               value: count,
                             });
@@ -190,7 +192,7 @@ export const DataTypes = ({ query, topic }: TopicQueryProps) => {
                     onClick={() => {
                       trackDiseasesEvent({
                         label: 'Total',
-                        category: DISEASE_PAGE_COPY['charts']['types']['title'],
+                        category: DISEASE_ANALYTICS_CATEGORIES.dataTypes,
                         linkType: 'legend',
                         value: data?.total,
                       });
@@ -199,7 +201,7 @@ export const DataTypes = ({ query, topic }: TopicQueryProps) => {
                       query: params,
                     })}
                   >
-                    Total
+                    {DISEASES_COPY.charts.dataTypes.legend.total}
                   </NextLink>
                 </Link>
               </LegendItem>

@@ -7,9 +7,11 @@ import { useParentSize } from '@visx/responsive';
 import { scaleLog } from '@visx/scale';
 import Pie, { PieArcDatum, ProvidedProps } from '@visx/shape/lib/shapes/Pie';
 import { useTooltip, useTooltipInPortal } from '@visx/tooltip';
+import DISEASES_COPY from 'configs/content/diseases.json';
 import NextLink from 'next/link';
 import React, { useMemo, useState } from 'react';
 import { InfoLabel } from 'src/components/info-label';
+import { formatText, pluralForm } from 'src/components/rich-text';
 import {
   customTooltipStyles,
   TooltipSubtitle,
@@ -208,11 +210,10 @@ export const DonutChart = ({
         <Checkbox.Label>
           <InfoLabel
             tooltipProps={{
-              content:
-                'Log scale compresses large values, making smaller categories more visible while preserving proportions. Original counts are shown in tooltips.',
+              content: DISEASES_COPY.common.logScale.tooltip,
             }}
           >
-            Apply log scale
+            {DISEASES_COPY.common.logScale.label}
           </InfoLabel>
         </Checkbox.Label>
       </Checkbox.Root>
@@ -295,9 +296,10 @@ export const DonutChart = ({
           <TooltipWrapper showsSearchHint>
             <TooltipTitle>{tooltipData.label}</TooltipTitle>
             <TooltipSubtitle>
-              {`${tooltipData.count.toLocaleString()} result${
-                tooltipData.count == 1 ? '' : 's'
-              }`}
+              {formatText(
+                pluralForm(DISEASES_COPY.common.resultCount, tooltipData.count),
+                { count: tooltipData.count.toLocaleString() },
+              )}
             </TooltipSubtitle>
           </TooltipWrapper>
         </TooltipInPortal>

@@ -1,4 +1,5 @@
 import { Circle, Tag } from '@chakra-ui/react';
+import GLOBAL_COPY from 'configs/content/global.json';
 import REPOSITORY_MATCHER_COPY from 'configs/content/repository-matcher.json';
 import React from 'react';
 import {
@@ -154,12 +155,12 @@ export const REPOSITORY_MATCHER_COLUMNS: RepositoryMatcherColumn[] = [
       filterDescription: getMetadataDescription('genre') || '',
       terms: [
         {
-          label: 'Generalist',
-          description: COPY.researchDomain.terms.generalist.description,
+          label: GLOBAL_COPY.researchDomains.generalist.label,
+          description: GLOBAL_COPY.researchDomains.generalist.description,
         },
         {
-          label: 'IID',
-          description: COPY.researchDomain.terms.iid.description,
+          label: GLOBAL_COPY.researchDomains.iid.label,
+          description: GLOBAL_COPY.researchDomains.iid.description,
         },
       ],
     },

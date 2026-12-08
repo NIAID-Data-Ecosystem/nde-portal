@@ -38,10 +38,11 @@ Ownership details:
   Files inside the feature import it relatively; consumers elsewhere import it
   from `src/…`.
 - **`global.json`** holds only vocabulary standardized on purpose
-  (`toggles.showMore`: `Show more`; `resourceTypes`, the `@type` labels; later
-  `Cancel`, `Close`), the brand name and the contact email. Before adding an
-  entry anywhere, check whether `global.json` already has one that fits. A new
-  global entry needs the developer's approval.
+  (`toggles.showMore`: `Show more`; `resourceTypes`, the `@type` labels;
+  `researchDomains`, the `genre` labels with their definitions; later `Cancel`,
+  `Close`), the brand name and the contact email. Before adding an entry
+  anywhere, check whether `global.json` already has one that fits. A new global
+  entry needs the developer's approval.
 - **The same text isn't the same copy.** Share a string only when it's the same
   concept and should always change together. Matches by coincidence stay in
   their own files and sections.
@@ -139,7 +140,10 @@ SKILL.md, step 2). If a target can't be resolved unambiguously, ask.
   filled into `mailto:{{email}}` hrefs (`formatText`, or RichText `values`).
 - **Identical by coincidence on two pages:** each page's own file.
 - **Route nav labels, breadcrumbs, SEO:** `site.config.json`. Reference it,
-  never copy it.
+  never copy it. SEO text hard-coded in a page (a per-item description) moves
+  into that page's `seo` there, as a `{{placeholder}}` template filled with
+  `formatText`, but only with the developer's approval: otherwise the skill
+  never edits `site.config.json`.
 - **API or CMS content:** untouched.
 
 ### Repetition within a file
@@ -212,8 +216,9 @@ Agreed with the developer 2026-12-02:
   shown as text reuses `formatAPIResourceTypeForDisplay` (labels in
   `global.json` → `resourceTypes`; `fallback: 'type'` for types the portal
   doesn't hold).
-- **Formatters over API values** (`formatDomainName` → `'IID'`). These are
-  technical and stay in code.
+- **Formatters over API values** (`formatDomainName`) stay in code as functions.
+  The labels they return come from `global.json` when it has them
+  (`researchDomains`).
 - Copy found inside data configs.
 - Legacy sources that other code still uses.
 - Shared components seen but skipped (listed in their own report section).
@@ -341,10 +346,6 @@ Also:
 Migrate a legacy source when its page is the target, but only after grepping
 `src`, `e2e`, `scripts`, `configs` and root config files for every user.
 
-- `src/views/diseases/disease/disease-page.json` → `diseases.json`. Move the
-  values as they are, and keep its `MarkdownContent`/`fillTemplatePlaceholders`
-  rendering (react-markdown + `rehype-raw`, with `{{Topic}}` capitalizing).
-  Don't convert it to RichText, because that changes the DOM. Flag `rehype-raw`.
 - In-code `SETTINGS_COPY`, `WELCOME_COPY`, `SAVED_PAGE_COPY` → `settings.json`,
   `welcome.json`, `saved.json`. JSX values become RichText strings with
   `components`.

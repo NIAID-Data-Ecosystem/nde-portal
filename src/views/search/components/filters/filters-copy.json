@@ -51,8 +51,7 @@
     "sex": "Sex"
   },
   "sourceGroups": {
-    "iid": "IID Repositories",
-    "generalist": "Generalist Repositories"
+    "label": "{{label}} Repositories"
   },
   "chartToggle": {
     "addLabel": "Add {{name}} visualization chart",

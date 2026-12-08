@@ -1,4 +1,6 @@
+import GLOBAL_COPY from 'configs/content/global.json';
 import { getMetadataDescription } from 'src/components/metadata';
+import { formatText } from 'src/components/rich-text';
 import {
   SHOW_CONTENT_TYPE_RESOURCE_TYPE_MATCHING,
   SHOW_DATA_COLLECTIONS_TAB,
@@ -55,8 +57,18 @@ export const FILTER_CONFIGS: FilterConfig[] = [
     queryType: 'source',
     description: getMetadataDescription('includedInDataCatalog') || '',
     groupBy: [
-      { property: 'IID', label: FILTERS_COPY.sourceGroups.iid },
-      { property: 'Generalist', label: FILTERS_COPY.sourceGroups.generalist },
+      {
+        property: 'IID',
+        label: formatText(FILTERS_COPY.sourceGroups.label, {
+          label: GLOBAL_COPY.researchDomains.iid.label,
+        }),
+      },
+      {
+        property: 'Generalist',
+        label: formatText(FILTERS_COPY.sourceGroups.label, {
+          label: GLOBAL_COPY.researchDomains.generalist.label,
+        }),
+      },
     ],
     chart: DEFAULT_BAR_PIE_CHART,
     category: 'sharedDataset',

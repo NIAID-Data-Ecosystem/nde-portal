@@ -16,13 +16,13 @@ the strings themselves.
   (`It’s possible that the server is experiencing some issues.`) is the one copy
   of this fallback (developer, 2026-12-04). Pages that render it read the global
   entry.
-- Knowledge center and program collections dropped the `API Request:` prefix
-  before the error message (developer, 2026-12-07). Diseases and features still
-  show it: flag it in their passes.
-- Program collections also stopped showing `error.message`, the developer error
-  its fetcher throws (`Unable to fetch program collections list`): it always
-  shows `status.serverError`, and the fetcher logs the details (developer,
-  2026-12-07). Flag the same in pages whose fetchers throw developer messages.
+- Knowledge center, program collections and diseases dropped the `API Request:`
+  prefix before the error message (developer, 2026-12-07/08). Features still
+  shows it: flag it in its pass.
+- Program collections and diseases also stopped showing `error.message`, the
+  developer error their fetchers throw: they always show `status.serverError`,
+  and the fetchers log the details (developer, 2026-12-07/08). Flag the same in
+  pages whose fetchers throw developer messages.
 
 ## Suggest-a-source link
 
@@ -110,6 +110,21 @@ Decisions from the filters pass (developer, 2026-12-03). Don't flag these again:
   labels and tooltips in `config.ts`. The sources page's NIAID badge is page
   copy (`sources.json` → `common.niaidBadge`), not a preset.
 
+## `src/components/brush`
+
+- The brush keyboard instructions are in two files, word for word:
+  `filters-copy.json` → `dateFilter.brush.instructions` and `diseases.json` →
+  `charts.treemapList.brush.instructions`. Both describe
+  `useBrushKeyboardNavigation`. Kept separate for now (developer, 2026-12-08);
+  this pass should give both brushes one copy in `brush-copy.json`.
+
+## `src/components/info-label`
+
+- Its tooltip opens on hover only: the trigger is a `Text`, not focusable, so
+  keyboard and screen-reader users never reach the content. Seen in the diseases
+  pass (log scale, facet labels, the IID/Generalist legend definitions). Flag it
+  in this pass.
+
 ## `src/components/search-input`
 
 - Skipped by the repository-matcher pass, for its own pass
@@ -120,15 +135,20 @@ Decisions from the filters pass (developer, 2026-12-03). Don't flag these again:
 
 ## `diseases`
 
-- `brushable-list-chart/brushable-bar-chart.tsx` names its brush with the
-  keyboard instructions. The filters' date brush now has a short `aria-label`
-  with the instructions as `aria-describedby` (developer, 2026-12-03). Apply the
-  same fix.
+- The strings that came from `disease-page.json` (`showcase`, the chart headings
+  and descriptions, `external`) still render through `MarkdownContent` and
+  `fillTemplatePlaceholders` (react-markdown; `{{Topic}}` capitalizes the
+  value). Keep them there: RichText changes the DOM. `MarkdownContent` dropped
+  `rehype-raw` (developer, 2026-12-08), so HTML in those templates shows as
+  text; `IntroSection` keeps it for the CMS description and image caption.
+- The chart analytics categories are fixed values in code
+  (`DISEASE_ANALYTICS_CATEGORIES`, the facets' `analyticsLabel`), so renaming
+  copy doesn't rename them (developer, 2026-12-08). Event labels still send
+  display text (`global.json` → `resourceTypes`, `formatConditionsOfAccess`):
+  not decided.
 
 ## `home`
 
-- `formatDomainName` (`TableWithSearch/helpers.tsx`: `'IID'`, `'Generalist'`)
-  stays in code as it is (developer, 2026-12-02). Don't flag it again.
 - `global.json` → `contact.email` holds the contact address (developer,
   2026-12-07); the updates page reads it. `home.json` → `resources.helpLinks`
   (`ask-question`) still hard-codes it: switch to `mailto:{{email}}`. The
@@ -150,9 +170,9 @@ Decisions from the repository-matcher pass (developer, 2026-12-04). Don't flag
 these again:
 
 - The dictionary terms' `label`s stay in code (`table-config.tsx`): they're the
-  data values the table and filters show, and `DataDictionary` lists a term
-  only when its label is present in the data. Only their descriptions are in
-  `repository-matcher.json`.
+  data values the table and filters show, and `DataDictionary` lists a term only
+  when its label is present in the data. Only their descriptions are copy, in
+  `global.json` → `researchDomains` (developer, 2026-12-08).
 - The filter drawer's `Reset` and `Done` stay page-owned for now, rather than
   global entries.
 
@@ -162,6 +182,9 @@ these again:
   Don't flag again: `resources.json` → `provenance.sourceInformation` and
   `collectionInformation.label`, `exampleOfWork` labels,
   `dataCollection.actionProcess.nameFallback`.
+- The About section's Research Domain shows each `genre` as the API sends it,
+  not the `global.json` → `researchDomains` labels (developer, 2026-12-08).
+  Don't flag it again.
 
 ## `src/utils/formatting`
 

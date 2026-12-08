@@ -30,5 +30,15 @@
     "videoObject": "Video Object",
     "webSite": "Website",
     "other": "Other"
+  },
+  "researchDomains": {
+    "iid": {
+      "label": "IID",
+      "description": "A resource specifically designed for Infectious and/or Immune-Mediated Disease content."
+    },
+    "generalist": {
+      "label": "Generalist",
+      "description": "A resource not specifically designed for Infectious and/or Immune-Mediated Disease content."
+    }
   }
 }

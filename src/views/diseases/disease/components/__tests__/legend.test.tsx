@@ -1,23 +1,26 @@
+import DISEASES_COPY from 'configs/content/diseases.json';
 import React from 'react';
 import { render, screen } from 'src/__tests__/utils/render';
 
 import { LegendContainer, LegendItem } from '../legend';
 
 describe('LegendContainer', () => {
-  it('renders with default title', () => {
-    render(<LegendContainer />);
-    expect(screen.getByText('Legend')).toBeInTheDocument();
-    expect(screen.getByText('Resources')).toBeInTheDocument();
+  it('renders the default title and the table header', () => {
+    render(<LegendContainer tableHeader='Test Header' />);
+    expect(
+      screen.getByText(DISEASES_COPY.common.legend.title),
+    ).toBeInTheDocument();
+    expect(screen.getByText('Test Header')).toBeInTheDocument();
   });
 
   it('renders with a custom title', () => {
-    render(<LegendContainer title='Custom Title' />);
+    render(<LegendContainer title='Custom Title' tableHeader='Test Header' />);
     expect(screen.getByText('Custom Title')).toBeInTheDocument();
   });
 
   it('renders children elements', () => {
     render(
-      <LegendContainer>
+      <LegendContainer tableHeader='Test Header'>
         <div>Child Element</div>
       </LegendContainer>,
     );

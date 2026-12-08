@@ -1,5 +1,6 @@
 import { Box, Flex, Text } from '@chakra-ui/react';
 import { useQuery } from '@tanstack/react-query';
+import DISEASES_COPY from 'configs/content/diseases.json';
 import NextLink from 'next/link';
 import { Link } from 'src/components/link';
 import { system } from 'src/theme';
@@ -11,12 +12,12 @@ import {
   getConditionsOfAccessTooltip,
 } from 'src/utils/formatting/formatConditionsOfAccess';
 import {
+  DISEASE_ANALYTICS_CATEGORIES,
   getSearchResultsRoute,
   trackDiseasesEvent,
 } from 'src/views/diseases/helpers';
 
 import { TopicQueryProps } from '../../types';
-import DISEASE_PAGE_COPY from '../disease-page.json';
 import { ChartWrapper } from '../layouts/chart-wrapper';
 import { MarkdownContent } from '../layouts/markdown-content';
 import {
@@ -91,14 +92,10 @@ export const ConditionsOfAccess = ({ query, topic }: TopicQueryProps) => {
     <Flex flexWrap='wrap' width='100%'>
       <Flex flex={3} flexDirection='column' minWidth={250}>
         <ChartWrapper
-          title={DISEASE_PAGE_COPY['charts']['conditions-of-access']['title']}
+          title={DISEASES_COPY.charts.conditionsOfAccess.heading}
           description={
             <MarkdownContent
-              template={
-                DISEASE_PAGE_COPY['charts']['conditions-of-access'][
-                  'description'
-                ]
-              }
+              template={DISEASES_COPY.charts.conditionsOfAccess.description}
               replacements={{
                 topic,
               }}
@@ -115,10 +112,10 @@ export const ConditionsOfAccess = ({ query, topic }: TopicQueryProps) => {
             <Box flex={2} minWidth={250} w='100%'>
               {data && (
                 <StackedBarChart
-                  title={
-                    DISEASE_PAGE_COPY['charts']['conditions-of-access']['title']
+                  title={DISEASES_COPY.charts.conditionsOfAccess.heading}
+                  description={
+                    DISEASES_COPY.charts.conditionsOfAccess.chart.description
                   }
-                  description='Description'
                   data={data}
                   defaultDimensions={{
                     width: 450,
@@ -135,10 +132,7 @@ export const ConditionsOfAccess = ({ query, topic }: TopicQueryProps) => {
                   handleGATracking={({ label, count }) => {
                     trackDiseasesEvent({
                       label,
-                      category:
-                        DISEASE_PAGE_COPY['charts']['conditions-of-access'][
-                          'title'
-                        ],
+                      category: DISEASE_ANALYTICS_CATEGORIES.conditionsOfAccess,
                       linkType: 'chart',
                       value: count,
                     });
@@ -151,7 +145,9 @@ export const ConditionsOfAccess = ({ query, topic }: TopicQueryProps) => {
             <Box flex={1} minWidth={250} w='100%'>
               <LegendContainer
                 orientation='horizontal'
-                tableHeader='Access Condition and Resources'
+                tableHeader={
+                  DISEASES_COPY.charts.conditionsOfAccess.legend.tableHeader
+                }
               >
                 {data?.terms?.map(
                   ({ description, fill, label, term, count }) => {
@@ -174,9 +170,7 @@ export const ConditionsOfAccess = ({ query, topic }: TopicQueryProps) => {
                                 trackDiseasesEvent({
                                   label,
                                   category:
-                                    DISEASE_PAGE_COPY['charts'][
-                                      'conditions-of-access'
-                                    ]['title'],
+                                    DISEASE_ANALYTICS_CATEGORIES.conditionsOfAccess,
                                   linkType: 'legend',
                                   value: count,
                                 });

@@ -1,3 +1,5 @@
+import GLOBAL_COPY from 'configs/content/global.json';
+
 import { TableData } from '.';
 
 export const formatTypeName = (type: TableData['type'][number]) => {
@@ -12,9 +14,9 @@ export const formatDomainName = (domain: TableData['domain']) => {
   return domains.map(domain => {
     const type_lower = domain.toLowerCase();
     if (type_lower === 'iid') {
-      return 'IID';
+      return GLOBAL_COPY.researchDomains.iid.label;
     } else if (type_lower === 'generalist') {
-      return 'Generalist';
+      return GLOBAL_COPY.researchDomains.generalist.label;
     } else {
       return domain.charAt(0).toUpperCase() + domain.slice(1);
     }

@@ -1,4 +1,5 @@
 import { Skeleton, SkeletonProps } from '@chakra-ui/react';
+import GLOBAL_COPY from 'configs/content/global.json';
 import React from 'react';
 import { ErrorMessage } from 'src/components/error';
 
@@ -39,7 +40,10 @@ export const ChartWrapper = ({
         py={4}
         {...skeletonProps}
       >
-        {error && <ErrorMessage message={error.message} my={4} />}
+        {/* The fetchers' messages are developer-facing, so always show the server-error message. */}
+        {error && (
+          <ErrorMessage message={GLOBAL_COPY.status.serverError} my={4} />
+        )}
         {children}
       </Skeleton>
     </>

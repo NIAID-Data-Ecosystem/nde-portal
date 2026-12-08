@@ -22,13 +22,22 @@ export const normalizeSearchText = (value: string = '') => {
     .trim();
 };
 
+/**
+ * GTM categories for the disease charts. Fixed values rather than the chart
+ * headings, so renaming a heading in diseases.json doesn't rename it in analytics.
+ */
+export const DISEASE_ANALYTICS_CATEGORIES = {
+  dataTypes: 'Data Types',
+  sources: 'Data Sources',
+  conditionsOfAccess: 'Conditions Of Access',
+} as const;
+
 export const trackDiseasesEvent = (event: {
   label: string; // e.g., "Dataset"
   category: string; // e.g., "Data Types Chart"
   linkType: 'legend' | 'chart'; // 'link' for links, 'chart' for chart segments
   value?: number; // optional value, e.g., count associated with "Datasets"
 }) => {
-  console.log('Tracking event:', event);
   // Send the event to Google Tag Manager
   return sendGTMEvent({
     event: 'disease_to_search', // required by GTM

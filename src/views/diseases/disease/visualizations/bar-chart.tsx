@@ -19,9 +19,12 @@ import {
   useTooltip,
   useTooltipInPortal,
 } from '@visx/tooltip';
+import DISEASES_COPY from 'configs/content/diseases.json';
+import GLOBAL_COPY from 'configs/content/global.json';
 import NextLink from 'next/link';
 import React, { useMemo, useState } from 'react';
 import { InfoLabel } from 'src/components/info-label';
+import { formatText, pluralForm } from 'src/components/rich-text';
 import {
   customTooltipStyles,
   TooltipBody,
@@ -78,6 +81,14 @@ interface BarChartProps {
   /** Whether to apply logarithmic scaling to values. @default true */
   useLogScale?: boolean;
 }
+
+const { iid, generalist } = GLOBAL_COPY.researchDomains;
+
+// The tooltip names a source's genres with the legend's labels.
+const GENRE_LABELS: Record<string, string> = {
+  IID: iid.label,
+  Generalist: generalist.label,
+};
 
 const barStyles = { minHeight: 10, padding: 25, rx: 2.5 };
 const domainStyles = {
@@ -201,11 +212,10 @@ export const BarChart = ({
           <Checkbox.Label>
             <InfoLabel
               tooltipProps={{
-                content:
-                  'Log scale compresses large values, making smaller categories more visible while preserving proportions. Original counts are shown in tooltips.',
+                content: DISEASES_COPY.common.logScale.tooltip,
               }}
             >
-              Apply log scale
+              {DISEASES_COPY.common.logScale.label}
             </InfoLabel>
           </Checkbox.Label>
         </Checkbox.Root>
@@ -218,8 +228,8 @@ export const BarChart = ({
         >
           {/* Accessible title + description */}
           <VisuallyHidden>
-            <p id='coa-stacked-title'>{title}</p>
-            <p id='coa-stacked-desc'>{description}</p>
+            <p id={`${id}-chart-title`}>{title}</p>
+            <p id={`${id}-chart-desc`}>{description}</p>
           </VisuallyHidden>
           {/* role="group" (not "img"): the chart contains focusable <a> bars,
               and a role="img" must not nest interactive controls
@@ -228,8 +238,8 @@ export const BarChart = ({
             role='group'
             width={svgWidth}
             height={svgHeight}
-            aria-labelledby='coa-stacked-title'
-            aria-describedby='coa-stacked-desc'
+            aria-labelledby={`${id}-chart-title`}
+            aria-describedby={`${id}-chart-desc`}
           >
             <IIDPattern id={`${id}-iidpattern`} />
             <Group top={margin.top} left={margin.left}>
@@ -349,10 +359,17 @@ export const BarChart = ({
                   {tooltipData.info?.name || tooltipData.term}
                 </TooltipTitle>
                 <TooltipSubtitle>
-                  {tooltipData.info?.genre?.join(', ')} |{' '}
-                  {`${tooltipData.count.toLocaleString()} result${
-                    tooltipData.count == 1 ? '' : 's'
-                  }`}
+                  {tooltipData.info?.genre
+                    ?.map(genre => GENRE_LABELS[genre] ?? genre)
+                    .join(', ')}{' '}
+                  |{' '}
+                  {formatText(
+                    pluralForm(
+                      DISEASES_COPY.common.resultCount,
+                      tooltipData.count,
+                    ),
+                    { count: tooltipData.count.toLocaleString() },
+                  )}
                 </TooltipSubtitle>
 
                 <TooltipBody>{tooltipData.info?.abstract}</TooltipBody>
@@ -423,9 +440,9 @@ const Legend = ({ id }: { id: string }) => {
             stroke={domainStyles['IID'].stroke}
           />
         </svg>
-        <ChakraText as='span' fontSize='xs'>
-          IID
-        </ChakraText>
+        <InfoLabel tooltipProps={{ content: iid.description }} fontSize='xs'>
+          {iid.label}
+        </InfoLabel>
       </HStack>
       {/* Generalist Plain Placeholder */}
       <HStack>
@@ -437,9 +454,12 @@ const Legend = ({ id }: { id: string }) => {
             fillOpacity={domainStyles['Generalist'].fillOpacity}
           />
         </svg>
-        <ChakraText as='span' fontSize='xs'>
-          Generalist
-        </ChakraText>
+        <InfoLabel
+          tooltipProps={{ content: generalist.description }}
+          fontSize='xs'
+        >
+          {generalist.label}
+        </InfoLabel>
       </HStack>
     </VStack>
   );

@@ -1,18 +1,19 @@
-import { Box, Flex, HStack, RadioGroup, Stack, Text } from '@chakra-ui/react';
+import { Box, Flex, HStack, RadioGroup, Stack } from '@chakra-ui/react';
 import { useQuery } from '@tanstack/react-query';
+import DISEASES_COPY from 'configs/content/diseases.json';
 import React from 'react';
 import { InfoLabel } from 'src/components/info-label';
 import {
   getMetadataColorPalette,
   getMetadataDescription,
 } from 'src/components/metadata';
+import { formatText } from 'src/components/rich-text';
 import { palette, system } from 'src/theme';
 import { fetchSearchResults } from 'src/utils/api';
 import { FacetTerm, FetchSearchResultsResponse } from 'src/utils/api/types';
 
 import { getSearchResultsRoute, trackDiseasesEvent } from '../../helpers';
 import { FacetProps, TopicQueryProps } from '../../types';
-import DISEASE_PAGE_COPY from '../disease-page.json';
 import { ChartWrapper } from '../layouts/chart-wrapper';
 import {
   fillTemplatePlaceholders,
@@ -22,9 +23,17 @@ import { headingStyles, SectionTitle } from '../layouts/section';
 import { BrushableListChart } from '../visualizations/brushable-list-chart';
 import { TreemapChart } from '../visualizations/treemap-chart';
 
+const TREEMAP_LIST_COPY = DISEASES_COPY.charts.treemapList;
+
+type TreemapListFacet = FacetProps & {
+  /** GTM category. A fixed value, so renaming the label in diseases.json doesn't rename it in analytics. */
+  analyticsLabel: string;
+};
+
 const facets = [
   {
-    label: 'Health Condition',
+    analyticsLabel: 'Health Condition',
+    label: TREEMAP_LIST_COPY.facets.healthCondition,
     value: 'healthCondition.name',
     fill: system.token(
       `colors.${getMetadataColorPalette('healthCondition')}.300`,
@@ -33,7 +42,8 @@ const facets = [
     tooltip: getMetadataDescription('healthCondition', 'Dataset'),
   },
   {
-    label: 'Measurement Technique',
+    analyticsLabel: 'Measurement Technique',
+    label: TREEMAP_LIST_COPY.facets.measurementTechnique,
     value: 'measurementTechnique.name',
     fill: system.token(
       `colors.${getMetadataColorPalette('measurementTechnique')}.300`,
@@ -42,7 +52,8 @@ const facets = [
     tooltip: getMetadataDescription('measurementTechnique', 'Dataset'),
   },
   {
-    label: 'Pathogen',
+    analyticsLabel: 'Pathogen',
+    label: TREEMAP_LIST_COPY.facets.infectiousAgent,
     value: 'infectiousAgent.name',
     fill: system.token(
       `colors.${getMetadataColorPalette('infectiousAgent')}.300`,
@@ -50,7 +61,7 @@ const facets = [
     colorPalette: palette(getMetadataColorPalette('infectiousAgent')),
     tooltip: getMetadataDescription('infectiousAgent', 'Dataset'),
   },
-] as FacetProps[];
+] as TreemapListFacet[];
 
 const { skeletonHeight, ...textProps } = headingStyles['h5'];
 
@@ -69,7 +80,7 @@ export const PropertyTreemapLists = ({ query, topic }: TopicQueryProps) => {
   const { data, isLoading, error } = useQuery<
     FetchSearchResultsResponse | undefined,
     Error,
-    Array<FacetProps & { terms: FacetTerm[] }>
+    Array<TreemapListFacet & { terms: FacetTerm[] }>
   >({
     queryKey: ['search-results', params],
     queryFn: async () => await fetchSearchResults(params),
@@ -77,6 +88,7 @@ export const PropertyTreemapLists = ({ query, topic }: TopicQueryProps) => {
       if (!data)
         return [
           {
+            analyticsLabel: '',
             colorPalette: {},
             fill: '',
             label: '',
@@ -115,52 +127,58 @@ export const PropertyTreemapLists = ({ query, topic }: TopicQueryProps) => {
       >
         <Box flex={2}>
           <SectionTitle as='h4'>
-            {fillTemplatePlaceholders(
-              DISEASE_PAGE_COPY['charts']['treemaplist']['title'],
-              {
-                topic,
-              },
-            )}
+            {fillTemplatePlaceholders(TREEMAP_LIST_COPY.heading, {
+              topic,
+            })}
           </SectionTitle>
 
           <MarkdownContent
-            template={DISEASE_PAGE_COPY['charts']['treemaplist']['description']}
+            template={TREEMAP_LIST_COPY.description}
             replacements={{
               topic,
             }}
           />
         </Box>
 
-        {/* Toggle for charts types */}
-        <Flex
+        {/* Toggle for charts types. The root is the column, so the label inside it names the radio group. */}
+        <RadioGroup.Root
+          onValueChange={({ value }) => setListView(value === 'list')}
+          value={`${listView ? 'list' : 'treemap'}`}
+          // v2's default colorScheme; v3 leaves the control fill empty without a palette.
+          colorPalette='blue'
+          display='flex'
           alignItems={{ base: 'flex-start', md: 'flex-end' }}
           flex={1}
           flexDirection='column'
           px={{ base: 0, md: 4 }}
         >
-          <Text fontWeight='medium' lineHeight='moderate'>
-            Select Chart Type
-          </Text>
-          <RadioGroup.Root
-            onValueChange={({ value }) => setListView(value === 'list')}
-            value={`${listView ? 'list' : 'treemap'}`}
-            // v2's default colorScheme; v3 leaves the control fill empty without a palette.
-            colorPalette='blue'
+          {/* Keeps the look of the Text it replaced: the radio-group label recipe is small, unselectable and uncoloured. */}
+          <RadioGroup.Label
+            color='text.body'
+            fontSize='md'
+            fontWeight='medium'
+            lineHeight='moderate'
+            userSelect='auto'
           >
-            <Stack direction='row'>
-              <RadioGroup.Item value='list'>
-                <RadioGroup.ItemHiddenInput />
-                <RadioGroup.ItemIndicator />
-                <RadioGroup.ItemText>List</RadioGroup.ItemText>
-              </RadioGroup.Item>
-              <RadioGroup.Item value='treemap'>
-                <RadioGroup.ItemHiddenInput />
-                <RadioGroup.ItemIndicator />
-                <RadioGroup.ItemText>Treemap</RadioGroup.ItemText>
-              </RadioGroup.Item>
-            </Stack>
-          </RadioGroup.Root>
-        </Flex>
+            {TREEMAP_LIST_COPY.chartType.label}
+          </RadioGroup.Label>
+          <Stack direction='row'>
+            <RadioGroup.Item value='list'>
+              <RadioGroup.ItemHiddenInput />
+              <RadioGroup.ItemIndicator />
+              <RadioGroup.ItemText>
+                {TREEMAP_LIST_COPY.chartType.list}
+              </RadioGroup.ItemText>
+            </RadioGroup.Item>
+            <RadioGroup.Item value='treemap'>
+              <RadioGroup.ItemHiddenInput />
+              <RadioGroup.ItemIndicator />
+              <RadioGroup.ItemText>
+                {TREEMAP_LIST_COPY.chartType.treemap}
+              </RadioGroup.ItemText>
+            </RadioGroup.Item>
+          </Stack>
+        </RadioGroup.Root>
       </Stack>
       <ChartWrapper
         error={error}
@@ -192,7 +210,9 @@ export const PropertyTreemapLists = ({ query, topic }: TopicQueryProps) => {
               }) => {
                 trackDiseasesEvent({
                   label,
-                  category: `${facet.label} - ${listView ? 'List' : 'Treemap'}`,
+                  category: `${facet.analyticsLabel} - ${
+                    listView ? 'List' : 'Treemap'
+                  }`,
                   linkType: 'chart',
                   value: count,
                 });
@@ -219,10 +239,15 @@ export const PropertyTreemapLists = ({ query, topic }: TopicQueryProps) => {
                 ) : (
                   <TreemapChart
                     {...props}
-                    title={`Distribution of ${facet.label}`}
-                    description={`
-                      A treemap chart showing the distribution of the top ten ${facet.label} terms by count. Each rectangle represents a term.
-                      The size of the rectangle is proportional to the count of the term. Click on a rectangle to view all related results within the portal.`}
+                    title={formatText(TREEMAP_LIST_COPY.treemap.title, {
+                      label: facet.label,
+                    })}
+                    description={formatText(
+                      TREEMAP_LIST_COPY.treemap.description,
+                      {
+                        label: facet.label,
+                      },
+                    )}
                     data={terms.slice(0, 10)}
                     defaultDimensions={defaultDimensions}
                   />

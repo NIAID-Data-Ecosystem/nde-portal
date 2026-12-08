@@ -31,15 +31,7 @@
     },
     "columns": {
       "researchDomain": {
-        "description": "Categorical information about the content of a resource.",
-        "terms": {
-          "generalist": {
-            "description": "A resource not specifically designed for Infectious and/or Immune-Mediated Disease content."
-          },
-          "iid": {
-            "description": "A resource specifically designed for Infectious and/or Immune-Mediated Disease content."
-          }
-        }
+        "description": "Categorical information about the content of a resource."
       },
       "access": {
         "label": "Access",
