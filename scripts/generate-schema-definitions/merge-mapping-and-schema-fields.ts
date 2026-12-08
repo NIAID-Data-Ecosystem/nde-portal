@@ -25,6 +25,12 @@ export const mergeMappingAndSchemaFields = (
       abstract?: {
         [key: string]: string;
       };
+      alternateName?: {
+        [key: string]: string;
+      };
+      disambiguatingDescription?: {
+        [key: string]: string;
+      };
       isAdvancedSearchField?: boolean;
     };
   };
@@ -45,6 +51,8 @@ export const mergeMappingAndSchemaFields = (
       format: mergedField?.format,
       description: mergedField?.description,
       abstract: mergedField?.abstract,
+      alternateName: mergedField?.alternateName,
+      disambiguatingDescription: mergedField?.disambiguatingDescription,
       isAdvancedSearchField: ADVANCED_SEARCH_CONFIG.fields.includes(
         mergedField.dotfield,
       ),
