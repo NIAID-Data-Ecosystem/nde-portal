@@ -1,3 +1,4 @@
+import SETTINGS_COPY from 'configs/content/settings.json';
 import {
   act,
   fireEvent,
@@ -12,7 +13,8 @@ import {
   PreferencesFormProps,
   PreferencesFormSection,
 } from './preferences-form';
-import SETTINGS_COPY from './settings-copy.json';
+
+const TOGGLES = SETTINGS_COPY.toggles;
 
 /**
  * Runs against the real UserDataProvider. In Jest NODE_ENV is "test", so the
@@ -81,7 +83,9 @@ const renderForm = async (props: Partial<PreferencesFormProps> = {}) => {
   );
   // The Settings variant keeps Save disabled until a change, so wait on the
   // loaded values instead of the button.
-  await waitFor(() => expect(toggle('AI-assisted search').checked).toBe(true));
+  await waitFor(() =>
+    expect(toggle(TOGGLES.aiSearch.label).checked).toBe(true),
+  );
 };
 
 // Let any request a toggle might have started (writes first await an XSRF
@@ -106,7 +110,11 @@ const holdRequests = (fetchMock: jest.Mock, method: 'GET' | 'PUT') => {
   };
 };
 
-const EMAIL_LABELS = ['Email updates', 'Feedback and testing', 'Beta features'];
+const EMAIL_LABELS = [
+  TOGGLES.emailUpdates.label,
+  TOGGLES.feedbackTesting.label,
+  TOGGLES.betaFeatures.label,
+];
 
 const savedIcon = () =>
   screen.getByRole('status').parentElement?.querySelector('svg');
@@ -127,10 +135,10 @@ const saveButton = () =>
   });
 
 const toggleStates = () => ({
-  email: toggle('Email updates').checked,
-  feedback: toggle('Feedback and testing').checked,
-  beta: toggle('Beta features').checked,
-  ai: toggle('AI-assisted search').checked,
+  email: toggle(TOGGLES.emailUpdates.label).checked,
+  feedback: toggle(TOGGLES.feedbackTesting.label).checked,
+  beta: toggle(TOGGLES.betaFeatures.label).checked,
+  ai: toggle(TOGGLES.aiSearch.label).checked,
 });
 
 const save = async () => {
@@ -166,11 +174,11 @@ describe('PreferencesForm', () => {
       ai: true,
     });
 
-    await clickToggle('Beta features');
-    await clickToggle('AI-assisted search');
+    await clickToggle(TOGGLES.betaFeatures.label);
+    await clickToggle(TOGGLES.aiSearch.label);
 
-    expect(toggle('Beta features').checked).toBe(true);
-    expect(toggle('AI-assisted search').checked).toBe(false);
+    expect(toggle(TOGGLES.betaFeatures.label).checked).toBe(true);
+    expect(toggle(TOGGLES.aiSearch.label).checked).toBe(false);
     await flushRequests();
     expect(server.putBodies).toHaveLength(0);
   });
@@ -182,10 +190,10 @@ describe('PreferencesForm', () => {
 
     expect(saveButton()).toBeDisabled();
 
-    await clickToggle('Beta features');
+    await clickToggle(TOGGLES.betaFeatures.label);
     expect(saveButton()).toBeEnabled();
 
-    await clickToggle('Beta features');
+    await clickToggle(TOGGLES.betaFeatures.label);
     expect(saveButton()).toBeDisabled();
   });
 
@@ -195,8 +203,8 @@ describe('PreferencesForm', () => {
     const onSaved = jest.fn();
     await renderForm({ onSaved });
 
-    await clickToggle('Beta features');
-    await clickToggle('AI-assisted search');
+    await clickToggle(TOGGLES.betaFeatures.label);
+    await clickToggle(TOGGLES.aiSearch.label);
     await save();
 
     expect(server.putBodies).toHaveLength(1);
@@ -215,7 +223,7 @@ describe('PreferencesForm', () => {
     expect(saveButton()).toBeDisabled();
 
     // Editing again clears the confirmation.
-    await clickToggle('Feedback and testing');
+    await clickToggle(TOGGLES.feedbackTesting.label);
     expect(screen.getByRole('status')).toHaveTextContent('');
     expect(savedIcon()).toBeFalsy();
   });
@@ -225,9 +233,9 @@ describe('PreferencesForm', () => {
     const releaseSave = holdRequests(server.fetchMock, 'PUT');
     await renderForm();
 
-    await clickToggle('Beta features');
+    await clickToggle(TOGGLES.betaFeatures.label);
     await save();
-    await clickToggle('Feedback and testing');
+    await clickToggle(TOGGLES.feedbackTesting.label);
     await releaseSave();
 
     expect(server.putBodies).toHaveLength(1);
@@ -243,7 +251,7 @@ describe('PreferencesForm', () => {
     global.fetch = server.fetchMock as unknown as typeof fetch;
     await renderForm({ saveOptions: { completeOnboarding: true } });
 
-    await clickToggle('Beta features');
+    await clickToggle(TOGGLES.betaFeatures.label);
     await save();
 
     expect(server.putBodies[0]).toMatchObject({
@@ -267,8 +275,8 @@ describe('PreferencesForm', () => {
       ai: true,
     });
 
-    await clickToggle('Beta features');
-    await clickToggle('Feedback and testing');
+    await clickToggle(TOGGLES.betaFeatures.label);
+    await clickToggle(TOGGLES.feedbackTesting.label);
     // Back to the saved values, but Save stays available.
     expect(saveButton()).toBeEnabled();
     await save();
@@ -288,11 +296,7 @@ describe('PreferencesForm', () => {
     await renderForm();
 
     const alert = screen.getByText(/does not have an email address on record/i);
-    for (const label of [
-      'Email updates',
-      'Feedback and testing',
-      'Beta features',
-    ]) {
+    for (const label of EMAIL_LABELS) {
       expect(toggle(label).checked).toBe(false);
       expect(toggle(label)).toBeDisabled();
       // The alert is above the toggles, so each switch points at it.
@@ -305,16 +309,16 @@ describe('PreferencesForm', () => {
       screen.getAllByText(/does not have an email address on record/i),
     ).toHaveLength(1);
     expect(
-      alert.compareDocumentPosition(toggle('Email updates')) &
+      alert.compareDocumentPosition(toggle(TOGGLES.emailUpdates.label)) &
         Node.DOCUMENT_POSITION_FOLLOWING,
     ).toBeTruthy();
     // Not every toggle sends email.
-    expect(toggle('AI-assisted search')).toBeEnabled();
-    expect(toggle('AI-assisted search')).not.toHaveAccessibleDescription();
+    expect(toggle(TOGGLES.aiSearch.label)).toBeEnabled();
+    expect(toggle(TOGGLES.aiSearch.label)).not.toHaveAccessibleDescription();
     // The forced-off values don't count as unsaved changes.
     expect(saveButton()).toBeDisabled();
 
-    await clickToggle('AI-assisted search');
+    await clickToggle(TOGGLES.aiSearch.label);
     await save();
     expect(server.putBodies[0]).toEqual({
       ai_toggle_preference: false,
@@ -339,8 +343,8 @@ describe('PreferencesForm', () => {
     // The email is unknown, not missing: no alert, and the starting values
     // aren't forced off.
     expect(screen.queryByText(/email address/i)).not.toBeInTheDocument();
-    expect(toggle('Feedback and testing').checked).toBe(true);
-    for (const label of [...EMAIL_LABELS, 'AI-assisted search']) {
+    expect(toggle(TOGGLES.feedbackTesting.label).checked).toBe(true);
+    for (const label of [...EMAIL_LABELS, TOGGLES.aiSearch.label]) {
       expect(toggle(label)).toBeDisabled();
     }
 
@@ -349,9 +353,9 @@ describe('PreferencesForm', () => {
     expect(
       screen.getByText(/does not have an email address on record/i),
     ).toBeInTheDocument();
-    expect(toggle('Feedback and testing').checked).toBe(false);
-    expect(toggle('Feedback and testing')).toBeDisabled();
-    expect(toggle('AI-assisted search')).toBeEnabled();
+    expect(toggle(TOGGLES.feedbackTesting.label).checked).toBe(false);
+    expect(toggle(TOGGLES.feedbackTesting.label)).toBeDisabled();
+    expect(toggle(TOGGLES.aiSearch.label)).toBeEnabled();
   });
 
   it('keeps the email toggles off, without the email alert, if the profile fails to load', async () => {
@@ -373,7 +377,7 @@ describe('PreferencesForm', () => {
       expect(toggle(label)).toBeDisabled();
       expect(toggle(label)).not.toHaveAccessibleDescription();
     }
-    expect(toggle('AI-assisted search')).toBeEnabled();
+    expect(toggle(TOGGLES.aiSearch.label)).toBeEnabled();
   });
 
   it('shows the ORCID variant of the alert to ORCID accounts', async () => {
@@ -388,7 +392,7 @@ describe('PreferencesForm', () => {
     expect(
       screen.getByText(/couldn’t access a public email address/i),
     ).toBeInTheDocument();
-    expect(toggle('Beta features')).toHaveAccessibleDescription(
+    expect(toggle(TOGGLES.betaFeatures.label)).toHaveAccessibleDescription(
       /couldn’t access a public email address/i,
     );
   });
@@ -399,8 +403,10 @@ describe('PreferencesForm', () => {
     await renderForm();
 
     expect(screen.queryByText(/email address/i)).not.toBeInTheDocument();
-    expect(toggle('Beta features')).toBeEnabled();
-    expect(toggle('Beta features')).not.toHaveAccessibleDescription();
+    expect(toggle(TOGGLES.betaFeatures.label)).toBeEnabled();
+    expect(
+      toggle(TOGGLES.betaFeatures.label),
+    ).not.toHaveAccessibleDescription();
   });
 
   it('shows an error and keeps the edits when the save fails', async () => {
@@ -409,7 +415,7 @@ describe('PreferencesForm', () => {
     const onSaved = jest.fn();
     await renderForm({ onSaved });
 
-    await clickToggle('Beta features');
+    await clickToggle(TOGGLES.betaFeatures.label);
     await save();
 
     expect(screen.getByRole('alert')).toHaveTextContent(
@@ -417,7 +423,7 @@ describe('PreferencesForm', () => {
     );
     expect(screen.getByRole('status')).toHaveTextContent('');
     expect(onSaved).not.toHaveBeenCalled();
-    expect(toggle('Beta features').checked).toBe(true);
+    expect(toggle(TOGGLES.betaFeatures.label).checked).toBe(true);
     expect(saveButton()).toBeEnabled();
   });
 });

@@ -4,13 +4,13 @@
  */
 
 import { chakra, HStack, Skeleton } from '@chakra-ui/react';
+import SETTINGS_COPY from 'configs/content/settings.json';
 import { ReactNode } from 'react';
 import { ProviderIcon } from 'src/components/auth/provider-icon';
 import { useAuth } from 'src/hooks/useAuth';
 import { useSignInMethod } from 'src/hooks/useSignInMethod';
 import { useUserData } from 'src/hooks/useUserData';
 
-import SETTINGS_COPY from './settings-copy.json';
 import { SettingsSection } from './settings-section';
 
 const COPY = SETTINGS_COPY.accountDetails;

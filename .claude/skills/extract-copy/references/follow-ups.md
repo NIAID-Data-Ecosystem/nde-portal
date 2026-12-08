@@ -150,6 +150,13 @@ Decisions from the filters pass (developer, 2026-12-03). Don't flag these again:
 - The list cards' button text is the page title, the same as the card's title.
   Kept as it is (developer, 2026-12-08). Don't flag it again.
 
+## `settings`
+
+- The page's own `SETTINGS_COPY` (heading, subtitle, section titles, `Log Out`)
+  is still in `src/pages/settings.tsx`. Its section titles
+  (`Communication preferences`, `Search preferences`) are sentence case next to
+  the shared toggles' Title Case labels: flag them in this pass.
+
 ## `welcome`
 
 - `welcome.json` names two user-menu items in its copy, `Saved Searches` and

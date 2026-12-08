@@ -1,6 +1,6 @@
 {
   "accountDetails": {
-    "heading": "Account details",
+    "heading": "Account Details",
     "email": {
       "label": "Email",
       "empty": "No email on record"
@@ -15,19 +15,19 @@
   },
   "toggles": {
     "emailUpdates": {
-      "label": "Email updates",
-      "description": "Get monthly emails about new features and updates to the Discovery Portal."
+      "label": "Email Updates",
+      "description": "Get monthly emails about new features and updates to the {{ecosystemName}}."
     },
     "feedbackTesting": {
-      "label": "Feedback and testing",
-      "description": "Help improve the NIAID Data Ecosystem by getting occasional emails to participate in feedback and usability testing sessions."
+      "label": "Feedback and Testing",
+      "description": "Help improve the {{ecosystemName}} by getting occasional emails to participate in feedback and usability testing sessions."
     },
     "betaFeatures": {
-      "label": "Beta features",
+      "label": "Beta Features",
       "description": "Receive emails to try experimental features."
     },
     "aiSearch": {
-      "label": "AI-assisted search",
+      "label": "AI-Assisted Search",
       "description": "Turn on AI-assisted search by default. [Learn about AI-assisted search](/knowledge-center/ai-assisted-search)."
     }
   },

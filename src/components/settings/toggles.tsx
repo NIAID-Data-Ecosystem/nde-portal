@@ -1,22 +1,13 @@
 /**
  * A single user preference toggle and the mapping from toggle keys to API
- * preference fields. The copy is in settings-copy.json.
+ * preference fields.
  */
 
-import {
-  Box,
-  Heading,
-  HStack,
-  Link,
-  Switch,
-  Text,
-  VStack,
-} from '@chakra-ui/react';
+import { Box, Heading, HStack, Switch, Text, VStack } from '@chakra-ui/react';
+import SETTINGS_COPY from 'configs/content/settings.json';
 import { ReactNode } from 'react';
 import { RichText } from 'src/components/rich-text';
 import { UserAccount, UserPreferencesKeys } from 'src/hooks/useUserData/types';
-
-import SETTINGS_COPY from './settings-copy.json';
 
 // Shown above the email toggles when the account has no email on record. ORCID
 // accounts get a variant pointing them to their ORCID email visibility settings.
@@ -26,22 +17,7 @@ const MISSING_ORCID_EMAIL_ALERT = (
     components={{
       setting: <Text as='span' fontWeight='bold' color='inherit' />,
     }}
-    renderLink={(href, children) => (
-      <Link href={href} textDecoration='underline'>
-        {children}
-      </Link>
-    )}
   />
-);
-
-/** Links in the toggle descriptions, styled as they were before the copy moved. */
-export const renderToggleDescriptionLink = (
-  href: string,
-  children: ReactNode,
-) => (
-  <Link color='blue.600' textDecoration='underline' href={href}>
-    {children}
-  </Link>
 );
 
 export type ToggleKey =

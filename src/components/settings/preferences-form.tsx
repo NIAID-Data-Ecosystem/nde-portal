@@ -5,6 +5,8 @@
  */
 
 import { Button, chakra, HStack, Icon, Text } from '@chakra-ui/react';
+import GLOBAL_COPY from 'configs/content/global.json';
+import SETTINGS_COPY from 'configs/content/settings.json';
 import {
   FormEvent,
   ReactNode,
@@ -22,12 +24,10 @@ import {
   UserPreferencesKeys,
 } from 'src/hooks/useUserData/types';
 
-import SETTINGS_COPY from './settings-copy.json';
 import { SettingsSection } from './settings-section';
 import {
   EMAIL_TOGGLE_KEYS,
   getEmailToggleState,
-  renderToggleDescriptionLink,
   SettingAlert,
   SettingToggle,
   TOGGLE_TO_PREF,
@@ -181,7 +181,7 @@ export function PreferencesForm({
               description={
                 <RichText
                   text={SETTINGS_COPY.toggles[key].description}
-                  renderLink={renderToggleDescriptionLink}
+                  values={{ ecosystemName: GLOBAL_COPY.brand.ecosystemName }}
                 />
               }
               isChecked={Boolean(values[TOGGLE_TO_PREF[key]])}

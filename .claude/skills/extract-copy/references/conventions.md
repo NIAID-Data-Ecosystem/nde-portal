@@ -68,7 +68,9 @@ when that exists, and its content file is `<route>.json`. Exceptions:
   feature → `navigation-copy.json` beside it) and
   `src/utils/formatting/formatSample.ts`
 - `updates`: `src/views/news`. The `news` route is its page file only.
-- `settings`: page file only (`src/components/settings` is shared)
+- `settings`: `src/pages/settings.tsx` and `src/components/settings`, which the
+  welcome page renders too. That feature's copy is in `settings.json`, not a
+  `settings-copy.json` (developer, 2026-12-08).
 
 Folders are a starting point. Ownership is still checked per export (see
 SKILL.md, step 2). If a target can't be resolved unambiguously, ask.
