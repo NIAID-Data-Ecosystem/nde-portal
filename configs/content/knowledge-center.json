@@ -1,7 +1,4 @@
 {
-  "common": {
-    "lastUpdated": "Last updated on <date>{{date}}</date>"
-  },
   "hero": {
     "heading": "Knowledge Center",
     "body": "Comprehensive guides and documentation to help you start working with the NIAID Data Ecosystem Discovery Portal, and support you if you get stuck."
@@ -39,10 +36,7 @@
   },
   "integration": {
     "stepLabel": "Step {{index}} of {{total}}",
-    "optionalStep": "Optional",
-    "emptyState": {
-      "title": "No content for this page exists."
-    }
+    "optionalStep": "Optional"
   },
   "categoryList": {
     "emptyState": {

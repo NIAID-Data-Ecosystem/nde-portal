@@ -24,14 +24,10 @@
  *     loading/empty UI (the `<Main>` skeletons, the "No content for this page
  *     exists." empty state) lives only on that route as a result.
  *
- * State coverage note — the index renders no distinct LOADING UI. The header
- * ("Features") and the search box paint immediately and do not depend on the
- * fetch; the cards depend on `featuredPages`, but there is no skeleton/spinner
- * on the index branch (skeletons live only on the detail route, above). So the
- * in-flight state is visually identical to the empty state — both show the
- * header, the search box, and "0 results." — and a separate loading scan would
- * be redundant. We therefore cover EMPTY, POPULATED, ERROR, plus the search
- * filter interaction state, rather than a standalone loading state.
+ * State coverage note — the header ("Features") and the search box paint
+ * immediately and do not depend on the fetch. While `featuredPages` loads, the
+ * index shows three skeleton cards; this suite covers EMPTY, POPULATED, ERROR
+ * and the search filter interaction state, but not that LOADING state yet.
  */
 import { expect, type Page, test, type TestInfo } from '@playwright/test';
 
@@ -116,9 +112,7 @@ async function runSharedChecks(page: Page, testInfo: TestInfo, state: string) {
   // Landmark: the featured-pages list is a labelled <nav> (Sidebar). It is
   // hidden below the `md` breakpoint but visible at the Desktop Chrome viewport.
   await expect(
-    page.getByRole('navigation', {
-      name: /navigation for list of featured pages/i,
-    }),
+    page.getByRole('navigation', { name: /^featured pages$/i }),
   ).toBeVisible();
 
   // Form: the page's only form control is the featured-page search box, which
@@ -188,10 +182,9 @@ test.describe('a11y: Features — populated', () => {
 
 test.describe('a11y: Features — error', () => {
   test('passes axe in the error state', async ({ page }, testInfo) => {
-    // Fulfill a 5xx so `fetchFeaturedContent` (which drives the page-level
-    // `error`) throws an axios error WITH a `.response` — it does `throw
-    // err.response`, so a bare network abort would throw `undefined` and the
-    // page's `error ? …` guard would stay falsy and never render <Error>.
+    // Fulfill a 5xx so `fetchAllFeaturedPages` throws and the index list
+    // renders its own error state. (The index doesn't fetch a single feature:
+    // that query only runs with a slug.)
     await page.route(API_GLOB, route =>
       route.fulfill({
         status: 500,
@@ -202,15 +195,21 @@ test.describe('a11y: Features — error', () => {
 
     await page.goto(ROUTE, { waitUntil: 'domcontentloaded' });
 
-    // The Error component renders an <h2> "Something went wrong." — there is no
-    // <h1> in this state, so we assert the error heading instead. Allow extra
-    // time for React Query's default 3 retries (with backoff) before it settles.
+    // The list keeps its <h1> and shows the shared <Error> block below it: an
+    // <h2> "Something went wrong." plus the server-error message
+    // (configs/content/global.json -> status.serverError). Allow extra time
+    // for React Query's default 3 retries (with backoff) before it settles.
     await expect(
       page.getByRole('heading', { level: 2, name: /something went wrong/i }),
     ).toBeVisible({ timeout: 25_000 });
+    await expect(
+      page.getByRole('heading', { level: 1, name: 'Features' }),
+    ).toBeVisible();
+    await expect(
+      page.getByText(/the server is experiencing some issues/i),
+    ).toBeVisible();
 
-    // The error branch replaces the TableOfContents, so only the <main> landmark
-    // and the axe scans apply — no h1/nav/search on this state.
+    // The error state replaces the list, so there's no nav or search here.
     await expect(page.getByRole('main')).toBeVisible();
 
     await runAxeScans(page, testInfo, 'error');

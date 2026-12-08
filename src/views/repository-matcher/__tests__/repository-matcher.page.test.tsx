@@ -220,7 +220,10 @@ describe('RepositoryMatcher page', () => {
     await waitFor(() =>
       expect(screen.getByText('1 result')).toBeInTheDocument(),
     );
-    expect(rowNames()).toEqual(['Alpha Repo']);
+    // DataTable renders new rows in a deferred pass (useDeferredValue), after
+    // the count. The debounced search lands outside act, so under load the
+    // count can be up before the rows are: wait for those too.
+    await waitFor(() => expect(rowNames()).toEqual(['Alpha Repo']));
   });
 
   it('shows skeleton rows and marks the table busy while loading', async () => {

@@ -1,5 +1,6 @@
 import { Flex, Skeleton, Text } from '@chakra-ui/react';
 import { useQuery } from '@tanstack/react-query';
+import GLOBAL_COPY from 'configs/content/global.json';
 import SITE_CONFIG from 'configs/site.config.json';
 import type { GetStaticProps, NextPage } from 'next';
 import React from 'react';
@@ -24,18 +25,19 @@ const FeaturedPage: NextPage<{
   slug: string[];
 }> = props => {
   // Fetch all featured pages from API for index.
-  const { data: featuredPages } = useQuery<
-    FeaturedPageProps[],
-    any,
-    FeaturedPageProps[]
-  >({
+  const {
+    data: featuredPages,
+    isLoading: featuredPagesLoading,
+    error: featuredPagesError,
+  } = useQuery<FeaturedPageProps[], any, FeaturedPageProps[]>({
     queryKey: ['featured'],
     queryFn: () => fetchAllFeaturedPages(),
     refetchOnWindowFocus: true,
     refetchOnMount: true,
   });
 
-  // Fetch current feature page from API using the route slug.
+  // Fetch current feature page from API using the route slug. The index has no
+  // slug, so it doesn't fetch one (its list handles its own loading and errors).
   const { isLoading, error, data } = useQuery<
     FeaturedPageProps | null,
     any,
@@ -45,9 +47,11 @@ const FeaturedPage: NextPage<{
     queryFn: () => fetchFeaturedContent(props.slug),
     refetchOnWindowFocus: true,
     refetchOnMount: true,
+    enabled: !!props.slug,
   });
 
-  const pageTitle = data?.title || 'Features';
+  // Without a title, the breadcrumbs use the site config's label for the route.
+  const pageTitle = data?.title;
   return (
     <PageContainer
       meta={getPageSeoConfig('/features', {
@@ -73,9 +77,7 @@ const FeaturedPage: NextPage<{
         <Error>
           <Flex flexDirection='column' justifyContent='center'>
             <Text fontWeight='light' color='gray.600' fontSize='lg'>
-              API Request:{' '}
-              {error?.message ||
-                'It’s possible that the server is experiencing some issues.'}{' '}
+              {GLOBAL_COPY.status.serverError}{' '}
             </Text>
           </Flex>
         </Error>
@@ -129,7 +131,11 @@ const FeaturedPage: NextPage<{
               </Flex>
             </>
           ) : (
-            <TableOfContents data={featuredPages} />
+            <TableOfContents
+              data={featuredPages}
+              loading={featuredPagesLoading}
+              error={featuredPagesError}
+            />
           )}
         </>
       )}

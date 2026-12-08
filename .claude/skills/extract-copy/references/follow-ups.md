@@ -16,13 +16,11 @@ the strings themselves.
   (`It’s possible that the server is experiencing some issues.`) is the one copy
   of this fallback (developer, 2026-12-04). Pages that render it read the global
   entry.
-- Knowledge center, program collections and diseases dropped the `API Request:`
-  prefix before the error message (developer, 2026-12-07/08). Features still
-  shows it: flag it in its pass.
-- Program collections and diseases also stopped showing `error.message`, the
-  developer error their fetchers throw: they always show `status.serverError`,
-  and the fetchers log the details (developer, 2026-12-07/08). Flag the same in
-  pages whose fetchers throw developer messages.
+- Program collections, diseases and features stopped showing `error.message`,
+  the developer error their fetchers throw: they always show
+  `status.serverError`, and the fetchers log the details (developer,
+  2026-12-07/08). Flag the same in pages whose fetchers throw developer
+  messages.
 
 ## Suggest-a-source link
 
@@ -146,6 +144,11 @@ Decisions from the filters pass (developer, 2026-12-03). Don't flag these again:
   copy doesn't rename them (developer, 2026-12-08). Event labels still send
   display text (`global.json` → `resourceTypes`, `formatConditionsOfAccess`):
   not decided.
+
+## `features`
+
+- The list cards' button text is the page title, the same as the card's title.
+  Kept as it is (developer, 2026-12-08). Don't flag it again.
 
 ## `home`
 

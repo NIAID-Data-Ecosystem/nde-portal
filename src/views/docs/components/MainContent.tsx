@@ -1,6 +1,5 @@
 import { Box, Flex, Heading, Separator, Text } from '@chakra-ui/react';
 import GLOBAL_COPY from 'configs/content/global.json';
-import KNOWLEDGE_CENTER_COPY from 'configs/content/knowledge-center.json';
 import React, { useEffect, useState } from 'react';
 import ReactMarkdown from 'react-markdown';
 import rehypeRaw from 'rehype-raw';
@@ -98,7 +97,7 @@ const MainContent = ({ slug, data: initialData }: MainContentProps) => {
       <Separator orientation='horizontal' mt={8} mb={4} />
       <Text fontStyle='italic' fontSize='xs' color='gray.600' textAlign='end'>
         <RichText
-          text={KNOWLEDGE_CENTER_COPY.common.lastUpdated}
+          text={GLOBAL_COPY.cmsPage.lastUpdated}
           values={{ date: updatedAt }}
           components={{ date: <Text as='span' fontWeight='semibold' /> }}
         />

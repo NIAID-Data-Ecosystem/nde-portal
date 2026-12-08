@@ -12,7 +12,6 @@ import {
 import { useQuery } from '@tanstack/react-query';
 import axios from 'axios';
 import GLOBAL_COPY from 'configs/content/global.json';
-import KNOWLEDGE_CENTER_COPY from 'configs/content/knowledge-center.json';
 import type { NextPage } from 'next';
 import React, { useEffect, useState } from 'react';
 import { FaLightbulb } from 'react-icons/fa6';
@@ -239,7 +238,7 @@ const IntegrationMain: NextPage<IntegrationProps> = props => {
               textAlign='end'
             >
               <RichText
-                text={KNOWLEDGE_CENTER_COPY.common.lastUpdated}
+                text={GLOBAL_COPY.cmsPage.lastUpdated}
                 values={{ date: updatedAt }}
                 components={{ date: <Text as='span' fontWeight='semibold' /> }}
               />
@@ -248,7 +247,7 @@ const IntegrationMain: NextPage<IntegrationProps> = props => {
         ) : isLoading || isFetching ? (
           <Spinner />
         ) : (
-          <Empty message={KNOWLEDGE_CENTER_COPY.integration.emptyState.title} />
+          <Empty message={GLOBAL_COPY.cmsPage.emptyState.title} />
         )}
       </Flex>
       <Box

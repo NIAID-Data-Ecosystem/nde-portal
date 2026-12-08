@@ -39,10 +39,11 @@ Ownership details:
   from `src/…`.
 - **`global.json`** holds only vocabulary standardized on purpose
   (`toggles.showMore`: `Show more`; `resourceTypes`, the `@type` labels;
-  `researchDomains`, the `genre` labels with their definitions; later `Cancel`,
-  `Close`), the brand name and the contact email. Before adding an entry
-  anywhere, check whether `global.json` already has one that fits. A new global
-  entry needs the developer's approval.
+  `researchDomains`, the `genre` labels with their definitions; `cmsPage`, the
+  last-updated line and empty state of CMS pages; later `Cancel`, `Close`), the
+  brand name and the contact email. Before adding an entry anywhere, check
+  whether `global.json` already has one that fits. A new global entry needs the
+  developer's approval.
 - **The same text isn't the same copy.** Share a string only when it's the same
   concept and should always change together. Matches by coincidence stay in
   their own files and sections.

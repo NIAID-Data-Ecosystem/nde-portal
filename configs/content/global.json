@@ -31,6 +31,12 @@
     "webSite": "Website",
     "other": "Other"
   },
+  "cmsPage": {
+    "lastUpdated": "Last updated on <date>{{date}}</date>",
+    "emptyState": {
+      "title": "No content for this page exists."
+    }
+  },
   "researchDomains": {
     "iid": {
       "label": "IID",
