@@ -347,9 +347,8 @@ Also:
 Migrate a legacy source when its page is the target, but only after grepping
 `src`, `e2e`, `scripts`, `configs` and root config files for every user.
 
-- In-code `SETTINGS_COPY`, `WELCOME_COPY`, `SAVED_PAGE_COPY` → `settings.json`,
-  `welcome.json`, `saved.json`. JSX values become RichText strings with
-  `components`.
+- In-code `SETTINGS_COPY`, `SAVED_PAGE_COPY` → `settings.json`, `saved.json`.
+  JSX values become RichText strings with `components`.
 
 **Never migrated:** `site.config.json`, `schema-definitions.json`,
 `sample-queries.json`, `advanced-search-fields.json`, `csp.json`,

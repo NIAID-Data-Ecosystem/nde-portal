@@ -16,7 +16,8 @@ export const SHOW_DATA_COLLECTIONS_TAB = true;
 // Show AI-assisted search toggle and related components (e.g. banner) in non-production environments for testing/review. To enable in production, set this flag to `true`.
 export const SHOW_AI_ASSISTED_SEARCH = true;
 
-// Enable account creation and login features in non-production environments for testing/review. To enable in production, set this flag to `true`.
+// Enable account creation and login features. On in every environment,
+// production included; set to `false` to turn them off.
 export const ENABLE_AUTH = true;
 
 /**
@@ -102,8 +103,9 @@ export const SHOW_DATA_COLLECTIONS_VIEW_MODES = true;
 
 // Show the "Welcome to your NIAID Data Ecosystem account" page (once per
 // session) to signed-in users whose profile has `onboarding_complete: false`,
-// until they save their settings there. Enabled in non-production environments
-// for testing/review. To enable in production, set this flag to `true`.
+// until they save their settings there. On in every environment, production
+// included; set to `false` to turn it off. (site.config.json's `env` for
+// /welcome only keeps it out of the nav and the sitemap.)
 export const SHOW_WELCOME_PAGE = true;
 
 // Show the "XLSX Format (Custom Result View)" option in the search results

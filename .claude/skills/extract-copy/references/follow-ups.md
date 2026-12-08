@@ -150,6 +150,13 @@ Decisions from the filters pass (developer, 2026-12-03). Don't flag these again:
 - The list cards' button text is the page title, the same as the card's title.
   Kept as it is (developer, 2026-12-08). Don't flag it again.
 
+## `welcome`
+
+- `welcome.json` names two user-menu items in its copy, `Saved Searches` and
+  `Account Settings`, as literal text (developer, 2026-12-08). The menu's own
+  labels are hard-coded in `navigation-bar/components/nav-auth-action.tsx`, so
+  renaming one there doesn't update the welcome page: change both.
+
 ## `home`
 
 - `global.json` → `contact.email` holds the contact address (developer,

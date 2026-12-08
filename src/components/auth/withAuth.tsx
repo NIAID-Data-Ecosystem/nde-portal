@@ -4,6 +4,8 @@
  */
 
 import { Box, Spinner, Text } from '@chakra-ui/react';
+import GLOBAL_COPY from 'configs/content/global.json';
+import SITE_CONFIG from 'configs/site.config.json';
 import Head from 'next/head';
 import { useRouter } from 'next/router';
 import { ComponentType, useEffect } from 'react';
@@ -63,7 +65,7 @@ export function withAuth<P extends object>(
               isn't mounted yet, so provide a title for this loading paint —
               otherwise the statically exported HTML ships with no <title>. */}
           <Head>
-            <title>Loading… | NIAID Data Discovery Portal</title>
+            <title>{`${GLOBAL_COPY.status.loading} | ${SITE_CONFIG.site.seo.title}`}</title>
           </Head>
           <Box
             display='flex'
@@ -74,7 +76,7 @@ export function withAuth<P extends object>(
           >
             <Spinner size='lg' color='blue.500' />
             <Text mt={4} color='gray.600'>
-              Loading...
+              {GLOBAL_COPY.status.loading}
             </Text>
           </Box>
         </>

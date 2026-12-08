@@ -1,6 +1,6 @@
 /**
- * A single user preference toggle, its copy, and the mapping from toggle keys
- * to API preference fields.
+ * A single user preference toggle and the mapping from toggle keys to API
+ * preference fields. The copy is in settings-copy.json.
  */
 
 import {
@@ -13,66 +13,36 @@ import {
   VStack,
 } from '@chakra-ui/react';
 import { ReactNode } from 'react';
+import { RichText } from 'src/components/rich-text';
 import { UserAccount, UserPreferencesKeys } from 'src/hooks/useUserData/types';
 
-export const TOGGLES_COPY = {
-  emailUpdates: {
-    label: 'Email updates',
-    description:
-      'Get monthly emails about new features and updates to the Discovery Portal.',
-  },
-  feedbackTesting: {
-    label: 'Feedback and testing',
-    description:
-      'Help improve the NIAID Data Ecosystem by getting occasional emails to participate in feedback and usability testing sessions.',
-  },
-  betaFeatures: {
-    label: 'Beta features',
-    description: 'Receive emails to try experimental features.',
-  },
-  aiSearch: {
-    label: 'AI-assisted search',
-    description: (
-      <>
-        Turn on AI-assisted search by default.{' '}
-        <Link
-          color='blue.600'
-          textDecoration='underline'
-          href='/knowledge-center/ai-assisted-search'
-        >
-          Learn about AI-assisted search
-        </Link>
-        .
-      </>
-    ),
-  },
-};
+import SETTINGS_COPY from './settings-copy.json';
 
-// Shown above the email toggles when the account has no email on record.
-export const EMAIL_REQUIRED_COPY = {
-  missingEmail: (
-    <>
-      These communication settings are unavailable because your account does not
-      have an email address on record. Please add an email to your account to
-      enable them.
-    </>
-  ),
-  missingOrcidEmail: (
-    <>
-      We couldn’t access a public email address from your ORCID record. To
-      enable these communication settings, your ORCID record must include a
-      verified email address with visibility set to{' '}
-      <Text as='span' fontWeight='bold' color='inherit'>
-        Everyone
-      </Text>
-      . You can update this in{' '}
-      <Link href={'https://orcid.org/account'} textDecoration='underline'>
-        the email notification settings of your ORCID account
+// Shown above the email toggles when the account has no email on record. ORCID
+// accounts get a variant pointing them to their ORCID email visibility settings.
+const MISSING_ORCID_EMAIL_ALERT = (
+  <RichText
+    text={SETTINGS_COPY.emailRequired.missingOrcidEmail}
+    components={{
+      setting: <Text as='span' fontWeight='bold' color='inherit' />,
+    }}
+    renderLink={(href, children) => (
+      <Link href={href} textDecoration='underline'>
+        {children}
       </Link>
-      .
-    </>
-  ),
-};
+    )}
+  />
+);
+
+/** Links in the toggle descriptions, styled as they were before the copy moved. */
+export const renderToggleDescriptionLink = (
+  href: string,
+  children: ReactNode,
+) => (
+  <Link color='blue.600' textDecoration='underline' href={href}>
+    {children}
+  </Link>
+);
 
 export type ToggleKey =
   | 'emailUpdates'
@@ -113,8 +83,8 @@ export const getEmailToggleState = (account: UserAccount | null) => {
     !account || hasEmail
       ? undefined
       : isOrcid
-      ? EMAIL_REQUIRED_COPY.missingOrcidEmail
-      : EMAIL_REQUIRED_COPY.missingEmail;
+      ? MISSING_ORCID_EMAIL_ALERT
+      : SETTINGS_COPY.emailRequired.missingEmail;
 
   return { hasEmail, alert, isDisabled: !hasEmail };
 };

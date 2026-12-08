@@ -1,0 +1,41 @@
+{
+  "accountDetails": {
+    "heading": "Account details",
+    "email": {
+      "label": "Email",
+      "empty": "No email on record"
+    },
+    "signInMethod": {
+      "label": "Sign-in method"
+    }
+  },
+  "emailRequired": {
+    "missingEmail": "These communication settings are unavailable because your account does not have an email address on record. Please add an email to your account to enable them.",
+    "missingOrcidEmail": "We couldn’t access a public email address from your ORCID record. To enable these communication settings, your ORCID record must include a verified email address with visibility set to <setting>Everyone</setting>. You can update this in [the email notification settings of your ORCID account](https://orcid.org/account)."
+  },
+  "toggles": {
+    "emailUpdates": {
+      "label": "Email updates",
+      "description": "Get monthly emails about new features and updates to the Discovery Portal."
+    },
+    "feedbackTesting": {
+      "label": "Feedback and testing",
+      "description": "Help improve the NIAID Data Ecosystem by getting occasional emails to participate in feedback and usability testing sessions."
+    },
+    "betaFeatures": {
+      "label": "Beta features",
+      "description": "Receive emails to try experimental features."
+    },
+    "aiSearch": {
+      "label": "AI-assisted search",
+      "description": "Turn on AI-assisted search by default. [Learn about AI-assisted search](/knowledge-center/ai-assisted-search)."
+    }
+  },
+  "preferencesForm": {
+    "save": {
+      "label": "Save Settings",
+      "loading": "Saving"
+    },
+    "saved": "Your settings have been saved."
+  }
+}

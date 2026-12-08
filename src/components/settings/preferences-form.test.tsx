@@ -8,11 +8,11 @@ import {
 import { UserDataProvider } from 'src/hooks/useUserData';
 
 import {
-  PREFERENCES_FORM_COPY,
   PreferencesForm,
   PreferencesFormProps,
   PreferencesFormSection,
 } from './preferences-form';
+import SETTINGS_COPY from './settings-copy.json';
 
 /**
  * Runs against the real UserDataProvider. In Jest NODE_ENV is "test", so the
@@ -122,7 +122,9 @@ const clickToggle = (label: string) =>
   });
 
 const saveButton = () =>
-  screen.getByRole('button', { name: PREFERENCES_FORM_COPY.saveButton });
+  screen.getByRole('button', {
+    name: SETTINGS_COPY.preferencesForm.save.label,
+  });
 
 const toggleStates = () => ({
   email: toggle('Email updates').checked,
@@ -206,7 +208,7 @@ describe('PreferencesForm', () => {
     });
     expect(onSaved).toHaveBeenCalledTimes(1);
     expect(screen.getByRole('status')).toHaveTextContent(
-      PREFERENCES_FORM_COPY.saved,
+      SETTINGS_COPY.preferencesForm.saved,
     );
     expect(savedIcon()).toBeInTheDocument();
     // The saved values are now the baseline, so there's nothing left to save.
