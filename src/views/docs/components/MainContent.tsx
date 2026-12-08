@@ -89,7 +89,8 @@ const MainContent = ({ slug, data: initialData }: MainContentProps) => {
         <Text color='gray.500'>{data.subtitle}</Text>
       </Box>
       <ReactMarkdown
-        rehypePlugins={[rehypeRaw, remarkGfm]}
+        remarkPlugins={[remarkGfm]}
+        rehypePlugins={[rehypeRaw]}
         components={MDXComponents}
       >
         {data.description}

@@ -181,7 +181,8 @@ export const StyledCardDescription: React.FC<{ children: string }> = ({
 
   return (
     <ReactMarkdown
-      rehypePlugins={[rehypeRaw, remarkGfm]}
+      remarkPlugins={[remarkGfm]}
+      rehypePlugins={[rehypeRaw]}
       components={MDXComponents}
     >
       {children}

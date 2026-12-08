@@ -107,7 +107,8 @@ const IntegrationMain: NextPage<IntegrationProps> = props => {
               {content.title}
             </Heading>
             <ReactMarkdown
-              rehypePlugins={[rehypeRaw, remarkGfm]}
+              remarkPlugins={[remarkGfm]}
+              rehypePlugins={[rehypeRaw]}
               components={MDXComponents}
             >
               {content.description}

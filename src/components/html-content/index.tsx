@@ -48,7 +48,8 @@ export const DisplayHTMLString: React.FC<{ children: React.ReactNode }> = ({
   };
   return (
     <ReactMarkdown
-      rehypePlugins={[...SANITIZED_HTML_PLUGINS, remarkGfm]}
+      remarkPlugins={[remarkGfm]}
+      rehypePlugins={SANITIZED_HTML_PLUGINS}
       linkTarget='_blank'
     >
       {formatContent(children)}
@@ -118,8 +119,12 @@ export const DisplayHTMLContent: React.FC<DisplayHTMLContentProps> = ({
     >
       <ReactMarkdown
         {...reactMarkdownProps}
-        // After the spread, so a caller's props can't drop the sanitizing.
-        rehypePlugins={[...SANITIZED_HTML_PLUGINS, remarkGfm]}
+        // After the spread, so a caller's props can't drop GFM or the sanitizing.
+        remarkPlugins={[
+          ...(reactMarkdownProps?.remarkPlugins ?? []),
+          remarkGfm,
+        ]}
+        rehypePlugins={SANITIZED_HTML_PLUGINS}
       >
         {chunks.join('')}
       </ReactMarkdown>

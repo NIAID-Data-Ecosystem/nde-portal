@@ -74,7 +74,10 @@ export const DiseaseOverviewCard = ({
             {(topicEmphasizedDescription || description) && (
               <Flex lineClamp={6}>
                 {topicEmphasizedDescription ? (
-                  <ReactMarkdown rehypePlugins={[rehypeRaw, remarkGfm]}>
+                  <ReactMarkdown
+                    remarkPlugins={[remarkGfm]}
+                    rehypePlugins={[rehypeRaw]}
+                  >
                     {topicEmphasizedDescription}
                   </ReactMarkdown>
                 ) : (

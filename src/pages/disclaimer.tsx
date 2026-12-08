@@ -73,7 +73,8 @@ const Disclaimer: NextPage<StrapiPageProps> = props => {
             )}
 
             <ReactMarkdown
-              rehypePlugins={[rehypeRaw, remarkGfm]}
+              remarkPlugins={[remarkGfm]}
+              rehypePlugins={[rehypeRaw]}
               components={MDXComponents}
             >
               {content?.description || ''}

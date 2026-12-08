@@ -125,7 +125,8 @@ export const PageContainer: React.FC<PageContainerProps> = ({
                 status='info'
               >
                 <ReactMarkdown
-                  rehypePlugins={[rehypeRaw, remarkGfm]}
+                  remarkPlugins={[remarkGfm]}
+                  rehypePlugins={[rehypeRaw]}
                   components={EnvironmentBannerMDXComponents}
                 >
                   {`Currently using the: <a href="${process.env.NEXT_PUBLIC_API_URL}/metadata" target="_blank">${apiEnvironment} API</a>`}
@@ -143,7 +144,8 @@ export const PageContainer: React.FC<PageContainerProps> = ({
                 >
                   {notice?.description && (
                     <ReactMarkdown
-                      rehypePlugins={[rehypeRaw, remarkGfm]}
+                      remarkPlugins={[remarkGfm]}
+                      rehypePlugins={[rehypeRaw]}
                       components={MDXComponents}
                     >
                       {notice.description}

@@ -46,7 +46,8 @@ const Changelog: NextPage<ChangelogProps> = () => {
             </Text>
           </Badge>
           <ReactMarkdown
-            rehypePlugins={[rehypeRaw, remarkGfm]}
+            remarkPlugins={[remarkGfm]}
+            rehypePlugins={[rehypeRaw]}
             linkTarget='_blank'
             components={{
               ...MDXComponents,

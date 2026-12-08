@@ -52,7 +52,8 @@ export const StepCard = ({
           </Heading>
           {content && (
             <ReactMarkdown
-              rehypePlugins={[rehypeRaw, remarkGfm]}
+              remarkPlugins={[remarkGfm]}
+              rehypePlugins={[rehypeRaw]}
               components={MDXComponents}
             >
               {content}

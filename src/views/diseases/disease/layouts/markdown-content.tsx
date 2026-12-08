@@ -37,7 +37,7 @@ export const MarkdownContent = ({
 
   // No rehype-raw: these templates are the page's own copy, which has no HTML.
   return (
-    <ReactMarkdown rehypePlugins={[remarkGfm]} components={MDXComponents}>
+    <ReactMarkdown remarkPlugins={[remarkGfm]} components={MDXComponents}>
       {fillTemplatePlaceholders(template, replacements)}
     </ReactMarkdown>
   );

@@ -81,7 +81,8 @@ const Main = ({ data, loading }: MainContentProps) => {
               flexDirection='column'
             >
               <ReactMarkdown
-                rehypePlugins={[rehypeRaw, remarkGfm]}
+                remarkPlugins={[remarkGfm]}
+                rehypePlugins={[rehypeRaw]}
                 components={MDXComponents}
               >
                 {data?.content || ''}
