@@ -294,7 +294,8 @@
     "/saved": {
       "seo": {
         "title": "Saved Searches",
-        "description": "View and manage your saved searches within the NIAID Data Ecosystem."
+        "description": "View and manage your saved searches within the NIAID Data Ecosystem.",
+        "preventIndexing": true
       },
       "nav": {
         "label": "Saved Searches",
@@ -305,7 +306,8 @@
     "/settings": {
       "seo": {
         "title": "Settings",
-        "description": "Manage your account settings and preferences within the NIAID Data Ecosystem."
+        "description": "Manage your account settings and preferences within the NIAID Data Ecosystem.",
+        "preventIndexing": true
       },
       "nav": {
         "label": "Account Settings",
@@ -315,7 +317,8 @@
     "/welcome": {
       "seo": {
         "title": "Welcome",
-        "description": "Welcome to your NIAID Data Ecosystem account."
+        "description": "Welcome to your NIAID Data Ecosystem account.",
+        "preventIndexing": true
       },
       "env": ["dev", "staging"]
     }

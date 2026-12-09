@@ -1,4 +1,5 @@
 import { Button, ButtonProps } from '@chakra-ui/react';
+import GLOBAL_COPY from 'configs/content/global.json';
 import SITE_CONFIG from 'configs/site.config.json';
 import React from 'react';
 import { FaCircleUser } from 'react-icons/fa6';
@@ -6,7 +7,6 @@ import { SiteConfig } from 'src/components/page-container/types';
 import { useAuth } from 'src/hooks/useAuth';
 import { ENABLE_AUTH } from 'src/utils/feature-flags';
 
-import NAVIGATION_BAR_COPY from '../navigation-bar-copy.json';
 import { buildAccountNavigationFromConfig } from '../utils';
 import { NavDropdown, NavDropdownTrigger } from './nav-desktop-dropdown';
 import { NavDropdownItem } from './nav-dropdown-item';
@@ -18,7 +18,6 @@ const siteConfig = SITE_CONFIG as SiteConfig;
 // and its pages' nav), and the login button reads the login page's nav label.
 const ACCOUNT_NAVIGATION = buildAccountNavigationFromConfig(siteConfig);
 const LOGIN_LABEL = siteConfig.pages['/login']?.nav?.label ?? '';
-const COPY = NAVIGATION_BAR_COPY.account;
 
 const getDisplayName = (name?: string, username?: string) => {
   if (name && name.trim()) return name;
@@ -77,7 +76,7 @@ const LogoutButton = ({
       px={2}
       {...buttonProps}
     >
-      {COPY.logout}
+      {GLOBAL_COPY.actions.logOut}
     </Button>
   );
 };
@@ -123,7 +122,7 @@ const MobileLoadingAction = () => {
       colorPalette='niaid'
       variant='ghost'
     >
-      {COPY.loading}
+      {GLOBAL_COPY.status.loading}
     </Button>
   );
 };

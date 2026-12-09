@@ -155,8 +155,9 @@ Decisions from the filters pass (developer, 2026-12-03). Don't flag these again:
 - Nav labels come from `site.config.json` where it describes the nav (developer,
   2026-12-09): the account menu is `navigation.account` (its fallback label
   `Account`, and its links from the pages' `nav`), and the login button reads
-  `pages['/login'].nav.label`. Only the rest (`Log Out`, `Loading`, the
-  aria-labels) is in `navigation-bar-copy.json`.
+  `pages['/login'].nav.label`. `Log Out` and `Loading...` are `global.json`
+  entries (`actions.logOut`, shared with the settings page; `status.loading`).
+  Only the aria-labels and the new-tab hint are in `navigation-bar-copy.json`.
 - The account menu isn't filtered by `env`, unlike the primary nav: `/saved`'s
   `env` (dev, staging) would hide it in production, where auth is on.
 
@@ -203,6 +204,8 @@ Decisions from the filters pass (developer, 2026-12-03). Don't flag these again:
   account menu. Breadcrumbs prefer a page's nav label, so the page passes
   `breadcrumbsTitle` from its own heading to keep `Settings`. Move that to the
   page's heading key when this pass extracts it.
+- `/settings`, `/saved` and `/welcome` set `preventIndexing` (developer,
+  2026-12-09), but `/settings` has no `env`, so the sitemap still lists it.
 
 ## `saved`
 

@@ -8,7 +8,8 @@
     "clearAll": "Clear All",
     "cancel": "Cancel",
     "retry": "Retry",
-    "backToHome": "Back to Home"
+    "backToHome": "Back to Home",
+    "logOut": "Log Out"
   },
   "status": {
     "loading": "Loading...",

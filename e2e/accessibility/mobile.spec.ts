@@ -167,7 +167,7 @@ test.describe('a11y: Mobile — navigation menu open', () => {
     // A top-level mobile dropdown toggle (config `navigation.primary`) proves
     // the mobile nav items mounted, not just the close button.
     await expect(
-      page.getByRole('button', { name: /open Resources dropdown/i }),
+      page.getByRole('button', { name: 'Resources', exact: true }),
     ).toBeVisible();
 
     await runAxeScans(page, testInfo, 'mobile-nav-menu');

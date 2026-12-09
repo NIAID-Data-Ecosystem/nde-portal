@@ -1,11 +1,10 @@
-import { Box, Flex, Icon, Link, Text } from '@chakra-ui/react';
+import { Box, Flex, Icon, Link, Text, VisuallyHidden } from '@chakra-ui/react';
 import React from 'react';
 import {
   FaAngleDown,
   FaAngleRight,
   FaArrowUpRightFromSquare,
 } from 'react-icons/fa6';
-import { formatText } from 'src/components/rich-text';
 
 import NAVIGATION_BAR_COPY from '../navigation-bar-copy.json';
 import { TransformedNavigationDropdown } from '../types';
@@ -65,13 +64,18 @@ const DropdownItemContent = ({
         {label}
       </Text>
       {isExternal && (
-        <Icon
-          as={FaArrowUpRightFromSquare}
-          w={3}
-          h={3}
-          color='inherit'
-          aria-label={COPY.externalAriaLabel}
-        />
+        <>
+          <Icon
+            as={FaArrowUpRightFromSquare}
+            w={3}
+            h={3}
+            color='inherit'
+            aria-hidden='true'
+          />
+          {/* Text, not an aria-label on the svg, so screen readers read it as
+              part of the link's name. */}
+          <VisuallyHidden> {COPY.externalHint}</VisuallyHidden>
+        </>
       )}
     </Flex>
     {description && (
@@ -135,10 +139,8 @@ export const NavDropdownItem = ({
     return (
       <Flex
         aria-expanded={isOpen}
-        aria-label={formatText(
-          isOpen ? COPY.closeAriaLabel : COPY.openAriaLabel,
-          { label },
-        )}
+        // A stable name; aria-expanded says whether it's open.
+        aria-label={label}
         {...SHARED_DROPDOWN_ITEM_STYLES}
         color='gray.700'
         _hover={{ bg: 'niaid.50', color: 'gray.700' }}

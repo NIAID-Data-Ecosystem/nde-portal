@@ -3,6 +3,7 @@
  */
 
 import { Box, Button, Heading, Text, VStack } from '@chakra-ui/react';
+import GLOBAL_COPY from 'configs/content/global.json';
 import { useState } from 'react';
 import { withAuth } from 'src/components/auth/withAuth';
 import { getPageSeoConfig, PageContainer } from 'src/components/page-container';
@@ -94,7 +95,7 @@ function UserSettingsPage() {
           ml={'-2'}
           mt={12}
         >
-          Log Out
+          {GLOBAL_COPY.actions.logOut}
         </Button>
       </Box>
     </PageContainer>
