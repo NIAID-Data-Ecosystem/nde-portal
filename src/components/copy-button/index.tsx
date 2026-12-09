@@ -2,6 +2,7 @@ import { Button, ButtonProps, Icon, useClipboard } from '@chakra-ui/react';
 import { FaCopy, FaRegCopy } from 'react-icons/fa6';
 
 import Tooltip from '../tooltip';
+import COPY_BUTTON_COPY from './copy-button-copy.json';
 
 /*
  [COMPONENT INFO]: Reusable button that copies a string to clipboard.
@@ -16,8 +17,8 @@ interface CopyButtonProps {
 
 export const CopyButton = ({
   textToCopy,
-  buttonText = 'Copy',
-  copiedText = 'Copied!',
+  buttonText = COPY_BUTTON_COPY.copy,
+  copiedText = COPY_BUTTON_COPY.copied,
   buttonProps,
 }: CopyButtonProps) => {
   const { copy, copied } = useClipboard({ value: textToCopy });
@@ -37,8 +38,8 @@ export const CopyButton = ({
 
 export const CopyIconButton = ({
   textToCopy,
-  buttonText = 'Copy',
-  copiedText = 'Copied!',
+  buttonText = COPY_BUTTON_COPY.copy,
+  copiedText = COPY_BUTTON_COPY.copied,
   buttonProps,
 }: CopyButtonProps) => {
   const { copy, copied } = useClipboard({ value: textToCopy });

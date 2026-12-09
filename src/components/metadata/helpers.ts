@@ -4,6 +4,7 @@ import {
   SchemaDefinition,
   SchemaDefinitions,
 } from 'scripts/generate-schema-definitions/types';
+import { formatText } from 'src/components/rich-text';
 import {
   FormattedResource,
   SampleAggregate,
@@ -14,6 +15,9 @@ import { formatLicense } from 'src/utils/helpers';
 
 import { OntologyButtonProps, SearchButtonProps } from './components/buttons';
 import METADATA_COPY from './metadata-copy.json';
+
+const PROPERTIES = METADATA_COPY.properties;
+const ONTOLOGY_ARIA_LABELS = METADATA_COPY.ontologyAriaLabels;
 
 // Sort [SORT_ORDER] based on: https://github.com/NIAID-Data-Ecosystem/nde-portal/issues/214
 export const SORT_ORDER = [
@@ -262,7 +266,7 @@ const createAvailableOnDeviceContent = (
 ) => {
   return {
     id: `${property}-${id}`,
-    label: 'Available on Device',
+    label: PROPERTIES.availableOnDevice.label,
     property,
     disabled: !availableOnDevice,
     items:
@@ -272,7 +276,12 @@ const createAvailableOnDeviceContent = (
               key: uniqueId(`${property}-${id}-${idx}`),
               name: requirement,
               searchProps: {
-                ['aria-label']: `Search for results with "${availableOnDevice}" requirement`,
+                ['aria-label']: formatText(
+                  PROPERTIES.availableOnDevice.searchAriaLabel,
+                  {
+                    name: requirement,
+                  },
+                ),
                 property,
                 value: requirement,
               },
@@ -291,7 +300,7 @@ const createFeatureListContent = (
 ) => {
   return {
     id: `${property}-${id}`,
-    label: 'Feature List',
+    label: PROPERTIES.featureList.label,
     property,
     disabled: !featureList || featureList.every(item => !item.name),
     items:
@@ -307,7 +316,10 @@ const createFeatureListContent = (
               key: uniqueId(`${property}-${id}-${idx}`),
               name,
               searchProps: {
-                ['aria-label']: `Search for results with feature "${name}"`,
+                ['aria-label']: formatText(
+                  PROPERTIES.featureList.searchAriaLabel,
+                  { name: String(name) },
+                ),
                 property: 'featureList.name',
                 value: Array.isArray(feature.name)
                   ? feature.name.join('" OR "')
@@ -316,8 +328,10 @@ const createFeatureListContent = (
               ontologyProps: {
                 ['aria-label']:
                   termSet && termSet === 'other'
-                    ? 'See ontology information.'
-                    : `See ${feature?.inDefinedTermSet} ontology information.`,
+                    ? ONTOLOGY_ARIA_LABELS.generic
+                    : formatText(ONTOLOGY_ARIA_LABELS.named, {
+                        termSet: String(feature?.inDefinedTermSet),
+                      }),
                 value: feature?.url,
                 label: feature?.inDefinedTermSet,
               },
@@ -355,7 +369,7 @@ const createFundingContent = (
   const SHOW_MAX_FUNDER_NAMES = 5;
   return {
     id: `${property}-${id}`,
-    label: 'Funding',
+    label: PROPERTIES.funding.label,
     glyph: property,
     property,
     disabled: !fundingDetails || fundingDetails.length === 0,
@@ -376,7 +390,9 @@ const createFundingContent = (
             name: name || '',
             scientificName: '',
             searchProps: {
-              ['aria-label']: `Search for results with funding "${name}"`,
+              ['aria-label']: formatText(PROPERTIES.funding.searchAriaLabel, {
+                name: String(name),
+              }),
               property: 'funding.funder.name',
               value: Array.isArray(funding.funder)
                 ? funding.funder.filter(funder => !!funder?.name).join('" OR "')
@@ -386,8 +402,10 @@ const createFundingContent = (
               funding?.identifier || funding?.url
                 ? [
                     {
-                      label: 'ID',
-                      value: funding?.identifier || 'Funding ID',
+                      label: PROPERTIES.funding.idTag.label,
+                      value:
+                        funding?.identifier ||
+                        PROPERTIES.funding.idTag.fallback,
                       url: funding?.url,
                       tooltipLabel: funding?.identifier || '',
                     },
@@ -408,7 +426,7 @@ const createHealthConditionContent = (
 ) => {
   return {
     id: `${property}-${id}`,
-    label: 'Health Condition',
+    label: PROPERTIES.healthCondition.label,
     property,
     glyph: property,
     disabled: !healthCondition || healthCondition.every(item => !item.name),
@@ -426,7 +444,10 @@ const createHealthConditionContent = (
               name,
               scientificName: '',
               searchProps: {
-                ['aria-label']: `Search for results with health condition "${name}"`,
+                ['aria-label']: formatText(
+                  PROPERTIES.healthCondition.searchAriaLabel,
+                  { name: String(name) },
+                ),
                 property: 'healthCondition.name',
                 value: Array.isArray(healthCondition.name)
                   ? healthCondition.name.join('" OR "')
@@ -435,9 +456,11 @@ const createHealthConditionContent = (
               ontologyProps: {
                 ['aria-label']: termSet
                   ? termSet === 'other'
-                    ? 'See term information in OLS.'
-                    : `See ${healthCondition.inDefinedTermSet} ontology information.`
-                  : 'See taxonomy information.',
+                    ? ONTOLOGY_ARIA_LABELS.ols
+                    : formatText(ONTOLOGY_ARIA_LABELS.named, {
+                        termSet: String(healthCondition.inDefinedTermSet),
+                      })
+                  : ONTOLOGY_ARIA_LABELS.taxonomy,
                 value: healthCondition?.url,
                 label: healthCondition?.inDefinedTermSet,
                 inDefinedTermSet: healthCondition?.inDefinedTermSet,
@@ -457,7 +480,7 @@ const createInputContent = (
 ) => {
   return {
     id: `${property}-${id}`,
-    label: 'Input',
+    label: PROPERTIES.input.label,
     property,
     disabled: !input || input.every(item => !item.name),
     items:
@@ -473,7 +496,9 @@ const createInputContent = (
               key: uniqueId(`${property}-${id}-${idx}`),
               name,
               searchProps: {
-                ['aria-label']: `Search for results with input "${name}"`,
+                ['aria-label']: formatText(PROPERTIES.input.searchAriaLabel, {
+                  name: String(name),
+                }),
                 property: 'input.name',
                 value: Array.isArray(input.name)
                   ? input.name.join('" OR "')
@@ -482,8 +507,10 @@ const createInputContent = (
               ontologyProps: {
                 ['aria-label']:
                   termSet && termSet === 'other'
-                    ? 'See ontology information.'
-                    : `See ${input?.inDefinedTermSet} ontology information.`,
+                    ? ONTOLOGY_ARIA_LABELS.generic
+                    : formatText(ONTOLOGY_ARIA_LABELS.named, {
+                        termSet: String(input?.inDefinedTermSet),
+                      }),
                 value: input?.url,
                 label: input?.inDefinedTermSet,
               },
@@ -504,7 +531,7 @@ const createLicenseContent = (
 
   return {
     id: `${property}-${id}`,
-    label: 'License',
+    label: PROPERTIES.license.label,
     property,
     glyph: property,
     disabled: !license,
@@ -533,7 +560,7 @@ const createMeasurementTechniqueContent = (
 ) => {
   return {
     id: `${property}-${id}`,
-    label: 'Measurement Technique',
+    label: PROPERTIES.measurementTechnique.label,
     property,
     glyph: property,
     disabled:
@@ -554,7 +581,10 @@ const createMeasurementTechniqueContent = (
               key: uniqueId(`${property}-${id}-${idx}`),
               name,
               searchProps: {
-                ['aria-label']: `Search for results with measurement technique "${name}"`,
+                ['aria-label']: formatText(
+                  PROPERTIES.measurementTechnique.searchAriaLabel,
+                  { name: String(name) },
+                ),
                 property: 'measurementTechnique.name',
                 value: Array.isArray(measurementTechnique.name)
                   ? measurementTechnique.name.join('" OR "')
@@ -562,8 +592,10 @@ const createMeasurementTechniqueContent = (
               },
               ontologyProps: {
                 ['aria-label']: termSet
-                  ? `See ${ontologyLabel} taxonomy information.`
-                  : 'See taxonomy information.',
+                  ? formatText(ONTOLOGY_ARIA_LABELS.namedTaxonomy, {
+                      termSet: String(ontologyLabel),
+                    })
+                  : ONTOLOGY_ARIA_LABELS.taxonomy,
                 label: ontologyLabel,
                 inDefinedTermSet: measurementTechnique?.inDefinedTermSet,
                 value: measurementTechnique?.url,
@@ -583,7 +615,7 @@ const createInfectiousAgentContent = (
 ) => {
   return {
     id: `${property}-${id}`,
-    label: 'Pathogen',
+    label: PROPERTIES.pathogen.label,
     property,
     glyph: property,
     disabled: !infectiousAgent || infectiousAgent.every(item => !item.name),
@@ -611,7 +643,10 @@ const createInfectiousAgentContent = (
               name,
               scientificName,
               searchProps: {
-                ['aria-label']: `Search for results with pathogen "${scientificName}"`,
+                ['aria-label']: formatText(
+                  PROPERTIES.pathogen.searchAriaLabel,
+                  { name: String(scientificName) },
+                ),
                 property: 'infectiousAgent.name',
                 value: Array.isArray(pathogen.name)
                   ? pathogen.name.join('" OR "')
@@ -619,8 +654,10 @@ const createInfectiousAgentContent = (
               },
               ontologyProps: {
                 ['aria-label']: termSet
-                  ? `See ${pathogen?.inDefinedTermSet} taxonomy information.`
-                  : 'See taxonomy information.',
+                  ? formatText(ONTOLOGY_ARIA_LABELS.namedTaxonomy, {
+                      termSet: String(pathogen?.inDefinedTermSet),
+                    })
+                  : ONTOLOGY_ARIA_LABELS.taxonomy,
                 inDefinedTermSet: pathogen?.inDefinedTermSet,
                 label: ontologyLabel,
                 value: pathogen?.url,
@@ -640,7 +677,7 @@ const createOutputContent = (
 ) => {
   return {
     id: `${property}-${id}`,
-    label: 'Output',
+    label: PROPERTIES.output.label,
     property,
     disabled: !output || output.every(item => !item.name),
     items:
@@ -656,7 +693,9 @@ const createOutputContent = (
               key: uniqueId(`${property}-${id}-${idx}`),
               name,
               searchProps: {
-                ['aria-label']: `Search for results with output "${name}"`,
+                ['aria-label']: formatText(PROPERTIES.output.searchAriaLabel, {
+                  name: String(name),
+                }),
                 property: 'output.name',
                 value: Array.isArray(output.name)
                   ? output.name.join('" OR "')
@@ -665,8 +704,10 @@ const createOutputContent = (
               ontologyProps: {
                 ['aria-label']:
                   termSet && termSet === 'other'
-                    ? 'See ontology information.'
-                    : `See ${output?.inDefinedTermSet} ontology information.`,
+                    ? ONTOLOGY_ARIA_LABELS.generic
+                    : formatText(ONTOLOGY_ARIA_LABELS.named, {
+                        termSet: String(output?.inDefinedTermSet),
+                      }),
                 value: output?.url,
                 label: output?.inDefinedTermSet,
               },
@@ -696,8 +737,10 @@ const createSampleContent = (
       const sampleCollection = sample as SampleCollection;
       const count = sampleCollection.numberOfItems?.value;
       return count !== undefined
-        ? `Experimental Samples (${count.toLocaleString()})`
-        : 'Experimental Samples';
+        ? formatText(PROPERTIES.sample.experimentalCount, {
+            count: count.toLocaleString(),
+          })
+        : PROPERTIES.sample.experimental;
     }
     const sampleAggregate = sample as SampleAggregate;
     if (
@@ -705,9 +748,11 @@ const createSampleContent = (
       !Array.isArray(sampleAggregate.sampleQuantity) &&
       sampleAggregate.sampleQuantity.value !== undefined
     ) {
-      return `Population Sample (${sampleAggregate.sampleQuantity.value.toLocaleString()})`;
+      return formatText(PROPERTIES.sample.populationCount, {
+        count: sampleAggregate.sampleQuantity.value.toLocaleString(),
+      });
     }
-    return 'Population Sample';
+    return PROPERTIES.sample.population;
   };
 
   const displayName = sample ? getSampleDisplayName(sample) : undefined;
@@ -718,7 +763,7 @@ const createSampleContent = (
 
   return {
     id: `${property}-${id}`,
-    label: 'Sample',
+    label: PROPERTIES.sample.label,
     property,
     glyph: property,
     disabled: !sample,
@@ -744,7 +789,7 @@ const createSoftwareHelpContent = (
 ) => {
   return {
     id: `${property}-${id}`,
-    label: 'Software Help',
+    label: PROPERTIES.softwareHelp.label,
     property,
     disabled: !softwareHelp,
     items:
@@ -775,7 +820,7 @@ const createSoftwareRequirementsContent = (
 ) => {
   return {
     id: `${property}-${id}`,
-    label: 'Software Requirements',
+    label: PROPERTIES.softwareRequirements.label,
     property,
     disabled: !softwareRequirements,
     items:
@@ -785,7 +830,12 @@ const createSoftwareRequirementsContent = (
               key: uniqueId(`${property}-${id}-${idx}`),
               name: requirement,
               searchProps: {
-                ['aria-label']: `Search for results with software requirement"${requirement}"`,
+                ['aria-label']: formatText(
+                  PROPERTIES.softwareRequirements.searchAriaLabel,
+                  {
+                    name: requirement,
+                  },
+                ),
                 property,
                 value: requirement,
               },
@@ -804,7 +854,7 @@ const createSoftwareVersionContent = (
 ) => {
   return {
     id: `${property}-${id}`,
-    label: 'Software Version',
+    label: PROPERTIES.softwareVersion.label,
     property,
     disabled: !softwareVersion,
     items:
@@ -828,7 +878,7 @@ const createSpeciesContent = (
 ) => {
   return {
     id: `${property}-${id}`,
-    label: 'Species',
+    label: PROPERTIES.species.label,
     property,
     glyph: property,
     disabled: !species || species.every(item => !item.name),
@@ -857,7 +907,9 @@ const createSpeciesContent = (
               name,
               scientificName,
               searchProps: {
-                ['aria-label']: `Search for results with species "${scientificName}"`,
+                ['aria-label']: formatText(PROPERTIES.species.searchAriaLabel, {
+                  name: String(scientificName),
+                }),
                 property: 'species.name',
                 value: Array.isArray(species.name)
                   ? species.name.join('" OR "')
@@ -865,8 +917,10 @@ const createSpeciesContent = (
               },
               ontologyProps: {
                 ['aria-label']: termSet
-                  ? `See ${species?.inDefinedTermSet} taxonomy information.`
-                  : 'See taxonomy information.',
+                  ? formatText(ONTOLOGY_ARIA_LABELS.namedTaxonomy, {
+                      termSet: String(species?.inDefinedTermSet),
+                    })
+                  : ONTOLOGY_ARIA_LABELS.taxonomy,
                 label: ontologyLabel,
                 inDefinedTermSet: species?.inDefinedTermSet,
                 value: species?.url,
@@ -891,7 +945,7 @@ const createTopicCategoryContent = (
       .sort((a, b) => (a.name as string).localeCompare(b.name as string)) || [];
   return {
     id: `${property}-${id}`,
-    label: 'Topic Category',
+    label: PROPERTIES.topicCategory.label,
     property,
     disabled:
       !filteredTopicCategories.length ||
@@ -907,7 +961,10 @@ const createTopicCategoryContent = (
               key: uniqueId(`${property}-${id}-${idx}`),
               name,
               searchProps: {
-                ['aria-label']: `Search for results with topic category "${name}"`,
+                ['aria-label']: formatText(
+                  PROPERTIES.topicCategory.searchAriaLabel,
+                  { name: String(name) },
+                ),
                 property: 'topicCategory.name',
                 value: Array.isArray(topicCategory.name)
                   ? topicCategory.name.join('" OR "')
@@ -915,8 +972,10 @@ const createTopicCategoryContent = (
               },
               ontologyProps: {
                 ['aria-label']: termSet
-                  ? `See ${topicCategory?.inDefinedTermSet} taxonomy information.`
-                  : 'See taxonomy information.',
+                  ? formatText(ONTOLOGY_ARIA_LABELS.namedTaxonomy, {
+                      termSet: String(topicCategory?.inDefinedTermSet),
+                    })
+                  : ONTOLOGY_ARIA_LABELS.taxonomy,
                 label: topicCategory?.inDefinedTermSet,
                 inDefinedTermSet: topicCategory?.inDefinedTermSet,
                 value: topicCategory?.url,
@@ -936,7 +995,7 @@ const createUsageInfoContent = (
 ) => {
   return {
     id: `${property}-${id}`,
-    label: 'Usage Info',
+    label: PROPERTIES.usageInfo.label,
     property,
     glyph: property,
     disabled: !usageInfo,
@@ -965,7 +1024,7 @@ const createVariableMeasuredContent = (
 ) => {
   return {
     id: `${property}-${id}`,
-    label: 'Variable Measured',
+    label: PROPERTIES.variableMeasured.label,
     property,
     glyph: property,
     disabled: !variableMeasured,
@@ -978,7 +1037,10 @@ const createVariableMeasuredContent = (
                   key: uniqueId(`${property}-${id}-${idx}`),
                   name: variable,
                   searchProps: {
-                    ['aria-label']: `Search for results with variable measured "${variable}"`,
+                    ['aria-label']: formatText(
+                      PROPERTIES.variableMeasured.searchAriaLabel,
+                      { name: String(variable) },
+                    ),
                     property,
                     value: variable,
                   },
@@ -988,7 +1050,10 @@ const createVariableMeasuredContent = (
                   key: uniqueId(`${property}-${id}-${idx}`),
                   name: variable.name,
                   searchProps: {
-                    ['aria-label']: `Search for results with variable measured "${variable.name}"`,
+                    ['aria-label']: formatText(
+                      PROPERTIES.variableMeasured.searchAriaLabel,
+                      { name: String(variable.name) },
+                    ),
                     property: 'variableMeasured.name',
                     value: variable.name,
                   },

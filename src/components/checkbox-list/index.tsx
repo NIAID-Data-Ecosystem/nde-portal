@@ -160,7 +160,7 @@ export const CheckboxMenu = <T extends Option>({
                       >
                         {selectedOptions.length === options.length
                           ? GLOBAL_COPY.actions.clearAll
-                          : 'Select all'}
+                          : GLOBAL_COPY.actions.selectAll}
                       </Button>
                     </Menu.Item>
                   )}

@@ -7,12 +7,15 @@ import {
 import type { ParsedUrlQueryInput } from 'querystring';
 import React, { useMemo } from 'react';
 import { FaMagnifyingGlass } from 'react-icons/fa6';
+import { formatText } from 'src/components/rich-text';
 import {
   ScrollContainer,
   ScrollContainerProps,
 } from 'src/components/scroll-container';
 import type { TagWithUrlProps } from 'src/components/tag-with-url';
 import { TagWithUrl } from 'src/components/tag-with-url';
+
+import SEARCHABLE_ITEMS_COPY from './searchable-items-copy.json';
 
 export interface SearchableItem {
   /** Text shown on the tag. Items are sorted by it. */
@@ -98,8 +101,11 @@ const getUniqueItems = (items: SearchableItem[] = []) => {
 const createButtonLabel =
   (itemLabel: string) => (limit: number, length: number) =>
     limit === length
-      ? `Show fewer ${itemLabel}`
-      : `Show all ${itemLabel} (${(length - limit).toLocaleString()} more)`;
+      ? formatText(SEARCHABLE_ITEMS_COPY.showFewer, { label: itemLabel })
+      : formatText(SEARCHABLE_ITEMS_COPY.showAll, {
+          label: itemLabel,
+          count: (length - limit).toLocaleString(),
+        });
 
 /**
  * A scrollable, wrapping list of tags, each linking to a /search for its item.

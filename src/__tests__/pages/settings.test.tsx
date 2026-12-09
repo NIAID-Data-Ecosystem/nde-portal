@@ -157,10 +157,14 @@ describe('SettingsPage', () => {
     await renderPage();
 
     expect(
-      screen.getByRole('heading', { name: 'Communication preferences' }),
+      screen.getByRole('heading', {
+        name: SETTINGS_COPY.sections.communication.title,
+      }),
     ).toBeInTheDocument();
     expect(
-      screen.getByRole('heading', { name: 'Search preferences' }),
+      screen.getByRole('heading', {
+        name: SETTINGS_COPY.sections.search.title,
+      }),
     ).toBeInTheDocument();
 
     await clickToggle(TOGGLES.emailUpdates.label);

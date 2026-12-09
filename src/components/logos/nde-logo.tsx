@@ -1,4 +1,8 @@
 import { Image, ImageProps, useBreakpointValue } from '@chakra-ui/react';
+import GLOBAL_COPY from 'configs/content/global.json';
+import { formatText } from 'src/components/rich-text';
+
+import LOGOS_COPY from './logos-copy.json';
 
 export const NDELogo = (props: ImageProps) => {
   // Define the image sources for different breakpoints
@@ -17,7 +21,9 @@ export const NDELogo = (props: ImageProps) => {
       height='100%'
       objectFit='contain'
       src={src}
-      alt='NIAID Data Ecosystem Logo'
+      alt={formatText(LOGOS_COPY.logo.alt, {
+        ecosystemName: GLOBAL_COPY.brand.ecosystemName,
+      })}
       {...props}
     />
   );

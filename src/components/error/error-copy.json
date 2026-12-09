@@ -1,0 +1,30 @@
+{
+  "error": {
+    "title": "Something went wrong."
+  },
+  "errorMessage": {
+    "title": "Error:"
+  },
+  "queryStatus": {
+    "badRequest": { "title": "Bad Request" },
+    "notFound": { "title": "Not Found" },
+    "tooManyRequests": {
+      "title": "Too many requests",
+      "message": "We're sorry, but you've exceeded the number of requests allowed. Please try again later."
+    },
+    "internalServerError": {
+      "title": "Internal Server Error",
+      "message": "We are experiencing issues with our servers. Please try again later."
+    },
+    "serviceUnavailable": { "title": "Service Unavailable" },
+    "gatewayTimeout": { "title": "Gateway Timeout" },
+    "messages": {
+      "checkQuery": "Check that your query is formatted properly.",
+      "wildcards": "We are experiencing issues with your request. If you have many wildcards in your query, try removing them. If issues persist, please try again later."
+    },
+    "docsLinks": {
+      "long": "For more information, see the documentation.",
+      "short": "See documentation"
+    }
+  }
+}

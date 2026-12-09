@@ -1,4 +1,8 @@
 {
+  "header": {
+    "heading": "Settings",
+    "subtitle": "Manage account settings and preferences"
+  },
   "accountDetails": {
     "heading": "Account Details",
     "email": {
@@ -7,6 +11,14 @@
     },
     "signInMethod": {
       "label": "Sign-in method"
+    }
+  },
+  "sections": {
+    "communication": {
+      "title": "Communication Preferences"
+    },
+    "search": {
+      "title": "Search Preferences"
     }
   },
   "emailRequired": {

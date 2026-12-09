@@ -2,14 +2,16 @@
   "toggles": {
     "showMore": "Show more",
     "showDetails": "Show details",
-    "hide": "Hide"
+    "hide": "Hide",
+    "showLess": "Show less"
   },
   "actions": {
     "clearAll": "Clear All",
     "cancel": "Cancel",
     "retry": "Retry",
     "backToHome": "Back to Home",
-    "logOut": "Log Out"
+    "logOut": "Log Out",
+    "selectAll": "Select All"
   },
   "status": {
     "loading": "Loading...",

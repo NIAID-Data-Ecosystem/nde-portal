@@ -6,11 +6,8 @@ import {
   SHOW_RETIRED_RESOURCE_CATALOG_UI,
 } from 'src/utils/feature-flags';
 
-import {
-  getTypeColors,
-  getTypeDefinition,
-  PROGRAM_COLLECTION_TYPE,
-} from './helpers';
+import { getTypeColors, getTypeDefinition } from './helpers';
+import TYPE_BANNER_COPY from './type-banner-copy.json';
 import { TypeBannerProps } from './types';
 
 // A skewed tab with a white outline. The shape is drawn on ::before so the
@@ -77,8 +74,8 @@ const TypeBanner: React.FC<TypeBannerProps> = ({
             footprint but hide its text. */}
             <Span visibility={type ? 'visible' : 'hidden'}>
               {showProgramCollection
-                ? PROGRAM_COLLECTION_TYPE
-                : label || 'Unknown'}
+                ? TYPE_BANNER_COPY.programCollection
+                : label || TYPE_BANNER_COPY.unknownType}
             </Span>
           </Tooltip>
         </Label>
@@ -92,7 +89,7 @@ const TypeBanner: React.FC<TypeBannerProps> = ({
                 : colors.banner
             }
           >
-            NIAID
+            {TYPE_BANNER_COPY.niaidFunded}
           </Label>
         )}
       </Flex>

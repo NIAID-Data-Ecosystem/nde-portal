@@ -17,7 +17,10 @@ import { FormattedResource } from 'src/utils/api/types';
 
 import { InfoLabel } from '../info-label';
 import { getMetadataListByType, getTooltipDetails } from './helpers';
+import METADATA_COMPLETENESS_BADGE_COPY from './metadata-completeness-badge-copy.json';
 import { TooltipContent } from './TooltipContent';
+
+const COPY = METADATA_COMPLETENESS_BADGE_COPY;
 
 const colors = {
   required: {
@@ -174,14 +177,14 @@ export const CompletenessBadgeCircle = ({
               type={type}
               data={[
                 {
-                  label: 'Fundamental fields',
+                  label: COPY.fieldGroups.required,
                   fields: getTooltipDetails(metadataList.required),
                   included: stats?.required_fields || [],
                   augmented: stats.required_augmented_fields,
                   fill: colors['required'].dark,
                 },
                 {
-                  label: 'Recommended fields',
+                  label: COPY.fieldGroups.recommended,
                   fields: getTooltipDetails(metadataList.recommended),
                   included: stats?.recommended_fields || [],
                   augmented: stats.recommended_augmented_fields,
@@ -290,17 +293,13 @@ export const CompletenessBadgeCircle = ({
       </Box>
 
       <InfoLabel
-        href='/knowledge-center/metadata-compatibility-score'
+        href={COPY.docs.href}
         tooltipProps={{
           interactive: true,
-          content: (
-            <Link href='/knowledge-center/metadata-compatibility-score'>
-              See metadata compatibility documentation.
-            </Link>
-          ),
+          content: <Link href={COPY.docs.href}>{COPY.docs.linkText}</Link>,
         }}
       >
-        Metadata Compatibility
+        {COPY.docs.label}
       </InfoLabel>
     </Flex>
   );

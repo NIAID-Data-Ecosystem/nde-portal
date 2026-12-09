@@ -14,6 +14,8 @@ import NextLink from 'next/link';
 import React from 'react';
 import { PageContent } from 'src/components/page-container';
 
+import ERROR_COPY from './error-copy.json';
+
 interface Error {
   title?: string;
   message?: string;
@@ -37,7 +39,7 @@ export const Error: React.FC<Error & FlexProps> = ({
     >
       <Flex flexDirection='column' alignItems='center'>
         <Heading as='h2' my={4} color='inherit' {...headingProps}>
-          {title || 'Something went wrong.'}
+          {title || ERROR_COPY.error.title}
         </Heading>
         {message ? <Text color='inherit'>{message}</Text> : <></>}
         {children && (
@@ -69,7 +71,8 @@ export const ErrorMessage: React.FC<Error & StackProps> = ({
   children,
   message,
   headingProps,
-  title = 'Error:  ',
+  // The trailing spaces keep a gap before the message.
+  title = `${ERROR_COPY.errorMessage.title}  `,
   ...props
 }) => {
   return (

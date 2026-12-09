@@ -27,8 +27,7 @@ export const AdvancedSearchLink: React.FC<LinkProps> = props => {
         _hover={{ color: 'primary.400' }}
         {...props}
       >
-        {siteConfig.pages[ADVANCED_SEARCH_PATH]?.nav?.label ||
-          'Advanced Search'}
+        {siteConfig.pages[ADVANCED_SEARCH_PATH]?.nav?.label}
       </Link>
     </Flex>
   );

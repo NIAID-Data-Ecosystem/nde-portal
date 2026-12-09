@@ -1,3 +1,92 @@
 {
-  "usageInfoFallback": "Usage Agreement"
+  "usageInfoFallback": "Usage Agreement",
+  "properties": {
+    "availableOnDevice": {
+      "label": "Available on Device",
+      "searchAriaLabel": "Search for results with \"{{name}}\" requirement"
+    },
+    "featureList": {
+      "label": "Feature List",
+      "searchAriaLabel": "Search for results with feature \"{{name}}\""
+    },
+    "funding": {
+      "label": "Funding",
+      "searchAriaLabel": "Search for results with funding \"{{name}}\"",
+      "idTag": {
+        "label": "ID",
+        "fallback": "Funding ID"
+      }
+    },
+    "healthCondition": {
+      "label": "Health Condition",
+      "searchAriaLabel": "Search for results with health condition \"{{name}}\""
+    },
+    "input": {
+      "label": "Input",
+      "searchAriaLabel": "Search for results with input \"{{name}}\""
+    },
+    "license": {
+      "label": "License"
+    },
+    "measurementTechnique": {
+      "label": "Measurement Technique",
+      "searchAriaLabel": "Search for results with measurement technique \"{{name}}\""
+    },
+    "pathogen": {
+      "label": "Pathogen",
+      "searchAriaLabel": "Search for results with pathogen \"{{name}}\""
+    },
+    "output": {
+      "label": "Output",
+      "searchAriaLabel": "Search for results with output \"{{name}}\""
+    },
+    "sample": {
+      "label": "Sample",
+      "experimental": "Experimental Samples",
+      "experimentalCount": "Experimental Samples ({{count}})",
+      "population": "Population Sample",
+      "populationCount": "Population Sample ({{count}})"
+    },
+    "softwareHelp": {
+      "label": "Software Help"
+    },
+    "softwareRequirements": {
+      "label": "Software Requirements",
+      "searchAriaLabel": "Search for results with software requirement \"{{name}}\""
+    },
+    "softwareVersion": {
+      "label": "Software Version"
+    },
+    "species": {
+      "label": "Species",
+      "searchAriaLabel": "Search for results with species \"{{name}}\""
+    },
+    "topicCategory": {
+      "label": "Topic Category",
+      "searchAriaLabel": "Search for results with topic category \"{{name}}\""
+    },
+    "usageInfo": {
+      "label": "Usage Info"
+    },
+    "variableMeasured": {
+      "label": "Variable Measured",
+      "searchAriaLabel": "Search for results with variable measured \"{{name}}\""
+    }
+  },
+  "ontologyAriaLabels": {
+    "generic": "See ontology information.",
+    "named": "See {{termSet}} ontology information.",
+    "taxonomy": "See taxonomy information.",
+    "namedTaxonomy": "See {{termSet}} taxonomy information.",
+    "ols": "See term information in OLS."
+  },
+  "buttons": {
+    "ontology": {
+      "label": "View the ontology for this value."
+    },
+    "search": {
+      "label": "Search the NDE for this property value"
+    }
+  },
+  "emptyValue": "N/A"
 }

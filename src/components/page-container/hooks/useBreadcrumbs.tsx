@@ -52,7 +52,7 @@ export const useBreadcrumbs = (pageTitle?: string): BreadcrumbSegment[] => {
 
       mapped = [
         {
-          name: getLabelFromRoute(searchRoute) || 'Search',
+          name: getLabelFromRoute(searchRoute),
           route: searchRoute,
         },
         ...mapped,

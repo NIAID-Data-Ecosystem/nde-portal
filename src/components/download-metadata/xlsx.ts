@@ -1,4 +1,10 @@
+import { formatText, pluralForm } from 'src/components/rich-text';
+
+import DOWNLOAD_METADATA_COPY from './download-metadata-copy.json';
 import { MAX_CELL_CHARACTERS } from './helpers';
+
+// Written into the README of a split XLSX download.
+const README_COPY = DOWNLOAD_METADATA_COPY.xlsxReadme;
 
 /*
  [XLSX "Custom Result View" export]:
@@ -360,17 +366,19 @@ const buildReadme = (
   totalRows: number,
 ) =>
   [
-    `This download holds ${totalRows.toLocaleString()} results split across ${
-      ranges.length
-    } spreadsheet files, so that each file opens in both Microsoft Excel and Google Sheets.`,
-    'Every file has the same columns and a header row.',
-    'A result with several values in a column takes several rows, one value per row, with its single values repeated on each row.',
+    formatText(pluralForm(README_COPY.intro, ranges.length), {
+      total: totalRows.toLocaleString(),
+      count: ranges.length,
+    }),
+    README_COPY.columns,
+    README_COPY.rows,
     '',
-    ...ranges.map(
-      ({ start, end }, idx) =>
-        `${getPartFileName(downloadName, idx + 1, ranges.length)}: results ${(
-          start + 1
-        ).toLocaleString()} to ${end.toLocaleString()}`,
+    ...ranges.map(({ start, end }, idx) =>
+      formatText(README_COPY.fileRange, {
+        file: getPartFileName(downloadName, idx + 1, ranges.length),
+        start: (start + 1).toLocaleString(),
+        end: end.toLocaleString(),
+      }),
     ),
     '',
   ].join('\r\n');

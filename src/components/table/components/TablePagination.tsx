@@ -21,6 +21,11 @@ import {
   FaAnglesRight,
 } from 'react-icons/fa6';
 import { PageCombobox } from 'src/components/page-combobox';
+import { formatText, pluralForm } from 'src/components/rich-text';
+
+import TABLE_COPY from '../table-copy.json';
+
+const COPY = TABLE_COPY.pagination;
 
 /** The table recipe's size scale, without the `ConditionalValue` wrapper. */
 type TableSize = NonNullable<Extract<TableRootProps['size'], string>>;
@@ -181,7 +186,7 @@ export const TablePagination: React.FC<TablePaginationProps> = ({
       >
         {/* Select options for displaying per page rows */}
         <Flex pb={[4, 0]} flex={[1, 'unset']} flexDirection={['column', 'row']}>
-          <Text fontSize='sm'>Rows per page: </Text>
+          <Text fontSize='sm'>{COPY.rowsPerPage} </Text>
 
           <NativeSelect.Root
             disabled={isPageSizeDisabled}
@@ -198,7 +203,7 @@ export const TablePagination: React.FC<TablePaginationProps> = ({
               }}
               cursor='pointer'
               bg='white'
-              aria-label='Select number of rows per page'
+              aria-label={COPY.rowsPerPageAriaLabel}
             >
               {pageSizeOptions.map((pageSizeOption, i) => {
                 return (
@@ -224,11 +229,11 @@ export const TablePagination: React.FC<TablePaginationProps> = ({
           say what it is.
           */}
           <Text fontSize='sm' hideFrom='sm'>
-            Page:
+            {COPY.page}
           </Text>
           <ArrowButton
             icon={<FaAnglesLeft />}
-            ariaLabel='Go to first page.'
+            ariaLabel={COPY.firstPageAriaLabel}
             disabled={from === 0}
             handleClick={() => setFrom(0)}
             size={selectSize}
@@ -236,7 +241,7 @@ export const TablePagination: React.FC<TablePaginationProps> = ({
           />
           <ArrowButton
             icon={<FaAngleLeft />}
-            ariaLabel='Go to previous page.'
+            ariaLabel={COPY.previousPageAriaLabel}
             disabled={from === 0}
             handleClick={() => setFrom(from - 1)}
             size={selectSize}
@@ -260,7 +265,7 @@ export const TablePagination: React.FC<TablePaginationProps> = ({
           />
           <ArrowButton
             icon={<FaAngleRight />}
-            ariaLabel='Go to next page.'
+            ariaLabel={COPY.nextPageAriaLabel}
             disabled={from + 1 === numPages}
             handleClick={() => setFrom(from + 1)}
             size={selectSize}
@@ -268,7 +273,7 @@ export const TablePagination: React.FC<TablePaginationProps> = ({
           />
           <ArrowButton
             icon={<FaAnglesRight />}
-            ariaLabel='Go to last page.'
+            ariaLabel={COPY.lastPageAriaLabel}
             disabled={from + 1 === numPages}
             handleClick={() => setFrom(numPages - 1)}
             size={selectSize}
@@ -288,10 +293,15 @@ export const TablePagination: React.FC<TablePaginationProps> = ({
         py={1}
       >
         <Span>
-          Page {formatNumber(from + 1)} of {formatNumber(numPages)}
+          {formatText(COPY.pageOf, {
+            page: formatNumber(from + 1),
+            total: formatNumber(numPages),
+          })}
         </Span>
         <Span>
-          {formatNumber(total)} {total > 1 ? 'items' : 'item'}
+          {formatText(pluralForm(COPY.itemCount, total), {
+            count: formatNumber(total),
+          })}
         </Span>
       </HStack>
     </Stack>

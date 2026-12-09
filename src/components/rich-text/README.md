@@ -94,6 +94,11 @@ or `renderLink` props don't parse again; only a remount does, and a typical
 string parses in a fraction of a millisecond. `formatText` and `pluralForm`
 never parse: they're a placeholder replace and a lookup, cheap on every render.
 
+`formatText` and `pluralForm` live in `format.ts`, which imports no React. A
+module that must stay out of the UI (the API formatters a Node script loads)
+imports them from `src/components/rich-text/format`; everything else uses
+`src/components/rich-text`.
+
 Parsing uses `mdast-util-from-markdown` (CommonMark) with block syntax switched
 off (see `parse.ts`). It's the parser `react-markdown` already uses, so the
 pinned major version should move with `react-markdown`'s.

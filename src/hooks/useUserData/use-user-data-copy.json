@@ -1,0 +1,13 @@
+{
+  "errors": {
+    "loadFailed": "Unable to load your saved queries and resources. Please refresh to try again.",
+    "savePreferencesFailed": "Couldn't save your preferences. Please try again.",
+    "saveSearchFailed": "Couldn't save the search \"{{query}}\". Please try again.",
+    "removeSearchFailed": "Couldn't remove the saved search \"{{query}}\". Please try again.",
+    "saveResourceFailed": "Couldn't save \"{{name}}\". Please try again.",
+    "removeResourceFailed": {
+      "named": "Couldn't remove \"{{name}}\". Please try again.",
+      "unnamed": "Couldn't remove this saved resource. Please try again."
+    }
+  }
+}

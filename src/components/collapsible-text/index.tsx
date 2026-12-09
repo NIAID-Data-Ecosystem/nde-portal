@@ -7,6 +7,7 @@ import {
   Icon,
   SystemStyleObject,
 } from '@chakra-ui/react';
+import GLOBAL_COPY from 'configs/content/global.json';
 import React, { useEffect, useId, useRef, useState } from 'react';
 import { FaChevronDown } from 'react-icons/fa6';
 
@@ -78,8 +79,8 @@ export const CollapsibleText: React.FC<CollapsibleTextProps> = ({
   children,
   collapsedHeight = 100,
   lineClamp = 10,
-  expandLabel = 'Show more',
-  collapseLabel = 'Show less',
+  expandLabel = GLOBAL_COPY.toggles.showMore,
+  collapseLabel = GLOBAL_COPY.toggles.showLess,
   _hover,
   triggerProps,
   ...props

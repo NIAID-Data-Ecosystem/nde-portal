@@ -1,10 +1,13 @@
+import GLOBAL_COPY from 'configs/content/global.json';
 import NextLink, { LinkProps } from 'next/link';
 import React, { useId, useRef, useState } from 'react';
 import { FaMagnifyingGlass } from 'react-icons/fa6';
 import { CollapsibleTextTrigger } from 'src/components/collapsible-text';
+import { formatText } from 'src/components/rich-text';
 import Tooltip from 'src/components/tooltip';
 import { useIsomorphicLayoutEffect } from 'usehooks-ts';
 
+import TABLE_COPY from '../table-copy.json';
 import { EmptyValue } from './EmptyValue';
 import { visuallyHidden } from './styles';
 
@@ -164,7 +167,9 @@ export const TagsCell = ({
           aria-controls={listId}
           onClick={() => setExpanded(prev => !prev)}
         >
-          {expanded ? 'Show less' : `Show ${hiddenCount} more`}
+          {expanded
+            ? GLOBAL_COPY.toggles.showLess
+            : formatText(TABLE_COPY.cells.showCount, { count: hiddenCount })}
           {toggleContext && (
             <span style={visuallyHidden}> {toggleContext}</span>
           )}

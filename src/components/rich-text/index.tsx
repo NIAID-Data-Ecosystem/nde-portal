@@ -1,8 +1,11 @@
 import React, { cloneElement, Fragment, useMemo } from 'react';
 import { MDXComponents } from 'src/components/mdx/components';
 
-import { isSafeHref, parseRichText, PLACEHOLDER, RichTextNode } from './parse';
+import { PLACEHOLDER, warn } from './format';
+import { isSafeHref, parseRichText, RichTextNode } from './parse';
 
+export type { PluralForms } from './format';
+export { formatText, pluralForm } from './format';
 export type { ParsedRichText, RichTextNode } from './parse';
 export { isSafeHref, parseRichText } from './parse';
 
@@ -36,15 +39,6 @@ const defaultRenderLink: NonNullable<RichTextProps['renderLink']> = (
   href,
   children,
 ) => <PortalLink href={href}>{children}</PortalLink>;
-
-const warned = new Set<string>();
-const warn = (message: string, text: string) => {
-  if (process.env.NODE_ENV === 'production') return;
-  const key = `${message}\n${text}`;
-  if (warned.has(key)) return;
-  warned.add(key);
-  console.warn(`[RichText] ${message}, in: "${text}"`);
-};
 
 /**
  * Renders a copy string with inline formatting, links, placeholders and named
@@ -125,39 +119,3 @@ export const RichText = ({
 
   return <>{render(nodes)}</>;
 };
-
-/**
- * Fills `{{name}}` placeholders in a plain string, for attributes and props
- * that need a string (`aria-label`, `alt`, `placeholder`). Markdown and tags
- * aren't interpreted: the string is used as written.
- */
-export const formatText = (
-  text: string,
-  values: Record<string, string | number> = {},
-): string =>
-  text.replace(PLACEHOLDER, (_, name: string) => {
-    if (!(name in values)) {
-      warn(`no value for "{{${name}}}"`, text);
-      return '';
-    }
-    return String(values[name]);
-  });
-
-/**
- * Plural forms of one copy string, keyed by English plural category:
- * `{ "one": "{{count}} result", "other": "{{count}} results" }`.
- */
-export interface PluralForms {
-  one?: string;
-  other: string;
-}
-
-const pluralRules = new Intl.PluralRules('en-US');
-
-/**
- * Picks the form for `count`; `other` when there's no matching form. Fill it
- * like any other string:
- * `formatText(pluralForm(COPY.resultCount, n), { count: n })`.
- */
-export const pluralForm = (forms: PluralForms, count: number): string =>
-  (pluralRules.select(count) === 'one' && forms.one) || forms.other;

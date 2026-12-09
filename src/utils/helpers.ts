@@ -1,4 +1,5 @@
 import { FormattedResource } from './api/types';
+import UTILS_COPY from './utils-copy.json';
 
 export const getFundedByNIAID = (name: string) => {
   if (!name) {
@@ -63,7 +64,7 @@ export const formatLicense = (license: string) => {
   const licenseIsUrl = isUrl(license);
   const formattedLicense = {
     // Non-url licenses (e.g. "MIT") have no link to view, so show the license itself.
-    title: licenseIsUrl ? 'View license information' : license,
+    title: licenseIsUrl ? UTILS_COPY.license.viewInformation : license,
     img: '',
     type: license,
     url: licenseIsUrl ? license.trim() : '',

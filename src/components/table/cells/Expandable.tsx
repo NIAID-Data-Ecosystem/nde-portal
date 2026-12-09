@@ -5,9 +5,13 @@ import {
   TextProps,
   VisuallyHidden,
 } from '@chakra-ui/react';
+import GLOBAL_COPY from 'configs/content/global.json';
 import React, { useEffect, useId, useMemo, useRef, useState } from 'react';
 import { CollapsibleTextTrigger } from 'src/components/collapsible-text';
+import { formatText } from 'src/components/rich-text';
 import { useIsomorphicLayoutEffect } from 'usehooks-ts';
+
+import TABLE_COPY from '../table-copy.json';
 
 /**
  * Per-cell "Show more / Show less" expansion, used by the DataTable's cells.
@@ -111,7 +115,9 @@ export const ExpandableText = ({
           aria-controls={contentId}
           onClick={() => setExpanded(prev => !prev)}
         >
-          {expanded ? 'Show less' : 'Show more'}
+          {expanded
+            ? GLOBAL_COPY.toggles.showLess
+            : GLOBAL_COPY.toggles.showMore}
           <ToggleContext>{toggleContext}</ToggleContext>
         </CollapsibleTextTrigger>
       )}
@@ -160,7 +166,9 @@ export const ExpandableList = ({
           aria-controls={contentId}
           onClick={() => setExpanded(prev => !prev)}
         >
-          {expanded ? 'Show less' : `Show ${hiddenCount} more`}
+          {expanded
+            ? GLOBAL_COPY.toggles.showLess
+            : formatText(TABLE_COPY.cells.showCount, { count: hiddenCount })}
           <ToggleContext>{toggleContext}</ToggleContext>
         </CollapsibleTextTrigger>
       )}

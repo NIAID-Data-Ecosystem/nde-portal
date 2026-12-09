@@ -1,6 +1,6 @@
 import { Skeleton, Text } from '@chakra-ui/react';
 import React from 'react';
-import { PROGRAM_COLLECTION_TYPE } from 'src/components/type-banner/helpers';
+import TYPE_BANNER_COPY from 'src/components/type-banner/type-banner-copy.json';
 import { ProgramCollection } from 'src/views/program-collections/helpers';
 
 import { CompactCard } from '../compact-card';
@@ -27,7 +27,7 @@ export const ProgramCollectionCard = ({
   return (
     <CompactCard.Base loading={loading}>
       <CompactCard.Banner
-        label={PROGRAM_COLLECTION_TYPE}
+        label={TYPE_BANNER_COPY.programCollection}
         type='ProgramCollection'
         isProgramCollection
         loading={loading}

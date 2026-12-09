@@ -1,5 +1,7 @@
 import { fromMarkdown } from 'mdast-util-from-markdown';
 
+import { PLACEHOLDER } from './format';
+
 /*
 Parses one copy string from `configs/content/*.json` into a small tree that
 `RichText` renders. The syntax is inline Markdown plus named tags:
@@ -56,8 +58,7 @@ const PARSE_OPTIONS = {
 /** A bare tag: `<name>`, `</name>`, `<name/>` or `<name />`. No attributes. */
 const TAG = /^<(\/)?([A-Za-z][A-Za-z0-9]*)\s*(\/)?>$/;
 
-/** `{{name}}` with a camelCase name. */
-export const PLACEHOLDER = /\{\{([A-Za-z][A-Za-z0-9]*)\}\}/g;
+export { PLACEHOLDER };
 
 /**
  * Characters that can start markup (and line breaks, so blank lines are always
