@@ -4,21 +4,17 @@
  * authentication.
  */
 
-import {
-  Box,
-  Heading,
-  Icon,
-  IconProps,
-  List,
-  Text,
-  VStack,
-} from '@chakra-ui/react';
+import { Box, Heading, List, Text, VStack } from '@chakra-ui/react';
 import WELCOME_COPY from 'configs/content/welcome.json';
 import { useRouter } from 'next/router';
 import { ReactNode, useEffect } from 'react';
-import { FaCircle, FaRegBookmark } from 'react-icons/fa6';
+import { FaCircle } from 'react-icons/fa6';
 import { ProviderIcon } from 'src/components/auth/provider-icon';
 import { withAuth } from 'src/components/auth/withAuth';
+import {
+  BookmarkInlineIcon,
+  SaveButtonLabel,
+} from 'src/components/bookmark-buttons/inline-icons';
 import { getPageSeoConfig, PageContainer } from 'src/components/page-container';
 import { RichText } from 'src/components/rich-text';
 import {
@@ -41,23 +37,11 @@ const SemiBold = ({ children }: { children: ReactNode }) => (
   </Text>
 );
 
-const BookmarkIcon = (props: IconProps) => (
-  <Icon
-    as={FaRegBookmark}
-    aria-hidden='true'
-    verticalAlign='-0.15em'
-    strokeWidth='20'
-    {...props}
-  />
-);
-
 // Inline components the copy's tags map to.
 const TIP_COMPONENTS = {
-  bookmark: <BookmarkIcon />,
+  bookmark: <BookmarkInlineIcon />,
   saveButton: (chunks: ReactNode) => (
-    <Text as='span' fontWeight='semibold' whiteSpace='nowrap'>
-      <BookmarkIcon stroke='currentColor' /> {chunks}
-    </Text>
+    <SaveButtonLabel>{chunks}</SaveButtonLabel>
   ),
   menuItem: (chunks: ReactNode) => <SemiBold>{chunks}</SemiBold>,
 };

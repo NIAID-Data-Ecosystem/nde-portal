@@ -4,8 +4,8 @@
     "aiBanner": "AI-assisted search is active. Results are limited to the top 1,000 most relevant matches. Applying any filter or changing tabs triggers a new search, so result counts may change. [See documentation for more details.]({{docsHref}})",
     "showingAllResults": "Showing All Results",
     "showingResultsFor": "Showing Results For:",
-    "saveSearchAriaLabel": "Save this search",
-    "removeSavedSearchAriaLabel": "Remove search from saved searches",
+    "saveSearchAriaLabel": "Save this query",
+    "removeSavedSearchAriaLabel": "Remove query from saved queries",
     "allResultsSearchName": "All results"
   },
   "visualSummary": {

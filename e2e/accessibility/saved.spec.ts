@@ -147,7 +147,7 @@ async function runSharedChecks(page: Page, testInfo: TestInfo, state: string) {
   // renders once the auth guard resolves to authenticated.
   await expect(page.getByRole('main')).toBeVisible();
   await expect(
-    page.getByRole('heading', { level: 1, name: /^saved$/i }),
+    page.getByRole('heading', { level: 1, name: /^saved searches$/i }),
   ).toBeVisible();
 
   // Each saved section renders a labelled search input; assert the first one is

@@ -123,6 +123,24 @@ Decisions from the filters pass (developer, 2026-12-03). Don't flag these again:
   pass (log scale, facet labels, the IID/Generalist legend definitions). Flag it
   in this pass.
 
+## `src/components/bookmark-buttons`
+
+- Skipped by the saved pass, for its own pass (`bookmark-buttons-copy.json`):
+  the default labels (`Save this resource`, `Remove from saved`, `Save`,
+  `Saved`). `BookmarkIconButton`'s tooltip shows its whole `aria-label`, so the
+  saved page's labels, which name the item, show the full name in the tooltip.
+
+## `src/components/alert`
+
+- Skipped by the saved pass, for its own pass (`alert-copy.json`): `Read More`
+  and `Read Less` are text toggles, so sentence case under the casing standard.
+
+## `src/hooks/useUserData`
+
+- Its error messages (`Unable to load your saved queries and resources…`,
+  `Couldn't save your preferences…`) are copy that search, resources, saved,
+  settings and welcome show. Skipped by the saved pass; needs its own pass.
+
 ## `src/components/search-input`
 
 - Skipped by the repository-matcher pass, for its own pass
@@ -156,6 +174,16 @@ Decisions from the filters pass (developer, 2026-12-03). Don't flag these again:
   is still in `src/pages/settings.tsx`. Its section titles
   (`Communication preferences`, `Search preferences`) are sentence case next to
   the shared toggles' Title Case labels: flag them in this pass.
+
+## `saved`
+
+- The page is `Saved Searches`, as its nav label and SEO title say; what it
+  lists are "queries" (`Saved Queries`), and the search page's bookmark labels
+  say query too (developer, 2026-12-09). The welcome tips still say "To save a
+  search": not decided.
+- `SavedTableSection`'s default `noItemsState` (`common.noItems.body`) never
+  renders: both callers pass their own. Extracted at parity; removing it isn't
+  decided.
 
 ## `welcome`
 
