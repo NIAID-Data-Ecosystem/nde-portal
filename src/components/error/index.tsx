@@ -9,6 +9,7 @@ import {
   Text,
   VStack,
 } from '@chakra-ui/react';
+import GLOBAL_COPY from 'configs/content/global.json';
 import NextLink from 'next/link';
 import React from 'react';
 import { PageContent } from 'src/components/page-container';
@@ -49,7 +50,7 @@ export const Error: React.FC<Error & FlexProps> = ({
   );
 };
 
-// Error call to action to redirect user. Has default "Back to home page" button.
+// Error call to action to redirect user. Always ends with a Back to Home button.
 export const ErrorCTA: React.FC<{ children: React.ReactNode }> = ({
   children,
 }) => {
@@ -57,7 +58,7 @@ export const ErrorCTA: React.FC<{ children: React.ReactNode }> = ({
     <Stack w='100%' flexWrap='wrap' flexDirection='row' gap={2}>
       {children}
       <Button size='md' variant='outline' asChild>
-        <NextLink href='/'>Back to Home</NextLink>
+        <NextLink href='/'>{GLOBAL_COPY.actions.backToHome}</NextLink>
       </Button>
     </Stack>
   );
