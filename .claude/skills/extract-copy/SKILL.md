@@ -29,9 +29,9 @@ or start the approval workflow.
 
 Before starting, read:
 
-- `RULES_AND_CONVENTIONS.md` (repo root), "the rules": the portal-wide rules,
-  covering where copy lives, JSON and key naming, rendering modes, casing,
-  numbers and bounds, labels from data, schema definitions and tests.
+- `CONTENT_RULES_AND_CONVENTIONS.md` (repo root), "the rules": the portal-wide
+  rules, covering where copy lives, JSON and key naming, rendering modes,
+  casing, numbers and bounds, labels from data, schema definitions and tests.
 - `references/conventions.md` (in this skill): how a run applies the rules,
   covering its scope, the route table, the extract/exclude/flag table, how JSX
   becomes copy strings, re-runs, and the equivalence test and report templates.

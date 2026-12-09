@@ -2,9 +2,9 @@
 
 How `/extract-copy` runs apply the portal's rules. The rules themselves (where
 copy lives, JSON, rendering modes, casing, numbers and bounds, labels from data,
-schema definitions, tests) are in `RULES_AND_CONVENTIONS.md` at the repo root,
-called "the rules" below. Read them first, and record new rules there, not here.
-The copy-string syntax is in `src/components/rich-text/README.md`.
+schema definitions, tests) are in `CONTENT_RULES_AND_CONVENTIONS.md` at the repo
+root, called "the rules" below. Read them first, and record new rules there, not
+here. The copy-string syntax is in `src/components/rich-text/README.md`.
 
 This file covers a run's scope, what counts as copy, how JSX becomes copy
 strings, re-runs, and the test and report templates. It holds rules, not the

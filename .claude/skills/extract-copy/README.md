@@ -56,7 +56,7 @@ for leftovers after editing by hand.
 ## Rules and more detail
 
 - The portal's copy rules (where copy lives, JSON, rendering modes, casing,
-  numbers, schema labels): `RULES_AND_CONVENTIONS.md` at the repo root.
+  numbers, schema labels): `CONTENT_RULES_AND_CONVENTIONS.md` at the repo root.
 - Copy-string syntax: `src/components/rich-text/README.md`.
 - How a run applies the rules: `references/conventions.md`.
 - The full workflow: `SKILL.md`.

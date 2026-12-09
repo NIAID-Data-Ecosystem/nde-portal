@@ -22,6 +22,7 @@ import {
 } from 'src/theme/recipes/input.recipe';
 
 import { useDropdownContext } from '..';
+import INPUT_WITH_DROPDOWN_COPY from '../input-with-dropdown-copy.json';
 
 /*
 [Component Information]: [DropdownInput] is a regular input field with a list of suggestions based on the user typing.
@@ -122,7 +123,7 @@ export const DropdownInput: React.FC<DropdownInputProps> = ({
             setInputValue('');
           }}
           size={size}
-          aria-label='Clear search input'
+          aria-label={INPUT_WITH_DROPDOWN_COPY.clearAriaLabel}
         />
       )}
       {renderSubmitButton &&
@@ -185,7 +186,7 @@ export const DropdownInput: React.FC<DropdownInputProps> = ({
           maxH='calc(4lh + 1rem)'
           {...getInputProps({
             id,
-            placeholder: placeholder || 'Search',
+            placeholder,
             tabIndex: 0,
             type,
             flex: 1,

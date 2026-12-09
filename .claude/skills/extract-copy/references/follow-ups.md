@@ -41,50 +41,21 @@ Decisions from the filters pass (developer, 2026-12-03). Don't flag these again:
   `>=`, `<=`, `<`) after the word labels (`Greater than or equal to`), and keep
   them (developer, 2026-12-03). Don't flag the symbols again.
 
-## `src/components/search-with-predictive-text`
-
-- Skipped by the advanced-search pass, for its own pass, now due. Its copy goes
-  in `search-with-predictive-text-copy.json` even while only one page renders it
-  (developer, 2026-12-03).
-
 ## `src/components/error`
 
 - `ErrorBanner`'s headings are in `ErrorBanner/error-banner-copy.json`, beside
-  the component (developer, 2026-12-09). The rest of the folder (`Error`,
-  `ErrorMessage`, the HTTP messages in `utils.ts`) waits for its own pass.
+  the component (developer, 2026-12-09).
 - Only `ErrorBanner`'s headings (`Errors`, `Warnings`, `Information`) are its
   own: the titles and messages it lists come from `advanced-search.json` →
   `common.queryErrors` and `queryBuilder.rawQuery.noResultsWarning`. Leave them
   there.
 
-## `src/components/input-with-dropdown`
-
-- Skipped by the ontology-browser pass, for its own pass
-  (`input-with-dropdown-copy.json`).
-
-## `src/components/checkbox-list`
-
-- Its select-all toggle reads `global.json` → `actions.clearAll` (`Clear All`,
-  developer, 2026-12-09), but its `Select all` is still in code, in sentence
-  case: flag it in this pass.
-
-## `src/components/page-container`
-
-- Skipped by the about pass, for its own pass (`page-container-copy.json`).
-  Every page renders it.
-
-## `src/components/table`
-
-- Skipped by the repository-matcher pass, for its own pass (`table-copy.json`).
-
 ## `src/components/table-of-contents`
 
-- Skipped by the sources pass, for its own pass (`table-of-contents-copy.json`).
-  Program collections, diseases and features render it too.
 - The sources page appends a markdown link (`Visit {{name}} website`) to each
   API description it passes to `StyledCardDescription`, so that component must
   keep rendering markdown. It renders with `rehype-raw`, so raw HTML in an API
-  description renders too: flag it.
+  description renders too: not fixed.
 
 ## `src/components/brush`
 
@@ -96,28 +67,18 @@ Decisions from the filters pass (developer, 2026-12-03). Don't flag these again:
 
 ## `src/components/bookmark-buttons`
 
-- Skipped by the saved pass, for its own pass (`bookmark-buttons-copy.json`):
-  the default labels (`Save this resource`, `Remove from saved`, `Save`,
-  `Saved`). `BookmarkIconButton`'s tooltip shows its whole `aria-label`, so the
-  saved page's labels, which name the item, show the full name in the tooltip.
+- `BookmarkIconButton`'s tooltip shows its whole `aria-label`, so the saved
+  page's labels, which name the item, show the full name in the tooltip.
 
 ## `src/components/alert`
 
 - `Read More` / `Read Less` stay in the file, as `READ_TOGGLE_LABELS`, not in
   JSON, and keep their casing (developer, 2026-12-09). Don't flag them again.
 
-## `src/hooks/useUserData`
-
-- Its error messages (`Unable to load your saved queries and resources…`,
-  `Couldn't save your preferences…`) are copy that search, resources, saved,
-  settings and welcome show. Skipped by the saved pass; needs its own pass.
-
 ## `src/utils/auth`
 
-- Its login error messages (`{{label}} is temporarily unavailable…`,
-  `Signing in with {{label}} could not be completed…`) are copy, shown by the
-  login error banner. Skipped by the login pass; needs its own pass. The
-  provider labels (`GitHub`, `ORCID`, `NIH Login`) are product names and stay.
+- The provider labels (`GitHub`, `ORCID`, `NIH Login`) are product names and
+  stay in code. Don't flag them again.
 - Login button text is page copy, in `login.json` → `providers.loginText` keyed
   by provider id, not in `KNOWN_PROVIDERS` (developer, 2026-12-09).
 
@@ -143,18 +104,11 @@ Decisions from the filters pass (developer, 2026-12-03). Don't flag these again:
   portal page, so it looks like the other policy links (developer, 2026-12-09).
   Don't flag it again.
 
-## `src/components/logos`
-
-- Skipped by the nav-bar pass, for its own pass (`logos-copy.json`): the logo's
-  `alt` (`NIAID Data Ecosystem Logo`). The nav bar and footer render it.
-
 ## `src/components/search-input`
 
-- Skipped by the repository-matcher pass, for its own pass
-  (`search-input-copy.json`).
 - `SearchInput` uses the caller's `ariaLabel` copy as the input's `id` and its
   hidden label's `htmlFor` (seen in the program-collections pass), so the id has
-  spaces and changes whenever the copy does. Flag it in this pass.
+  spaces and changes whenever the copy does. Not fixed.
 
 ## `diseases`
 
@@ -177,16 +131,10 @@ Decisions from the filters pass (developer, 2026-12-03). Don't flag these again:
 
 ## `settings`
 
-- The page's own `SETTINGS_COPY` (heading, subtitle, section titles) is still in
-  `src/pages/settings.tsx`; its `Log Out` button reads `global.json` →
-  `actions.logOut`. Its section titles (`Communication preferences`,
-  `Search preferences`) are sentence case next to the shared toggles' Title Case
-  labels: flag them in this pass.
-- `/settings` is in `site.config.json` since the nav-bar pass (developer,
-  2026-12-09): SEO title `Settings`, nav label `Account Settings` for the
-  account menu. Breadcrumbs prefer a page's nav label, so the page passes
-  `breadcrumbsTitle` from its own heading to keep `Settings`. Move that to the
-  page's heading key when this pass extracts it.
+- `/settings` in `site.config.json` (developer, 2026-12-09): SEO title
+  `Settings`, nav label `Account Settings` for the account menu. Breadcrumbs
+  prefer a page's nav label, so the page passes its heading (`settings.json` →
+  `header.heading`) as `breadcrumbsTitle` to keep `Settings`.
 - `/settings`, `/saved` and `/welcome` set `preventIndexing` (developer,
   2026-12-09), but `/settings` has no `env`, so the sitemap still lists it.
 
@@ -212,8 +160,8 @@ Decisions from the filters pass (developer, 2026-12-03). Don't flag these again:
 
 - `fetchNews` (`NewsCarousel.tsx`) rethrows `err.response`, which is undefined
   when a request gets no response. The updates page guards against it
-  (`error?.message`). Home's carousel query still reads `error.message`. Flag it
-  in the home pass.
+  (`error?.message`). Home's carousel query still reads `error.message`: not
+  fixed.
 
 ## `ontology-browser`
 

@@ -78,7 +78,7 @@ describe('CheckboxMenu', () => {
     expect(handleChange).toHaveBeenCalledWith([]);
   });
 
-  test('selects all options when "Select all" is clicked', async () => {
+  test('selects all options when "Select All" is clicked', async () => {
     const handleChange = jest.fn();
     renderComponent({
       handleChange,
@@ -86,7 +86,9 @@ describe('CheckboxMenu', () => {
     });
     await openMenu();
 
-    await userEvent.click(await screen.findByText('Select all'));
+    await userEvent.click(
+      await screen.findByText(GLOBAL_COPY.actions.selectAll),
+    );
     expect(handleChange).toHaveBeenCalledWith(options);
   });
 

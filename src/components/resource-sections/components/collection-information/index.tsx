@@ -43,7 +43,7 @@ export const ResourceCatalogCollection = ({
     <Table.ScrollArea rounded='md' borderWidth='1px' maxHeight='200px'>
       <Table.Root
         size='sm'
-        colorPalette='primary'
+        colorPalette='gray'
         variant='outline'
         stickyHeader
         showColumnBorder

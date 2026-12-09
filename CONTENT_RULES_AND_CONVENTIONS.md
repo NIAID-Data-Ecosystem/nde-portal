@@ -1,4 +1,4 @@
-# Rules and conventions
+# Content rules and conventions
 
 Portal-wide decisions for UI copy and displayed values. New decisions go here,
 and only here.
