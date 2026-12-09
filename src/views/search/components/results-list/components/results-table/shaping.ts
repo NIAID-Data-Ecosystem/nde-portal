@@ -207,14 +207,15 @@ export const toBasedOnActionNames = (
     .map(entry => entry.name as string);
 
 /**
- * Collection size as text, one per entry: "<minValue>+ <unit, lowercased>"
- * ("1000+ samples"), with either part alone when the other is missing.
+ * Collection size as text, one per entry: "≥ <minValue> <unit, lowercased>"
+ * ("≥ 1,000 samples"), with either part alone when the other is missing.
  */
 export const toCollectionSizes = (
   collectionSize?: CollectionSize | CollectionSize[] | null,
 ): string[] =>
   toArray<CollectionSize>(collectionSize).flatMap(entry => {
-    const amount = entry?.minValue != null ? `${entry.minValue}+` : null;
+    const amount =
+      entry?.minValue != null ? `≥ ${entry.minValue.toLocaleString()}` : null;
     const unit = entry?.unitText ? entry.unitText.toLowerCase() : null;
     return amount || unit ? [[amount, unit].filter(Boolean).join(' ')] : [];
   });

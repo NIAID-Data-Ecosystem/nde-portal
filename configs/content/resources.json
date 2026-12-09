@@ -95,8 +95,8 @@
     },
     "collectionSize": {
       "unknownValue": "Unknown",
-      "minValue": "At least {{value}}",
-      "maxValue": "Up to {{value}}",
+      "minValue": "≥ {{value}}",
+      "maxValue": "≤ {{value}}",
       "columns": {
         "quantity": "Quantity",
         "type": "Type"

@@ -46,8 +46,9 @@ Decisions from the filters pass (developer, 2026-12-03). Don't flag these again:
 
 - The number input's operator options keep their `=`, `>`, `>=`, `<=`, `<`
   symbols for now (developer, 2026-12-03), although the Bounds rule asks for
-  words. The labels and terms use words (`Greater than or equal to`). Don't flag
-  the symbols again.
+  `≥`/`≤`. The option shows the query operator itself, so changing it needs a
+  separate display symbol. The labels and terms use words
+  (`Greater than or equal to`). Don't flag the symbols again.
 
 ## `src/components/search-with-predictive-text`
 

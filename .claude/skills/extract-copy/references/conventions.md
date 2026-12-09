@@ -265,10 +265,16 @@ the developer decided to keep as they are, for now, are listed in
 
 ### Bounds
 
-Write lower and upper bounds in words, `At least {{value}}` and
-`Up to {{value}}`, never `>`/`<` or `≥`/`≤`: `>` means "more than", not "at
-least", and screen readers read the symbols inconsistently. The value is
-formatted in code (`toLocaleString()`).
+Write lower and upper bounds as `≥ {{value}}` and `≤ {{value}}` (developer,
+2026-12-09), never `>`/`<`, `>=`/`<=` or `{{value}}+`: `>` means "more than",
+not "at least", and screen readers drop `>=` and `+` when punctuation is turned
+off. They always speak `≥`/`≤` ("greater-than or equal to").
+
+### Numbers
+
+Numbers shown to users have thousands separators (`1,000`, not `1000`), added
+in code (`toLocaleString()`, or `formatNumber` in `src/utils/helpers.ts`) before
+they fill a `{{value}}`. Flag numbers shown without them.
 
 ## How each string is consumed
 

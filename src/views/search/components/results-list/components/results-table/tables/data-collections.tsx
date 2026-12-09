@@ -78,7 +78,7 @@ export const DATA_COLLECTION_COLUMNS: SearchColumnDef[] = [
     id: 'collectionSize',
     header: SEARCH_COPY.resultsTable.dataCollections.columns.collectionSize,
     type: 'list',
-    // "1000+ samples", one per entry.
+    // "≥ 1,000 samples", one per entry.
     accessor: row => toCollectionSizes(row.collectionSize),
     cell: ({ value, column }) => (
       <LinkListCell
