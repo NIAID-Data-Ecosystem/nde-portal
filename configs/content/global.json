@@ -23,6 +23,10 @@
   "contact": {
     "email": "NIAIDDataEcosystem@mail.nih.gov"
   },
+  "suggestSource": {
+    "label": "Suggest a New Source",
+    "href": "https://github.com/NIAID-Data-Ecosystem/nde-crawlers/issues/new?template=suggest-a-source.yml"
+  },
   "resourceTypes": {
     "dataset": "Dataset",
     "resourceCatalog": "Resource Catalog",
@@ -50,5 +54,9 @@
       "label": "Generalist",
       "description": "A resource not specifically designed for Infectious and/or Immune-Mediated Disease content."
     }
+  },
+  "niaidFunded": {
+    "label": "NIAID",
+    "description": "Funded by NIAID"
   }
 }

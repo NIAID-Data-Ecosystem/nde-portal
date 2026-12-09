@@ -9,6 +9,7 @@ import {
   Text,
   VStack,
 } from '@chakra-ui/react';
+import GLOBAL_COPY from 'configs/content/global.json';
 import SOURCES_COPY from 'configs/content/sources.json';
 import NextLink from 'next/link';
 import React, { useState } from 'react';
@@ -55,11 +56,11 @@ const Main: React.FC<Main> = ({ data, loading, metadata }) => {
       <SectionHeader title={SOURCES_COPY.header.heading}>
         <Button asChild colorPalette='secondary' size='sm' variant='outline'>
           <NextLink
-            href={SOURCES_COPY.header.suggestSource.href}
+            href={GLOBAL_COPY.suggestSource.href}
             target='_blank'
             rel='noopener noreferrer'
           >
-            {SOURCES_COPY.header.suggestSource.label}
+            {GLOBAL_COPY.suggestSource.label}
             <Icon as={FaUpRightFromSquare} boxSize={3} />
           </NextLink>
         </Button>

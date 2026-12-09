@@ -1,4 +1,5 @@
 import { Flex, Span } from '@chakra-ui/react';
+import GLOBAL_COPY from 'configs/content/global.json';
 import React from 'react';
 import Tooltip from 'src/components/tooltip';
 import {
@@ -89,7 +90,7 @@ const TypeBanner: React.FC<TypeBannerProps> = ({
                 : colors.banner
             }
           >
-            {TYPE_BANNER_COPY.niaidFunded}
+            {GLOBAL_COPY.niaidFunded.label}
           </Label>
         )}
       </Flex>

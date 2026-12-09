@@ -1,8 +1,8 @@
 import { BadgeProps, VisuallyHidden } from '@chakra-ui/react';
-import SOURCES_COPY from 'configs/content/sources.json';
+import GLOBAL_COPY from 'configs/content/global.json';
 import { BadgeWithTooltip } from 'src/components/badges';
 
-const { label, description } = SOURCES_COPY.common.niaidBadge;
+const { label, description } = GLOBAL_COPY.niaidFunded;
 
 // Marks a NIAID-funded source: "NIAID" on screen, with what it means in the
 // tooltip and for screen readers.

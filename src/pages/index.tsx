@@ -53,6 +53,14 @@ const HELP_LINK_ICONS: Record<string, IconType> = {
   'ask-question': FaRegEnvelope,
 };
 
+/**
+ * Help links the app shares, by `id`: home.json lists them by `id` alone, in
+ * place, and their label and href come from global.json.
+ */
+const SHARED_HELP_LINKS: Record<string, { label: string; href: string }> = {
+  'suggest-source': GLOBAL_COPY.suggestSource,
+};
+
 const Home: NextPage<{
   data: {
     news: NewsOrEventsObject[];
@@ -259,14 +267,15 @@ const Home: NextPage<{
                 >
                   {HOME_COPY.resources.helpLinks.map(
                     (
-                      route: {
+                      link: {
                         id: string;
-                        label: string;
-                        href: string;
+                        label?: string;
+                        href?: string;
                         isExternal?: boolean;
                       },
                       index,
                     ) => {
+                      const route = { ...link, ...SHARED_HELP_LINKS[link.id] };
                       const icon = HELP_LINK_ICONS[route.id] ?? FaGithub;
                       // `mailto:{{email}}` takes global.json's address.
                       const href = formatText(route.href, {

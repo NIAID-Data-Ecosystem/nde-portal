@@ -22,14 +22,6 @@ the strings themselves.
   2026-12-07/08). Flag the same in pages whose fetchers throw developer
   messages.
 
-## Suggest-a-source link
-
-- `home.json` → `resources.helpLinks` (`suggest-source`) and `sources.json` →
-  `header.suggestSource` both link to the GitHub `suggest-a-source.yml`
-  template, the current one (developer, 2026-12-07), with the same label. They
-  are separate entries, so change both together. Moving them to one
-  `global.json` entry wasn't decided.
-
 ## `src/views/search/components/filters`
 
 Decisions from the filters pass (developer, 2026-12-03). Don't flag these again:
@@ -39,8 +31,9 @@ Decisions from the filters pass (developer, 2026-12-03). Don't flag these again:
 - The checkbox's GTM events send the filter's display name. Kept, so renaming a
   filter in `filters-copy.json` also renames it in analytics.
 - `useFilterQueries.ts` labels the exists terms `Any`/`No` (and the date's
-  `Missing`) as data, not copy: the checkbox shows `existsOptions.any`/`none`,
-  chosen by term, and the list's search still matches the data label.
+  `Missing`) as data, never shown, so not copy: the checkbox picks its label by
+  term, and the list's search matches the Any/No options by that label
+  (developer, 2026-12-09).
 
 ## `advanced-search`
 
@@ -92,12 +85,6 @@ Decisions from the filters pass (developer, 2026-12-03). Don't flag these again:
   API description it passes to `StyledCardDescription`, so that component must
   keep rendering markdown. It renders with `rehype-raw`, so raw HTML in an API
   description renders too: flag it.
-
-## `src/components/badges`
-
-- Skipped by the sources pass, for its own pass (`badges-copy.json`): the preset
-  labels and tooltips in `config.ts`. The sources page's NIAID badge is page
-  copy (`sources.json` → `common.niaidBadge`), not a preset.
 
 ## `src/components/brush`
 

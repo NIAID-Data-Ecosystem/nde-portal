@@ -64,7 +64,9 @@ const LabelSkeleton = ({ loading, ...props }: SkeletonProps) => {
 const capitalize = (str: string) =>
   str ? str.charAt(0).toUpperCase() + str.slice(1) : str;
 
-const transformCheckboxLabel = ({
+// The label and sublabel a term's checkbox shows. The filter list's search
+// matches the Any/No options by this label.
+export const transformCheckboxLabel = ({
   facet,
   filterName,
   label,
@@ -90,8 +92,7 @@ const transformCheckboxLabel = ({
         subLabel: '',
       };
     }
-    // Chosen by term: the term's own label ("Any"/"No") is data, kept for the
-    // filter list's search.
+    // Chosen by term: the term's own label ("Any"/"No") is data, never shown.
     return {
       label: capitalize(
         formatText(

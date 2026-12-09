@@ -29,8 +29,12 @@ Each string goes in the narrowest scope that owns it.
   (`Show more`, `Hide`, `Clear All`, `Log Out`), `@type` labels
   (`resourceTypes`), `genre` labels and definitions (`researchDomains`), the CMS
   pages' last-updated line, the brand name, the contact email (`contact.email`,
-  filled into `mailto:{{email}}`). Import as `GLOBAL_COPY`.
+  filled into `mailto:{{email}}`), the suggest-a-source link (`suggestSource`),
+  the NIAID-funded label (`niaidFunded`). Import as `GLOBAL_COPY`.
   - Check it before adding a string anywhere. New entries need approval.
+  - A list item that becomes a global entry stays in its page's list by `id`
+    alone, keeping its place and data (`isExternal`). Code fills its words from
+    `global.json` (`home.json` → `resources.helpLinks`).
 - **`configs/site.config.json`:** site name, nav labels (account menu included),
   breadcrumbs, SEO, footer. Reference it, never copy it. Changes need approval.
 - **Not copy, never moved:** API responses, Strapi/CMS content,

@@ -1,9 +1,5 @@
 {
   "common": {
-    "niaidBadge": {
-      "label": "NIAID",
-      "description": "Funded by NIAID"
-    },
     "releaseDates": {
       "latestRelease": "Latest Release",
       "lastCurated": "Last Curated",
@@ -15,11 +11,7 @@
     "releaseDate": "{{label}} {{date}}"
   },
   "header": {
-    "heading": "Data Sources",
-    "suggestSource": {
-      "label": "Suggest a New Source",
-      "href": "https://github.com/NIAID-Data-Ecosystem/nde-crawlers/issues/new?template=suggest-a-source.yml"
-    }
+    "heading": "Data Sources"
   },
   "buildInfo": {
     "apiVersionLabel": "API Version:",

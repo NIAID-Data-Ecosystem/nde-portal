@@ -142,8 +142,6 @@
       },
       {
         "id": "suggest-source",
-        "label": "Suggest a New Source",
-        "href": "https://github.com/NIAID-Data-Ecosystem/nde-crawlers/issues/new?template=suggest-a-source.yml",
         "isExternal": true
       }
     ]
