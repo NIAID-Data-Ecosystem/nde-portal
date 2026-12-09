@@ -401,10 +401,9 @@
   },
   "footer": {
     "contact": {
-      "label": "Connect with us",
       "routes": [
         {
-          "label": "Contact Us",
+          "label": "Contact us",
           "href": "mailto:NIAIDDataEcosystem@mail.nih.gov",
           "type": "email"
         },
@@ -493,6 +492,15 @@
         "label": "Changelog",
         "href": "/changelog/"
       }
-    ]
+    ],
+    "dataHarvest": {
+      "label": "Data harvested: {{date}}",
+      "href": "/sources/"
+    },
+    "contentUpdate": {
+      "label": "Content updated: {{date}}",
+      "fallbackLabel": "Changelog",
+      "href": "/changelog/"
+    }
   }
 }

@@ -66,11 +66,13 @@ const readOrCreateConfig = async () => {
 const updateConfigWithFooter = async (config: SiteConfig, repoData: any) => {
   const commitDate = repoData?.commit?.commit?.committer?.date;
   const formattedDate = commitDate ? commitDate.split('T')[0] : '';
+  // The wording and link are footer copy in the config (footer.contentUpdate).
   // Without a date (GITHUB_BRANCH is only set in CI) keep the link readable:
   // an empty label leaves the footer link with no accessible name.
+  const { contentUpdate } = config.footer;
   const label = formattedDate
-    ? `Content updated: ${formattedDate}`
-    : 'Changelog';
+    ? contentUpdate.label.replace('{{date}}', formattedDate)
+    : contentUpdate.fallbackLabel;
   const updatedConfig = {
     ...config,
     footer: {
@@ -78,7 +80,7 @@ const updateConfigWithFooter = async (config: SiteConfig, repoData: any) => {
       lastUpdate: [
         {
           label,
-          href: '/changelog/',
+          href: contentUpdate.href,
         },
       ],
     },

@@ -161,6 +161,17 @@ Decisions from the filters pass (developer, 2026-12-03). Don't flag these again:
 - The account menu isn't filtered by `env`, unlike the primary nav: `/saved`'s
   `env` (dev, staging) would hide it in production, where auth is on.
 
+## `src/components/footer`
+
+- All footer copy is in `site.config.json` → `footer` (developer, 2026-12-09):
+  the data-harvest link (`dataHarvest`, filled with `{{date}}`, shown once the
+  date loads) and the last-update link's wording (`contentUpdate`), which
+  `scripts/generate-footer-content.ts` reads to write `lastUpdate` at build
+  time. Edit `contentUpdate`, not `lastUpdate`.
+- The Disclaimer link keeps `isExternal: true`, although `/disclaimer` is a
+  portal page, so it looks like the other policy links (developer, 2026-12-09).
+  Don't flag it again.
+
 ## `src/components/logos`
 
 - Skipped by the nav-bar pass, for its own pass (`logos-copy.json`): the logo's
