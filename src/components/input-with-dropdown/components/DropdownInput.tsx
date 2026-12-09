@@ -44,7 +44,12 @@ const getInputHeight = (size: DropdownInputProps['size']) =>
 
 export interface DropdownInputProps {
   id: string;
-  ariaLabel: string; // input label for accessibility
+  /**
+   * The input's name, as a visually hidden label. Leave it out when the
+   * caller renders its own visible `<label htmlFor={id}>`: two labels would
+   * name the input twice.
+   */
+  ariaLabel?: string;
   colorPalette?: InputProps['colorPalette'];
   size?: InputProps['size'];
   type: InputProps['type'];
@@ -134,9 +139,11 @@ export const DropdownInput: React.FC<DropdownInputProps> = ({
   return (
     <Flex as='form' flex={1} onSubmit={handleSubmit}>
       {/* Label for accessibility */}
-      <VisuallyHidden>
-        <label htmlFor={id}>{ariaLabel}</label>
-      </VisuallyHidden>
+      {ariaLabel && (
+        <VisuallyHidden>
+          <label htmlFor={id}>{ariaLabel}</label>
+        </VisuallyHidden>
+      )}
       <Group
         w='100%'
         gap={1}

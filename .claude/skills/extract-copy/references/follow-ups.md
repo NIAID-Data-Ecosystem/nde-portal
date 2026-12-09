@@ -46,20 +46,20 @@ Decisions from the filters pass (developer, 2026-12-03). Don't flag these again:
 
 - The number input's operator options keep their `=`, `>`, `>=`, `<=`, `<`
   symbols for now (developer, 2026-12-03), although the Bounds rule asks for
-  words. The labels and terms use words (`Greater than or equal to`). Don't
-  flag the symbols again.
+  words. The labels and terms use words (`Greater than or equal to`). Don't flag
+  the symbols again.
 
 ## `src/components/search-with-predictive-text`
 
-- Skipped by the advanced-search pass. Its own pass comes once advanced search
-  is done (developer, 2026-12-03), and its copy goes in
-  `search-with-predictive-text-copy.json` even while only one page renders it.
+- Skipped by the advanced-search pass, for its own pass, now due. Its copy goes
+  in `search-with-predictive-text-copy.json` even while only one page renders it
+  (developer, 2026-12-03).
 
 ## `src/components/error`
 
-- Skipped by the advanced-search pass, for its own pass afterwards (developer,
-  2026-12-03). `ErrorBanner` goes in `error-copy.json` with the rest of the
-  folder, even while only advanced search renders it.
+- `ErrorBanner`'s headings are in `ErrorBanner/error-banner-copy.json`, beside
+  the component (developer, 2026-12-09). The rest of the folder (`Error`,
+  `ErrorMessage`, the HTTP messages in `utils.ts`) waits for its own pass.
 - Only `ErrorBanner`'s headings (`Errors`, `Warnings`, `Information`) are its
   own: the titles and messages it lists come from `advanced-search.json` →
   `common.queryErrors` and `queryBuilder.rawQuery.noResultsWarning`. Leave them
@@ -67,27 +67,19 @@ Decisions from the filters pass (developer, 2026-12-03). Don't flag these again:
 
 ## `src/components/input-with-dropdown`
 
-- Skipped by the ontology-browser pass. An approved fix waits for this pass
-  (developer, 2026-12-04): `DropdownInput` requires `ariaLabel` and renders it
-  as a second, visually hidden `<label htmlFor={id}>`, so a caller with its own
-  visible label (the ontology browser's search) gives the input two labels.
-  Make the hidden label optional, then drop the ontology search's `ariaLabel`.
+- Skipped by the ontology-browser pass, for its own pass
+  (`input-with-dropdown-copy.json`).
 
 ## `src/components/checkbox-list`
 
-- Skipped by the ontology-browser pass. Its select-all toggle's `Clear all`
-  breaks the casing standard; `global.json` → `actions.clearAll` has
-  `Clear All`.
+- Its select-all toggle reads `global.json` → `actions.clearAll` (`Clear All`,
+  developer, 2026-12-09), but its `Select all` is still in code, in sentence
+  case: flag it in this pass.
 
 ## `src/components/page-container`
 
 - Skipped by the about pass, for its own pass (`page-container-copy.json`).
   Every page renders it.
-
-## `src/components/mdx`
-
-- Skipped by the about pass, for its own pass (`mdx-copy.json`). It renders CMS
-  markdown, so only its own fallbacks (the video tag message) are copy.
 
 ## `src/components/table`
 
@@ -96,7 +88,7 @@ Decisions from the filters pass (developer, 2026-12-03). Don't flag these again:
 ## `src/components/table-of-contents`
 
 - Skipped by the sources pass, for its own pass (`table-of-contents-copy.json`).
-  Resources, program collections, diseases and features render it too.
+  Program collections, diseases and features render it too.
 - The sources page appends a markdown link (`Visit {{name}} website`) to each
   API description it passes to `StyledCardDescription`, so that component must
   keep rendering markdown. It renders with `rehype-raw`, so raw HTML in an API
@@ -116,13 +108,6 @@ Decisions from the filters pass (developer, 2026-12-03). Don't flag these again:
   `useBrushKeyboardNavigation`. Kept separate for now (developer, 2026-12-08);
   this pass should give both brushes one copy in `brush-copy.json`.
 
-## `src/components/info-label`
-
-- Its tooltip opens on hover only: the trigger is a `Text`, not focusable, so
-  keyboard and screen-reader users never reach the content. Seen in the diseases
-  pass (log scale, facet labels, the IID/Generalist legend definitions). Flag it
-  in this pass.
-
 ## `src/components/bookmark-buttons`
 
 - Skipped by the saved pass, for its own pass (`bookmark-buttons-copy.json`):
@@ -132,8 +117,8 @@ Decisions from the filters pass (developer, 2026-12-03). Don't flag these again:
 
 ## `src/components/alert`
 
-- Skipped by the saved pass, for its own pass (`alert-copy.json`): `Read More`
-  and `Read Less` are text toggles, so sentence case under the casing standard.
+- `Read More` / `Read Less` stay in the file, as `READ_TOGGLE_LABELS`, not in
+  JSON, and keep their casing (developer, 2026-12-09). Don't flag them again.
 
 ## `src/hooks/useUserData`
 
@@ -182,8 +167,8 @@ Decisions from the filters pass (developer, 2026-12-03). Don't flag these again:
 - Skipped by the repository-matcher pass, for its own pass
   (`search-input-copy.json`).
 - `SearchInput` uses the caller's `ariaLabel` copy as the input's `id` and its
-  hidden label's `htmlFor` (seen in the program-collections pass), so the id
-  has spaces and changes whenever the copy does. Flag it in this pass.
+  hidden label's `htmlFor` (seen in the program-collections pass), so the id has
+  spaces and changes whenever the copy does. Flag it in this pass.
 
 ## `diseases`
 
@@ -206,10 +191,11 @@ Decisions from the filters pass (developer, 2026-12-03). Don't flag these again:
 
 ## `settings`
 
-- The page's own `SETTINGS_COPY` (heading, subtitle, section titles, `Log Out`)
-  is still in `src/pages/settings.tsx`. Its section titles
-  (`Communication preferences`, `Search preferences`) are sentence case next to
-  the shared toggles' Title Case labels: flag them in this pass.
+- The page's own `SETTINGS_COPY` (heading, subtitle, section titles) is still in
+  `src/pages/settings.tsx`; its `Log Out` button reads `global.json` →
+  `actions.logOut`. Its section titles (`Communication preferences`,
+  `Search preferences`) are sentence case next to the shared toggles' Title Case
+  labels: flag them in this pass.
 - `/settings` is in `site.config.json` since the nav-bar pass (developer,
   2026-12-09): SEO title `Settings`, nav label `Account Settings` for the
   account menu. Breadcrumbs prefer a page's nav label, so the page passes
@@ -238,10 +224,6 @@ Decisions from the filters pass (developer, 2026-12-03). Don't flag these again:
 
 ## `home`
 
-- `global.json` → `contact.email` holds the contact address (developer,
-  2026-12-07); the updates page reads it. `home.json` → `resources.helpLinks`
-  (`ask-question`) still hard-codes it: switch to `mailto:{{email}}`. The
-  footer's copy in `site.config.json` stays.
 - `fetchNews` (`NewsCarousel.tsx`) rethrows `err.response`, which is undefined
   when a request gets no response. The updates page guards against it
   (`error?.message`). Home's carousel query still reads `error.message`. Flag it

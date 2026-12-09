@@ -1,6 +1,7 @@
 import '@testing-library/jest-dom/extend-expect';
 
 import userEvent from '@testing-library/user-event';
+import GLOBAL_COPY from 'configs/content/global.json';
 import React from 'react';
 import { act, render, screen } from 'src/__tests__/utils/render';
 
@@ -89,7 +90,7 @@ describe('CheckboxMenu', () => {
     expect(handleChange).toHaveBeenCalledWith(options);
   });
 
-  test('clears all options when "Clear all" is clicked', async () => {
+  test('clears all options when "Clear All" is clicked', async () => {
     const handleChange = jest.fn();
     renderComponent({
       handleChange,
@@ -98,7 +99,9 @@ describe('CheckboxMenu', () => {
     });
     await openMenu();
 
-    await userEvent.click(await screen.findByText('Clear all'));
+    await userEvent.click(
+      await screen.findByText(GLOBAL_COPY.actions.clearAll),
+    );
     expect(handleChange).toHaveBeenCalledWith([]);
   });
 });

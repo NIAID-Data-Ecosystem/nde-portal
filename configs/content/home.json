@@ -137,7 +137,7 @@
       {
         "id": "ask-question",
         "label": "Ask a Question",
-        "href": "mailto:NIAIDDataEcosystem@mail.nih.gov",
+        "href": "mailto:{{email}}",
         "isExternal": true
       },
       {

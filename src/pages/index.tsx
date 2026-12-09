@@ -12,6 +12,7 @@ import {
   Text,
   VStack,
 } from '@chakra-ui/react';
+import GLOBAL_COPY from 'configs/content/global.json';
 import HOME_COPY from 'configs/content/home.json';
 import type { NextPage } from 'next';
 import NextLink from 'next/link';
@@ -25,7 +26,7 @@ import {
   PageContent,
   Search,
 } from 'src/components/page-container';
-import { RichText } from 'src/components/rich-text';
+import { formatText, RichText } from 'src/components/rich-text';
 import { useSourcesList } from 'src/hooks/api/useSourcesList';
 import { SHOW_AI_ASSISTED_SEARCH } from 'src/utils/feature-flags';
 import { formatConditionsOfAccess } from 'src/utils/formatting/formatConditionsOfAccess';
@@ -267,10 +268,14 @@ const Home: NextPage<{
                       index,
                     ) => {
                       const icon = HELP_LINK_ICONS[route.id] ?? FaGithub;
+                      // `mailto:{{email}}` takes global.json's address.
+                      const href = formatText(route.href, {
+                        email: GLOBAL_COPY.contact.email,
+                      });
                       // A new tab for `mailto:` would be left blank while
                       // the mail client opens.
                       const opensNewTab =
-                        route.isExternal && !route.href.startsWith('mailto:');
+                        route.isExternal && !href.startsWith('mailto:');
                       return (
                         <Box key={route.id} w={['100%', 'unset']}>
                           <Button
@@ -283,7 +288,7 @@ const Home: NextPage<{
                             asChild
                           >
                             <NextLink
-                              href={route.href}
+                              href={href}
                               target={opensNewTab ? '_blank' : '_self'}
                             >
                               <Icon as={icon} />

@@ -200,7 +200,6 @@ export const OntologyBrowserSearch = ({
           >
             <DropdownInput
               id='ontology-browser-search-bar'
-              ariaLabel={COPY.label}
               loading={isLoading}
               placeholder={COPY.placeholder}
               size={size}

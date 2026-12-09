@@ -7,7 +7,7 @@ import {
   VStack,
 } from '@chakra-ui/react';
 import SEARCH_COPY from 'configs/content/search.json';
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useId, useRef, useState } from 'react';
 import { FaMinus, FaPlus } from 'react-icons/fa6';
 import { InfoLabel } from 'src/components/info-label';
 import { RichText } from 'src/components/rich-text';
@@ -51,6 +51,9 @@ const SummaryGrid = (props: SummaryGridProps) => {
     getStoredAccordionState,
   );
   const prevVizIdsLength = useRef(props.activeVizIds.length);
+  // The heading's InfoLabel sits inside the accordion trigger, so the trigger
+  // carries its description instead of a nested info button.
+  const tooltipDescriptionId = useId();
 
   // Open the accordion when a new chart is added
   useEffect(() => {
@@ -85,7 +88,10 @@ const SummaryGrid = (props: SummaryGridProps) => {
               {({ expanded }) => (
                 <>
                   <h2>
-                    <Accordion.ItemTrigger cursor='pointer'>
+                    <Accordion.ItemTrigger
+                      cursor='pointer'
+                      aria-describedby={tooltipDescriptionId}
+                    >
                       <VStack
                         width='100%'
                         alignItems='flex-start'
@@ -93,6 +99,7 @@ const SummaryGrid = (props: SummaryGridProps) => {
                         gap={1}
                       >
                         <InfoLabel
+                          descriptionId={tooltipDescriptionId}
                           tooltipProps={{
                             content: (
                               <Flex direction='column' gap={2}>

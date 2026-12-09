@@ -404,7 +404,7 @@
       "routes": [
         {
           "label": "Contact us",
-          "href": "mailto:NIAIDDataEcosystem@mail.nih.gov",
+          "href": "mailto:{{email}}",
           "type": "email"
         },
         {

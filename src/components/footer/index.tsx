@@ -8,6 +8,7 @@ import {
   Stack,
   TextProps,
 } from '@chakra-ui/react';
+import GLOBAL_COPY from 'configs/content/global.json';
 import SITE_CONFIG from 'configs/site.config.json';
 import React from 'react';
 import { Logo } from 'src/components/logos';
@@ -193,7 +194,15 @@ export const Footer = () => {
             flex={1}
           >
             {siteConfig.footer.contact && (
-              <FooterSocialLinks routes={siteConfig.footer.contact.routes} />
+              <FooterSocialLinks
+                // Contact links write the address as `{{email}}`: it's global.json's.
+                routes={siteConfig.footer.contact.routes.map(route => ({
+                  ...route,
+                  href: formatText(route.href, {
+                    email: GLOBAL_COPY.contact.email,
+                  }),
+                }))}
+              />
             )}
           </Flex>
           <Flex

@@ -22,7 +22,7 @@ import {
 import DISEASES_COPY from 'configs/content/diseases.json';
 import GLOBAL_COPY from 'configs/content/global.json';
 import NextLink from 'next/link';
-import React, { useMemo, useState } from 'react';
+import React, { useId, useMemo, useState } from 'react';
 import { InfoLabel } from 'src/components/info-label';
 import { formatText, pluralForm } from 'src/components/rich-text';
 import {
@@ -115,6 +115,9 @@ export const BarChart = ({
 }: BarChartProps) => {
   // State: whether to apply log scale or raw counts
   const [applyLogScale, setApplyLogScale] = useState<boolean>(useLogScale);
+  // The log-scale InfoLabel is the checkbox's label, so the checkbox carries
+  // its description instead of a nested info button.
+  const logScaleDescriptionId = useId();
 
   const { height, margin } = defaultDimensions;
   const { parentRef, width } = useParentSize({
@@ -205,12 +208,13 @@ export const BarChart = ({
           // v2's default colorScheme; v3 leaves the control fill empty without a palette.
           colorPalette='blue'
         >
-          <Checkbox.HiddenInput />
+          <Checkbox.HiddenInput aria-describedby={logScaleDescriptionId} />
           <Checkbox.Control>
             <Checkbox.Indicator />
           </Checkbox.Control>
           <Checkbox.Label>
             <InfoLabel
+              descriptionId={logScaleDescriptionId}
               tooltipProps={{
                 content: DISEASES_COPY.common.logScale.tooltip,
               }}
