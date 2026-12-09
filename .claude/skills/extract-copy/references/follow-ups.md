@@ -141,6 +141,15 @@ Decisions from the filters pass (developer, 2026-12-03). Don't flag these again:
   `Couldn't save your preferences…`) are copy that search, resources, saved,
   settings and welcome show. Skipped by the saved pass; needs its own pass.
 
+## `src/utils/auth`
+
+- Its login error messages (`{{label}} is temporarily unavailable…`,
+  `Signing in with {{label}} could not be completed…`) are copy, shown by the
+  login error banner. Skipped by the login pass; needs its own pass. The
+  provider labels (`GitHub`, `ORCID`, `NIH Login`) are product names and stay.
+- Login button text is page copy, in `login.json` → `providers.loginText` keyed
+  by provider id, not in `KNOWN_PROVIDERS` (developer, 2026-12-09).
+
 ## `src/components/search-input`
 
 - Skipped by the repository-matcher pass, for its own pass

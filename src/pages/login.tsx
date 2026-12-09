@@ -7,20 +7,30 @@ import {
   HStack,
   Icon,
   Image,
-  Link,
   List,
   Spinner,
   Stack,
   Text,
 } from '@chakra-ui/react';
+import GLOBAL_COPY from 'configs/content/global.json';
+import LOGIN_COPY from 'configs/content/login.json';
+import NextLink from 'next/link';
 import { useRouter } from 'next/router';
 import React from 'react';
 import { FaCheck } from 'react-icons/fa6';
 import { ProviderIcon } from 'src/components/auth/provider-icon';
+import { Link } from 'src/components/link';
 import { getPageSeoConfig, PageContainer } from 'src/components/page-container';
+import { formatText } from 'src/components/rich-text';
 import { useAuth } from 'src/hooks/useAuth';
 import { getProviderLabel } from 'src/utils/auth/helpers';
 import { ENABLE_AUTH } from 'src/utils/feature-flags';
+
+const { ecosystemName } = GLOBAL_COPY.brand;
+
+// Login button text for providers that don't say "Log In with <label>".
+const PROVIDER_LOGIN_TEXT: Record<string, string | undefined> =
+  LOGIN_COPY.providers.loginText;
 
 const ListItemContent = ({ children }: { children: React.ReactNode }) => (
   <List.Item lineHeight='tall'>
@@ -101,7 +111,7 @@ function LoginPage() {
             fontWeight='semibold'
             zIndex={1}
           >
-            Log in to your account
+            {LOGIN_COPY.header.heading}
           </Heading>
           <Card.Root
             variant='elevated'
@@ -112,11 +122,10 @@ function LoginPage() {
           >
             <Card.Body>
               {loading ? (
-                <Stack align='center' py={4}>
+                // A status, so screen readers announce the wait.
+                <Stack role='status' align='center' py={4}>
                   <Spinner color='niaid.500' />
-                  <Text color='gray.500'>
-                    Checking authentication status...
-                  </Text>
+                  <Text color='gray.500'>{LOGIN_COPY.providers.loading}</Text>
                 </Stack>
               ) : (
                 <Stack gap={3} maxW='260px' mx='auto'>
@@ -139,8 +148,10 @@ function LoginPage() {
                       <ProviderIcon providerId={provider.id} />
                       <Stack as='span' gap={2} alignItems='center'>
                         <span>
-                          {provider.loginText ??
-                            `Log In with ${provider.label}`}
+                          {PROVIDER_LOGIN_TEXT[provider.id] ??
+                            formatText(LOGIN_COPY.providers.loginButton, {
+                              provider: provider.label,
+                            })}
                         </span>
                         {provider.methodIcons && (
                           <HStack as='span' gap={2}>
@@ -182,8 +193,8 @@ function LoginPage() {
             color='gray.600'
           >
             <Image
-              src='/assets/logos/niaid-nde-desktop-color.svg'
-              alt='NIAID Data Ecosystem'
+              src={LOGIN_COPY.about.logo.src}
+              alt={formatText(LOGIN_COPY.about.logo.alt, { ecosystemName })}
               maxW='330px'
               w='100%'
               mb={8}
@@ -191,16 +202,9 @@ function LoginPage() {
 
             <Stack gap={6} fontSize='inherit' lineHeight='tall'>
               <Text>
-                The NIAID Data Ecosystem Discovery Portal is a project from the
-                National Institute of Allergy and Infectious Diseases (NIAID) to
-                help researchers find and access immune-mediated and infectious
-                disease data, regardless of where the data is stored.
+                {formatText(LOGIN_COPY.about.intro, { ecosystemName })}
               </Text>
-              <Text>
-                The Discovery Portal provides a centralized interface to explore
-                resources spanning genomics, proteomics, clinical research, and
-                more.
-              </Text>
+              <Text>{LOGIN_COPY.about.body}</Text>
             </Stack>
 
             <Heading
@@ -211,26 +215,24 @@ function LoginPage() {
               color='text.heading'
               fontWeight='medium'
             >
-              Why create a user account?
+              {LOGIN_COPY.about.benefits.heading}
             </Heading>
 
             <List.Root gap={3} pl={0} fontSize='inherit'>
-              <ListItemContent>
-                Save and re-visit selected datasets
-              </ListItemContent>
-              <ListItemContent>
-                Personalize your sitewide preferences
-              </ListItemContent>
-              <ListItemContent>Opt in to experimental features</ListItemContent>
+              {LOGIN_COPY.about.benefits.items.map(item => (
+                <ListItemContent key={item.id}>{item.label}</ListItemContent>
+              ))}
             </List.Root>
 
             <Link
-              href='/about'
+              asChild
               textDecoration='underline'
               display='inline-block'
               mt={5}
             >
-              Read More
+              <NextLink href={LOGIN_COPY.about.cta.href}>
+                {LOGIN_COPY.about.cta.label}
+              </NextLink>
             </Link>
           </Box>
         </Flex>
