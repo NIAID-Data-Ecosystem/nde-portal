@@ -44,11 +44,9 @@ Decisions from the filters pass (developer, 2026-12-03). Don't flag these again:
 
 ## `advanced-search`
 
-- The number input's operator options keep their `=`, `>`, `>=`, `<=`, `<`
-  symbols for now (developer, 2026-12-03), although the Bounds rule asks for
-  `≥`/`≤`. The option shows the query operator itself, so changing it needs a
-  separate display symbol. The labels and terms use words
-  (`Greater than or equal to`). Don't flag the symbols again.
+- The number input's operator options show their query operators (`=`, `>`,
+  `>=`, `<=`, `<`) after the word labels (`Greater than or equal to`), and keep
+  them (developer, 2026-12-03). Don't flag the symbols again.
 
 ## `src/components/search-with-predictive-text`
 
@@ -272,3 +270,6 @@ these again:
   schema-definitions pass (developer, 2026-12-03). It stands in for the missing
   Content Type definition, `FILTER_CONFIGS` and the result card both read it,
   and its module must stay import-free. Don't flag it again.
+- A data collection's card shows a bare number when its collection size has only
+  a `maxValue` (`20`, not `≤ 20`). Kept (developer, 2026-12-09). Don't flag it
+  again.

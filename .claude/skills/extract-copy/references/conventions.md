@@ -1,60 +1,33 @@
 # Copy extraction conventions
 
-The copy-string syntax and the `RichText` / `formatText` API are documented in
-`src/components/rich-text/README.md`. This file covers where copy goes, what
-counts as copy, and how JSX becomes copy strings. It holds rules, not the repo's
-current state: find deviations with the inventory script or a targeted search,
-and keep deferred decisions in `follow-ups.md`.
+How `/extract-copy` runs apply the portal's rules. The rules themselves (where
+copy lives, JSON, rendering modes, casing, numbers and bounds, labels from data,
+schema definitions, tests) are in `RULES_AND_CONVENTIONS.md` at the repo root,
+called "the rules" below. Read them first, and record new rules there, not here.
+The copy-string syntax is in `src/components/rich-text/README.md`.
 
-## Where copy lives
+This file covers a run's scope, what counts as copy, how JSX becomes copy
+strings, re-runs, and the test and report templates. It holds rules, not the
+repo's current state: find deviations with the inventory script or a targeted
+search, and keep per-feature decisions in `follow-ups.md`.
 
-Agreed with the developer 2026-12-02. Each piece of copy goes in the narrowest
-scope that owns it:
+## Scope of a run
 
-- **One page:** `configs/content/<page>.json`, named after the route (`/` is
-  `home`; `knowledge-center`, `repository-matcher`). Import as `<PAGE>_COPY`
-  (`HOME_COPY`, `KNOWLEDGE_CENTER_COPY`).
-- **A feature or component that two or more pages render:**
-  `<folder-name>-copy.json` in the feature's root folder, wherever it lives
-  (`src/components/select-and-order-popover/select-and-order-popover-copy.json`,
-  `src/views/search/components/filters/filters-copy.json`). Import as
-  `<FOLDER_NAME>_COPY` (`SELECT_AND_ORDER_POPOVER_COPY`).
-- **Vocabulary standardized on purpose across the app:**
-  `configs/content/global.json`, imported as `GLOBAL_COPY`.
-- **Site name, nav labels, breadcrumbs, SEO:** `configs/site.config.json`, as
-  today, the account menu included (`navigation.account`). Reference it; never
-  copy its values into `global.json`.
-
-Ownership details:
-
-- **Page or feature.** A folder whose exports render on only one page holds that
-  page's copy, even under `src/components` (`resource-sections` →
-  `resources.json`). Once a second page renders it, it's a feature with its own
-  file, and its copy stays with it however many pages use it. A shared subfolder
-  inside a page-owned folder (`resource-sections/components/navigation`) is its
-  own feature.
-- **Feature files.** One per feature, in its root folder, named after the folder
-  exactly (kebab-case plus `-copy.json`). The name never has to be invented, and
-  `src/**/*-copy.json` finds them all. Subcomponents read their feature's file.
-  Files inside the feature import it relatively; consumers elsewhere import it
-  from `src/…`.
-- **`global.json`** holds only vocabulary standardized on purpose
-  (`toggles.showMore`: `Show more`; `resourceTypes`, the `@type` labels;
-  `researchDomains`, the `genre` labels with their definitions; `cmsPage`, the
-  last-updated line and empty state of CMS pages; later `Cancel`, `Close`), the
-  brand name and the contact email. Before adding an entry anywhere, check
-  whether `global.json` already has one that fits. A new global entry needs the
-  developer's approval.
-- **The same text isn't the same copy.** Share a string only when it's the same
-  concept and should always change together. Matches by coincidence stay in
-  their own files and sections.
-- **Extracting a page** extracts only its own copy. Shared features it renders
-  keep their copy unchanged and are reported as candidates for their own feature
-  pass (`/extract-copy src/views/search/components/filters`).
+- **A page target** extracts only its own copy, including literals its files
+  pass as props to shared components. Shared features it renders keep their copy
+  and are reported as candidates for their own pass
+  (`/extract-copy src/views/search/components/filters`).
+- **A feature target** writes its `<folder-name>-copy.json`, or its page file if
+  it has its own page (`advanced-search.json`). `src/**/*-copy.json` finds every
+  feature file.
 - **Existing shared files** are reviewed section by section, with a recommended
   owner for each. Nothing is moved or renamed wholesale.
-- Split a page file into `configs/content/<page>/<area>.json` only past roughly
-  400 lines, and ask first. Don't create a file until something goes in it.
+- **Proposed in the report, applied only when approved:** a new `global.json`
+  entry (a standard UI word, text that must change together everywhere), a
+  page-file split, and SEO text hard-coded in a page, which moves into that
+  page's `seo` in `site.config.json` as a `{{placeholder}}` template filled with
+  `formatText`. Otherwise the skill never edits `site.config.json`.
+- Don't create a content file until something goes in it.
 
 ### Route table
 
@@ -76,96 +49,6 @@ when that exists, and its content file is `<route>.json`. Exceptions:
 Folders are a starting point. Ownership is still checked per export (see
 SKILL.md, step 2). If a target can't be resolved unambiguously, ask.
 
-## JSON shape
-
-```json
-{
-  "hero": { "heading": "…", "subtitle": "…" },
-  "gettingStarted": {
-    "title": "…",
-    "description": "…",
-    "image": { "src": "/assets/…png", "alt": "…" },
-    "cta": { "label": "…", "href": "/knowledge-center/…" }
-  },
-  "topics": {
-    "heading": "…",
-    "cards": [
-      {
-        "id": "diseases",
-        "title": "…",
-        "href": "/diseases",
-        "description": "…"
-      }
-    ]
-  }
-}
-```
-
-- Top-level keys are the page's sections, **in the order they appear on the
-  page**, after an optional `common` (see "Repetition within a file"). Name a
-  section for what it is (`resourcesTable`), not after its component
-  (`tableWithSearch`). No `sections` wrapper. Avoid nesting that groups nothing.
-- Keys are camelCase. Use this vocabulary for leaves where it fits:
-  - `heading`: a section heading element
-  - `title`: a card, dialog or alert title
-  - `subtitle`, `description`, `body`
-  - `label`: buttons, controls, fields, column headers
-  - `placeholder`, `ariaLabel`, `tooltip`
-  - `image: { src, alt }`
-  - `cta: { label, href }`
-  - `emptyState: { title, body }`
-- Keys ending in `ariaLabel`, `placeholder` or `alt` are always plain strings:
-  `content-files.test.ts` fails on `**bold**`, links or tags in them. It doesn't
-  check single `*…*` or `_…_` on purpose: plain text uses them as wildcards and
-  in names (`*flu*`, `_id_`), and the parser reads those as italics. Check
-  italic-looking text in plain fields by eye.
-- List items are objects with a stable kebab-case `id`.
-- Values are strings, plus the arrays and objects that hold them. Keep
-  non-string data (`isExternal: true`) only where the existing JSON already has
-  it.
-- One sentence or paragraph is one string. Never split a sentence across keys,
-  and never build it from fragments in code.
-
-## Ownership: where each piece of copy goes
-
-- **A literal in a file only the target renders:** `<route>.json`.
-- **A literal the target's own files pass as a prop to a shared component:**
-  `<route>.json`. It's the call site's copy.
-- **A literal inside a shared component** (`src/components/**`, or rendered by
-  other pages): skipped and reported as a candidate for its own feature pass.
-  When that feature is the target: its `<folder-name>-copy.json`, or its page
-  file if it has its own page (`advanced-search.json`).
-- **A standard UI word or phrase** (`Show more`, `Hide`, `Close`):
-  `global.json`, reusing an existing entry. A new entry only with the
-  developer's approval.
-- **Text that must change together everywhere** (portal name in prose): stays in
-  the page file. Suggest `global.json` in the report, and move it only with the
-  developer's approval. The contact email is already there: `contact.email`,
-  filled into `mailto:{{email}}` hrefs (`formatText`, or RichText `values`).
-- **Identical by coincidence on two pages:** each page's own file.
-- **Route nav labels, breadcrumbs, SEO:** `site.config.json`. Reference it,
-  never copy it. SEO text hard-coded in a page (a per-item description) moves
-  into that page's `seo` there, as a `{{placeholder}}` template filled with
-  `formatText`, but only with the developer's approval: otherwise the skill
-  never edits `site.config.json`.
-- **API or CMS content:** untouched.
-
-### Repetition within a file
-
-Agreed with the developer 2026-12-02:
-
-- **Same pattern, different noun:** one template with a placeholder, filled in
-  code, rather than one string per noun. `resources.json` → `identifiers` stores
-  `Copy {{label}}` and `{{label}} Copied!` once for Resource ID, NCTID and DOI.
-  Only when the placeholder is a value (a label, a name). Never assemble a
-  sentence from phrases (`{{label}} about {{name}}`, where the label is itself
-  `Show more`).
-- **The same string in several sections of one page, for the same concept:** a
-  `common` section at the top of that page's file (`resources.json` →
-  `common.noName`). App-wide vocabulary goes in `global.json` instead.
-- **Coincidental matches** (a `Name` column in three tables) stay where they
-  are.
-
 ## Classification
 
 **Extract**
@@ -184,15 +67,16 @@ Agreed with the developer 2026-12-02:
 **Exclude** (and say why in the report)
 
 - **API:** `SCHEMA_DEFINITIONS[…]` text, values from API responses (`item.name`,
-  `abstract`), metadata names and tooltips.
+  `abstract`), metadata names and tooltips, and hard-coded copies of a
+  property's label or definition (see "Schema definition items" below).
 - **CMS:** anything from Strapi or `getStaticProps` props (news, events,
   features cards' `name`/`shortDescription`, about/disclaimer bodies).
 - **Already externalized:** `getPageSeoConfig(...)`, `siteConfig.pages[...]` nav
   labels.
-- **Data configs:** `sample-queries.json`, `advanced-search-fields.json`. Their
-  labels are coupled to query logic. (Search-suggestion lists a page shows as
-  buttons are _page copy_: move the whole list, titles and search terms, into
-  the page's file, as `home.json` → `hero.searchSuggestions.queries` does.)
+- **Data configs:** the ones the rules list as not copy. A page's
+  search-suggestion buttons are page copy: move the whole list, titles and
+  search terms, into the page's file, as `home.json` →
+  `hero.searchSuggestions.queries` does.
 - **Technical:**
   - ids (`id='getting-started-card'`), query keys, routes used as logic
     (`pathname: '/search'`), CSS values, `colorPalette`, test ids, enum values
@@ -205,95 +89,52 @@ Agreed with the developer 2026-12-02:
 
 **Flag** (report, never fix silently)
 
-- **Copy problems:** typos, missing punctuation, capitalization that breaks the
-  casing standard (below), plural bugs (`{n} results` when `n` is 1). When the
-  developer asks for a plural fix, use plural forms (see the next section).
-- **Accessibility:** vague or repeated accessible names (`aria-label='close'` on
-  every filter tag), missing alt, alt that repeats visible text.
+- **Copy problems:** typos, missing punctuation, plural bugs (`{n} results` when
+  `n` is 1), and anything that breaks the rules' Casing or "Numbers and bounds".
+  When the developer asks for a plural fix, use `pluralForm`.
+- **Accessibility:** anything that breaks the rules' Accessibility section
+  (`aria-label='close'` on every filter tag, missing alt, alt that repeats
+  visible text).
 - **Copy used as logic or as React keys:** `route.title.includes('question')`
   (the inventory's `compare` lines). Decouple it with an `id` only when
   extraction needs it, with identical behaviour, and report it.
-- **Ids shown as text:** an enum value or id rendered as a visible label, often
-  cased only by CSS `textTransform` (chart types `pie`/`bar`). The inventory
-  can't see these. The fix is labels in the JSON keyed by the id; parity keeps
-  the DOM text and the CSS, so dropping the CSS casing needs approval. A `@type`
-  shown as text reuses `formatAPIResourceTypeForDisplay` (labels in
-  `global.json` → `resourceTypes`; `fallback: 'type'` for types the portal
-  doesn't hold).
-- **Formatters over API values** (`formatDomainName`) stay in code as functions.
-  The labels they return come from `global.json` when it has them
-  (`researchDomains`).
+- **Ids shown as text** (the rules → "Labels from data"): often cased only by
+  CSS `textTransform`. The inventory can't see these. Parity keeps the DOM text
+  and the CSS, so dropping the CSS casing needs approval.
+- **Labels a formatter over API values hard-codes** when `global.json` has them.
 - Copy found inside data configs.
 - Legacy sources that other code still uses.
 - Shared components seen but skipped (listed in their own report section).
 
-**Not flagged: schema definition items.** Schema definition labels get their own
-pass (developer, 2026-12-02). Don't flag text that repeats or patches a
-`schema-definitions.json` name or description, such as a "Conditions of Access"
-column header or code that capitalizes a definition. Hard-coded labels like
-these are still extracted as page copy.
+**Schema definition items** (the rules → "Schema definitions"). A hard-coded
+string that labels or defines a metadata property (a "Conditions of Access"
+column header) isn't extracted: exclude it as "schema definition" and leave it
+in code for the schema-definitions pass. Don't flag code that patches or recases
+a definition. Copy keys extracted before the rule that duplicate a definition
+also wait for that pass: don't remove them.
 
-### Casing standard
+### Finding deviations
 
-Agreed with the developer 2026-12-01, toggles added 2026-12-02:
-
-- **Title Case:** page and section headings, card titles, section and nav
-  labels, tab labels, column headers, and **buttons**, including links styled as
-  buttons (`InternalLinkButton`, `Button asChild`) and a button's own tooltip
-  and `aria-label` (`Visual Summary`, `Back to Home`, `Select All`, `Clear All`,
-  `Copy Resource ID`).
-- **Sentence case:** text links and link sentences, menu and sort options,
-  placeholders, other `aria-label`s and tooltips, table captions, and the titles
-  of alerts, empty states and errors
-  (`Learn more about {{name}} on the Sources page`, `No items match`,
-  `List of downloadable files`).
-- **Sentence case, too: show/hide controls styled as text,** even though they
-  are buttons: `CollapsibleTextTrigger`, accordion control labels
-  (`data-accordion-control`), and `variant='unstyled'` underlined buttons
-  (`Show more`, `Hide`, `Show details`, `Show metadata`, `Show hidden terms`,
-  and the table cells' `Show 3 more` / `Show less`). Their `aria-label`s start
-  with the visible label (`Show more about {{name}}`). A real button that loads
-  more stays Title Case (`Show More` on the updates page, an outline button).
-- Proper nouns and product names keep their capitals in both
-  (`Knowledge Center`, `NIAID`, `Discovery Portal`, `GitHub`).
-
-Flag deviations with the fix, and change them only when the developer asks. Find
-them in the inventory of the target's scope, or with a search across the app
+Flag each with its fix, and change it only when the developer asks. Find them in
+the inventory of the target's scope, or with a search across the app
 (`grep -rn "Clear all" src configs`) when a fix should apply everywhere. Strings
-the developer decided to keep as they are, for now, are listed in
-`follow-ups.md`; don't flag those again.
+the developer decided to keep as they are are listed in `follow-ups.md`; don't
+flag those again.
 
-### Bounds
+The rules' casing categories, as they appear in code:
 
-Write lower and upper bounds as `≥ {{value}}` and `≤ {{value}}` (developer,
-2026-12-09), never `>`/`<`, `>=`/`<=` or `{{value}}+`: `>` means "more than",
-not "at least", and screen readers drop `>=` and `+` when punctuation is turned
-off. They always speak `≥`/`≤` ("greater-than or equal to").
-
-### Numbers
-
-Numbers shown to users have thousands separators (`1,000`, not `1000`), added
-in code (`toLocaleString()`, or `formatNumber` in `src/utils/helpers.ts`) before
-they fill a `{{value}}`. Flag numbers shown without them.
+- **Buttons:** `Button`, `InternalLinkButton`, `Button asChild` links.
+- **Show/hide controls styled as text:** `CollapsibleTextTrigger`, accordion
+  controls (`data-accordion-control`), `variant='unstyled'` underlined buttons,
+  and the table cells' `Show 3 more` / `Show less`.
 
 ## How each string is consumed
 
-- **raw:** plain text, as a child or a string prop.
-  `{HOME_COPY.topics.heading}`, `alt={COPY.image.alt}`
-- **`formatText`:** plain text with `{{placeholders}}`, as a child or a string
-  prop. `formatText(COPY.searchLabel, { name })`
-- **`RichText`:** markup, links, inline components, or React-node values.
-  `<RichText text={COPY.intro} />`
-- **`pluralForm`:** text that varies with a count. The JSON value is
-  `{ "one": …, "other": … }`: `other` is required, `one` may leave values out
-  (`About the Funder`) but can't add its own.
-  `formatText(pluralForm(COPY.resultCount, n), { count: n })`. The content check
-  compares the forms with each other only. It doesn't know which values the call
-  site passes, so a value missing there still shows only as a `[RichText]`
-  warning in development.
-
-Use the lightest mode that reproduces the original. Markup only works in
-`RichText` fields, so never put `**`/`[…](…)` into a raw or `formatText` string.
+The modes (raw, `formatText`, `RichText`, `pluralForm`) are in the rules →
+"Rendering copy". Pick the lightest one that reproduces the original. For
+plurals, the content check compares the forms with each other only: it doesn't
+know which values the call site passes, so a value missing there shows only as a
+`[RichText]` warning in development.
 
 ## From JSX to a copy string
 
@@ -316,9 +157,8 @@ Use the lightest mode that reproduces the original. Markup only works in
   decoding.)
 - **JS string literals** (`{'…'}`, object properties, template literals) use JS
   escapes, and entities stay literal.
-- In JSON, write real characters (—, ’, “”). Exception: invisible ones, which
-  are written as escapes (`\u00a0` for `&nbsp;`, `\u200b` for a zero-width
-  space).
+- In JSON, write a decoded entity as the rules → "JSON" say (`&mdash;` → `—`,
+  `&nbsp;` → `\u00a0`, a zero-width space → `\u200b`).
 
 **Markup** (RichText strings only):
 
@@ -359,9 +199,8 @@ Migrate a legacy source when its page is the target, but only after grepping
 - In-code `SETTINGS_COPY` → `settings.json`. JSX values become RichText strings
   with `components`.
 
-**Never migrated:** `site.config.json`, `schema-definitions.json`,
-`sample-queries.json`, `advanced-search-fields.json`, `csp.json`,
-`socials.json`.
+**Never migrated:** `site.config.json`, `csp.json`, `socials.json`, and the
+configs the rules list as not copy.
 
 ## Re-runs and merging
 
@@ -377,18 +216,9 @@ Migrate a legacy source when its page is the target, but only after grepping
 
 ## Tests and copy
 
-Tests check behaviour, and they test wording only where the wording is the
-point:
-
-- **Hard-code the expected text** when the test is about the words: wording,
-  formatting, pluralization, or a specific accessible name.
-- **Import the copy** (`<NAME>_COPY`) when the text is incidental: finding an
-  element to test functionality, navigation or accessibility.
-- When an extraction or an approved fix breaks a test, apply this to that test
-  only. Don't migrate other tests.
-
-The equivalence test below is different: a temporary parity check, deleted once
-it passes.
+When an extraction or an approved fix breaks a test, fix that test as the rules
+→ "Tests" say, and only that test. The equivalence test below is different: a
+temporary parity check, deleted once it passes.
 
 ## Equivalence test template
 
@@ -518,7 +348,8 @@ each copy-as-logic decoupling, show before and after.
 | file:line | Text | Reason |
 | --------- | ---- | ------ |
 
-Reasons: API, CMS, site config, data config, technical, glue, decorative.
+Reasons: API, schema definition, CMS, site config, data config, technical, glue,
+decorative.
 
 ### Shared components skipped
 

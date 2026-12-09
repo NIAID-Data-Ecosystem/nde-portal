@@ -17,21 +17,24 @@ argument-hint: <page | path | dir> [--dry-run], or a question
 
 Moves the hard-coded copy of **one page or feature** into its content file
 (`configs/content/<page>.json`, or `<folder-name>-copy.json` beside a feature
-that several pages render; see "Where copy lives" in the conventions) and makes
-the components read it. Rendered output must not change at all. The target and
-flags are: `$ARGUMENTS`.
+that several pages render; see "Where copy lives" in the rules) and makes the
+components read it. Rendered output must not change at all. The target and flags
+are: `$ARGUMENTS`.
 
 **Questions are read-only.** If `$ARGUMENTS` is a question rather than a target
 ("is the text parsed on every render?", "what would you improve?"), answer it
-from the conventions, the code and read-only commands (the inventory script is
-one). Don't extract, clean up, edit or create files, write the report, or start
-the approval workflow.
+from the rules, the conventions, the code and read-only commands (the inventory
+script is one). Don't extract, clean up, edit or create files, write the report,
+or start the approval workflow.
 
 Before starting, read:
 
-- `references/conventions.md` (in this skill): where copy lives, key naming,
-  ownership rules, the extract/exclude/flag table, how JSX becomes copy strings,
-  tests and copy, and the report template.
+- `RULES_AND_CONVENTIONS.md` (repo root), "the rules": the portal-wide rules,
+  covering where copy lives, JSON and key naming, rendering modes, casing,
+  numbers and bounds, labels from data, schema definitions and tests.
+- `references/conventions.md` (in this skill): how a run applies the rules,
+  covering its scope, the route table, the extract/exclude/flag table, how JSX
+  becomes copy strings, re-runs, and the equivalence test and report templates.
 - `references/follow-ups.md`: deferred work and decisions from earlier runs. If
   the target has an entry, start from it.
 - `src/components/rich-text/README.md`: the copy-string syntax (`**bold**`,
@@ -56,7 +59,7 @@ Before starting, read:
    Copy _passed as props_ from the target's own files is still the target's
    copy. Only extract a shared component's internal copy when the target _is_
    that component or feature, into its own `<folder-name>-copy.json` (see "Where
-   copy lives" in the conventions).
+   copy lives" in the rules).
 4. **Idempotent.** Read the existing content file first. Never rename or reorder
    existing keys. Reuse an existing key when its value already matches. Add only
    what's new. Skip call sites that already read from `*_COPY`. Before adding a
@@ -196,8 +199,8 @@ Run all of these and fix anything that fails before summarizing:
    `content-files.test.ts`, which lints every string in `configs/content` and in
    every `src/**/*-copy.json`).
 3. **Related tests:** `npx jest --findRelatedTests <changed files> -w 2`. A test
-   that breaks because copy moved or an approved fix changed it follows
-   conventions → "Tests and copy". Change that test only.
+   that breaks because copy moved or an approved fix changed it follows the
+   rules → "Tests". Change that test only.
 4. **Types, once per approved batch**, after all of its edits, with the
    project's TypeScript and config: `yarn tsc --noEmit -p tsconfig.json`. Never
    typecheck files on their own with a separate config.

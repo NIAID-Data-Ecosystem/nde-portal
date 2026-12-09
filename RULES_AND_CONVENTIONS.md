@@ -1,0 +1,169 @@
+# Rules and conventions
+
+Portal-wide decisions for UI copy and displayed values. New decisions go here,
+and only here.
+
+- Copy syntax and the `RichText` / `formatText` API:
+  `src/components/rich-text/README.md`
+- Decisions about single strings or features ("keep as is", deferred work):
+  `.claude/skills/extract-copy/references/follow-ups.md`
+- How `/extract-copy` runs apply these rules:
+  `.claude/skills/extract-copy/references/conventions.md`
+
+## Where copy lives
+
+Each string goes in the narrowest scope that owns it.
+
+- **One page:** `configs/content/<route>.json` (`/` is `home.json`). Import as
+  `<PAGE>_COPY` (`HOME_COPY`).
+- **A feature 2+ pages render:** `<folder-name>-copy.json` in the feature's root
+  folder, named after the folder exactly. Import as `<FOLDER_NAME>_COPY`.
+  - Subcomponents read their feature's file: relatively from inside the feature,
+    from `src/…` elsewhere.
+  - A folder rendered by one page holds that page's copy, even under
+    `src/components` (`resource-sections` → `resources.json`). Once a second
+    page renders it, it's a feature with its own file.
+  - A shared subfolder inside a page-owned folder is its own feature.
+- **Copy passed as a prop** to a shared component belongs to the caller.
+- **`configs/content/global.json`:** vocabulary standardized on purpose
+  (`Show more`, `Hide`, `Clear All`, `Log Out`), `@type` labels
+  (`resourceTypes`), `genre` labels and definitions (`researchDomains`), the CMS
+  pages' last-updated line, the brand name, the contact email (`contact.email`,
+  filled into `mailto:{{email}}`). Import as `GLOBAL_COPY`.
+  - Check it before adding a string anywhere. New entries need approval.
+- **`configs/site.config.json`:** site name, nav labels (account menu included),
+  breadcrumbs, SEO, footer. Reference it, never copy it. Changes need approval.
+- **Not copy, never moved:** API responses, Strapi/CMS content,
+  `schema-definitions.json`, `sample-queries.json`,
+  `advanced-search-fields.json` (labels coupled to query logic).
+  - Exception: search suggestions a page shows as buttons are page copy
+    (`home.json` → `hero.searchSuggestions`).
+- **Same text isn't the same copy.** Share a string only when it's the same
+  concept and must change together.
+- Text that must match everywhere (the portal name in prose) stays in its page
+  file until it's approved for `global.json`.
+- Split a page file (`configs/content/<page>/<area>.json`) only past about 400
+  lines, after asking.
+
+## JSON
+
+- Top-level keys are the page's sections, in page order, after an optional
+  `common`. Name a section for what it is (`resourcesTable`), not after its
+  component. No `sections` wrapper, no nesting that groups nothing.
+- camelCase keys. Leaf names where they fit:
+  - `heading` (a section heading), `title` (card, dialog, alert)
+  - `subtitle`, `description`, `body`
+  - `label` (buttons, controls, fields, column headers)
+  - `placeholder`, `ariaLabel`, `tooltip`
+  - `image: { src, alt }`, `cta: { label, href }`, `emptyState: { title, body }`
+- List items are objects with a stable kebab-case `id`.
+- Values are strings, plus the arrays and objects that hold them. Other data
+  (`isExternal: true`) only where a file already has it.
+- One sentence or paragraph = one string. Never split it across keys or build it
+  from fragments in code.
+- Same pattern, different value: one template (`Copy {{label}}` for Resource ID,
+  NCTID and DOI). Placeholders hold values (a label, a name), never phrases.
+- The same string in several sections of one page, for the same concept: that
+  file's `common` section.
+- Real characters (`—`, `’`, `“”`, `≥`). Invisible ones as escapes (`\u00a0`,
+  `\u200b`).
+- `alt`, `ariaLabel` and `placeholder` keys are plain text, no markup (the
+  content check fails on it). Single `*…*` / `_…_` aren't checked: check by eye.
+- Text that code uses as logic gets a stable `id`. Code compares the id, never
+  the text.
+
+## Rendering copy
+
+- Plain text: `{COPY.x}`.
+- Placeholders, or a prop that needs a string: `formatText(COPY.x, { name })`.
+- Markup, links, components or React-node values: `<RichText text={COPY.x} />`.
+- Counts: `{ "one": "…", "other": "…" }` with `pluralForm`. `other` is required.
+  `one` may leave values out but can't add its own.
+- Use the lightest one that works. Markup only works in `RichText`.
+- Links in copy render like CMS links: portal pages navigate in place, other
+  sites open in a new tab with the external-link icon, `mailto:` stays in the
+  tab.
+
+## Casing
+
+- **Title Case:** page and section headings, card titles, section, nav and tab
+  labels, column headers, buttons. Buttons include links styled as buttons and a
+  button's own tooltip and `aria-label` (`Back to Home`, `Clear All`,
+  `Copy Resource ID`).
+- **Sentence case:** text links and link sentences, menu and sort options,
+  placeholders, other `aria-label`s and tooltips, table captions, and alert,
+  empty-state and error titles (`No items match`).
+- **Sentence case, too:** show/hide controls styled as text (collapsible
+  triggers, accordion controls, unstyled underlined buttons): `Show more`,
+  `Hide`, `Show details`, `Show 3 more`.
+  - A real button that loads more stays Title Case (`Show More` on updates).
+- Proper nouns and product names keep their capitals (`NIAID`,
+  `Knowledge Center`, `Discovery Portal`, `GitHub`, `ORCID`).
+
+## Numbers and bounds
+
+- Always use thousands separators: `1,000`, not `1000` (`toLocaleString()` or
+  `formatNumber` in `src/utils/helpers.ts`). Format the number before it fills a
+  `{{value}}`.
+- One-sided bounds: `≥ 1,000`, `≤ 9`, or `>= 1,000`, `<= 9`. Not `>`, `1000+` or
+  words.
+  - `>` means "more than". Screen readers drop `+` when punctuation is off.
+- Public Sans has no `≥`/`≤` glyphs, so they render in the fallback font.
+  Accepted.
+
+## URLs
+
+- Show URL values exactly as the API sends them. Normalize only the `href`.
+- `normalizeUrl` (bare `www.` → `https://`), then `isUrl` to decide whether it's
+  a link (`src/utils/helpers.ts`). Never upgrade `http://`.
+
+## Labels from data
+
+- `@type`: `formatAPIResourceTypeForDisplay` (labels in `global.json` →
+  `resourceTypes`; `fallback: 'type'` for types the portal doesn't hold).
+- Formatters over API values (`formatDomainName`) stay functions in code. Their
+  labels come from `global.json` when it has them (`researchDomains`).
+- Never show an id or enum value as a label (`pie`, `bar`), even when CSS cases
+  it. Map it to a label keyed by the id.
+
+## Errors
+
+- Users never see developer error text (`error.message`). Show `global.json` →
+  `status.serverError` and log the details.
+
+## Accessibility
+
+- Accessible names are specific: not `close` on every tag.
+- Show/hide `aria-label`s start with the visible label
+  (`Show more about {{name}}`).
+- Images that carry meaning have `alt`, and it doesn't repeat visible text.
+  Decorative images use `alt=""`.
+
+## Tests
+
+- The test is about the words (wording, formatting, plurals, a specific
+  accessible name): hard-code the expected text.
+- The text is incidental (finding an element to test behaviour): import the copy
+  (`<NAME>_COPY`).
+- When a copy change breaks a test, fix that test only. Don't migrate others.
+
+## Schema definitions
+
+- Metadata property labels and definitions come from
+  `configs/schema-definitions.json` (`SCHEMA_DEFINITIONS`). Never duplicate them
+  in page or component copy JSON.
+  - Labels: `name`, `alternateName`.
+  - Definitions: `description` (per type), `abstract`,
+    `disambiguatingDescription` (enum values).
+- The file is generated by `scripts/generate-schema-definitions`, which
+  overwrites it. Hand edits are lost. Custom fields come from
+  `getCustomFields()` in that script.
+- Copy passes before this rule extracted hard-coded property labels into copy
+  JSON (`Conditions of Access` column headers, filter names). Switch them to the
+  definition and remove the duplicate key.
+- Open: schema `name`s don't always follow the casing rules
+  (`Conditions Of Access`).
+- Waiting for this pass: `CONTENT_TYPE_TOOLTIP`
+  (`src/views/search/config/content-type.ts`) stands in for the missing Content
+  Type definition. Filters and the result card read it, and its module must stay
+  import-free.

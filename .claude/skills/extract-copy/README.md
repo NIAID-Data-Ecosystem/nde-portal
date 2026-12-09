@@ -53,21 +53,13 @@ also lists ids, CSS and enum values, and the skill decides which lines are copy.
 You only need to run it yourself to size up a target before a run, or to check
 for leftovers after editing by hand.
 
-## Key conventions
+## Rules and more detail
 
-| Use              | When                                                                                      | Example                                                                      |
-| ---------------- | ----------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------- |
-| Direct reference | Plain text                                                                                | `{SEARCH_COPY.heading}`, `alt={COPY.image.alt}`                              |
-| `formatText`     | Plain text with `{{placeholders}}`, or a prop that needs a string                         | `aria-label={formatText(COPY.removeLabel, { label })}`                       |
-| `RichText`       | Bold, italics, links or inline components                                                 | `<RichText text={COPY.intro} components={{ bookmark: <BookmarkIcon /> }} />` |
-| `pluralForm`     | Text that varies with a count (`{ "one": …, "other": … }`), then filled with `formatText` | `formatText(pluralForm(COPY.resultCount, n), { count: n })`                  |
-
-Use the simplest option that works. Markup such as `**bold**` and
-`[link](/path)` only renders through `RichText`.
-
-More detail: copy-string syntax in `src/components/rich-text/README.md`;
-ownership, key naming and casing in `references/conventions.md`; the full
-workflow in `SKILL.md`.
+- The portal's copy rules (where copy lives, JSON, rendering modes, casing,
+  numbers, schema labels): `RULES_AND_CONVENTIONS.md` at the repo root.
+- Copy-string syntax: `src/components/rich-text/README.md`.
+- How a run applies the rules: `references/conventions.md`.
+- The full workflow: `SKILL.md`.
 
 ## Useful manual commands
 
