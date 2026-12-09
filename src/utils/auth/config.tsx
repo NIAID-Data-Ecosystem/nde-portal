@@ -31,7 +31,6 @@ export const KNOWN_PROVIDERS: Record<string, KnownProvider> = {
   },
   okta: {
     label: 'Okta',
-    loginText: 'Use another sign-in method',
     methodIcons: ['google', 'microsoft', 'orcid'],
   },
 };

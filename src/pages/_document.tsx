@@ -1,3 +1,4 @@
+import GLOBAL_COPY from 'configs/content/global.json';
 import NextDocument, {
   DocumentContext,
   Head,
@@ -37,7 +38,7 @@ class Document extends NextDocument {
         <body>
           <div id={AUTH_PENDING_LOADER_ID} role='status' aria-live='polite'>
             <div className='auth-pending-spinner' aria-hidden='true' />
-            <p className='auth-pending-text'>Loading...</p>
+            <p className='auth-pending-text'>{GLOBAL_COPY.status.loading}</p>
           </div>
           <Main />
           <NextScript />

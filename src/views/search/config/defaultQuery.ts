@@ -1,43 +1,43 @@
+import SEARCH_COPY from 'configs/content/search.json';
+
 import { SearchQueryParams } from '../types';
 
 // Sorting configuration.
 export const SORT_OPTIONS = [
   {
-    label: 'Best match',
+    label: SEARCH_COPY.toolbar.sortOptions.bestMatch.label,
     value: '_score',
     sortBy: '_score',
     orderBy: 'asc',
-    description: 'Sort by relevancy (field name is boosted).',
+    description: SEARCH_COPY.toolbar.sortOptions.bestMatch.description,
   },
   {
-    label: 'Date: Least recent',
+    label: SEARCH_COPY.toolbar.sortOptions.dateAsc.label,
     value: 'date',
     sortBy: 'date',
     orderBy: 'asc',
-    description:
-      'Sort by least recent activity (created, published or modified).',
+    description: SEARCH_COPY.toolbar.sortOptions.dateAsc.description,
   },
   {
-    label: 'Date: Most recent',
+    label: SEARCH_COPY.toolbar.sortOptions.dateDesc.label,
     value: '-date',
     sortBy: 'date',
     orderBy: 'desc',
-    description:
-      'Sort by most recent activity (created, published or modified).',
+    description: SEARCH_COPY.toolbar.sortOptions.dateDesc.description,
   },
   {
-    label: 'A-Z',
+    label: SEARCH_COPY.toolbar.sortOptions.nameAsc.label,
     value: 'name.raw',
     sortBy: 'name.raw',
     orderBy: 'asc',
-    description: 'Sort in alphabetical order (title).',
+    description: SEARCH_COPY.toolbar.sortOptions.nameAsc.description,
   },
   {
-    label: 'Z-A',
+    label: SEARCH_COPY.toolbar.sortOptions.nameDesc.label,
     value: '-name.raw',
     sortBy: 'name.raw',
     orderBy: 'desc',
-    description: 'Sort in reverse alphabetical order (title).',
+    description: SEARCH_COPY.toolbar.sortOptions.nameDesc.description,
   },
 ];
 

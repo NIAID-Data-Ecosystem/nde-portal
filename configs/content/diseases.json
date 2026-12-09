@@ -1,0 +1,111 @@
+{
+  "common": {
+    "resultCount": {
+      "one": "{{count}} result",
+      "other": "{{count}} results"
+    },
+    "logScale": {
+      "label": "Apply log scale",
+      "tooltip": "Log scale compresses large values, making smaller categories more visible while preserving proportions. Original counts are shown in tooltips."
+    },
+    "legend": {
+      "title": "Legend"
+    }
+  },
+  "index": {
+    "sidebar": {
+      "ariaLabel": "Diseases and Conditions pages"
+    },
+    "header": {
+      "heading": "Diseases and Conditions"
+    },
+    "search": {
+      "ariaLabel": "Search for a disease",
+      "placeholder": "Search for a disease"
+    },
+    "card": {
+      "cta": {
+        "label": "Learn About {{title}} Resources in the {{ecosystemName}}"
+      }
+    }
+  },
+  "showcase": {
+    "heading": "{{Topic}} Resources in the {{ecosystemName}}",
+    "description": "This section provides a visual summary of the resources available within the {{ecosystemName}} for _{{topic}}_ research. The graphics below highlight key metadata elements to help you find relevant data and refine your search for more targeted results. [View all search results related to _{{topic}}_]({{query}})."
+  },
+  "charts": {
+    "heading": {
+      "one": "{{count}} {{Topic}} Related Resource",
+      "other": "{{count}} {{Topic}} Related Resources"
+    },
+    "treemapList": {
+      "heading": "Resources mentioning {{topic}} also mentioned the following:",
+      "description": "_{{Topic}}_ datasets, computational tools, and resource catalogs also encompass different Health Conditions, Pathogens, and Measurement Techniques. Use the interactive figures below to help identify resources that advance your research needs.",
+      "chartType": {
+        "label": "Select Chart Type",
+        "list": "List",
+        "treemap": "Treemap"
+      },
+      "facets": {
+        "healthCondition": "Health Condition",
+        "measurementTechnique": "Measurement Technique",
+        "infectiousAgent": "Pathogen"
+      },
+      "brush": {
+        "ariaLabel": "{{label}} term range",
+        "instructions": "Use the arrow keys to move the brush selection. Press Tab to toggle the brush handles."
+      },
+      "list": {
+        "columns": {
+          "term": "Terms",
+          "count": "Counts"
+        }
+      },
+      "treemap": {
+        "title": "Distribution of {{label}}",
+        "description": "A treemap chart showing the distribution of the top ten {{label}} terms by count. Each rectangle represents a term. The size of the rectangle is proportional to the count of the term. Click on a rectangle to view all related results within the portal.",
+        "tileAriaLabel": {
+          "one": "{{term}}: {{count}} result",
+          "other": "{{term}}: {{count}} results"
+        }
+      }
+    },
+    "dataTypes": {
+      "heading": "Data Types",
+      "description": "The {{ecosystemName}} currently ingests metadata for Datasets, Computational Tools, Resource Catalogs, Samples and Data Collections. Click on a type of resource to conduct a type-specific search for _{{topic}}_ resources.",
+      "chart": {
+        "title": "Resource Type Distribution",
+        "description": "A donut chart showing the distribution of different resource types by count. The chart is interactive and allows users to click on each segment to view more details about that resource type."
+      },
+      "legend": {
+        "tableHeader": "Data Types and Resources",
+        "total": "Total"
+      }
+    },
+    "sources": {
+      "heading": "Data Sources",
+      "description": "_{{Topic}}_ researchers share their datasets, computational tools and other resources by depositing them in a variety of different repositories. Use the visualization to explore the resources in the {{ecosystemName}} by source.",
+      "chart": {
+        "description": "A bar chart showing the number of resources from each source. Each bar’s color shows the source’s most common resource type, and a striped pattern marks IID repositories. Click on a bar to view all related results within the portal."
+      },
+      "emptyState": "No data available."
+    },
+    "conditionsOfAccess": {
+      "heading": "Conditions Of Access",
+      "description": "Access requirements, like whether registration or a data use agreement (DUA) is needed to access a resource, aren’t always clear. Use the visualization to see how access conditions are distributed and click any category to filter _{{topic}}_ resources by that access type.",
+      "chart": {
+        "description": "A stacked bar chart showing the distribution of resources by access condition. Each segment represents an access condition, and its width reflects its count. Click on a segment to view all related results within the portal.",
+        "segmentAriaLabel": {
+          "one": "{{label}}: {{count}} result",
+          "other": "{{label}}: {{count}} results"
+        }
+      },
+      "legend": {
+        "tableHeader": "Access Condition and Resources"
+      }
+    }
+  },
+  "external": {
+    "heading": "External Resources for {{Topic}}"
+  }
+}

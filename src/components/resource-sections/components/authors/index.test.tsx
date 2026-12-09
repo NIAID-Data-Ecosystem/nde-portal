@@ -2,7 +2,7 @@ import '@testing-library/jest-dom';
 
 import userEvent from '@testing-library/user-event';
 import React from 'react';
-import { act, render, screen } from 'src/__tests__/utils/render';
+import { act, render, screen, within } from 'src/__tests__/utils/render';
 import { Author } from 'src/utils/api/types';
 
 import ResourceAuthors from '.';
@@ -25,9 +25,12 @@ describe('ResourceAuthors', () => {
   it('shows a short list without details as a plain summary', async () => {
     await renderAuthors([{ name: 'Ada Lovelace' }, { name: 'Alan Turing' }]);
 
-    expect(screen.getByRole('heading')).toHaveTextContent(
-      'Ada Lovelace, and Alan Turing.',
-    );
+    // Two names take no comma, and the summary has no closing period.
+    expect(
+      screen.getByText('Ada Lovelace and Alan Turing'),
+    ).toBeInTheDocument();
+    // The summary is not a heading (it sits inside a button when expandable).
+    expect(screen.queryByRole('heading')).not.toBeInTheDocument();
     expect(screen.queryByRole('button')).not.toBeInTheDocument();
   });
 
@@ -46,7 +49,10 @@ describe('ResourceAuthors', () => {
     ]);
     const trigger = screen.getByRole('button', { name: /show details/i });
 
-    expect(trigger).toHaveTextContent('Ada Lovelace, and Alan Turing.');
+    expect(
+      within(trigger).getByText('Ada Lovelace and Alan Turing'),
+    ).toBeInTheDocument();
+    expect(within(trigger).queryByRole('heading')).not.toBeInTheDocument();
     expect(screen.queryByText('University of London')).not.toBeInTheDocument();
 
     await user.click(trigger);
@@ -54,15 +60,28 @@ describe('ResourceAuthors', () => {
     expect(
       await screen.findByRole('link', { name: 'University of London' }),
     ).toHaveAttribute('href', 'https://ror.org/04cw6st05');
-    expect(screen.getByRole('link', { name: 'ORCID' })).toHaveAttribute(
-      'href',
-      'https://orcid.org/0000-0001-2345-6789',
-    );
-    expect(screen.getByRole('link', { name: 'Email' })).toHaveAttribute(
-      'href',
-      'mailto:alan@example.org',
-    );
-    expect(trigger).toHaveTextContent('hide');
+    // Each contact link names its author.
+    expect(
+      screen.getByRole('link', { name: 'ORCID Profile for Ada Lovelace' }),
+    ).toHaveAttribute('href', 'https://orcid.org/0000-0001-2345-6789');
+    expect(
+      screen.getByRole('link', { name: 'Email Alan Turing' }),
+    ).toHaveAttribute('href', 'mailto:alan@example.org');
+    expect(trigger).toHaveTextContent('Hide');
+  });
+
+  it('separates an author’s role from their name', async () => {
+    const user = userEvent.setup();
+    await renderAuthors([
+      { name: 'Ada Lovelace', role: 'Principal Investigator' },
+      { name: 'Alan Turing' },
+    ]);
+
+    await user.click(screen.getByRole('button', { name: /show details/i }));
+
+    expect(
+      (await screen.findByText('Principal Investigator')).closest('li'),
+    ).toHaveTextContent('Ada Lovelace, Principal Investigator');
   });
 
   it('expands a truncated summary into the full list', async () => {

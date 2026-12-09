@@ -8,6 +8,10 @@ interface SchemaResponseField {
   dotfield: string;
   description?: string;
   abstract?: string;
+  // UI label for the property.
+  alternateName?: string;
+  // Structured definitions of enum values ("Value: definition; ...").
+  disambiguatingDescription?: string;
   type?: string;
   enum?: string[];
   format?: string;
@@ -43,6 +47,9 @@ export const getNestedSchemaProperties = (
           label: key,
           dotfield: key,
           properties: item.items,
+          // `properties` is overwritten above, so keep the sub-properties
+          // listed directly on the item (not wrapped in oneOf/anyOf).
+          childProperties: item.properties,
         };
       })
     : [];
@@ -55,6 +62,8 @@ export interface SchemaFieldDetails {
     dotfield: string;
     description?: { [key: string]: string };
     abstract?: { [key: string]: string };
+    alternateName?: { [key: string]: string };
+    disambiguatingDescription?: { [key: string]: string };
     enum?: string[];
     format?: string;
     schemaType?: string;
@@ -71,6 +80,8 @@ export const fetchFieldDetails = async () => {
     ) => {
       const {
         abstract,
+        alternateName,
+        disambiguatingDescription,
         description,
         dotfield,
         format,
@@ -91,6 +102,26 @@ export const fetchFieldDetails = async () => {
 
           let nestedProperties = [] as any[];
           let nestedEnum = item?.enum;
+
+          // Sub-properties listed directly on the item, as an object
+          // (`properties`) or as an array of objects (`items.properties`).
+          if (item?.childProperties) {
+            nestedProperties = [
+              ...nestedProperties,
+              ...getNestedSchemaProperties(item.childProperties),
+            ];
+          }
+          if (
+            item?.items &&
+            !Array.isArray(item.items) &&
+            item.items.properties
+          ) {
+            nestedProperties = [
+              ...nestedProperties,
+              ...getNestedSchemaProperties(item.items.properties),
+            ];
+          }
+
           if (item?.oneOf && Array.isArray(item?.oneOf)) {
             item?.oneOf.map((oneOfItem: any) => {
               if (oneOfItem?.items?.properties) {
@@ -137,6 +168,8 @@ export const fetchFieldDetails = async () => {
               dotfield: currentDotfield,
               description: item.description,
               abstract: item.abstract,
+              alternateName: item.alternateName,
+              disambiguatingDescription: item.disambiguatingDescription,
               type: item.type,
               enum: item.enum || nestedEnum,
               properties: nestedProperties,
@@ -146,12 +179,23 @@ export const fetchFieldDetails = async () => {
         }
       }
 
-      // if field already exists, add the new resourceType to the description and abstract
+      // if field already exists, add the new resourceType to the description, abstract, alternateName and disambiguatingDescription
       if (fields[dotfield]) {
         if (abstract) {
           fields[dotfield].abstract ||= {}; // Ensure abstract object exists
           // @ts-ignore
           fields[dotfield].abstract[resourceType] = abstract;
+        }
+        if (alternateName) {
+          fields[dotfield].alternateName ||= {}; // Ensure alternateName object exists
+          // @ts-ignore
+          fields[dotfield].alternateName[resourceType] = alternateName;
+        }
+        if (disambiguatingDescription) {
+          fields[dotfield].disambiguatingDescription ||= {}; // Ensure disambiguatingDescription object exists
+          // @ts-ignore
+          fields[dotfield].disambiguatingDescription[resourceType] =
+            disambiguatingDescription;
         }
         if (description) {
           fields[dotfield].description ||= {}; // Ensure description object exists
@@ -177,6 +221,14 @@ export const fetchFieldDetails = async () => {
         schemaType: type,
         ...(description && { description: { [resourceType]: description } }),
         ...(abstract && { abstract: { [resourceType]: abstract } }),
+        ...(alternateName && {
+          alternateName: { [resourceType]: alternateName },
+        }),
+        ...(disambiguatingDescription && {
+          disambiguatingDescription: {
+            [resourceType]: disambiguatingDescription,
+          },
+        }),
       } as SchemaFieldDetails[string];
 
       fields[dotfield] = fieldDetails;

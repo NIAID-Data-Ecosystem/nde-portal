@@ -1,4 +1,11 @@
+// The React-free entry: the API formatters also run in Node scripts.
+import { formatText } from 'src/components/rich-text/format';
+
 import { AccessTypes, FormattedResource } from '../api/types';
+import FORMATTING_COPY from './formatting-copy.json';
+
+const COPY = FORMATTING_COPY.conditionsOfAccess;
+const DESCRIPTIONS = COPY.descriptions;
 
 /*
  Standardized conditions of access value. Feedback provided by NIAID proposes "controlled" access instead of "closed" or "restricted".
@@ -37,16 +44,15 @@ export const getConditionsOfAccessTooltip = (
     return '';
   }
   const tooltips: Record<AccessTypes, string> = {
-    Open: 'The resource is freely available without access restrictions.',
+    Open: DESCRIPTIONS.open,
     // "Restricted" is remapped to "Controlled" before display; both share this text.
-    Restricted: 'The resource may have conditions that limit access.',
-    Controlled: 'The resource may have conditions that limit access.',
+    Restricted: DESCRIPTIONS.controlled,
+    Controlled: DESCRIPTIONS.controlled,
     // "Closed" is remapped to "Registered" before display.
-    Registered:
-      'The resource requires registration or authorization to access.',
-    Embargoed: 'Public access is restricted until publication.',
-    Varied: 'Access to the resource varies by record.',
-    Unknown: 'Conditions of access information was not found.',
+    Registered: DESCRIPTIONS.registered,
+    Embargoed: DESCRIPTIONS.embargoed,
+    Varied: DESCRIPTIONS.varied,
+    Unknown: DESCRIPTIONS.unknown,
   };
   return tooltips?.[conditionsOfAccess] || '';
 };
@@ -85,10 +91,8 @@ export const transformConditionsOfAccessLabel = (
   if (!conditionsOfAccess) {
     return '';
   }
-  return (
-    conditionsOfAccess.charAt(0) +
-    conditionsOfAccess.slice(1).toLowerCase() +
-    ' ' +
-    'Access'
-  );
+  return formatText(COPY.label, {
+    value:
+      conditionsOfAccess.charAt(0) + conditionsOfAccess.slice(1).toLowerCase(),
+  });
 };

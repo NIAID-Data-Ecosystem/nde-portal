@@ -1,7 +1,9 @@
 import { Box, Flex, Tag, Text } from '@chakra-ui/react';
+import ADVANCED_SEARCH_COPY from 'configs/content/advanced-search.json';
 import React, { useCallback, useMemo } from 'react';
 import { SearchTypesConfigProps } from 'src/components/advanced-search/components/Search/search-types-config';
 import { getUnionTheme } from 'src/components/advanced-search/utils/query-helpers';
+import { RichText } from 'src/components/rich-text';
 
 import { Value } from '../../../types';
 import {
@@ -45,23 +47,23 @@ export const TreeItemContent = React.memo((props: TreeItemContentProps) => {
   );
 
   const getDisplayTerm = useCallback(() => {
-    if (field === '_exists_') {
+    if (field === '_exists_' || field === '-_exists_') {
       return (
         <Text as='span'>
-          <Text as='span' fontWeight='bold'>{`${
-            fieldDetails ? fieldDetails.name : field
-          }`}</Text>{' '}
-          exists
-        </Text>
-      );
-    } else if (field === '-_exists_') {
-      return (
-        <Text as='span'>
-          <Text as='span' fontWeight='bold'>{`${
-            fieldDetails ? fieldDetails.name : field
-          }`}</Text>{' '}
-          {`doesn't
-        exist`}
+          <RichText
+            text={
+              field === '_exists_'
+                ? ADVANCED_SEARCH_COPY.queryBuilder.item.exists
+                : ADVANCED_SEARCH_COPY.queryBuilder.item.notExists
+            }
+            values={{
+              name: (
+                <Text as='span' fontWeight='bold'>{`${
+                  fieldDetails ? fieldDetails.name : field
+                }`}</Text>
+              ),
+            }}
+          />
         </Text>
       );
     }

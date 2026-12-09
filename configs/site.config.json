@@ -210,6 +210,7 @@
       "seo": {
         "title": "Diseases and Conditions",
         "description": "Explore datasets and research resources for diseases and conditions, including clinical, molecular, and experimental data.",
+        "topicDescription": "Explore datasets and research resources for {{topic}}, including clinical, molecular, and experimental data.",
         "keywords": [
           "disease",
           "clinical data",
@@ -270,18 +271,6 @@
         "preventIndexing": true
       }
     },
-    "/faq": {
-      "seo": {
-        "title": "Frequently Asked Questions",
-        "description": "Find answers to common questions about finding, accessing, and contributing datasets within the NIAID Data Ecosystem.",
-        "keywords": [
-          "FAQ",
-          "frequently asked questions",
-          "NIAID",
-          "data discovery portal"
-        ]
-      }
-    },
     "/404": {
       "seo": {
         "title": "404",
@@ -305,14 +294,31 @@
     "/saved": {
       "seo": {
         "title": "Saved Searches",
-        "description": "View and manage your saved searches within the NIAID Data Ecosystem."
+        "description": "View and manage your saved searches within the NIAID Data Ecosystem.",
+        "preventIndexing": true
+      },
+      "nav": {
+        "label": "Saved Searches",
+        "description": "View your saved resources and queries"
       },
       "env": ["dev", "staging"]
+    },
+    "/settings": {
+      "seo": {
+        "title": "Settings",
+        "description": "Manage your account settings and preferences within the NIAID Data Ecosystem.",
+        "preventIndexing": true
+      },
+      "nav": {
+        "label": "Account Settings",
+        "description": "Set site preferences"
+      }
     },
     "/welcome": {
       "seo": {
         "title": "Welcome",
-        "description": "Welcome to your NIAID Data Ecosystem account."
+        "description": "Welcome to your NIAID Data Ecosystem account.",
+        "preventIndexing": true
       },
       "env": ["dev", "staging"]
     }
@@ -380,15 +386,25 @@
           }
         ]
       }
-    ]
+    ],
+    "account": {
+      "label": "Account",
+      "routes": [
+        {
+          "page": "/saved"
+        },
+        {
+          "page": "/settings"
+        }
+      ]
+    }
   },
   "footer": {
     "contact": {
-      "label": "Connect with us",
       "routes": [
         {
-          "label": "Contact Us",
-          "href": "mailto:NIAIDDataEcosystem@mail.nih.gov",
+          "label": "Contact us",
+          "href": "mailto:{{email}}",
           "type": "email"
         },
         {
@@ -476,6 +492,15 @@
         "label": "Changelog",
         "href": "/changelog/"
       }
-    ]
+    ],
+    "dataHarvest": {
+      "label": "Data harvested: {{date}}",
+      "href": "/sources/"
+    },
+    "contentUpdate": {
+      "label": "Content updated: {{date}}",
+      "fallbackLabel": "Changelog",
+      "href": "/changelog/"
+    }
   }
 }

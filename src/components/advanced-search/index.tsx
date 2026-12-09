@@ -10,6 +10,7 @@ import {
   Text,
   useDisclosure,
 } from '@chakra-ui/react';
+import ADVANCED_SEARCH_COPY from 'configs/content/advanced-search.json';
 import SampleQueriesData from 'configs/sample-queries.json';
 import { useRouter } from 'next/router';
 import React, { useCallback, useEffect, useState } from 'react';
@@ -22,6 +23,7 @@ import {
   FaEyeSlash,
 } from 'react-icons/fa6';
 import { QueryStringError } from 'src/components/error/types';
+import { pluralForm, RichText } from 'src/components/rich-text';
 import { formatNumber } from 'src/utils/helpers';
 import { useLocalStorage } from 'usehooks-ts';
 
@@ -142,9 +144,15 @@ export const AdvancedSearch: React.FC<AdvancedSearchProps> = ({
     <>
       {/* Search For Query Term */}
       <Box w='100%'>
-        <Heading size='sm' fontWeight='medium' color='gray.600'>
-          Add terms to the query builder.
-        </Heading>
+        {/* Instructions, not headings: sized like the `sm` heading they were. */}
+        <Text
+          fontSize='md'
+          lineHeight='moderate'
+          fontWeight='medium'
+          color='gray.600'
+        >
+          {ADVANCED_SEARCH_COPY.addTerms.heading}
+        </Text>
         <Flex
           flexDirection={{ base: 'column', md: 'row' }}
           alignItems={{ base: 'flex-start', md: 'flex-end' }}
@@ -160,9 +168,15 @@ export const AdvancedSearch: React.FC<AdvancedSearchProps> = ({
           </AdvancedSearchFormContext>
         </Flex>
 
-        <Heading size='sm' fontWeight='medium' mb={2}>
-          Or choose from the sample queries below.
-        </Heading>
+        <Text
+          fontSize='md'
+          lineHeight='moderate'
+          fontWeight='medium'
+          color='text.heading'
+          mb={2}
+        >
+          {ADVANCED_SEARCH_COPY.sampleQueries.heading}
+        </Text>
         {sampleQueries.map(query => {
           return (
             <Button
@@ -190,7 +204,7 @@ export const AdvancedSearch: React.FC<AdvancedSearchProps> = ({
             fontWeight='medium'
             color={items.length ? 'text.heading' : 'gray.600'}
           >
-            Query Builder
+            {ADVANCED_SEARCH_COPY.queryBuilder.heading}
           </Heading>
           <Button
             colorPalette='primary'
@@ -204,12 +218,11 @@ export const AdvancedSearch: React.FC<AdvancedSearchProps> = ({
             ml={4}
           >
             <FaArrowRotateLeft />
-            Clear query
+            {ADVANCED_SEARCH_COPY.queryBuilder.clearQuery}
           </Button>
         </Flex>
         <Text color={items.length ? 'text.body' : 'gray.600'} fontSize='sm'>
-          Re-order query terms by click and drag. Group items together by
-          dragging an element over another.
+          {ADVANCED_SEARCH_COPY.queryBuilder.instructions}
         </Text>
         <ResultsCount
           queryString={convertObject2QueryString(items)}
@@ -249,7 +262,9 @@ export const AdvancedSearch: React.FC<AdvancedSearchProps> = ({
             mt={2}
           >
             {showRawQuery ? <Icon as={FaEyeSlash} /> : <Icon as={FaEye} />}
-            {showRawQuery ? 'hide' : 'view'} raw query
+            {showRawQuery
+              ? ADVANCED_SEARCH_COPY.queryBuilder.rawQuery.hide
+              : ADVANCED_SEARCH_COPY.queryBuilder.rawQuery.view}
             {showRawQuery ? <FaAngleUp /> : <FaAngleDown />}
           </Button>
         </Box>
@@ -267,7 +282,7 @@ export const AdvancedSearch: React.FC<AdvancedSearchProps> = ({
               }
               size='md'
             >
-              Submit
+              {ADVANCED_SEARCH_COPY.queryBuilder.submit}
             </Button>
           )}
         </Flex>
@@ -287,7 +302,7 @@ export const AdvancedSearch: React.FC<AdvancedSearchProps> = ({
                   flex={1}
                 >
                   <Icon as={FaClockRotateLeft} mx={2} color='info' />
-                  Search History
+                  {ADVANCED_SEARCH_COPY.searchHistory.heading}
                 </Text>
                 <Accordion.ItemIndicator />
               </Accordion.ItemTrigger>
@@ -345,15 +360,25 @@ export const AdvancedSearch: React.FC<AdvancedSearchProps> = ({
                                 fontSize='md'
                                 color='#fff'
                               >
-                                {formatNumber(query.count)}
-                                <Text
-                                  as='span'
-                                  fontSize='12px'
-                                  color='inherit'
-                                  ml={2}
-                                >
-                                  results
-                                </Text>
+                                <RichText
+                                  text={pluralForm(
+                                    ADVANCED_SEARCH_COPY.searchHistory
+                                      .resultCount,
+                                    query.count,
+                                  )}
+                                  values={{ count: formatNumber(query.count) }}
+                                  components={{
+                                    unit: (
+                                      <Text
+                                        as='span'
+                                        fontSize='12px'
+                                        color='inherit'
+                                        // With the space before it.
+                                        ml={1}
+                                      />
+                                    ),
+                                  }}
+                                />
                               </Text>
                             </Flex>
                             <Box>

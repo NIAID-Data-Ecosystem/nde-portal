@@ -44,7 +44,7 @@
  *   end-to-end by the deliberately MDX-rich fixture in knowledge-center.spec.ts
  *   (anchored headings, callouts, figures, video, lists, code, details, etc.).
  *   The diseases copy (intro description + chart descriptions in
- *   disease-page.json) only uses a small subset — paragraphs, emphasis, and
+ *   configs/content/diseases.json) only uses a small subset — paragraphs, emphasis, and
  *   links — which this spec scans as it actually renders. We deliberately do NOT
  *   add a second full MDX-showcase fixture here: that matrix lives in
  *   knowledge-center.spec.ts and duplicating it would be redundant, not safer.
@@ -973,12 +973,18 @@ test.describe('a11y: Diseases index — error', () => {
     await page.goto(INDEX_ROUTE, { waitUntil: 'domcontentloaded' });
 
     await expect(page.getByRole('main')).toBeVisible();
-    // The error branch still renders the SectionHeader h1 plus the inline
-    // "Error loading diseases:" message.
+    // The error branch still renders the SectionHeader h1, then the shared
+    // <Error> block: an h2 "Something went wrong." plus the server-error message
+    // (configs/content/global.json -> status.serverError).
     await expect(
       page.getByRole('heading', { level: 1, name: /diseases and conditions/i }),
     ).toBeVisible();
-    await expect(page.getByText(/error loading diseases/i)).toBeVisible();
+    await expect(
+      page.getByRole('heading', { level: 2, name: /something went wrong/i }),
+    ).toBeVisible();
+    await expect(
+      page.getByText(/the server is experiencing some issues/i),
+    ).toBeVisible();
 
     await runAxeScans(page, testInfo, 'index-error');
   });
@@ -1094,12 +1100,14 @@ test.describe('a11y: Disease page — error', () => {
     await page.goto(DISEASE_ROUTE, { waitUntil: 'domcontentloaded' });
 
     await expect(page.getByRole('main')).toBeVisible();
-    // The shared <Error> renders an h2 (no h1 on this state) plus the route's
-    // "API Request:" detail text.
+    // The shared <Error> renders an h2 (no h1 on this state) plus the
+    // server-error message (configs/content/global.json -> status.serverError).
     await expect(
       page.getByRole('heading', { level: 2, name: /something went wrong/i }),
     ).toBeVisible();
-    await expect(page.getByText(/API Request:/i)).toBeVisible();
+    await expect(
+      page.getByText(/the server is experiencing some issues/i),
+    ).toBeVisible();
 
     await runAxeScans(page, testInfo, 'disease-error');
   });

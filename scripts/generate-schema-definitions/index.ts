@@ -88,7 +88,8 @@ const generateSchemaDefinitions = async () => {
     // Retrieve counts for each field using the NDE API.
     const fieldsInMappingWithCounts = await fetchFieldCounts(fieldsInMapping);
 
-    //  Retrieve names, types, abstract and definitions for each field using Biothings NDE schema.
+    // Retrieve names, types, abstract, alternateName (UI label), definitions and
+    // disambiguatingDescription (enum value definitions) for each field using Biothings NDE schema.
     const fieldsDetailsFromSchema = await fetchFieldDetails();
 
     // Match and merge the field details from the NDE schema and the mapping.

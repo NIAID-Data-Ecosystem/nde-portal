@@ -5,12 +5,14 @@ import {
   ListChildComponentProps,
   VariableSizeList as List,
 } from 'react-window';
+import { formatText } from 'src/components/rich-text';
 import { SearchInput } from 'src/components/search-input';
 import { SHOW_FILTER_ANY_NO_EXCLUSIVITY } from 'src/utils/feature-flags';
 import { useDebounceValue, useIsomorphicLayoutEffect } from 'usehooks-ts';
 
+import FILTERS_COPY from '../filters-copy.json';
 import { FilterConfig, FilterItem, FilterTermType } from '../types';
-import { Checkbox } from './checkbox';
+import { Checkbox, transformCheckboxLabel } from './checkbox';
 
 // Rows are measured after they mount, so the list starts out assuming every row
 // is this tall.
@@ -325,10 +327,15 @@ export const FiltersList: React.FC<FiltersListProps> = React.memo(
       if (!debouncedSearchTerm) {
         return groupedAndSorted;
       }
-      return groupedAndSorted.filter(t =>
-        t.label.toLowerCase().includes(debouncedSearchTerm.toLowerCase()),
-      );
-    }, [groupedAndSorted, debouncedSearchTerm]);
+      // The Any/No options show a label chosen by term, not their own (data)
+      // label, so they're matched by what they show.
+      return groupedAndSorted.filter(t => {
+        const label = t.term.includes('_exists_')
+          ? transformCheckboxLabel({ ...t, filterName: config.name }).label
+          : t.label;
+        return label.toLowerCase().includes(debouncedSearchTerm.toLowerCase());
+      });
+    }, [groupedAndSorted, debouncedSearchTerm, config.name]);
 
     // Stable so the memoized list skips re-rendering on every keystroke while
     // the search term is still debouncing.
@@ -351,7 +358,9 @@ export const FiltersList: React.FC<FiltersListProps> = React.memo(
         <Box p={2} pt={4}>
           {!loading && !isUpdating && !terms?.length ? (
             <Text fontStyle='italic' color='gray.600' mt={1} textAlign='center'>
-              No results with {config.name.toLocaleLowerCase()} information.
+              {formatText(FILTERS_COPY.list.emptyState, {
+                name: config.name.toLocaleLowerCase(),
+              })}
             </Text>
           ) : (
             <SearchInput

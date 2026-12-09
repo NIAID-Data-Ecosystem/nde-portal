@@ -1,3 +1,4 @@
+import SEARCH_COPY from 'configs/content/search.json';
 import React from 'react';
 import { LinkCell, LinkListCell } from 'src/components/table';
 
@@ -35,7 +36,7 @@ const { terms } = resourceColumns;
 const COLUMNS: SearchColumnDef[] = [
   searchColumn({
     id: 'identifier',
-    header: 'Identifier',
+    header: SEARCH_COPY.resultsTable.samples.columns.identifier,
     type: 'identifier',
     hideable: false,
     accessor: row => ({ label: toSampleIdentifier(row), url: row.url }),
@@ -47,19 +48,19 @@ const COLUMNS: SearchColumnDef[] = [
   }),
   terms({
     id: 'alternateIdentifier',
-    header: 'Alternate Identifier',
+    header: SEARCH_COPY.resultsTable.samples.columns.alternateIdentifier,
     size: { min: 200 },
   }),
   terms({
     id: 'name',
-    header: 'Name',
+    header: SEARCH_COPY.resultsTable.samples.columns.name,
     apiSortField: 'name.raw',
     size: { min: 200, max: 320 },
   }),
   resourceColumns.date(),
   searchColumn({
     id: 'includedInDataCatalog',
-    header: 'Source',
+    header: SEARCH_COPY.resultsTable.samples.columns.includedInDataCatalog,
     type: 'link',
     apiSortField: 'includedInDataCatalog.name',
     // Every catalog the sample is in, one per line.
@@ -74,51 +75,88 @@ const COLUMNS: SearchColumnDef[] = [
     exportEntries: exportLinks,
   }),
   resourceColumns.description(),
-  terms({ id: 'healthCondition', header: 'Health Condition' }),
-  terms({ id: 'infectiousAgent', header: 'Pathogen Species' }),
-  terms({ id: 'species', header: 'Host Species' }),
+  terms({
+    id: 'healthCondition',
+    header: SEARCH_COPY.resultsTable.samples.columns.healthCondition,
+  }),
+  terms({
+    id: 'infectiousAgent',
+    header: SEARCH_COPY.resultsTable.samples.columns.infectiousAgent,
+  }),
+  terms({
+    id: 'species',
+    header: SEARCH_COPY.resultsTable.samples.columns.species,
+  }),
   resourceColumns.conditionsOfAccess(),
   terms({
     id: 'creativeWorkStatus',
-    header: 'Status',
+    header: SEARCH_COPY.resultsTable.samples.columns.creativeWorkStatus,
     apiSortField: 'creativeWorkStatus',
   }),
-  terms({ id: 'variableMeasured', header: 'Variable Measured' }),
+  terms({
+    id: 'variableMeasured',
+    header: SEARCH_COPY.resultsTable.samples.columns.variableMeasured,
+  }),
   resourceColumns.measurementTechnique(),
   terms({
     id: 'anatomicalStructure',
-    header: 'Anatomical Structure',
+    header: SEARCH_COPY.resultsTable.samples.columns.anatomicalStructure,
     size: { min: 200 },
   }),
-  terms({ id: 'anatomicalSystem', header: 'Anatomical System' }),
-  terms({ id: 'sampleType', header: 'Sample Type' }),
+  terms({
+    id: 'anatomicalSystem',
+    header: SEARCH_COPY.resultsTable.samples.columns.anatomicalSystem,
+  }),
+  terms({
+    id: 'sampleType',
+    header: SEARCH_COPY.resultsTable.samples.columns.sampleType,
+  }),
   terms({
     id: 'sampleAvailability',
-    header: 'Sample Availability',
+    header: SEARCH_COPY.resultsTable.samples.columns.sampleAvailability,
     apiSortField: 'sampleAvailability',
     size: { min: 200 },
   }),
-  terms({ id: 'sampleQuantity', header: 'Sample Quantity' }),
-  terms({ id: 'instrument', header: 'Instrument' }),
-  terms({ id: 'sex', header: 'Sex', apiSortField: 'sex' }),
+  terms({
+    id: 'sampleQuantity',
+    header: SEARCH_COPY.resultsTable.samples.columns.sampleQuantity,
+  }),
+  terms({
+    id: 'instrument',
+    header: SEARCH_COPY.resultsTable.samples.columns.instrument,
+  }),
+  terms({
+    id: 'sex',
+    header: SEARCH_COPY.resultsTable.samples.columns.sex,
+    apiSortField: 'sex',
+  }),
   terms({
     id: 'developmentalStage',
-    header: 'Developmental Stage',
+    header: SEARCH_COPY.resultsTable.samples.columns.developmentalStage,
     size: { min: 200 },
   }),
   terms({
     id: 'associatedGenotype',
-    header: 'Associated Genotype',
+    header: SEARCH_COPY.resultsTable.samples.columns.associatedGenotype,
     size: { min: 200 },
   }),
   terms({
     id: 'associatedPhenotype',
-    header: 'Associated Phenotype',
+    header: SEARCH_COPY.resultsTable.samples.columns.associatedPhenotype,
     size: { min: 200 },
   }),
-  terms({ id: 'cellType', header: 'Cell Type' }),
-  terms({ id: 'locationOfOrigin', header: 'Location of Origin' }),
-  terms({ id: 'itemLocation', header: 'Item Location' }),
+  terms({
+    id: 'cellType',
+    header: SEARCH_COPY.resultsTable.samples.columns.cellType,
+  }),
+  terms({
+    id: 'locationOfOrigin',
+    header: SEARCH_COPY.resultsTable.samples.columns.locationOfOrigin,
+  }),
+  terms({
+    id: 'itemLocation',
+    header: SEARCH_COPY.resultsTable.samples.columns.itemLocation,
+  }),
   resourceColumns.funder(),
   // Sample funding IDs run long ("75N93021C00045-0-9999-1"): at least the
   // legacy column's content width (280px less padding), so each fits a line.
@@ -132,8 +170,8 @@ export const SAMPLE_COLUMNS: SearchColumnDef[] = COLUMNS.map(column => ({
 
 export const samplesTable = createSearchTable({
   tableId: 'search-samples',
-  label: 'Sample search results',
-  sheetName: 'Samples',
+  label: SEARCH_COPY.resultsTable.samples.label,
+  sheetName: SEARCH_COPY.resultsTable.samples.sheetName,
   columns: SAMPLE_COLUMNS,
   legacyKeys: {
     visible: 'search-visible-sample-columns',

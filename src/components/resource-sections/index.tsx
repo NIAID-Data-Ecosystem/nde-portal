@@ -7,11 +7,13 @@ import {
   Text,
   VStack,
 } from '@chakra-ui/react';
+import RESOURCES_COPY from 'configs/content/resources.json';
 import SCHEMA_DEFINITIONS from 'configs/schema-definitions.json';
 import React from 'react';
 import { SchemaDefinitions } from 'scripts/generate-schema-definitions/types';
 import { Link } from 'src/components/link';
 import { CompletenessBadgeCircle } from 'src/components/metadata-completeness-badge/Circular';
+import { formatText, pluralForm } from 'src/components/rich-text';
 import { SearchableItems } from 'src/components/searchable-items';
 import { FormattedResource } from 'src/utils/api/types';
 import { SHOULD_HIDE_SAMPLES } from 'src/utils/feature-flags';
@@ -91,8 +93,13 @@ const Sections = ({
         <Stack flexDirection='column' w='100%' px={4} my={4}>
           {/* Show description */}
           <Stack flexDirection='column' w='100%' gap={0.5} px={[0, 0, 4]}>
-            <Text fontWeight='semibold' lineHeight='moderate' fontSize='sm'>
-              Description
+            <Text
+              as='h2'
+              fontWeight='semibold'
+              lineHeight='moderate'
+              fontSize='sm'
+            >
+              {RESOURCES_COPY.dataCollection.descriptionLabel}
             </Text>
             <DescriptionSection
               description={data?.description}
@@ -109,9 +116,9 @@ const Sections = ({
         const getSectionName = () => {
           if (section.hash === 'samples') {
             if (data?.sample?.['@type'] === 'Sample') {
-              return 'Population Sample';
+              return RESOURCES_COPY.samples.headings.sample;
             } else if (data?.sample?.['@type'] === 'SampleCollection') {
-              return 'Experimental Samples';
+              return RESOURCES_COPY.samples.headings.sampleCollection;
             }
           }
           return section.title;
@@ -196,11 +203,13 @@ const Sections = ({
                 {data?.citation && (
                   <OverviewSectionWrapper
                     loading={loading}
-                    label={`Citation${
-                      data?.citation.length > 1
-                        ? `s (${data?.citation.length})`
-                        : ''
-                    }`}
+                    label={formatText(
+                      pluralForm(
+                        RESOURCES_COPY.overview.citations.label,
+                        data.citation.length,
+                      ),
+                      { count: data.citation.length },
+                    )}
                     tooltipLabel={getMetadataDescription(
                       'citation',
                       data?.['@type'],
@@ -217,7 +226,7 @@ const Sections = ({
               <Skeleton loading={!!loading}>
                 {data?.keywords && data?.keywords?.length > 0 && (
                   <SearchableItems
-                    itemLabel='keywords'
+                    itemLabel={RESOURCES_COPY.keywords.itemLabel}
                     itemLimit={20}
                     items={data?.keywords.map(kw => ({
                       name: kw,
@@ -234,7 +243,7 @@ const Sections = ({
                 {data?.applicationCategory &&
                   data?.applicationCategory?.length > 0 && (
                     <SearchableItems
-                      itemLabel='application categories'
+                      itemLabel={RESOURCES_COPY.applicationCategory.itemLabel}
                       itemLimit={10}
                       items={data?.applicationCategory.map(ac => ({
                         name: ac,
@@ -251,7 +260,7 @@ const Sections = ({
                 {data?.programmingLanguage &&
                   data?.programmingLanguage?.length > 0 && (
                     <SearchableItems
-                      itemLabel='languages'
+                      itemLabel={RESOURCES_COPY.programmingLanguage.itemLabel}
                       items={data?.programmingLanguage.map(pl => ({
                         name: pl,
                         value: pl,
@@ -330,7 +339,6 @@ const Sections = ({
               <CitedByTable
                 loading={loading}
                 data={data?.citedBy || []}
-                title={section.title}
                 subtitle={schema['citedBy']['description']?.[type]}
               />
             )}
@@ -368,7 +376,7 @@ const Sections = ({
                     exportFileName={`nde-${data['_id']}`}
                     params={{ q: `_id:"${data['_id']}"` }}
                   >
-                    Download Metadata
+                    {RESOURCES_COPY.metadata.downloadLabel}
                   </DownloadMetadata>
                 </Flex>
                 <JsonViewer data={data.rawData} />

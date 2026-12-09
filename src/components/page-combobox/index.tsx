@@ -7,6 +7,9 @@ import {
   Span,
 } from '@chakra-ui/react';
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import { formatText } from 'src/components/rich-text';
+
+import PAGE_COMBOBOX_COPY from './page-combobox-copy.json';
 
 /*
  [COMPONENT INFO]: PageCombobox
@@ -145,7 +148,7 @@ export const PageCombobox: React.FC<PageComboboxProps> = ({
   totalPages,
   onPageChange,
   suggestedPages,
-  ariaLabel = 'Select page',
+  ariaLabel = PAGE_COMBOBOX_COPY.ariaLabel,
   inputProps,
   size = 'sm',
   // With a single page there is nothing to pick, so it does not open onto a
@@ -239,15 +242,15 @@ export const PageCombobox: React.FC<PageComboboxProps> = ({
         <Combobox.Positioner>
           {/* Wider than the control, so a row never wraps. */}
           <Combobox.Content minW='11rem'>
-            <Combobox.Empty>No such page</Combobox.Empty>
+            <Combobox.Empty>{PAGE_COMBOBOX_COPY.emptyState}</Combobox.Empty>
             {collection.items.map(item => (
               <Combobox.Item item={item} key={item.value}>
                 <Combobox.ItemText whiteSpace='nowrap'>
-                  Page {item.label}
+                  {formatText(PAGE_COMBOBOX_COPY.option, { page: item.label })}
                 </Combobox.ItemText>
                 {item.value === String(page) && (
                   <Span color='fg.muted' textStyle='xs'>
-                    current
+                    {PAGE_COMBOBOX_COPY.current}
                   </Span>
                 )}
                 <Combobox.ItemIndicator />

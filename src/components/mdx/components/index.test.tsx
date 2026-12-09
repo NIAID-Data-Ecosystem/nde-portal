@@ -59,6 +59,23 @@ describe('MDX a', () => {
     expect(link.querySelector('svg')).not.toBeInTheDocument();
   });
 
+  it.each([
+    ['[Email us](mailto:NIAIDDataEcosystem@mail.nih.gov)', 'Email us'],
+    ['[Call us](tel:+15555550100)', 'Call us'],
+    [
+      '<a href="mailto:NIAIDDataEcosystem@mail.nih.gov" target="_blank">Email us</a>',
+      'Email us',
+    ],
+  ])(
+    'keeps email and phone links in the same tab, without the external icon: %s',
+    (markdown, name) => {
+      render(<Markdown>{markdown}</Markdown>);
+      const link = screen.getByRole('link', { name });
+      expect(link).not.toHaveAttribute('target');
+      expect(link.querySelector('svg')).not.toBeInTheDocument();
+    },
+  );
+
   it('leaves files Strapi serves as absolute, external links', () => {
     const href = 'https://data.niaid.nih.gov/strapi/uploads/guide.pdf';
     render(<Markdown>{`[Guide](${href})`}</Markdown>);

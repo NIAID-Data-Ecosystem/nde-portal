@@ -17,6 +17,7 @@ import React, {
   useState,
 } from 'react';
 import { Alert } from 'src/components/alert';
+import { formatText } from 'src/components/rich-text';
 
 import {
   DataTableInstance,
@@ -25,6 +26,7 @@ import {
   UseDataTableOptions,
 } from '../hooks/useDataTable';
 import { useScrollViewport } from '../hooks/useScrollViewport';
+import TABLE_COPY from '../table-copy.json';
 import type { ResolvedColumn } from '../types';
 import { HeaderCell } from './HeaderCell';
 
@@ -223,9 +225,9 @@ const DataTableView = <TRow,>({
       if (column) {
         const next = nextSort(sort, column);
         setAnnouncement(
-          `Sorted by ${column.header}, ${
-            next.direction === 'asc' ? 'ascending' : 'descending'
-          }`,
+          formatText(TABLE_COPY.header.sortAnnouncement[next.direction], {
+            column: column.header,
+          }),
         );
       }
       toggleSort(columnId);
@@ -252,10 +254,12 @@ const DataTableView = <TRow,>({
   if (status?.error) {
     body = (
       <StatusRow colSpan={columns.length}>
-        <Alert status='error' role='alert' title='Something went wrong'>
-          {status.error === true
-            ? 'This table could not be loaded. Please try again later.'
-            : status.error}
+        <Alert
+          status='error'
+          role='alert'
+          title={TABLE_COPY.status.error.title}
+        >
+          {status.error === true ? TABLE_COPY.status.error.body : status.error}
         </Alert>
       </StatusRow>
     );
@@ -274,7 +278,7 @@ const DataTableView = <TRow,>({
       <StatusRow colSpan={columns.length}>
         {status?.empty ?? (
           <Text textAlign='center' color='fg.muted'>
-            No results
+            {TABLE_COPY.status.empty}
           </Text>
         )}
       </StatusRow>
@@ -355,7 +359,7 @@ const DataTableView = <TRow,>({
             color='colorPalette.solid'
             css={{ '--spinner-track-color': 'colors.gray.200' }}
           />
-          Loading…
+          {TABLE_COPY.status.loading}
         </div>
       )}
       {/* Inside the root, so a bounded table keeps its pager in view. */}

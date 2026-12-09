@@ -1,3 +1,4 @@
+import { formatText } from 'src/components/rich-text';
 import type { CreativeWorkStatusDatasetType } from 'src/hooks/api/types';
 import type { AccessTypes, FormattedResource } from 'src/utils/api/types';
 import {
@@ -6,7 +7,10 @@ import {
   transformConditionsOfAccessLabel,
 } from 'src/utils/formatting/formatConditionsOfAccess';
 
+import BADGES_COPY from './badges-copy.json';
 import type { BadgePreset } from './types';
+
+const COPY = BADGES_COPY;
 
 /**
  * Badge copy and coloring, keyed by the metadata value it describes.
@@ -20,28 +24,28 @@ import type { BadgePreset } from './types';
 /** `isAccessibleForFree` — whether the resource costs money to use. */
 export const ACCESSIBLE_FOR_FREE: Record<'free' | 'paid', BadgePreset> = {
   free: {
-    label: 'No Cost Access',
+    label: COPY.accessibleForFree.free.label,
     colorPalette: 'green',
-    tooltip: 'The resource is accessible for free.',
+    tooltip: COPY.accessibleForFree.free.tooltip,
   },
   paid: {
-    label: 'Paid Access',
+    label: COPY.accessibleForFree.paid.label,
     colorPalette: 'gray',
-    tooltip: 'The resource is not accessible for free.',
+    tooltip: COPY.accessibleForFree.paid.tooltip,
   },
 };
 
 /** `hasAPI` — whether the resource can be queried programmatically. */
 export const HAS_API: Record<'available' | 'unavailable', BadgePreset> = {
   available: {
-    label: 'API Available',
+    label: COPY.hasApi.available.label,
     colorPalette: 'green',
-    tooltip: 'The resource supports programmatic access to data.',
+    tooltip: COPY.hasApi.available.tooltip,
   },
   unavailable: {
-    label: 'API Not Available',
+    label: COPY.hasApi.unavailable.label,
     colorPalette: 'gray',
-    tooltip: 'The resource does not support programmatic access to data.',
+    tooltip: COPY.hasApi.unavailable.tooltip,
   },
 };
 
@@ -53,9 +57,9 @@ export const CREATIVE_WORK_STATUS: Partial<
   Record<CreativeWorkStatusDatasetType, BadgePreset>
 > = {
   Retired: {
-    label: 'Retired',
+    label: COPY.creativeWorkStatus.retired.label,
     colorPalette: 'red',
-    tooltip: 'The resource is no longer available.',
+    tooltip: COPY.creativeWorkStatus.retired.tooltip,
   },
 };
 
@@ -68,25 +72,24 @@ type HasDownloadKey = Lowercase<FormattedResource['hasDownload']>;
 
 const HAS_DOWNLOAD: Record<HasDownloadKey, BadgePreset> = {
   'all content': {
-    label: 'Has Download: All content',
+    label: COPY.hasDownload.allContent.label,
     colorPalette: 'green',
-    tooltip: 'The resource allows download of all content.',
+    tooltip: COPY.hasDownload.allContent.tooltip,
   },
   'partial content': {
-    label: 'Has Download: Partial content',
+    label: COPY.hasDownload.partialContent.label,
     colorPalette: 'green',
-    tooltip: 'The resource allows download of part of the content.',
+    tooltip: COPY.hasDownload.partialContent.tooltip,
   },
   'record-level': {
-    label: 'Has Download: Record-level',
+    label: COPY.hasDownload.recordLevel.label,
     colorPalette: 'green',
-    tooltip:
-      'The resource allows download of individual records, or selections of records.',
+    tooltip: COPY.hasDownload.recordLevel.tooltip,
   },
   'no downloads': {
-    label: 'Has Download: No downloads',
+    label: COPY.hasDownload.noDownloads.label,
     colorPalette: 'gray',
-    tooltip: 'Content is not downloadable.',
+    tooltip: COPY.hasDownload.noDownloads.tooltip,
   },
 };
 
@@ -98,7 +101,7 @@ export const getHasDownloadPreset = (
   hasDownload: FormattedResource['hasDownload'],
 ): BadgePreset =>
   HAS_DOWNLOAD[hasDownload?.toLowerCase() as HasDownloadKey] ?? {
-    label: `Has Download: ${hasDownload}`,
+    label: formatText(COPY.hasDownload.other.label, { value: hasDownload }),
     colorPalette: 'gray',
     tooltip: '',
   };

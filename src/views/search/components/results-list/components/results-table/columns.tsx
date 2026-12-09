@@ -1,3 +1,4 @@
+import SEARCH_COPY from 'configs/content/search.json';
 import React from 'react';
 import { getConditionsOfAccessPreset } from 'src/components/badges';
 import { getSearchableItemHref } from 'src/components/searchable-items';
@@ -89,7 +90,7 @@ export const resourceColumns = {
   name: () =>
     searchColumn({
       id: 'name',
-      header: 'Name',
+      header: SEARCH_COPY.resultsTable.columns.name,
       apiSortField: 'name.raw',
       size: { min: 200, max: 320 },
       accessor: row => ({
@@ -106,7 +107,7 @@ export const resourceColumns = {
   source: () =>
     searchColumn({
       id: 'source',
-      header: 'Source',
+      header: SEARCH_COPY.resultsTable.columns.source,
       type: 'link',
       apiSortField: 'includedInDataCatalog.name',
       accessor: row => toCatalogEntry(row.includedInDataCatalog),
@@ -120,7 +121,7 @@ export const resourceColumns = {
   date: () =>
     searchColumn({
       id: 'date',
-      header: 'Date',
+      header: SEARCH_COPY.resultsTable.columns.date,
       type: 'date',
       apiSortField: 'date',
     }),
@@ -129,7 +130,7 @@ export const resourceColumns = {
   author: () =>
     searchColumn({
       id: 'author',
-      header: 'Author',
+      header: SEARCH_COPY.resultsTable.columns.author,
       size: { min: 180, max: 280 },
       accessor: row => formatAuthorsList2String(row.author, ',', 10),
       cell: ({ value, column }) =>
@@ -149,7 +150,7 @@ export const resourceColumns = {
   conditionsOfAccess: () =>
     searchColumn({
       id: 'conditionsOfAccess',
-      header: 'Conditions of Access',
+      header: SEARCH_COPY.resultsTable.columns.conditionsOfAccess,
       apiSortField: 'conditionsOfAccess',
       accessor: row => row.conditionsOfAccess,
       cell: ({ value }) => <AccessBadgeCell value={value} />,
@@ -162,7 +163,7 @@ export const resourceColumns = {
   description: () =>
     searchColumn({
       id: 'description',
-      header: 'Description',
+      header: SEARCH_COPY.resultsTable.columns.description,
       type: 'longText',
     }),
 
@@ -195,7 +196,7 @@ export const resourceColumns = {
   measurementTechnique: (): SearchColumnDef<TermValue | TermValue[]> =>
     resourceColumns.terms({
       id: 'measurementTechnique',
-      header: 'Measurement Technique',
+      header: SEARCH_COPY.resultsTable.columns.measurementTechnique,
       size: { min: 200 },
       accessor: row => normalizeTermNames(row.measurementTechnique),
     }),
@@ -204,7 +205,7 @@ export const resourceColumns = {
   funder: () =>
     searchColumn({
       id: 'funder',
-      header: 'Funder',
+      header: SEARCH_COPY.resultsTable.columns.funder,
       type: 'list',
       accessor: row =>
         toFunderEntries(row.funding)?.map(({ name, identifier }) => ({
@@ -219,7 +220,7 @@ export const resourceColumns = {
   fundingId: () =>
     searchColumn({
       id: 'fundingId',
-      header: 'Funding ID',
+      header: SEARCH_COPY.resultsTable.columns.fundingId,
       type: 'identifier',
       accessor: row =>
         toFundingIdEntries(row.funding)?.map(({ identifier, url }) => ({
@@ -237,7 +238,7 @@ export const resourceColumns = {
   topicCategory: () =>
     searchColumn({
       id: 'topicCategory',
-      header: 'Topic Category',
+      header: SEARCH_COPY.resultsTable.columns.topicCategory,
       type: 'tags',
       accessor: row => toTopicCategoryNames(row.topicCategory),
       cell: ({ value, column }) => (
@@ -261,7 +262,7 @@ export const resourceColumns = {
   license: () =>
     searchColumn({
       id: 'license',
-      header: 'License',
+      header: SEARCH_COPY.resultsTable.columns.license,
       type: 'link',
       accessor: row => toLicenseEntry(row.license),
       cell: ({ value }) => (

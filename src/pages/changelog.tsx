@@ -1,4 +1,5 @@
-import { Badge, Box, Flex, Heading, Text } from '@chakra-ui/react';
+import { Badge, Heading, Stack, Text } from '@chakra-ui/react';
+import CHANGELOG_COPY from 'configs/content/changelog.json';
 import type { NextPage } from 'next';
 import React from 'react';
 import ReactMarkdown from 'react-markdown';
@@ -10,6 +11,7 @@ import {
   PageContainer,
   PageContent,
 } from 'src/components/page-container';
+import { formatText } from 'src/components/rich-text';
 
 import ChangelogData from '../../CHANGELOG.md';
 import packageJsonData from '../../package.json';
@@ -20,25 +22,32 @@ const Changelog: NextPage<ChangelogProps> = () => {
   const MDXComponents = useMDXComponents();
   return (
     <PageContainer meta={getPageSeoConfig('/changelog')} px={0} py={0}>
-      <PageContent bg='#fff' justifyContent={'center'}>
-        <Flex w='1000px' flexDirection='column' mb={32}>
+      <PageContent bg='#fff' justifyContent='center'>
+        <Stack
+          flexDirection='column'
+          mb={32}
+          w='100%'
+          maxWidth='1000px'
+          alignItems='flex-start'
+        >
           <Heading as='h1' size='lg' mt={8}>
-            Changelog
+            {CHANGELOG_COPY.header.heading}
           </Heading>
-          <Box>
-            <Badge variant='subtle' bg='info' size='sm' mt={2}>
-              <Text
-                fontSize='sm'
-                fontWeight='semibold'
-                color='#fff'
-                lineHeight='inherit'
-              >
-                V.{packageJsonData.version}
-              </Text>
-            </Badge>
-          </Box>
+          <Badge variant='subtle' bg='info'>
+            <Text
+              fontSize='sm'
+              fontWeight='semibold'
+              color='#fff'
+              lineHeight='inherit'
+            >
+              {formatText(CHANGELOG_COPY.header.versionBadge, {
+                version: packageJsonData.version,
+              })}
+            </Text>
+          </Badge>
           <ReactMarkdown
-            rehypePlugins={[rehypeRaw, remarkGfm]}
+            remarkPlugins={[remarkGfm]}
+            rehypePlugins={[rehypeRaw]}
             linkTarget='_blank'
             components={{
               ...MDXComponents,
@@ -71,7 +80,7 @@ const Changelog: NextPage<ChangelogProps> = () => {
           >
             {ChangelogData.toString()}
           </ReactMarkdown>
-        </Flex>
+        </Stack>
       </PageContent>
     </PageContainer>
   );

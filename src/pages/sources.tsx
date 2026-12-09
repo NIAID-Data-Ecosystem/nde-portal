@@ -1,9 +1,10 @@
 import { Box, Button, Flex, Text } from '@chakra-ui/react';
 import { useQuery } from '@tanstack/react-query';
+import GLOBAL_COPY from 'configs/content/global.json';
+import SOURCES_COPY from 'configs/content/sources.json';
 import type { NextPage } from 'next';
 import { useRouter } from 'next/router';
 import React, { useEffect, useMemo } from 'react';
-import { BadgeWithTooltip } from 'src/components/badges';
 import { Error, ErrorCTA } from 'src/components/error';
 import { getQueryStatusError } from 'src/components/error/utils';
 import {
@@ -11,6 +12,7 @@ import {
   PageContainer,
   PageContent,
 } from 'src/components/page-container';
+import { formatText } from 'src/components/rich-text';
 import {
   Label,
   Sidebar,
@@ -21,7 +23,7 @@ import { Metadata } from 'src/hooks/api/types';
 import { Source, useSourcesList } from 'src/hooks/api/useSourcesList';
 import { formatDate } from 'src/utils/api/helpers';
 import { USE_MERGED_SOURCES_AND_CATALOGS } from 'src/utils/feature-flags';
-import { Main } from 'src/views/sources';
+import { Main, NiaidBadge } from 'src/views/sources';
 import { fetchSourceInformationFromGithub } from 'src/views/sources/helpers';
 
 /** Build-time GitHub commit info, keyed by source identifier. */
@@ -162,7 +164,7 @@ const Sources: NextPage<SourcesProps> = ({ data }) => {
                     variant='outline'
                     size='md'
                   >
-                    Retry
+                    {GLOBAL_COPY.actions.retry}
                   </Button>
                 </ErrorCTA>
               </Box>
@@ -173,7 +175,7 @@ const Sources: NextPage<SourcesProps> = ({ data }) => {
         )}
         {!metadataError && (
           <>
-            <Sidebar aria-label='Navigation for data sources.'>
+            <Sidebar aria-label={SOURCES_COPY.sidebar.ariaLabel}>
               {!isLoading &&
                 sourceItems.map(source => {
                   return (
@@ -183,22 +185,22 @@ const Sources: NextPage<SourcesProps> = ({ data }) => {
                         <Label>
                           {source.name}
                           {/* Add tag to show source is funded by NIAID */}
-                          {source.isNiaidFunded && (
-                            <BadgeWithTooltip
-                              colorPalette='blue'
-                              variant='subtle'
-                              mx={2}
-                            >
-                              NIAID
-                            </BadgeWithTooltip>
-                          )}
+                          {source.isNiaidFunded && <NiaidBadge mx={2} />}
                         </Label>
                       }
                       subLabel={
                         source.latestRelease
-                          ? `Latest Release ${source.latestRelease}`
+                          ? formatText(SOURCES_COPY.sidebar.releaseDate, {
+                              label:
+                                SOURCES_COPY.common.releaseDates.latestRelease,
+                              date: source.latestRelease,
+                            })
                           : source.lastCurated
-                          ? `Last Curated ${source.lastCurated}`
+                          ? formatText(SOURCES_COPY.sidebar.releaseDate, {
+                              label:
+                                SOURCES_COPY.common.releaseDates.lastCurated,
+                              date: source.lastCurated,
+                            })
                           : ''
                       }
                       href={`#${source.slug}`}

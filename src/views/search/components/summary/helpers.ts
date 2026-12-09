@@ -1,3 +1,5 @@
+import SEARCH_COPY from 'configs/content/search.json';
+import { formatText, pluralForm } from 'src/components/rich-text';
 import { BarChart } from 'src/components/visualizations/bar';
 import { DateHistogram } from 'src/components/visualizations/histogram';
 import { PieChart } from 'src/components/visualizations/pie';
@@ -19,7 +21,7 @@ export const DEFAULT_MORE_PARAMS = {
   minPercent: 0,
   minItems: undefined,
   maxItems: undefined,
-  moreLabel: 'More',
+  moreLabel: SEARCH_COPY.visualSummary.chart.moreLabel,
 };
 export const isMoreSlice = (id: string) => id === MORE_ID;
 
@@ -39,6 +41,13 @@ type BucketSmallValuesOpts = {
   moreLabel?: string;
 };
 
+// "<label> (<count> resource[s])"; a count of 0 reads "resources".
+const formatResourceTooltip = (label: string, count: number) =>
+  formatText(pluralForm(SEARCH_COPY.visualSummary.chart.tooltip, count), {
+    label,
+    count: count.toLocaleString(),
+  });
+
 const formatMoreGrouping = ({
   id,
   countItems,
@@ -51,16 +60,18 @@ const formatMoreGrouping = ({
   countItems: number;
 }) => {
   const numItems = countItems.toLocaleString();
-  const itemsLabel = `${label} (${numItems} item${countItems > 1 ? 's' : ''})`;
+  // `countItems` is the size of a non-empty tail, so always 1 or more.
+  const itemsLabel = formatText(
+    pluralForm(SEARCH_COPY.visualSummary.chart.moreGroupLabel, countItems),
+    { label, count: numItems },
+  );
   return {
     id,
     label: itemsLabel,
     term: itemsLabel,
     value,
     countItems,
-    tooltip: `${label} (${value.toLocaleString()} resource${
-      value > 1 ? 's' : ''
-    })`,
+    tooltip: formatResourceTooltip(label, value),
   };
 };
 
@@ -183,11 +194,7 @@ const mapFacetsToChartData = (
       value: transformed.count,
       term: transformed.term,
       label: config.formatLabel(transformed.label, transformed.count),
-      tooltip: `${
-        transformed.label
-      } (${transformed.count.toLocaleString()} resource${
-        transformed.count > 1 ? 's' : ''
-      })`,
+      tooltip: formatResourceTooltip(transformed.label, transformed.count),
     };
   });
 };

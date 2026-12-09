@@ -18,6 +18,7 @@ const esModules = [
   'property-information',
   'react-markdown',
   'rehype-raw',
+  'rehype-sanitize',
   'remark-.+',
   'space-separated-tokens',
   'trim-lines',
@@ -52,6 +53,12 @@ const customJestConfig = {
     '<rootDir>/e2e/',
     '<rootDir>/coverage/',
     '<rootDir>/dist/',
+    // Skill scripts' tests use node:test, not Jest
+    // (`node --test .claude/skills/<skill>/scripts/*.test.cjs`).
+    '<rootDir>/.claude/',
+    // /extract-copy's temporary equivalence tests. The skill runs them
+    // explicitly, overriding this list.
+    '<rootDir>/src/__extract-copy-tmp__/',
   ],
 };
 

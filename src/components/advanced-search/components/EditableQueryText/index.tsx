@@ -9,10 +9,13 @@ import {
   useEditableContext,
 } from '@chakra-ui/react';
 import { useQuery } from '@tanstack/react-query';
+import ADVANCED_SEARCH_COPY from 'configs/content/advanced-search.json';
+import GLOBAL_COPY from 'configs/content/global.json';
 import { useEffect, useState } from 'react';
 import { FaCheck, FaRegPenToSquare, FaXmark } from 'react-icons/fa6';
 import { QueryStringError } from 'src/components/error/types';
 import { getQueryStatusError } from 'src/components/error/utils';
+import { pluralForm, RichText } from 'src/components/rich-text';
 import { system } from 'src/theme';
 import { fetchSearchResults } from 'src/utils/api';
 import { FetchSearchResultsResponse } from 'src/utils/api/types';
@@ -32,6 +35,8 @@ import {
   removeUnnecessaryParentheses,
   validateQueryString,
 } from './utils';
+
+const RAW_QUERY_COPY = ADVANCED_SEARCH_COPY.queryBuilder.rawQuery;
 
 interface EditableQueryControlsProps {
   /** Shakes the submit button once after a failed validation attempt. */
@@ -60,10 +65,10 @@ const EditableQueryControls = ({
   if (!editing) {
     return (
       <Flex justifyContent='end'>
-        <Tooltip content='Click to edit'>
+        <Tooltip content={RAW_QUERY_COPY.editTooltip}>
           <Editable.EditTrigger asChild>
             <IconButton
-              aria-label='Edit'
+              aria-label={RAW_QUERY_COPY.editAriaLabel}
               size='sm'
               variant='subtle'
               colorPalette='gray'
@@ -81,7 +86,7 @@ const EditableQueryControls = ({
     <ButtonGroup justifyContent='end' size='sm' w='full' gap={2} mt={2}>
       <Editable.CancelTrigger asChild>
         <IconButton
-          aria-label='Cancel'
+          aria-label={GLOBAL_COPY.actions.cancel}
           variant='subtle'
           colorPalette='gray'
           color='text.body'
@@ -104,7 +109,7 @@ const EditableQueryControls = ({
         }}
       >
         <IconButton
-          aria-label='Accept Edit.'
+          aria-label={RAW_QUERY_COPY.submitAriaLabel}
           animation={shouldShakeSubmit ? 'shake 0.2s ease-in-out' : undefined}
         >
           <Icon as={FaCheck} />
@@ -204,9 +209,8 @@ export const EditableQueryText = ({
           {
             id: 'no-results',
             type: 'warning',
-            title: 'Search generates no results.',
-            message:
-              'Your search query has no errors but it generates 0 results. Try making it more general.',
+            title: RAW_QUERY_COPY.noResultsWarning.title,
+            message: RAW_QUERY_COPY.noResultsWarning.message,
           },
         ]),
       );
@@ -273,15 +277,16 @@ export const EditableQueryText = ({
       borderColor='gray.100'
       borderRadius='semi'
       value={value}
-      placeholder='Click to write query string.'
+      placeholder={RAW_QUERY_COPY.placeholder}
       invalid={hasErrors}
       // `translations.edit` labels the focusable preview, which would otherwise
-      // announce as just "edit". The button labels below win over these.
+      // announce as just "edit". The cancel and submit buttons' own
+      // `aria-label`s win over their translations, so those reuse the labels.
       translations={{
-        edit: 'Edit query string',
-        submit: 'Submit query string',
-        cancel: 'Cancel edit',
-        input: 'Edit query input',
+        edit: RAW_QUERY_COPY.previewAriaLabel,
+        submit: RAW_QUERY_COPY.submitAriaLabel,
+        cancel: GLOBAL_COPY.actions.cancel,
+        input: RAW_QUERY_COPY.inputAriaLabel,
       }}
       onValueRevert={() => {
         setValue(defaultValue);
@@ -293,9 +298,7 @@ export const EditableQueryText = ({
           setErrors(() => {
             const newErrs = errors.filter(
               error =>
-                validation.errors.findIndex(
-                  item => item.title === error.title,
-                ) > -1,
+                validation.errors.findIndex(item => item.id === error.id) > -1,
             );
             return removeDuplicateErrors(newErrs);
           });
@@ -305,7 +308,7 @@ export const EditableQueryText = ({
       // before the query object is rewritten.
       submitMode='none'
     >
-      <Tooltip content='Click to edit'>
+      <Tooltip content={RAW_QUERY_COPY.editTooltip}>
         <Editable.Preview
           w='100%'
           py={2}
@@ -319,7 +322,7 @@ export const EditableQueryText = ({
         />
       </Tooltip>
       <Editable.Textarea
-        aria-label='Edit query input'
+        aria-label={RAW_QUERY_COPY.inputAriaLabel}
         py={2}
         px={4}
         fontSize='sm'
@@ -340,21 +343,27 @@ export const EditableQueryText = ({
               whiteSpace='nowrap'
               color='text.body'
             >
-              Expected output:{' '}
-              {isLoading ? (
-                <Spinner
-                  color='primary.500'
-                  css={{ '--spinner-track-color': 'colors.gray.200' }}
-                  borderWidth='2px'
-                  size='sm'
-                  mx={2}
-                />
-              ) : (
-                <span>
-                  {data?.total ? formatNumber(data.total) : 0} result
-                  {data?.total === 1 ? '' : 's'}
-                </span>
-              )}
+              <RichText
+                text={pluralForm(
+                  RAW_QUERY_COPY.expectedOutput,
+                  data?.total ?? 0,
+                )}
+                values={{ count: data?.total ? formatNumber(data.total) : 0 }}
+                components={{
+                  output: chunks =>
+                    isLoading ? (
+                      <Spinner
+                        color='primary.500'
+                        css={{ '--spinner-track-color': 'colors.gray.200' }}
+                        borderWidth='2px'
+                        size='sm'
+                        mx={2}
+                      />
+                    ) : (
+                      <span>{chunks}</span>
+                    ),
+                }}
+              />
             </Text>
           )}
         </Flex>

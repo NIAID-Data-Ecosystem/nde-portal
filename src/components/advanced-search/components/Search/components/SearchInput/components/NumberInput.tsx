@@ -3,10 +3,23 @@ import {
   NativeSelect,
   NumberInput as ChakraNumberInput,
 } from '@chakra-ui/react';
+import ADVANCED_SEARCH_COPY from 'configs/content/advanced-search.json';
 import { useState } from 'react';
+import { formatText } from 'src/components/rich-text';
 import { formatNumber } from 'src/utils/helpers';
 
 import { AdvancedSearchInputProps } from '../types';
+
+const OPERATORS_COPY = ADVANCED_SEARCH_COPY.addTerms.termInput.number.operators;
+
+// `value` is the query operator; `term` labels the query builder item.
+const OPERATORS = [
+  { ...OPERATORS_COPY.equalTo, value: '' },
+  { ...OPERATORS_COPY.greaterThan, value: '>' },
+  { ...OPERATORS_COPY.greaterThanOrEqual, value: '>=' },
+  { ...OPERATORS_COPY.lessThanOrEqual, value: '<=' },
+  { ...OPERATORS_COPY.lessThan, value: '<' },
+];
 
 interface NumberInputProps extends AdvancedSearchInputProps {
   options?: {
@@ -21,13 +34,7 @@ export const NumberInput: React.FC<NumberInputProps> = ({
   handleSubmit,
   renderSubmitButton,
 }) => {
-  const options = [
-    { label: 'Equal to', value: '' },
-    { label: 'Bigger than', value: '>' },
-    { label: 'Bigger or Equal to', value: '>=' },
-    { label: 'Smaller or Equal to', value: '<=' },
-    { label: 'Smaller than', value: '<' },
-  ];
+  const options = OPERATORS;
 
   const [count, setCount] = useState<string>('0');
   const [operator, setOperator] = useState<(typeof options)[number]>(
@@ -40,7 +47,7 @@ export const NumberInput: React.FC<NumberInputProps> = ({
         onSubmit={e => {
           e.preventDefault();
           handleSubmit({
-            term: `${operator.label} ${formatNumber(+count)}`,
+            term: formatText(operator.term, { value: formatNumber(+count) }),
             querystring: `${operator.value}${count}`,
           });
         }}
@@ -54,7 +61,7 @@ export const NumberInput: React.FC<NumberInputProps> = ({
         >
           <NativeSelect.Field
             colorPalette={colorPalette}
-            value={options.findIndex(option => option.label === operator.label)}
+            value={options.findIndex(option => option.value === operator.value)}
             onChange={e => {
               setOperator(options[+e.target.value]);
             }}
@@ -62,7 +69,7 @@ export const NumberInput: React.FC<NumberInputProps> = ({
           >
             {options.map((option, index) => {
               return (
-                <option key={option.label} value={index}>
+                <option key={option.value} value={index}>
                   {option.label} {option.value || '='}
                 </option>
               );

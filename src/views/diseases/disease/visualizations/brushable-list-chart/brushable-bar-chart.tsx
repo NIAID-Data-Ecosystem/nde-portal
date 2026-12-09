@@ -1,3 +1,4 @@
+import { VisuallyHidden } from '@chakra-ui/react';
 import { Brush } from '@visx/brush';
 import BaseBrush from '@visx/brush/lib/BaseBrush';
 import { BrushProps } from '@visx/brush/lib/Brush';
@@ -6,8 +7,9 @@ import { Group } from '@visx/group';
 import { useParentSize } from '@visx/responsive';
 import { scaleBand, scaleLinear } from '@visx/scale';
 import { Bar } from '@visx/shape';
+import DISEASES_COPY from 'configs/content/diseases.json';
 import { max } from 'd3-array';
-import React, { useMemo, useRef, useState } from 'react';
+import React, { useId, useMemo, useRef, useState } from 'react';
 import { BrushHandle } from 'src/components/brush/components/brush-handle';
 import { useBrushKeyboardNavigation } from 'src/components/brush/hooks/useBrushKeyboardNavigation';
 import { FacetTerm } from 'src/utils/api/types';
@@ -15,6 +17,8 @@ import { FacetTerm } from 'src/utils/api/types';
 import { FacetProps } from '../../../types';
 
 interface BrushableBarChartProps {
+  /** Short accessible name for the brush; the keyboard instructions are its description. */
+  ariaLabel: string;
   data: FacetTerm[];
   onBrushSelection: (selected: FacetTerm[]) => void;
   defaultWidth?: number;
@@ -26,6 +30,7 @@ interface BrushableBarChartProps {
 const getTerm = (d: FacetTerm) => d.term;
 
 export const BrushableBarChart = ({
+  ariaLabel,
   data,
   onBrushSelection,
   colorPalette,
@@ -34,6 +39,7 @@ export const BrushableBarChart = ({
   margin = { top: 20, right: 10, bottom: 20, left: 10 },
 }: BrushableBarChartProps) => {
   const chartRef = useRef<HTMLDivElement>(null);
+  const instructionsId = useId();
 
   const { parentRef, width, height } = useParentSize({
     debounceTime: 150,
@@ -93,8 +99,13 @@ export const BrushableBarChart = ({
         onFocus={() => setIsFocused(true)}
         onBlur={() => setIsFocused(false)}
         style={{ width: '100%', height: `${height}px`, outline: 'none' }}
-        aria-label='Use the arrow keys to move the brush selection. Press Tab to toggle the brush handles.'
+        // A short name, with the keyboard instructions as its description.
+        aria-label={ariaLabel}
+        aria-describedby={instructionsId}
       >
+        <VisuallyHidden id={instructionsId}>
+          {DISEASES_COPY.charts.treemapList.brush.instructions}
+        </VisuallyHidden>
         <svg width={width} height={height}>
           <Group left={margin.left} top={margin.top}>
             {/* Bar chart */}

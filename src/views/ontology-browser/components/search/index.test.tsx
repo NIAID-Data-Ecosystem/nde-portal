@@ -10,6 +10,7 @@ import {
   waitFor,
 } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
+import ONTOLOGY_BROWSER_COPY from 'configs/content/ontology-browser.json';
 import { useRouter } from 'next/router';
 import React from 'react';
 import { system } from 'src/theme';
@@ -106,11 +107,11 @@ describe('OntologyBrowserSearch', () => {
     renderComponent();
 
     expect(
-      screen.getByLabelText('Search taxonomy browser'),
+      screen.getByLabelText(ONTOLOGY_BROWSER_COPY.search.label),
     ).toBeInTheDocument();
 
     expect(
-      screen.getByPlaceholderText('Enter a taxonomy name or identifier'),
+      screen.getByPlaceholderText(ONTOLOGY_BROWSER_COPY.search.placeholder),
     ).toBeInTheDocument();
 
     expect(screen.getByText('Search')).toBeInTheDocument();
@@ -119,7 +120,7 @@ describe('OntologyBrowserSearch', () => {
   it('renders the selected ontologies menu with correct amount of ontologies', () => {
     renderComponent({ ontologyMenuOptions: ontologyMockOptions });
 
-    const name = `Selected ontologies ${ontologyMockOptions.length}`;
+    const name = `${ONTOLOGY_BROWSER_COPY.search.ontologyMenuLabel} ${ontologyMockOptions.length}`;
     const button = screen.getByRole('button', { name });
 
     expect(button).toBeInTheDocument();
@@ -133,12 +134,14 @@ describe('OntologyBrowserSearch', () => {
     renderComponent();
 
     const input = screen.getByPlaceholderText(
-      'Enter a taxonomy name or identifier',
+      ONTOLOGY_BROWSER_COPY.search.placeholder,
     );
     fireEvent.change(input, { target: { value: 'homo' } });
 
     await waitFor(() => {
-      expect(screen.getByText('Error fetching data')).toBeInTheDocument();
+      expect(
+        screen.getByText(ONTOLOGY_BROWSER_COPY.search.error.title),
+      ).toBeInTheDocument();
       expect(
         screen.getByText(/There was an error processing your search/i),
       ).toBeInTheDocument();
@@ -149,13 +152,15 @@ describe('OntologyBrowserSearch', () => {
     renderComponent();
 
     const input = screen.getByPlaceholderText(
-      'Enter a taxonomy name or identifier',
+      ONTOLOGY_BROWSER_COPY.search.placeholder,
     );
     fireEvent.change(input, { target: { value: 'nonexistent' } });
     fireEvent.submit(input);
 
     await waitFor(() => {
-      expect(screen.getByText('No Results Found')).toBeInTheDocument();
+      expect(
+        screen.getByText(ONTOLOGY_BROWSER_COPY.search.noResults.title),
+      ).toBeInTheDocument();
       const matches = screen.getAllByText(/nonexistent/i);
       expect(matches.length).toBeGreaterThan(0);
     });
@@ -175,7 +180,7 @@ describe('OntologyBrowserSearch', () => {
     renderComponent();
 
     const input = screen.getByPlaceholderText(
-      'Enter a taxonomy name or identifier',
+      ONTOLOGY_BROWSER_COPY.search.placeholder,
     );
     fireEvent.change(input, { target: { value: 'homo' } });
 
@@ -198,7 +203,7 @@ describe('OntologyBrowserSearch', () => {
     // Verify the selected ontologies count is applied to ontology menu
     const expectedCount = ontologyMockOptions.length;
     const button = screen.getByRole('button', {
-      name: `Selected ontologies ${expectedCount}`,
+      name: `${ONTOLOGY_BROWSER_COPY.search.ontologyMenuLabel} ${expectedCount}`,
     });
 
     expect(button).toBeInTheDocument();
@@ -212,7 +217,7 @@ describe('OntologyBrowserSearch', () => {
 
     // Open the ontology selection dropdown
     const button = screen.getByRole('button', {
-      name: `Selected ontologies ${initialCount}`,
+      name: `${ONTOLOGY_BROWSER_COPY.search.ontologyMenuLabel} ${initialCount}`,
     });
     await user.click(button);
 
@@ -225,7 +230,9 @@ describe('OntologyBrowserSearch', () => {
     await waitFor(() => {
       expect(
         screen.getByRole('button', {
-          name: `Selected ontologies ${initialCount - 1}`,
+          name: `${ONTOLOGY_BROWSER_COPY.search.ontologyMenuLabel} ${
+            initialCount - 1
+          }`,
         }),
       ).toBeInTheDocument();
     });
@@ -244,7 +251,7 @@ describe('OntologyBrowserSearch', () => {
 
     // Expect only the ontology from router query to be selected
     const button = screen.getByRole('button', {
-      name: `Selected ontologies 1`,
+      name: `${ONTOLOGY_BROWSER_COPY.search.ontologyMenuLabel} 1`,
     });
     expect(button).toBeInTheDocument();
 
@@ -276,7 +283,7 @@ describe('OntologyBrowserSearch', () => {
 
     // Expect only the ontology from router query to be selected
     const button = screen.getByRole('button', {
-      name: `Selected ontologies ${selectedOntologies.length}`,
+      name: `${ONTOLOGY_BROWSER_COPY.search.ontologyMenuLabel} ${selectedOntologies.length}`,
     });
     expect(button).toBeInTheDocument();
 
@@ -299,7 +306,7 @@ describe('OntologyBrowserSearch', () => {
     renderComponent({ ontologyMenuOptions: ontologyMockOptions });
 
     const input = screen.getByPlaceholderText(
-      'Enter a taxonomy name or identifier',
+      ONTOLOGY_BROWSER_COPY.search.placeholder,
     );
     fireEvent.change(input, { target: { value: 'test' } });
     fireEvent.blur(input);
@@ -321,7 +328,7 @@ describe('OntologyBrowserSearch', () => {
     renderComponent({ ontologyMenuOptions: ontologyMockOptions });
 
     const input = screen.getByPlaceholderText(
-      'Enter a taxonomy name or identifier',
+      ONTOLOGY_BROWSER_COPY.search.placeholder,
     );
     fireEvent.change(input, { target: { value: 'test' } });
 
@@ -342,7 +349,7 @@ describe('OntologyBrowserSearch', () => {
     renderComponent({ ontologyMenuOptions: ontologyMockOptions });
 
     const input = screen.getByPlaceholderText(
-      'Enter a taxonomy name or identifier',
+      ONTOLOGY_BROWSER_COPY.search.placeholder,
     );
     fireEvent.change(input, { target: { value: 'homo' } });
     await screen.findAllByRole('listitem');
@@ -377,7 +384,7 @@ describe('OntologyBrowserSearch', () => {
     renderComponent({ ontologyMenuOptions: ontologyMockOptions });
 
     const input = screen.getByPlaceholderText(
-      'Enter a taxonomy name or identifier',
+      ONTOLOGY_BROWSER_COPY.search.placeholder,
     );
     fireEvent.change(input, { target: { value: 'homo' } });
     await screen.findAllByRole('listitem');
@@ -442,7 +449,7 @@ describe('OntologyBrowserSearch', () => {
 
     renderComponent({ ontologyMenuOptions: ontologyMockOptions });
     const input = screen.getByPlaceholderText(
-      'Enter a taxonomy name or identifier',
+      ONTOLOGY_BROWSER_COPY.search.placeholder,
     );
     fireEvent.change(input, { target: { value: 'homo' } });
 
@@ -495,7 +502,7 @@ describe('OntologyBrowserSearch', () => {
     renderComponent({ ontologyMenuOptions: ontologyMockOptions });
 
     const input = screen.getByPlaceholderText(
-      'Enter a taxonomy name or identifier',
+      ONTOLOGY_BROWSER_COPY.search.placeholder,
     );
     fireEvent.change(input, { target: { value: 'homo' } });
     expect(searchOntologyAPI).toHaveBeenCalledTimes(2);

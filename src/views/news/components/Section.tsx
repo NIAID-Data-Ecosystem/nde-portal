@@ -1,4 +1,6 @@
 import { Box, Button, Flex, Heading, Stack } from '@chakra-ui/react';
+import UPDATES_COPY from 'configs/content/updates.json';
+import { formatText } from 'src/components/rich-text';
 import { ScrollContainer } from 'src/components/scroll-container';
 
 interface SectionList {
@@ -30,6 +32,7 @@ export const SectionList = ({
 }: SectionList) => {
   const currentSectionIdx = sections.findIndex(s => s.hash === id);
   const showMax = sections[currentSectionIdx]?.showMax;
+  const title = sections[currentSectionIdx]?.title;
 
   return (
     <Stack flex={1}>
@@ -42,6 +45,9 @@ export const SectionList = ({
             size='sm'
             colorPalette='gray'
             variant='outline'
+            aria-label={formatText(UPDATES_COPY.common.showMoreAriaLabel, {
+              section: title,
+            })}
             onClick={() => {
               const updatedSection = { ...sections[currentSectionIdx] };
               if (updatedSection.showMax && updatedSection.showMax < numItems) {
@@ -52,7 +58,7 @@ export const SectionList = ({
               setSections(updatedSections);
             }}
           >
-            Show More
+            {UPDATES_COPY.common.showMore}
           </Button>
         </Flex>
       )}

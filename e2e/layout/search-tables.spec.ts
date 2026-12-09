@@ -35,8 +35,7 @@ test.describe('Search tables: server sort', () => {
     await gotoSearchTable(page, DATASETS);
     // Start from page 2, so the reset to page 1 is visible.
     await page
-      .getByRole('navigation', { name: /paginate/i })
-      .first()
+      .getByRole('navigation', { name: 'Pagination, top of results' })
       .getByRole('button', { name: /^Page 2 of/ })
       .click();
     await expect(page).toHaveURL(/from=2/);

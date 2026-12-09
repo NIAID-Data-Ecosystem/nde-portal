@@ -9,6 +9,7 @@ import {
   IconButtonProps,
   IconProps,
 } from '@chakra-ui/react';
+import SEARCH_COPY from 'configs/content/search.json';
 import { FaExpand, FaXmark } from 'react-icons/fa6';
 import Tooltip from 'src/components/tooltip';
 
@@ -69,16 +70,16 @@ export const CardHeader = ({
       <HStack gap={2}>
         {!hasEmptyData && (
           <VisualizationCardIconButton
-            ariaLabel='Expand chart to modal view'
-            tooltipContent='Expand chart to modal view.'
+            ariaLabel={SEARCH_COPY.visualSummary.chart.expandAriaLabel}
+            tooltipContent={SEARCH_COPY.visualSummary.chart.expandTooltip}
             icon={<Icon as={FaExpand} />}
             onClick={onExpand}
             disabled={!isActive}
           />
         )}
         <VisualizationCardIconButton
-          ariaLabel='Remove chart from display.'
-          tooltipContent='Remove chart from display.'
+          ariaLabel={SEARCH_COPY.visualSummary.chart.removeAriaLabel}
+          tooltipContent={SEARCH_COPY.visualSummary.chart.removeTooltip}
           icon={<Icon as={FaXmark} />}
           onClick={onRemove}
           disabled={!isActive}

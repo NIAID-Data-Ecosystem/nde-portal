@@ -91,10 +91,10 @@ describe('Data Collections table', () => {
     ).not.toBeInTheDocument();
   });
 
-  it('shows collection sizes as "N+ unit", either part alone when the other is missing', async () => {
+  it('shows collection sizes as "≥ N unit", either part alone when the other is missing', async () => {
     await setup();
     expect(
-      cell('Collection Size').getByText('1000+ samples'),
+      cell('Collection Size').getByText('≥ 1,000 samples'),
     ).toBeInTheDocument();
     expect(cell('Collection Size').getByText('donors')).toBeInTheDocument();
   });

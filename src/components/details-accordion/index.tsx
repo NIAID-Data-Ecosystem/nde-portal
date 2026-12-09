@@ -6,6 +6,7 @@ import {
   Text,
   useAccordionItemContext,
 } from '@chakra-ui/react';
+import GLOBAL_COPY from 'configs/content/global.json';
 import React from 'react';
 import { FaMinus, FaPlus } from 'react-icons/fa6';
 
@@ -43,12 +44,12 @@ export const DetailsAccordionControl = ({
   );
 };
 
-// A single collapsible section: a summary that stays visible with a "show details" / "hide" control beside it, stacking the control below the summary on small screens.
+// A single collapsible section: a summary that stays visible with a "Show details" / "Hide" control beside it, stacking the control below the summary on small screens.
 export const DetailsAccordion = ({
   summary,
   children,
-  showLabel = 'show details',
-  hideLabel = 'hide',
+  showLabel = GLOBAL_COPY.toggles.showDetails,
+  hideLabel = GLOBAL_COPY.toggles.hide,
   headingLevel: HeadingTag,
   triggerProps,
   bodyProps,

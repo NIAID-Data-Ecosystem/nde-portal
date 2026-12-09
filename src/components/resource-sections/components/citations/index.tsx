@@ -1,9 +1,12 @@
 import { Text } from '@chakra-ui/react';
+import RESOURCES_COPY from 'configs/content/resources.json';
 import { Link } from 'src/components/link';
 import { FormattedResource } from 'src/utils/api/types';
 import { shouldAppendPunctuation } from 'src/utils/helpers/authors';
 
 import { getCitationComponents } from './helpers';
+
+const COPY = RESOURCES_COPY.overview.citations;
 
 interface ResourceCitationsProps {
   citations?: FormattedResource['citation'];
@@ -55,19 +58,19 @@ const ResourceCitations = ({ citations }: ResourceCitationsProps) => {
             {citationComponents.length > 0 && <br />}
             {citation.abstract && (
               <>
-                <strong>Abstract:</strong> {citation.abstract}
+                <strong>{COPY.abstract}</strong> {citation.abstract}
                 <br />
               </>
             )}
             {citation.description && (
               <>
-                <strong>Description:</strong> {citation.description}
+                <strong>{COPY.description}</strong> {citation.description}
                 <br />
               </>
             )}
             {citation.url && (
               <>
-                Available from:{' '}
+                {COPY.availableFrom}{' '}
                 <Link href={citation.url} isExternal>
                   {citation.url}
                 </Link>

@@ -30,5 +30,10 @@
     "typescript",
     "typescriptreact"
   ],
-  "eslint.workingDirectories": [{ "mode": "auto" }]
+  "eslint.workingDirectories": [{ "mode": "auto" }],
+  // Use the project's TypeScript (node_modules) instead of VS Code's bundled
+  // one, so editor errors match `yarn typecheck`. VS Code asks once before
+  // switching (or run "TypeScript: Select TypeScript Version").
+  "js/ts.tsdk.path": "node_modules/typescript/lib",
+  "js/ts.tsdk.promptToUseWorkspaceVersion": true
 }

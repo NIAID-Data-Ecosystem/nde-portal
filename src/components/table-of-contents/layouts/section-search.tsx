@@ -1,5 +1,8 @@
 import { Box, Flex, Text } from '@chakra-ui/react';
+import { pluralForm, RichText } from 'src/components/rich-text';
 import { SearchInput, SearchInputProps } from 'src/components/search-input';
+
+import TABLE_OF_CONTENTS_COPY from '../table-of-contents-copy.json';
 
 interface SectionSearchProps extends SearchInputProps {
   data: any[];
@@ -32,10 +35,14 @@ export const SectionSearch: React.FC<SectionSearchProps> = ({
           color='gray.600'
           textAlign='right'
         >
-          <Text as='span' fontWeight='medium'>
-            {data.length}
-          </Text>{' '}
-          result{data.length === 1 ? '' : 's'}.
+          <RichText
+            text={pluralForm(
+              TABLE_OF_CONTENTS_COPY.search.resultCount,
+              data.length,
+            )}
+            values={{ count: data.length }}
+            components={{ count: <Text as='span' fontWeight='medium' /> }}
+          />
         </Text>
       </Box>
     </Flex>

@@ -1,3 +1,4 @@
+import RESOURCES_COPY from 'configs/content/resources.json';
 import {
   getValueByPath,
   hasNonEmptyValue,
@@ -321,7 +322,7 @@ export const getSampleCollectionItemsColumns = (
   // column keyed 'identifier'.
   return [
     {
-      title: 'Sample ID',
+      title: RESOURCES_COPY.samples.collectionTable.sampleIdColumn,
       property: '_identifierSort',
       valueProperty: 'identifier',
       isSortable: true,

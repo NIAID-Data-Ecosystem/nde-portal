@@ -1,5 +1,7 @@
 import { BoxProps, Flex, Stack, Text, VStack } from '@chakra-ui/react';
+import SAVED_COPY from 'configs/content/saved.json';
 import { useCallback, useMemo, useState } from 'react';
+import { formatText, pluralForm } from 'src/components/rich-text';
 import { SearchInput } from 'src/components/search-input';
 import { DataTable, SortState, useTableSearch } from 'src/components/table';
 
@@ -26,8 +28,6 @@ interface SavedTableSectionProps<TItem> {
    * module-level function): the rows are rebuilt whenever it changes.
    */
   getRowId: (item: TItem, index: number) => string;
-  /** Noun shown next to the item count, e.g. { singular: 'item', plural: 'items' }. */
-  unit: { singular: string; plural: string };
   searchPlaceholder: string;
   searchAriaLabel: string;
   /** The table's accessible name (its visually hidden caption). */
@@ -55,7 +55,6 @@ export function SavedTableSection<TItem>({
   initialSort,
   data,
   getRowId,
-  unit,
   searchPlaceholder,
   searchAriaLabel,
   label,
@@ -83,10 +82,16 @@ export function SavedTableSection<TItem>({
         flexWrap='wrap'
       >
         <VStack align='start' gap={0.5} fontSize='sm' fontWeight='normal'>
-          <Text fontWeight='semibold'>
+          {/* A heading, so the page's two tables can be jumped between. */}
+          <Text as='h2' fontWeight='semibold'>
             {title}
             <Text as='span' color='gray.500' fontWeight='medium' ml={2}>
-              {data.length} {data.length === 1 ? unit.singular : unit.plural}
+              {formatText(
+                pluralForm(SAVED_COPY.common.itemCount, data.length),
+                {
+                  count: data.length,
+                },
+              )}
             </Text>
           </Text>
           <Text lineHeight='moderate'>{description}</Text>
@@ -126,13 +131,13 @@ export function SavedTableSection<TItem>({
               // returned no matches.
               data.length === 0
                 ? noItemsState ?? (
-                    <SavedEmptyState title='Nothing saved yet'>
-                      Once you save items, they&apos;ll appear here.
+                    <SavedEmptyState title={SAVED_COPY.common.noItems.title}>
+                      {SAVED_COPY.common.noItems.body}
                     </SavedEmptyState>
                   )
                 : emptyState ?? (
-                    <SavedEmptyState title='No matches'>
-                      Try broadening your search.
+                    <SavedEmptyState title={SAVED_COPY.common.noMatches.title}>
+                      {SAVED_COPY.common.noMatches.body}
                     </SavedEmptyState>
                   ),
           }}

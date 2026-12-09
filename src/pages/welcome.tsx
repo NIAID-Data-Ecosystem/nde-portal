@@ -4,21 +4,19 @@
  * authentication.
  */
 
-import {
-  Box,
-  Heading,
-  Icon,
-  IconProps,
-  List,
-  Text,
-  VStack,
-} from '@chakra-ui/react';
+import { Box, Heading, List, Text, VStack } from '@chakra-ui/react';
+import WELCOME_COPY from 'configs/content/welcome.json';
 import { useRouter } from 'next/router';
 import { ReactNode, useEffect } from 'react';
-import { FaCircle, FaRegBookmark } from 'react-icons/fa6';
+import { FaCircle } from 'react-icons/fa6';
 import { ProviderIcon } from 'src/components/auth/provider-icon';
 import { withAuth } from 'src/components/auth/withAuth';
+import {
+  BookmarkInlineIcon,
+  SaveButtonLabel,
+} from 'src/components/bookmark-buttons/inline-icons';
 import { getPageSeoConfig, PageContainer } from 'src/components/page-container';
+import { RichText } from 'src/components/rich-text';
 import {
   PreferencesForm,
   PreferencesFormSection,
@@ -39,62 +37,24 @@ const SemiBold = ({ children }: { children: ReactNode }) => (
   </Text>
 );
 
-const BookmarkIcon = (props: IconProps) => (
-  <Icon
-    as={FaRegBookmark}
-    aria-hidden='true'
-    verticalAlign='-0.15em'
-    strokeWidth='20'
-    {...props}
-  />
-);
-
-const WELCOME_COPY = {
-  page: {
-    title: 'Welcome',
-  },
-  provider: {
-    loggedInWith: 'You logged in with',
-    useEveryTime: (label: string) =>
-      `Use your ${label} account every time to see saved items.`,
-  },
-  sections: {
-    manage: {
-      title: 'Manage your searches',
-      items: [
-        <>
-          To save a search, use the bookmark icon <BookmarkIcon /> on any search
-          results page.
-        </>,
-        <>
-          To save a resource, use the{' '}
-          <Text as='span' fontWeight='semibold' whiteSpace='nowrap'>
-            <BookmarkIcon stroke='currentColor' /> Save
-          </Text>{' '}
-          button.
-        </>,
-        <>
-          Find saved items in <SemiBold>Saved Searches</SemiBold>.
-        </>,
-      ] as ReactNode[],
-    },
-    updates: {
-      title: 'Set your preferences',
-      subtitle: (
-        <>
-          You can change your preferences at any time in{' '}
-          <SemiBold>Account Settings</SemiBold>.
-        </>
-      ),
-    },
-  },
-  saveButton: 'Save Settings',
+// Inline components the copy's tags map to.
+const TIP_COMPONENTS = {
+  bookmark: <BookmarkInlineIcon />,
+  saveButton: (chunks: ReactNode) => (
+    <SaveButtonLabel>{chunks}</SaveButtonLabel>
+  ),
+  menuItem: (chunks: ReactNode) => <SemiBold>{chunks}</SemiBold>,
 };
 
 const TOGGLE_SECTIONS: PreferencesFormSection[] = [
   {
-    title: WELCOME_COPY.sections.updates.title,
-    subtitle: WELCOME_COPY.sections.updates.subtitle,
+    title: WELCOME_COPY.preferences.heading,
+    subtitle: (
+      <RichText
+        text={WELCOME_COPY.preferences.subtitle}
+        components={{ menuItem: TIP_COMPONENTS.menuItem }}
+      />
+    ),
     toggleKeys: ['emailUpdates', 'feedbackTesting', 'betaFeatures'],
   },
 ];
@@ -137,8 +97,6 @@ const WelcomePage = () => {
 
   if (!IS_WELCOME_ENABLED) return null;
 
-  const { manage } = WELCOME_COPY.sections;
-
   return (
     <PageContainer meta={getPageSeoConfig('/welcome')} px={0} py={0}>
       <Box
@@ -150,21 +108,32 @@ const WelcomePage = () => {
         {/* Header */}
         <VStack alignItems='start' mb={6}>
           <Heading as='h1' size='xl' fontWeight='bold'>
-            {WELCOME_COPY.page.title}
+            {WELCOME_COPY.header.heading}
           </Heading>
           {showProvider && (
             <Text fontSize='md'>
-              {WELCOME_COPY.provider.loggedInWith}{' '}
-              <ProviderIcon providerId={methodId} verticalAlign='-0.25em' />{' '}
-              {methodLabel}. {WELCOME_COPY.provider.useEveryTime(methodLabel)}
+              <RichText
+                text={WELCOME_COPY.header.provider}
+                values={{ provider: methodLabel }}
+                components={{
+                  providerIcon: (
+                    <ProviderIcon
+                      providerId={methodId}
+                      verticalAlign='-0.25em'
+                    />
+                  ),
+                }}
+              />
             </Text>
           )}
 
           {/* Saved items guidance */}
-          <SettingsSection title={manage.title}>
+          <SettingsSection title={WELCOME_COPY.savedItems.heading}>
             <List.Root as='ul' pl={0} gap={2}>
-              {manage.items.map((item, i) => (
-                <BulletItem key={i}>{item}</BulletItem>
+              {WELCOME_COPY.savedItems.tips.map(tip => (
+                <BulletItem key={tip.id}>
+                  <RichText text={tip.body} components={TIP_COMPONENTS} />
+                </BulletItem>
               ))}
             </List.Root>
           </SettingsSection>
@@ -179,7 +148,6 @@ const WelcomePage = () => {
                 ? undefined
                 : DEFAULT_WELCOME_PREFERENCES
             }
-            saveLabel={WELCOME_COPY.saveButton}
             saveOptions={{ completeOnboarding: true }}
             // Saving also completes onboarding, so it's meaningful unchanged.
             allowUnchangedSave

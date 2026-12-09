@@ -1,13 +1,38 @@
-import { Box, Flex, HStack, Stack, Table, Text } from '@chakra-ui/react';
+import {
+  Box,
+  Flex,
+  HStack,
+  Stack,
+  Table,
+  Text,
+  VisuallyHidden,
+} from '@chakra-ui/react';
+import RESOURCES_COPY from 'configs/content/resources.json';
+import { useId } from 'react';
 import { Link } from 'src/components/link';
 import { ScrollContainer } from 'src/components/scroll-container';
 import { ExampleOfWork } from 'src/utils/api/types';
+import { isUrl, normalizeUrl } from 'src/utils/helpers';
+
+const COPY = RESOURCES_COPY.exampleOfWork;
+
+// A value's link target, if it is one: the value is shown as the API sent it,
+// and only the href is normalized (a bare `www.` address gets `https://`).
+// Anything that isn't then an absolute http(s) URL is shown as text.
+const toUrl = (value?: string) => {
+  if (!value) return undefined;
+  const href = normalizeUrl(value);
+  return isUrl(href) ? href : undefined;
+};
 
 export const ExampleOfWorkDisplay = ({
   additionalProperty,
   encodingFormat,
   schemaVersion,
 }: ExampleOfWork) => {
+  // Names the properties' scroll region.
+  const propertiesLabelId = useId();
+
   const properties = Array.isArray(additionalProperty)
     ? additionalProperty
     : additionalProperty
@@ -24,7 +49,7 @@ export const ExampleOfWorkDisplay = ({
       {schemaVersion && (
         <Box>
           <Text fontWeight='semibold' lineHeight='moderate' mb={0.5}>
-            Schema version
+            {COPY.schemaVersion}
           </Text>
           <Link href={schemaVersion} isExternal>
             {schemaVersion}
@@ -35,13 +60,13 @@ export const ExampleOfWorkDisplay = ({
       {encodingFormats.length > 0 && (
         <Box>
           <Text fontWeight='semibold' lineHeight='moderate' mb={0.5}>
-            Encoding format
+            {COPY.encodingFormat}
           </Text>
           <HStack
             gap={1}
             wrap='wrap'
             separator={
-              <Text color='gray.400' mx={1} borderWidth={0}>
+              <Text color='gray.400' mx={1} borderWidth={0} aria-hidden>
                 |
               </Text>
             }
@@ -63,16 +88,24 @@ export const ExampleOfWorkDisplay = ({
 
       {properties.length > 0 && (
         <Box>
-          <Text fontWeight='semibold' lineHeight='moderate' mb={0.5}>
-            Schema properties
+          <Text
+            id={propertiesLabelId}
+            fontWeight='semibold'
+            lineHeight='moderate'
+            mb={0.5}
+          >
+            {COPY.schemaProperties}
           </Text>
 
           <ScrollContainer
             // Keyboard users must be able to scroll the properties table, which
             // routinely overflows 400px and often holds no focusable content
             // (axe `scrollable-region-focusable`). Same treatment as the raw
-            // metadata JSON viewer's scroll container.
+            // metadata JSON viewer's scroll container. Focusable, so it is a
+            // named region rather than zag's `presentation` root.
             tabIndex={0}
+            role='region'
+            aria-labelledby={propertiesLabelId}
             overflow='auto'
             maxHeight='400px'
             border='1px solid'
@@ -82,6 +115,21 @@ export const ExampleOfWorkDisplay = ({
             py={0}
           >
             <Table.Root size='sm' fontSize='sm'>
+              <VisuallyHidden asChild>
+                <caption>{COPY.schemaProperties}</caption>
+              </VisuallyHidden>
+              {/* Header cells for screen readers only: collapsed to no height,
+              with their text visually hidden, so the table looks as before. */}
+              <Table.Header>
+                <Table.Row>
+                  <Table.ColumnHeader p={0} borderWidth={0}>
+                    <VisuallyHidden>{COPY.table.propertyColumn}</VisuallyHidden>
+                  </Table.ColumnHeader>
+                  <Table.ColumnHeader p={0} borderWidth={0}>
+                    <VisuallyHidden>{COPY.table.valueColumn}</VisuallyHidden>
+                  </Table.ColumnHeader>
+                </Table.Row>
+              </Table.Header>
               <Table.Body>
                 {properties.map((property, index) => (
                   <Table.Row key={index} lineHeight='moderate' fontSize='sm'>
@@ -93,16 +141,15 @@ export const ExampleOfWorkDisplay = ({
                     >
                       {property.name ||
                         property.propertyID ||
-                        'Unknown property'}
+                        COPY.unknownProperty}
                     </Table.Cell>
                     <Table.Cell fontSize='inherit' lineHeight='inherit'>
-                      {property.value?.startsWith('http') ||
-                      property.value?.startsWith('www.') ? (
-                        <Link href={property.value} isExternal>
+                      {toUrl(property.value) ? (
+                        <Link href={toUrl(property.value)} isExternal>
                           {property.value}
                         </Link>
                       ) : (
-                        <>{property.value || 'Unknown value'}</>
+                        <>{property.value || COPY.unknownValue}</>
                       )}
                     </Table.Cell>
                   </Table.Row>

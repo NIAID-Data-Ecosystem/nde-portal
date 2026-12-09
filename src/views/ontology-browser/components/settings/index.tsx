@@ -10,6 +10,7 @@ import {
   Separator,
   Text,
 } from '@chakra-ui/react';
+import ONTOLOGY_BROWSER_COPY from 'configs/content/ontology-browser.json';
 import React from 'react';
 import { FaCaretDown, FaGear } from 'react-icons/fa6';
 import { ScrollContainer } from 'src/components/scroll-container';
@@ -32,12 +33,12 @@ import { OntologyViewSettings } from './components/ontology-view-settings';
 export const DEFAULT_ONTOLOGY_BROWSER_SETTINGS = {
   // [isCondensed]: Show only the selected node and its immediate parent/children.
   ['isCondensed']: {
-    label: 'Enable condensed view?',
+    label: ONTOLOGY_BROWSER_COPY.viewSettings.switches.isCondensed,
     value: true,
   },
   // [hideEmptyCounts]: Include items without datasets in the view.
   ['hideEmptyCounts']: {
-    label: 'Hide terms with 0 datasets?',
+    label: ONTOLOGY_BROWSER_COPY.viewSettings.switches.hideEmptyCounts,
     value: true,
   },
 } as const;

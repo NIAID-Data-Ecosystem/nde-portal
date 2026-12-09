@@ -1,4 +1,5 @@
 import { Button, Flex, Icon, Text } from '@chakra-ui/react';
+import SEARCH_COPY from 'configs/content/search.json';
 import { FaArrowLeft } from 'react-icons/fa6';
 
 interface DrillStackBreadcrumbProps {
@@ -22,7 +23,7 @@ export const DrillStackBreadcrumb = ({
       mr={1}
     >
       <Icon as={FaArrowLeft} boxSize={3} mr={1} />
-      Back
+      {SEARCH_COPY.visualSummary.chart.back}
     </Button>
     <Text lineClamp={1}>
       {label} / {moreLabel}...

@@ -7,6 +7,7 @@ import {
   Stack,
   Text,
 } from '@chakra-ui/react';
+import RESOURCES_COPY from 'configs/content/resources.json';
 import React from 'react';
 import {
   AccessibleForFree,
@@ -45,7 +46,11 @@ export const ExternalAccess = ({ data, loading, ...props }: ExternalProps) => {
   return (
     <>
       {/* Source + data access info. */}
-      <Wrapper loading={loading} label='Resource Access' {...props}>
+      <Wrapper
+        loading={loading}
+        label={RESOURCES_COPY.sidebar.resourceAccess.heading}
+        {...props}
+      >
         {(data?.isAccessibleForFree === true ||
           data?.isAccessibleForFree === false ||
           data?.conditionsOfAccess) && (
@@ -101,7 +106,7 @@ export const UsageInfo = ({
           data?.codeRepository) && (
           <Wrapper
             loading={loading}
-            label='Usage and Licensing'
+            label={RESOURCES_COPY.sidebar.usage.heading}
             bg='secondary.50'
           >
             <>
@@ -116,7 +121,7 @@ export const UsageInfo = ({
                 license={data?.license}
               />
               <CreditText
-                label='Credit Text'
+                label={RESOURCES_COPY.sidebar.usage.creditText.label}
                 data={data}
                 tooltipLabel={getMetadataDescription(
                   'creditText',

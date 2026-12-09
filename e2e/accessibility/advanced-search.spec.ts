@@ -71,9 +71,9 @@ async function runSharedChecks(page: Page, testInfo: TestInfo, state: string) {
   ).toBeVisible();
 
   // Forms: the query-term input is the page's primary form control. It is a
-  // textarea labelled "Add" via a visually-hidden <label> (see DropdownInput),
-  // so it must expose that accessible name and be editable.
-  const queryInput = page.getByRole('textbox', { name: /add/i });
+  // textarea labelled "Search term" via a visually-hidden <label> (see
+  // DropdownInput), so it must expose that accessible name and be editable.
+  const queryInput = page.getByRole('textbox', { name: /search term/i });
   await expect(queryInput).toBeVisible();
   await expect(queryInput).toBeEditable();
 
@@ -127,12 +127,11 @@ test.describe('a11y: Advanced Search — empty', () => {
     await page.goto(ROUTE, { waitUntil: 'domcontentloaded' });
 
     // Proof of the default empty state: the form chrome rendered (the sample
-    // query buttons), and no result-count heading exists because no term was
-    // added.
+    // query buttons), and no result count exists because no term was added.
     await expect(
       page.getByRole('button', { name: SAMPLE_QUERY }),
     ).toBeVisible();
-    await expect(page.getByRole('heading', { level: 3 })).toHaveCount(0);
+    await expect(page.getByText(/^[\d,]+ results?$/)).toHaveCount(0);
 
     await runSharedChecks(page, testInfo, 'empty');
   });
@@ -155,16 +154,14 @@ test.describe('a11y: Advanced Search — populated', () => {
     }
     await page.goto(ROUTE, { waitUntil: 'domcontentloaded' });
 
-    // Populate the builder, then wait for the ResultsCount heading. It only
+    // Populate the builder, then wait for the ResultsCount. It only
     // renders once the count query resolves, so this proves we're scanning the
     // populated DOM and not the loading or empty state. dispatchEvent bypasses
     // the Next.js dev overlay that can intercept real clicks during compile.
     await page
       .getByRole('button', { name: SAMPLE_QUERY })
       .dispatchEvent('click');
-    await expect(
-      page.getByRole('heading', { level: 3, name: /42\s*results?/i }),
-    ).toBeVisible();
+    await expect(page.getByText('42 results', { exact: true })).toBeVisible();
     await expect(page.locator('.chakra-spinner')).toHaveCount(0);
 
     await runSharedChecks(page, testInfo, 'populated');
@@ -286,7 +283,7 @@ test.describe('a11y: Advanced Search — predictive suggestions', () => {
       .first()
       .click();
 
-    await page.getByRole('textbox', { name: /add/i }).fill('journal');
+    await page.getByRole('textbox', { name: /search term/i }).fill('journal');
 
     // Wait for a mocked suggestion to render so we scan the open dropdown.
     await expect(page.getByText(SUGGESTION).first()).toBeVisible();
@@ -316,7 +313,7 @@ test.describe('a11y: Advanced Search — validation error', () => {
     // is the predictive TextInput; on Enter it validates and renders the
     // FormControl's error message ("Unbalanced punctuation") via checkBalanced-
     // Punctuation, without firing any request.
-    const queryInput = page.getByRole('textbox', { name: /add/i });
+    const queryInput = page.getByRole('textbox', { name: /search term/i });
     await queryInput.fill('malaria)');
     await queryInput.press('Enter');
     await expect(page.getByText(/unbalanced punctuation/i)).toBeVisible();

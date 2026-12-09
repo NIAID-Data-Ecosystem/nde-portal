@@ -112,7 +112,7 @@ describe('SampleCollectionItemsTable', () => {
       'shows its items, each with the aggregate properties, sorted by Sample ID (%s)',
       async (_, data) => {
         await renderTable({ data, isLoading: false }, FALLBACK);
-        expect(getBodyRows('Sample Collection List')).toEqual([
+        expect(getBodyRows('Sample collection list')).toEqual([
           ['SAMN1', 'ImmuneWater'],
           ['SAMN2', 'ImmuneWater'],
         ]);

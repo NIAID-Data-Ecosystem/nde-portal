@@ -56,6 +56,8 @@ describe('ExampleOfWorkDisplay', () => {
 
       expect(screen.getByText('JSON')).toBeInTheDocument();
       expect(screen.getByText('CSV')).toBeInTheDocument();
+      // The separator between formats is decorative.
+      expect(screen.getByText('|')).toHaveAttribute('aria-hidden', 'true');
     });
 
     it('links a format that has a url and renders plain text otherwise', () => {
@@ -97,7 +99,11 @@ describe('ExampleOfWorkDisplay', () => {
         />,
       );
 
-      expect(screen.getByText('Schema properties')).toBeInTheDocument();
+      // The visible label names the scroll region (the table's hidden caption
+      // repeats it, so the text alone is no longer unique).
+      expect(
+        screen.getByRole('region', { name: 'Schema properties' }),
+      ).toBeInTheDocument();
       expect(screen.getByText('Accession')).toBeInTheDocument();
       expect(screen.getByText('PRJ123')).toBeInTheDocument();
     });
@@ -112,7 +118,9 @@ describe('ExampleOfWorkDisplay', () => {
         />,
       );
 
-      expect(screen.getAllByRole('row')).toHaveLength(2);
+      // One body row per property, after the screen-reader-only header row.
+      expect(screen.getAllByRole('row')).toHaveLength(3);
+      expect(screen.getAllByRole('row')[0]).toHaveTextContent('PropertyValue');
       expect(screen.getByText('Illumina')).toBeInTheDocument();
     });
 
@@ -144,7 +152,9 @@ describe('ExampleOfWorkDisplay', () => {
 
     it.each([
       ['https://example.com/record', 'https://example.com/record'],
-      ['www.example.com/record', 'www.example.com/record'],
+      ['http://example.com/record', 'http://example.com/record'],
+      // Shown as given; only the href gets a scheme.
+      ['www.example.com/record', 'https://www.example.com/record'],
     ])('renders a url-like value (%s) as a link', (value, expectedHref) => {
       renderWithChakra(
         <ExampleOfWorkDisplay additionalProperty={{ name: 'Source', value }} />,
@@ -153,6 +163,16 @@ describe('ExampleOfWorkDisplay', () => {
       expect(
         screen.getByRole('link', { name: new RegExp(value) }),
       ).toHaveAttribute('href', expectedHref);
+    });
+
+    it('renders text that only starts with "http" as plain text', () => {
+      renderWithChakra(
+        <ExampleOfWorkDisplay
+          additionalProperty={{ name: 'Tool', value: 'httpie client' }}
+        />,
+      );
+      expect(screen.getByText('httpie client')).toBeInTheDocument();
+      expect(screen.queryByRole('link')).not.toBeInTheDocument();
     });
 
     it('renders a non-url value as plain text', () => {
@@ -183,6 +203,25 @@ describe('ExampleOfWorkDisplay', () => {
       expect(within(scrollContainer as HTMLElement).getByRole('table')).toBe(
         table,
       );
+    });
+
+    it('names the focusable scroll region and the table, and gives the table column headers', () => {
+      renderWithChakra(
+        <ExampleOfWorkDisplay
+          additionalProperty={{ name: 'Accession', value: 'PRJ123' }}
+        />,
+      );
+
+      const region = screen.getByRole('region', { name: 'Schema properties' });
+      expect(region).toHaveAttribute('tabindex', '0');
+      const table = within(region).getByRole('table', {
+        name: 'Schema properties',
+      });
+      expect(
+        within(table)
+          .getAllByRole('columnheader')
+          .map(header => header.textContent),
+      ).toEqual(['Property', 'Value']);
     });
 
     it('does not render the schema properties block when the array is empty', () => {

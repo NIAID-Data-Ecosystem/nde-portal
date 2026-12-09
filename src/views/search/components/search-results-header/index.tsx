@@ -7,9 +7,11 @@ import {
   TextProps,
   VStack,
 } from '@chakra-ui/react';
+import SEARCH_COPY from 'configs/content/search.json';
 import { BookmarkIconButton } from 'src/components/bookmark-buttons/icon-button';
 import { Link } from 'src/components/link';
 import { AI_ASSISTED_SEARCH_KC_LINK } from 'src/components/page-container/components/search/components/ai-toggle';
+import { RichText } from 'src/components/rich-text';
 import { useAuth } from 'src/hooks/useAuth';
 import { useUserData } from 'src/hooks/useUserData';
 import { findSavedQueryIndex } from 'src/hooks/useUserData/helpers';
@@ -70,17 +72,20 @@ export const SearchResultsHeader = ({
       {showAIBanner && (
         <AIBanner>
           <Text lineHeight='moderate'>
-            AI-assisted search is active. Results are limited to the top 1,000
-            most relevant matches. Applying any filter or changing tabs triggers
-            a new search, so result counts may change.{' '}
-            <Link
-              href={AI_ASSISTED_SEARCH_KC_LINK}
-              color='inherit'
-              _hover={{ color: 'inherit' }}
-              _visited={{ color: 'inherit' }}
-            >
-              See documentation for more details.
-            </Link>
+            <RichText
+              text={SEARCH_COPY.resultsHeader.aiBanner}
+              values={{ docsHref: AI_ASSISTED_SEARCH_KC_LINK }}
+              renderLink={(href, children) => (
+                <Link
+                  href={href}
+                  color='inherit'
+                  _hover={{ color: 'inherit' }}
+                  _visited={{ color: 'inherit' }}
+                >
+                  {children}
+                </Link>
+              )}
+            />
           </Text>
         </AIBanner>
       )}
@@ -98,8 +103,8 @@ export const SearchResultsHeader = ({
           textAlign='start'
         >
           {querystring === '__all__'
-            ? 'Showing all results'
-            : 'Showing results for: '}
+            ? SEARCH_COPY.resultsHeader.showingAllResults
+            : `${SEARCH_COPY.resultsHeader.showingResultsFor} `}
         </SearchResultsHeading>
         {/* Query string */}
         <HStack gap={1} width='100%' alignItems='center'>
@@ -114,8 +119,8 @@ export const SearchResultsHeader = ({
               size='xs'
               aria-label={
                 isFavorited
-                  ? 'Remove search from saved searches'
-                  : 'Save this search'
+                  ? SEARCH_COPY.resultsHeader.removeSavedSearchAriaLabel
+                  : SEARCH_COPY.resultsHeader.saveSearchAriaLabel
               }
               isFavorited={isFavorited}
               onClick={() => {
@@ -131,7 +136,9 @@ export const SearchResultsHeader = ({
                   : addSavedQuery({
                       query: querystring,
                       name: `${
-                        querystring === '__all__' ? 'All results' : querystring
+                        querystring === '__all__'
+                          ? SEARCH_COPY.resultsHeader.allResultsSearchName
+                          : querystring
                       }`,
                       filters: selectedFilters,
                     });

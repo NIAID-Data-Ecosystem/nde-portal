@@ -8,9 +8,11 @@ import {
   useTooltip,
   useTooltipInPortal,
 } from '@visx/tooltip';
+import DISEASES_COPY from 'configs/content/diseases.json';
 import NextLink from 'next/link';
 import { useRouter } from 'next/router';
 import { useMemo, useState } from 'react';
+import { formatText, pluralForm } from 'src/components/rich-text';
 import {
   customTooltipStyles,
   TooltipSubtitle,
@@ -232,7 +234,17 @@ export const TreemapChart = ({
                             cursor='pointer'
                             tabIndex={0}
                             role='link'
-                            aria-label={`${node.data.data.term}, ${node.data.data.count} items`}
+                            aria-label={formatText(
+                              pluralForm(
+                                DISEASES_COPY.charts.treemapList.treemap
+                                  .tileAriaLabel,
+                                node.data.data.count,
+                              ),
+                              {
+                                term: node.data.data.term,
+                                count: node.data.data.count.toLocaleString(),
+                              },
+                            )}
                             onKeyDown={e => {
                               // Keyboard interaction handler for accessibility
                               if (e.key === 'Enter' || e.key === ' ') {
@@ -335,9 +347,13 @@ export const TreemapChart = ({
             <TooltipWrapper showsSearchHint>
               <TooltipTitle>{tooltipData.term}</TooltipTitle>
               <TooltipSubtitle>
-                {`${tooltipData.count.toLocaleString()} result${
-                  tooltipData.count == 1 ? '' : 's'
-                }`}
+                {formatText(
+                  pluralForm(
+                    DISEASES_COPY.common.resultCount,
+                    tooltipData.count,
+                  ),
+                  { count: tooltipData.count.toLocaleString() },
+                )}
               </TooltipSubtitle>
             </TooltipWrapper>
           </TooltipWithBounds>

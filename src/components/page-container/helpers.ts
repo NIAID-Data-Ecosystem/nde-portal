@@ -7,12 +7,12 @@ import { SiteConfig } from './types';
  *
  * @param path - The path to search for.
  * @param config - The array of route objects to search within.
- * @returns The label of the route if found, otherwise undefined.
+ * @returns The label of the route if found, otherwise an empty string.
  */
 export const getLabelFromRoute = (
   path: string,
   config: SiteConfig['pages'] = CONFIG.pages,
-): string | undefined => {
+): string => {
   return config[path]?.nav?.label || config[path]?.seo?.title || '';
 };
 

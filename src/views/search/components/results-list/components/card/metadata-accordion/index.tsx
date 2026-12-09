@@ -1,4 +1,5 @@
 import { Flex, SimpleGrid, Stack, Tag, Text } from '@chakra-ui/react';
+import SEARCH_COPY from 'configs/content/search.json';
 import SCHEMA_DEFINITIONS from 'configs/schema-definitions.json';
 import dynamic from 'next/dynamic';
 import NextLink from 'next/link';
@@ -15,6 +16,7 @@ import {
   SORT_ORDER_COMPTOOL,
   sortMetadataArray,
 } from 'src/components/metadata';
+import { formatText, pluralForm } from 'src/components/rich-text';
 import Tooltip from 'src/components/tooltip';
 import { FormattedResource } from 'src/utils/api/types';
 import { SHOW_SAMPLE_UI_PILL } from 'src/utils/feature-flags';
@@ -116,7 +118,11 @@ const MetadataAccordion: React.FC<MetadataAccordionProps> = ({ data }) => {
           <Tooltip
             key={`tag-${id}-${label}`}
             content={
-              disabled ? `No ${label.toLocaleLowerCase()} data.` : description
+              disabled
+                ? formatText(SEARCH_COPY.resultCard.metadata.noDataTooltip, {
+                    label: label.toLocaleLowerCase(),
+                  })
+                : description
             }
           >
             <Tag.Root
@@ -140,8 +146,8 @@ const MetadataAccordion: React.FC<MetadataAccordionProps> = ({ data }) => {
     <DetailsAccordion
       summary={summary}
       headingLevel='h2'
-      showLabel='show metadata'
-      hideLabel='hide metadata'
+      showLabel={SEARCH_COPY.resultCard.metadata.showLabel}
+      hideLabel={SEARCH_COPY.resultCard.metadata.hideLabel}
       triggerProps={{ px: 'var(--card-padding)' }}
     >
       <SimpleGrid
@@ -184,7 +190,9 @@ const MetadataAccordion: React.FC<MetadataAccordionProps> = ({ data }) => {
                       the top-level url set by createSampleContent. */}
                   {props.property === 'sample' && url && (
                     <Link asChild>
-                      <NextLink href={url}>Show more details</NextLink>
+                      <NextLink href={url}>
+                        {SEARCH_COPY.resultCard.metadata.showMoreDetails}
+                      </NextLink>
                     </Link>
                   )}
                   {items.length > 3 && (
@@ -202,8 +210,13 @@ const MetadataAccordion: React.FC<MetadataAccordionProps> = ({ data }) => {
                               : 'overview',
                         }}
                       >
-                        Show {items.length - maxItemsCount} more item
-                        {items.length - maxItemsCount > 1 ? 's' : ''}
+                        {formatText(
+                          pluralForm(
+                            SEARCH_COPY.resultCard.metadata.showMoreItems,
+                            items.length - maxItemsCount,
+                          ),
+                          { count: items.length - maxItemsCount },
+                        )}
                       </NextLink>
                     </Link>
                   )}

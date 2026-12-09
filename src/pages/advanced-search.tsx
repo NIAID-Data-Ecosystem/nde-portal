@@ -1,4 +1,5 @@
 import { Box, Heading } from '@chakra-ui/react';
+import ADVANCED_SEARCH_COPY from 'configs/content/advanced-search.json';
 import type { NextPage } from 'next';
 import { AdvancedSearch } from 'src/components/advanced-search';
 import {
@@ -19,7 +20,7 @@ const AdvancedSearchPage: NextPage = () => {
       >
         <Box w='100%' maxW='1000px' mb={32}>
           <Heading as='h1' fontSize='4xl' textAlign='left'>
-            Advanced Search
+            {ADVANCED_SEARCH_COPY.header.heading}
           </Heading>
           <AdvancedSearch />
         </Box>

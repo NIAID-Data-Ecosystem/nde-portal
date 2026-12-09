@@ -1,0 +1,73 @@
+{
+  "common": {
+    "itemCount": {
+      "one": "{{count}} item",
+      "other": "{{count}} items"
+    },
+    "noItems": {
+      "title": "Nothing saved yet",
+      "body": "Once you save items, they'll appear here."
+    },
+    "noMatches": {
+      "title": "No matches",
+      "body": "Try broadening your search."
+    },
+    "columns": {
+      "savedOn": "Saved On"
+    }
+  },
+  "header": {
+    "heading": "Saved Searches",
+    "description": "Manage saved queries and resources."
+  },
+  "devModeWarning": {
+    "title": "Using mock user data in development mode",
+    "description": "In development mode, the page uses mock data to simulate saved queries and resources. This allows you to see how the page will look and function without needing real user data. In production, you will see your actual saved queries and resources."
+  },
+  "savedQueries": {
+    "title": "Saved Queries",
+    "description": "A saved collection of frequently used queries.",
+    "search": {
+      "ariaLabel": "Search saved queries",
+      "placeholder": "Search saved queries"
+    },
+    "table": {
+      "label": "Saved queries",
+      "columns": {
+        "total": "Total",
+        "name": "Name",
+        "filters": "Applied Filters"
+      },
+      "bookmark": {
+        "saveAriaLabel": "Save {{name}} to saved queries",
+        "removeAriaLabel": "Remove {{name}} from saved queries"
+      }
+    },
+    "noItems": {
+      "body": "To save a query, use the bookmark icon <bookmark/> on any search results page."
+    }
+  },
+  "savedResources": {
+    "title": "Saved Resources",
+    "description": "A saved collection of datasets, computational tools, and other records.",
+    "search": {
+      "ariaLabel": "Search saved resources",
+      "placeholder": "Search saved resources"
+    },
+    "table": {
+      "label": "Saved resources",
+      "columns": {
+        "source": "Source",
+        "updatedOn": "Updated On"
+      },
+      "idLabel": "ID: {{id}}",
+      "bookmark": {
+        "saveAriaLabel": "Save {{name}} to saved resources",
+        "removeAriaLabel": "Remove {{name}} from saved resources"
+      }
+    },
+    "noItems": {
+      "body": "To save a resource, use the <saveButton>Save</saveButton> button on the resource’s page."
+    }
+  }
+}

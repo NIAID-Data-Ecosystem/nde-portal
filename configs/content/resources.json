@@ -1,0 +1,332 @@
+{
+  "common": {
+    "noName": "No name provided",
+    "identifierTags": {
+      "id": "ID |",
+      "pmid": "PMID |",
+      "doi": "DOI |"
+    }
+  },
+  "error": {
+    "retry": "Retry"
+  },
+  "header": {
+    "nameFallback": "Untitled Resource",
+    "alternateNames": {
+      "one": "Alternate name:",
+      "other": "Alternate names:"
+    }
+  },
+  "authors": {
+    "lastAuthor": "and {{name}}",
+    "contactLinks": {
+      "website": {
+        "tooltip": "Website",
+        "ariaLabel": "Website for {{name}}"
+      },
+      "email": {
+        "tooltip": "Email",
+        "ariaLabel": "Email {{name}}"
+      },
+      "orcid": {
+        "tooltip": "ORCID",
+        "ariaLabel": "ORCID Profile for {{name}}"
+      }
+    }
+  },
+  "identifiers": {
+    "resourceId": "Resource ID",
+    "nctid": "NCTID",
+    "doi": "DOI",
+    "copyLabel": "Copy {{label}}",
+    "copiedLabel": "{{label}} Copied!"
+  },
+  "banner": {
+    "dates": {
+      "datePublished": "Published",
+      "dateCreated": "Created",
+      "dateModified": "Modified"
+    },
+    "operatingSystems": "Operating systems supported: {{operatingSystems}}"
+  },
+  "dataCollection": {
+    "descriptionLabel": "Description",
+    "actionProcess": {
+      "noDetails": "No details provided.",
+      "nameFallback": "Generation process"
+    }
+  },
+  "sectionTitles": {
+    "overview": "Overview",
+    "keywords": "Keywords",
+    "applicationCategory": "Application Categories",
+    "programmingLanguage": "Programming Languages",
+    "description": "Description",
+    "samples": "Samples",
+    "provenance": "Provenance",
+    "downloads": "File Downloads",
+    "funding": "Funding",
+    "isBasedOn": "Based On",
+    "exampleOfWork": "Example of Work",
+    "citedBy": "Cited By",
+    "relatedResources": "Related Resources",
+    "metadata": "Metadata"
+  },
+  "overview": {
+    "spatiotemporalCoverage": {
+      "label": "Spatiotemporal Coverage",
+      "tooltip": {
+        "spatialCoverage": "Spatial Coverage: {{description}}",
+        "temporalCoverage": "Temporal Coverage: {{description}}",
+        "language": "Language: {{description}}"
+      },
+      "spatialCoverage": "Spatial Coverage",
+      "temporalCoverage": "Temporal Coverage",
+      "startDate": "Start Date:",
+      "endDate": "End Date:",
+      "duration": "Duration:",
+      "language": "Language"
+    },
+    "about": {
+      "researchDomain": "Research Domain",
+      "contentTypes": "Content Types",
+      "unnamedContentType": "N/A",
+      "collectionSizeDetails": "Collection Size Details"
+    },
+    "collectionSize": {
+      "unknownValue": "Unknown",
+      "minValue": "≥ {{value}}",
+      "maxValue": "≤ {{value}}",
+      "columns": {
+        "quantity": "Quantity",
+        "type": "Type"
+      }
+    },
+    "citations": {
+      "label": {
+        "one": "Citation ({{count}})",
+        "other": "Citations ({{count}})"
+      },
+      "pmid": "PubMed ID (PMID): {{pmid}}",
+      "pmcid": "PubMed Central ID (PMCID): {{pmcid}}",
+      "doi": "DOI: {{doi}}",
+      "abstract": "Abstract:",
+      "description": "Description:",
+      "availableFrom": "Available from:"
+    }
+  },
+  "keywords": {
+    "itemLabel": "keywords"
+  },
+  "applicationCategory": {
+    "itemLabel": "application categories"
+  },
+  "programmingLanguage": {
+    "itemLabel": "languages"
+  },
+  "description": {
+    "abstractLabel": "Abstract:"
+  },
+  "samples": {
+    "headings": {
+      "sample": "Population Sample",
+      "sampleCollection": "Experimental Samples"
+    },
+    "propertiesTable": {
+      "label": "Sample properties"
+    },
+    "collectionTable": {
+      "label": {
+        "one": "{{count}} sample in this collection",
+        "other": "{{count}} samples in this collection"
+      },
+      "sampleIdColumn": "Sample ID"
+    },
+    "propertyLabels": {
+      "alternateIdentifier": "Alternate Identifier",
+      "anatomicalStructure": "Anatomical Structure",
+      "anatomicalSystem": "Anatomical System",
+      "associatedGenotype": "Associated Genotype",
+      "associatedPhenotype": "Associated Phenotype",
+      "cellType": "Cell Type",
+      "developmentalStage": "Developmental Stage",
+      "environmentalSystem": "Environmental System",
+      "healthCondition": "Health Condition",
+      "identifier": "Sample ID",
+      "infectiousAgent": "Infectious Agent",
+      "itemListElement": "Sample collection list",
+      "numberOfItems": "Number of Samples",
+      "sampleAvailability": "Sample Availability",
+      "sampleQuantity": "Sample Quantity",
+      "sampleState": "Sample State",
+      "sampleType": "Sample Type",
+      "sex": "Sex",
+      "species": "Species"
+    }
+  },
+  "provenance": {
+    "noData": "No data",
+    "sourceInformation": "Source information",
+    "providedBy": "Provided By",
+    "originalSource": "Original Source",
+    "fields": {
+      "name": "Name",
+      "versionDate": "Version Date",
+      "parentOrganization": "Parent Organization",
+      "about": "About"
+    },
+    "collectionInformation": {
+      "label": "Collection information",
+      "viewCollection": {
+        "label": "View Collection",
+        "ariaLabel": "View Collection for {{name}}",
+        "tooltip": "Search for results from this program collection."
+      },
+      "viewProgramSite": {
+        "label": "View Program Site",
+        "ariaLabel": "View Program Site for {{name}}"
+      }
+    }
+  },
+  "downloads": {
+    "sizeLabel": "Size:",
+    "emptyState": "No files available.",
+    "table": {
+      "label": "List of downloadable files",
+      "columns": {
+        "name": "Name",
+        "contentUrl": "Download",
+        "description": "Description",
+        "encodingFormat": "File Format",
+        "dateCreated": "Date Created",
+        "dateModified": "Date Modified",
+        "datePublished": "Date Published"
+      }
+    }
+  },
+  "funding": {
+    "heading": "Grant and Funding Information",
+    "table": {
+      "label": "Grant and funding information",
+      "columns": {
+        "name": "Funding Name / Identifier",
+        "funderName": "Funder",
+        "startDate": "Start Date",
+        "endDate": "End Date"
+      }
+    },
+    "emptyState": "No funding data available.",
+    "fundingIdLabel": "Funding ID |",
+    "funderIdLabel": "Funder ID |",
+    "linkLabelFallback": "Funding information",
+    "moreFunders": "and {{count}} more",
+    "funderDetails": {
+      "title": {
+        "one": "About the Funder",
+        "other": "About the Funders"
+      },
+      "funder": "Funder",
+      "alternateName": {
+        "one": "Alternate Name:",
+        "other": "Alternate Names:"
+      },
+      "class": "Class",
+      "role": "Role",
+      "parentOrganization": "Parent Organization",
+      "employee": "Employee",
+      "showMoreAriaLabel": "Show more about {{name}}",
+      "hideAriaLabel": "Hide details about {{name}}"
+    }
+  },
+  "isBasedOn": {
+    "table": {
+      "columns": {
+        "name": "Name",
+        "type": "Type",
+        "datePublished": "Date Published",
+        "description": "Description"
+      }
+    },
+    "typeTooltip": "See ontology information."
+  },
+  "exampleOfWork": {
+    "schemaVersion": "Schema version",
+    "encodingFormat": "Encoding format",
+    "schemaProperties": "Schema properties",
+    "table": {
+      "propertyColumn": "Property",
+      "valueColumn": "Value"
+    },
+    "unknownProperty": "Unknown property",
+    "unknownValue": "Unknown value"
+  },
+  "citedBy": {
+    "emptyState": "No citations available.",
+    "table": {
+      "label": "Cited by information",
+      "columns": {
+        "name": "Name",
+        "type": "Type",
+        "journalName": "Journal",
+        "datePublished": "Date Published"
+      }
+    }
+  },
+  "relatedResources": {
+    "headings": {
+      "isBasisFor": "Basis For",
+      "isRelatedTo": "Related To",
+      "isPartOf": "Part Of",
+      "hasPart": "Has Part"
+    },
+    "block": {
+      "identifiers": "Identifiers",
+      "doiLabel": "DOI:",
+      "pmidLabel": "PMID:",
+      "datePublished": "Date Published",
+      "journal": "Journal",
+      "authors": "Authors",
+      "relationship": "Relationship",
+      "citation": "Citation",
+      "source": "Source",
+      "hasPart": "Has Part",
+      "encodingFormat": "File Format"
+    }
+  },
+  "metadata": {
+    "downloadLabel": "Download Metadata"
+  },
+  "sidebar": {
+    "resourceAccess": {
+      "heading": "Resource Access",
+      "accessResource": {
+        "label": "Access Resource",
+        "ariaLabel": "Access Resource on {{source}}"
+      },
+      "submitData": {
+        "label": "Submit Data",
+        "ariaLabel": "Submit Data to {{source}}"
+      },
+      "websiteLabel": "Associated Website",
+      "codeRepositoryLabel": "Code Repository",
+      "githubLink": {
+        "label": "View code on GitHub",
+        "ariaLabel": "View code on GitHub for {{repo}}"
+      }
+    },
+    "usage": {
+      "heading": "Usage and Licensing",
+      "license": "License",
+      "usageLabel": "Usage Information",
+      "creditText": {
+        "label": "Credit Text",
+        "fallback": "Please <accessLink>access the resource</accessLink> for complete citation guidance."
+      }
+    },
+    "sourcesPageLink": "Learn more about {{name}} on the Sources page",
+    "programCollectionsPageLink": "Learn more about {{name}} on the Program Collections page",
+    "previousSearches": {
+      "heading": "Previous Searches"
+    }
+  }
+}

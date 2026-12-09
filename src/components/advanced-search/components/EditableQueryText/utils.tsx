@@ -1,3 +1,4 @@
+import ADVANCED_SEARCH_COPY from 'configs/content/advanced-search.json';
 import { ErrorType, QueryStringError } from 'src/components/error/types';
 
 import { convertQueryString2Object } from '../../utils/query-helpers';
@@ -65,9 +66,8 @@ const checkQuery = (tree: TreeItem[]): QueryStringError[] => {
     errors.push({
       id: 'checkQuery',
       type: 'error' as ErrorType,
-      title: 'Query Object error',
-      message:
-        'Check for that union between grouped elements are of type AND, OR, or NOT.',
+      title: ADVANCED_SEARCH_COPY.common.queryErrors.invalidUnion.title,
+      message: ADVANCED_SEARCH_COPY.common.queryErrors.invalidUnion.message,
     });
   }
   return errors;

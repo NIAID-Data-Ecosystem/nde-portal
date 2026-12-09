@@ -38,16 +38,17 @@ const Empty: React.FC<EmptyProps> = ({
         {icon && (
           // EmptyGlyph renders bare <title>/<path> elements, so Icon must render
           // its own <svg> instead of defaulting to asChild.
+          // Decorative: every caller shows the message as text beside it, so a
+          // name here would be announced twice.
           <Icon
             asChild={false}
             viewBox='0 0 200 200'
             boxSize={100}
             fill='currentColor'
-            aria-labelledby='empty'
-            role='img'
+            aria-hidden='true'
             {...iconProps}
           >
-            <EmptyGlyph id='empty' stroke='currentColor' />
+            <EmptyGlyph stroke='currentColor' />
           </Icon>
         )}
 

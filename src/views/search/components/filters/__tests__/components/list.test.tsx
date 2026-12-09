@@ -2,6 +2,7 @@ import React from 'react';
 import { fireEvent, render, screen, waitFor } from 'src/__tests__/utils/render';
 
 import { FiltersList, groupTerms, sortTerms } from '../../components/list';
+import FILTERS_COPY from '../../filters-copy.json';
 
 jest.mock('react-window', () => {
   const React = require('react');
@@ -79,6 +80,30 @@ describe('filters/components/list', () => {
     await waitFor(() => {
       expect(screen.getByText('Beta')).toBeInTheDocument();
       expect(screen.queryByText('Alpha')).not.toBeInTheDocument();
+    });
+  });
+
+  it('matches the Any/No options by the label they show, not their data label', async () => {
+    render(<FiltersList {...baseProps} />);
+    const search = screen.getByTestId('search-input');
+
+    // SHOW_FILTER_SPECIFIED_UNSPECIFIED_LABELS is on: "-_exists_" (data label
+    // "No") shows as "Unspecified".
+    fireEvent.change(search, {
+      target: { value: FILTERS_COPY.existsOptions.unspecified.toLowerCase() },
+    });
+    await waitFor(() => {
+      expect(
+        screen.getByText(FILTERS_COPY.existsOptions.unspecified),
+      ).toBeInTheDocument();
+      expect(screen.queryByText('Beta')).not.toBeInTheDocument();
+    });
+
+    fireEvent.change(search, { target: { value: 'no' } });
+    await waitFor(() => {
+      expect(
+        screen.queryByText(FILTERS_COPY.existsOptions.unspecified),
+      ).not.toBeInTheDocument();
     });
   });
 

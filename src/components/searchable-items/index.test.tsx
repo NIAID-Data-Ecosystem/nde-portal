@@ -136,6 +136,7 @@ describe('SearchableItems', () => {
             item({ name: 'Image', value: 'Image' }),
           ]}
           itemLimit={1}
+          itemLabel='items'
         />,
       );
 
@@ -160,7 +161,7 @@ describe('SearchableItems', () => {
 
     it('expands and collapses the list', async () => {
       const user = userEvent.setup();
-      render(<SearchableItems items={items} itemLimit={1} />);
+      render(<SearchableItems items={items} itemLimit={1} itemLabel='items' />);
 
       const toggle = screen.getByRole('button', {
         name: 'Show all items (2 more)',
@@ -187,6 +188,13 @@ describe('SearchableItems', () => {
       ).toBeInTheDocument();
     });
 
+    it('shows every item, with no toggle, when nothing names the items', () => {
+      render(<SearchableItems items={items} itemLimit={1} />);
+
+      expect(screen.queryByRole('button')).not.toBeInTheDocument();
+      expect(screen.getAllByRole('link')).toHaveLength(3);
+    });
+
     it('defers to isExpanded and reports toggles when controlled', async () => {
       const user = userEvent.setup();
       const onToggle = jest.fn();
@@ -194,6 +202,7 @@ describe('SearchableItems', () => {
         <SearchableItems
           items={items}
           itemLimit={1}
+          itemLabel='items'
           isExpanded={false}
           onToggle={onToggle}
         />,

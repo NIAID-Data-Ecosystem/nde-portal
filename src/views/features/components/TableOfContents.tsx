@@ -1,5 +1,8 @@
-import { Flex } from '@chakra-ui/react';
+import { Flex, Text } from '@chakra-ui/react';
+import FEATURES_COPY from 'configs/content/features.json';
+import GLOBAL_COPY from 'configs/content/global.json';
 import { useMemo, useState } from 'react';
+import { Error as ErrorContainer } from 'src/components/error';
 import { InternalLinkButton } from 'src/components/internal-link-button';
 import { PageContent } from 'src/components/page-container';
 import {
@@ -16,10 +19,15 @@ import {
 
 import { FeaturedPageProps } from '../types';
 
-export const TableOfContents = ({ data }: { data?: FeaturedPageProps[] }) => {
-  // [TO DO]: Fetch all pages from the Strapi API
-  const loading = false;
-
+export const TableOfContents = ({
+  data,
+  loading = false,
+  error,
+}: {
+  data?: FeaturedPageProps[];
+  loading?: boolean;
+  error?: Error | null;
+}) => {
   const [searchValue, setSearchValue] = useState('');
 
   const sortedPages = useMemo(() => {
@@ -39,9 +47,39 @@ export const TableOfContents = ({ data }: { data?: FeaturedPageProps[] }) => {
         ) || []
     );
   }, [data, searchValue]);
+
+  if (error) {
+    return (
+      <PageContent
+        id='featured-index-page'
+        bg='#fff'
+        width='100%'
+        maxW={{ base: 'unset', lg: '1200px' }}
+        justifyContent='center'
+        margin='0 auto'
+        px={4}
+        py={4}
+        mb={32}
+        flex={3}
+      >
+        <Flex flexDirection='column' flex={1} pb={32} width='100%' m='0 auto'>
+          <SectionHeader title={FEATURES_COPY.index.header.heading} />
+          {/* The shared error block, on this page's background, below its heading. */}
+          <ErrorContainer bg='transparent' minH='unset' flex='none'>
+            <Flex flexDirection='column' justifyContent='center'>
+              <Text fontWeight='light' color='gray.600' fontSize='lg'>
+                {GLOBAL_COPY.status.serverError}
+              </Text>
+            </Flex>
+          </ErrorContainer>
+        </Flex>
+      </PageContent>
+    );
+  }
+
   return (
     <Flex>
-      <Sidebar aria-label='Navigation for list of featured pages.'>
+      <Sidebar aria-label={FEATURES_COPY.index.sidebar.ariaLabel}>
         {data?.map(page => {
           return (
             <SidebarItem
@@ -64,15 +102,17 @@ export const TableOfContents = ({ data }: { data?: FeaturedPageProps[] }) => {
         flex={3}
       >
         <Flex flexDirection='column' flex={1} pb={32} width='100%' m='0 auto'>
-          <SectionHeader title='Features'></SectionHeader>
+          <SectionHeader
+            title={FEATURES_COPY.index.header.heading}
+          ></SectionHeader>
 
           {/* Search bar */}
           <Flex>
             <SectionSearch
               data={sortedPages}
               size='sm'
-              ariaLabel='Search for a featured page'
-              placeholder='Search for a featured page'
+              ariaLabel={FEATURES_COPY.index.search.ariaLabel}
+              placeholder={FEATURES_COPY.index.search.placeholder}
               value={searchValue}
               handleChange={e => setSearchValue(e.currentTarget.value)}
             />
@@ -80,6 +120,10 @@ export const TableOfContents = ({ data }: { data?: FeaturedPageProps[] }) => {
 
           {/* Display list of featured pages in cards */}
           <StyledCardStack>
+            {loading &&
+              Array.from({ length: 3 }, (_, index) => (
+                <StyledCard key={`loading-${index}`} loading />
+              ))}
             {sortedPages.map(page => {
               const label = page?.title;
               const imageUrl = page?.thumbnail?.url.startsWith('/')

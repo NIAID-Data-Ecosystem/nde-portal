@@ -1,10 +1,12 @@
 import React from 'react';
 import { fireEvent, render, screen } from 'src/__tests__/utils/render';
+import { formatText } from 'src/components/rich-text';
 
 import {
   FiltersChartToggle,
   FiltersDisclaimer,
 } from '../../components/filters-chart-toggle';
+import FILTERS_COPY from '../../filters-copy.json';
 
 describe('filters/components/filters-chart-toggle', () => {
   it('renders disclaimer copy', () => {
@@ -21,14 +23,18 @@ describe('filters/components/filters-chart-toggle', () => {
     );
 
     const addBtn = screen.getByRole('button', {
-      name: /add topic visualisation chart/i,
+      name: formatText(FILTERS_COPY.chartToggle.addLabel, { name: 'Topic' }),
     });
     fireEvent.click(addBtn);
     expect(onClick).toHaveBeenCalled();
 
     rerender(<FiltersChartToggle isActive name='Topic' onClick={onClick} />);
     expect(
-      screen.getByRole('button', { name: /remove topic visualisation chart/i }),
+      screen.getByRole('button', {
+        name: formatText(FILTERS_COPY.chartToggle.removeLabel, {
+          name: 'Topic',
+        }),
+      }),
     ).toBeInTheDocument();
   });
 });

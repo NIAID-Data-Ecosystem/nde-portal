@@ -61,7 +61,7 @@ export const formatCollectionSize = (
 
   const unitText = entry.unitText;
   if (typeof entry.minValue === 'number') {
-    return { count: `${entry.minValue.toLocaleString()}+`, unitText };
+    return { count: `≥ ${entry.minValue.toLocaleString()}`, unitText };
   }
   if (typeof entry.maxValue === 'number') {
     return { count: entry.maxValue.toLocaleString(), unitText };

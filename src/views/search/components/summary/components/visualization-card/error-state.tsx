@@ -1,4 +1,5 @@
 import { Alert, Button, Icon, Text, VStack } from '@chakra-ui/react';
+import SEARCH_COPY from 'configs/content/search.json';
 import { FaRotateRight } from 'react-icons/fa6';
 
 interface ErrorStateProps {
@@ -15,11 +16,11 @@ export const ErrorState: React.FC<ErrorStateProps> = ({ onRetry }) => {
     >
       <Alert.Root status='error' borderRadius='md' variant='subtle'>
         <Alert.Indicator />
-        <Text fontSize='sm'>Failed to load chart data.</Text>
+        <Text fontSize='sm'>{SEARCH_COPY.visualSummary.chart.error}</Text>
       </Alert.Root>
       <Button size='sm' onClick={onRetry} variant='outline' colorPalette='gray'>
         <Icon as={FaRotateRight} />
-        Retry
+        {SEARCH_COPY.visualSummary.chart.retry}
       </Button>
     </VStack>
   );

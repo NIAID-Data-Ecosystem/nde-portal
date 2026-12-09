@@ -1,4 +1,5 @@
 import { HStack, StackSeparator, Text, VStack } from '@chakra-ui/react';
+import ONTOLOGY_BROWSER_COPY from 'configs/content/ontology-browser.json';
 import { Link } from 'src/components/link';
 
 import { OntologyLineageItemWithCounts } from '../types';
@@ -25,7 +26,9 @@ export const OntologyBrowserHeader = ({
     >
       {selectedNode && (
         <>
-          <Text fontWeight='normal'>Selected taxonomy term:</Text>
+          <Text fontWeight='normal'>
+            {ONTOLOGY_BROWSER_COPY.selectedTerm.label}
+          </Text>
           <HStack gap={2} separator={<StackSeparator borderColor='gray.200' />}>
             <Text as='span' fontWeight='medium'>
               {selectedNode.label}
@@ -36,7 +39,7 @@ export const OntologyBrowserHeader = ({
               isExternal
               _visited={{ color: 'inherit' }}
             >
-              View NCBI classification
+              {ONTOLOGY_BROWSER_COPY.selectedTerm.ncbiLinkLabel}
             </Link>
           </HStack>
         </>

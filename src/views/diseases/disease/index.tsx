@@ -1,5 +1,8 @@
 import { Flex, VStack } from '@chakra-ui/react';
+import DISEASES_COPY from 'configs/content/diseases.json';
+import GLOBAL_COPY from 'configs/content/global.json';
 import { PageContent } from 'src/components/page-container';
+import { pluralForm } from 'src/components/rich-text';
 
 import { DiseasePageProps, TopicQueryProps } from '../types';
 import { ConditionsOfAccess } from './components/conditions-of-access';
@@ -7,7 +10,6 @@ import { DataTypes } from './components/data-types';
 import { ExternalLinksSection } from './components/external-links';
 import { PropertyTreemapLists } from './components/property-treemap-lists';
 import { Sources } from './components/sources';
-import DISEASE_PAGE_COPY from './disease-page.json';
 import { CardWrapper } from './layouts/card';
 import { IntroSection } from './layouts/intro';
 import {
@@ -20,6 +22,8 @@ export interface DiseaseContentProps {
   data?: DiseasePageProps;
   loading?: boolean;
   totalCount: number;
+  /** While the total is loading, the overview heading shows a skeleton instead of a count of 0. */
+  totalCountLoading?: boolean;
   query?: TopicQueryProps['query'];
   topic: TopicQueryProps['topic'];
 }
@@ -29,7 +33,10 @@ export const DiseaseContent: React.FC<DiseaseContentProps> = ({
   loading,
   topic,
   totalCount,
+  totalCountLoading,
 }) => {
+  const { ecosystemName } = GLOBAL_COPY.brand;
+
   return (
     <PageContent
       id='disease-page-content'
@@ -56,16 +63,17 @@ export const DiseaseContent: React.FC<DiseaseContentProps> = ({
         />
         <SectionWrapper
           id='about-datasets'
-          title={fillTemplatePlaceholders(
-            DISEASE_PAGE_COPY['showcase']['title'],
-            { topic },
-          )}
+          title={fillTemplatePlaceholders(DISEASES_COPY.showcase.heading, {
+            topic,
+            ecosystemName,
+          })}
           mt={10}
         >
           <MarkdownContent
-            template={DISEASE_PAGE_COPY['showcase']['description']}
+            template={DISEASES_COPY.showcase.description}
             replacements={{
               topic,
+              ecosystemName,
               query: `/search?q=${encodeURIComponent(data?.query.q ?? '')}`,
             }}
           />
@@ -74,8 +82,9 @@ export const DiseaseContent: React.FC<DiseaseContentProps> = ({
           <SectionWrapper
             as='h3'
             id='overview'
+            loading={totalCountLoading}
             title={fillTemplatePlaceholders(
-              DISEASE_PAGE_COPY['charts']['title'],
+              pluralForm(DISEASES_COPY.charts.heading, totalCount),
               {
                 count: totalCount.toLocaleString(),
                 topic,
@@ -143,12 +152,9 @@ export const DiseaseContent: React.FC<DiseaseContentProps> = ({
           <SectionWrapper
             as='h3'
             id='external-links'
-            title={fillTemplatePlaceholders(
-              DISEASE_PAGE_COPY['external']['title'],
-              {
-                topic,
-              },
-            )}
+            title={fillTemplatePlaceholders(DISEASES_COPY.external.heading, {
+              topic,
+            })}
           >
             <ExternalLinksSection
               topic={topic}

@@ -6,7 +6,10 @@ import {
 } from 'src/components/select-and-order-popover';
 
 import type { ColumnPreferences } from '../hooks/useColumnPreferences';
+import TABLE_COPY from '../table-copy.json';
 import type { ColumnDef } from '../types';
+
+const COPY = TABLE_COPY.columnCustomizer;
 
 export interface ColumnCustomizerProps {
   columns: Pick<ColumnDef<any>, 'id' | 'header'>[];
@@ -74,7 +77,7 @@ export const ColumnCustomizer = ({
           </Switch.Control>
           <Switch.Label>
             <Text as='span' fontSize='xs'>
-              Pin first column
+              {COPY.pinFirstColumn}
             </Text>
           </Switch.Label>
         </Switch.Root>
@@ -87,7 +90,7 @@ export const ColumnCustomizer = ({
         ms='auto'
         onClick={preferences.reset}
       >
-        Reset to defaults
+        {COPY.reset}
       </Button>
     </Flex>
   );
@@ -106,13 +109,13 @@ export const ColumnCustomizer = ({
       onDragEnd={handleDragEnd}
       footer={footer}
       copy={{
-        button: 'Customize Columns',
-        header: 'Customize Columns',
+        button: COPY.button,
+        header: COPY.header,
         description: allowReorder
-          ? 'Select and reorder columns to display.'
-          : 'Select columns to display.',
-        searchPlaceholder: 'Search columns',
-        noItemsFound: 'No columns found',
+          ? COPY.description.reorder
+          : COPY.description.select,
+        searchPlaceholder: COPY.searchPlaceholder,
+        noItemsFound: COPY.noItemsFound,
         ...copy,
       }}
     />

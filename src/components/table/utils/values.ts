@@ -1,3 +1,4 @@
+import TABLE_COPY from '../table-copy.json';
 import type { SortDirection, SortValue } from '../types';
 
 /**
@@ -25,7 +26,9 @@ export const toText = (value: unknown): string => {
   if (isEmptyValue(value)) return '';
   if (typeof value === 'string') return value;
   if (typeof value === 'number') return String(value);
-  if (typeof value === 'boolean') return value ? 'Yes' : 'No';
+  if (typeof value === 'boolean') {
+    return value ? TABLE_COPY.values.yes : TABLE_COPY.values.no;
+  }
   if (Array.isArray(value)) {
     return value.map(toText).filter(Boolean).join(', ');
   }

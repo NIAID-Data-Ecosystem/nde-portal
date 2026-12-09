@@ -7,6 +7,7 @@ import {
   useRef,
   useState,
 } from 'react';
+import { formatText } from 'src/components/rich-text';
 import { fetchWithXsrf } from 'src/utils/auth/xsrf';
 
 import {
@@ -24,6 +25,9 @@ import {
   UserPreferences,
   UserProfile,
 } from './types';
+import USE_USER_DATA_COPY from './use-user-data-copy.json';
+
+const ERRORS = USE_USER_DATA_COPY.errors;
 
 const DEFAULT_PREFERENCES: UserPreferences = {
   ai_toggle_preference: false,
@@ -358,9 +362,7 @@ function useUserDataState() {
       // stay silent. Any other HTTP error is a real failure to load saved data.
       // Network errors (no `status`) are left silent too, matching how auth
       // treats them (e.g. expected CORS failures in dev).
-      setError(
-        'Unable to load your saved queries and resources. Please refresh to try again.',
-      );
+      setError(ERRORS.loadFailed);
     }
     setHasLoadedProfile(true);
     return result;
@@ -391,7 +393,7 @@ function useUserDataState() {
         setPreferences(nextPreferences);
         if (completeOnboarding) setOnboardingComplete(true);
       } else {
-        setError("Couldn't save your preferences. Please try again.");
+        setError(ERRORS.savePreferencesFailed);
       }
       return result;
     },
@@ -413,9 +415,9 @@ function useUserDataState() {
         }
       } else {
         setError(
-          `Couldn't save the search "${truncateLabel(
-            search.query,
-          )}". Please try again.`,
+          formatText(ERRORS.saveSearchFailed, {
+            query: truncateLabel(search.query),
+          }),
         );
       }
       return result;
@@ -451,9 +453,9 @@ function useUserDataState() {
         }
       } else {
         setError(
-          `Couldn't remove the saved search "${truncateLabel(
-            search.query,
-          )}". Please try again.`,
+          formatText(ERRORS.removeSearchFailed, {
+            query: truncateLabel(search.query),
+          }),
         );
       }
       return result;
@@ -476,7 +478,9 @@ function useUserDataState() {
         }
       } else {
         setError(
-          `Couldn't save "${truncateLabel(dataset.name)}". Please try again.`,
+          formatText(ERRORS.saveResourceFailed, {
+            name: truncateLabel(dataset.name),
+          }),
         );
       }
       return result;
@@ -504,9 +508,11 @@ function useUserDataState() {
           dataset => dataset.dataset_id === datasetId,
         )?.name;
         setError(
-          `Couldn't remove ${
-            name ? `"${truncateLabel(name)}"` : 'this saved resource'
-          }. Please try again.`,
+          name
+            ? formatText(ERRORS.removeResourceFailed.named, {
+                name: truncateLabel(name),
+              })
+            : ERRORS.removeResourceFailed.unnamed,
         );
       }
       return result;

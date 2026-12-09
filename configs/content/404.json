@@ -1,0 +1,11 @@
+{
+  "image": {
+    "src": "/assets/404.webp",
+    "alt": "404: Page Not Found"
+  },
+  "heading": "The page you’re looking for isn’t available.",
+  "body": "It’s possible that the page is temporarily unavailable, has been moved, renamed, or no longer exists.",
+  "cta": {
+    "href": "/"
+  }
+}

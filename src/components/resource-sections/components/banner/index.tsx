@@ -1,6 +1,8 @@
 import { chakra, Flex, Icon, Stack, Text } from '@chakra-ui/react';
+import RESOURCES_COPY from 'configs/content/resources.json';
 import React from 'react';
 import { FaComputer, FaRegClock } from 'react-icons/fa6';
+import { formatText } from 'src/components/rich-text';
 import Tooltip from 'src/components/tooltip';
 import TypeBanner from 'src/components/type-banner';
 import { isProgramCollectionResource } from 'src/components/type-banner/helpers';
@@ -34,7 +36,9 @@ const ResourceBanner: React.FC<ResourceBannerProps> = ({ data }) => {
   const dates = getBannerDates(data);
   const operatingSystems =
     (type === 'ComputationalTool' && data.operatingSystem) || [];
-  const osLabel = `Operating systems supported: ${operatingSystems.join(', ')}`;
+  const osLabel = formatText(RESOURCES_COPY.banner.operatingSystems, {
+    operatingSystems: operatingSystems.join(', '),
+  });
 
   return (
     <TypeBanner
@@ -62,8 +66,8 @@ const ResourceBanner: React.FC<ResourceBannerProps> = ({ data }) => {
               flexWrap='wrap'
               justifyContent={{ base: 'flex-start', md: 'flex-end' }}
             >
-              {dates.map(({ label, value }) => (
-                <BannerTag key={label ?? 'date'}>
+              {dates.map(({ property, label, value }) => (
+                <BannerTag key={property}>
                   <Icon as={FaRegClock} />
                   <Text>
                     {label && <strong>{label} </strong>}

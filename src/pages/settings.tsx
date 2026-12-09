@@ -3,6 +3,8 @@
  */
 
 import { Box, Button, Heading, Text, VStack } from '@chakra-ui/react';
+import GLOBAL_COPY from 'configs/content/global.json';
+import SETTINGS_COPY from 'configs/content/settings.json';
 import { useState } from 'react';
 import { withAuth } from 'src/components/auth/withAuth';
 import { getPageSeoConfig, PageContainer } from 'src/components/page-container';
@@ -14,17 +16,6 @@ import {
 import { useAuth } from 'src/hooks/useAuth';
 import { useUnsavedChangesWarning } from 'src/hooks/useUnsavedChangesWarning';
 import { ENABLE_AUTH } from 'src/utils/feature-flags';
-
-const SETTINGS_COPY = {
-  page: {
-    title: 'Settings',
-    subtitle: 'Manage account settings and preferences',
-  },
-  sections: {
-    communication: { title: 'Communication preferences' },
-    search: { title: 'Search preferences' },
-  },
-};
 
 const TOGGLE_SECTIONS: PreferencesFormSection[] = [
   {
@@ -53,7 +44,14 @@ function UserSettingsPage() {
   if (!ENABLE_AUTH) return null;
 
   return (
-    <PageContainer meta={getPageSeoConfig('/settings')} px={0} py={0}>
+    <PageContainer
+      meta={getPageSeoConfig('/settings')}
+      // site.config's nav label for /settings is the menu's "Account Settings";
+      // the breadcrumb keeps the page's own title.
+      breadcrumbsTitle={SETTINGS_COPY.header.heading}
+      px={0}
+      py={0}
+    >
       <Box
         maxW='2xl'
         mx='auto'
@@ -63,10 +61,10 @@ function UserSettingsPage() {
         {/* Header */}
         <VStack alignItems='start' gap={2} mb={4}>
           <Heading as='h1' size='xl' fontWeight='bold'>
-            {SETTINGS_COPY.page.title}
+            {SETTINGS_COPY.header.heading}
           </Heading>
           <Text color='gray.600' fontSize='md'>
-            {SETTINGS_COPY.page.subtitle}
+            {SETTINGS_COPY.header.subtitle}
           </Text>
         </VStack>
 
@@ -87,7 +85,7 @@ function UserSettingsPage() {
           ml={'-2'}
           mt={12}
         >
-          Log Out
+          {GLOBAL_COPY.actions.logOut}
         </Button>
       </Box>
     </PageContainer>

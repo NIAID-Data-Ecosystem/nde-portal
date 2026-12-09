@@ -1,3 +1,4 @@
+import METADATA_COPY from 'src/components/metadata/metadata-copy.json';
 import {
   CollectionSize,
   FormattedResource,
@@ -150,14 +151,15 @@ export const toSampleEntry = (
 
 /**
  * Usage info (a single object or an array) as `{ label, url }` entries. An entry
- * with no name reads "Usage Agreement", as on the card.
+ * with no name reads "Usage Agreement" (metadata-copy.json `usageInfoFallback`),
+ * as on the card.
  */
 export const toUsageInfoEntries = (
   usageInfo?: UsageInfo | UsageInfo[] | null,
 ): { label: string; url: string | null }[] =>
   toArray(usageInfo)
     .map(info => ({
-      label: info?.name || 'Usage Agreement',
+      label: info?.name || METADATA_COPY.usageInfoFallback,
       url: info?.url ?? null,
     }))
     .filter(entry => entry.label || entry.url);
@@ -205,14 +207,15 @@ export const toBasedOnActionNames = (
     .map(entry => entry.name as string);
 
 /**
- * Collection size as text, one per entry: "<minValue>+ <unit, lowercased>"
- * ("1000+ samples"), with either part alone when the other is missing.
+ * Collection size as text, one per entry: "≥ <minValue> <unit, lowercased>"
+ * ("≥ 1,000 samples"), with either part alone when the other is missing.
  */
 export const toCollectionSizes = (
   collectionSize?: CollectionSize | CollectionSize[] | null,
 ): string[] =>
   toArray<CollectionSize>(collectionSize).flatMap(entry => {
-    const amount = entry?.minValue != null ? `${entry.minValue}+` : null;
+    const amount =
+      entry?.minValue != null ? `≥ ${entry.minValue.toLocaleString()}` : null;
     const unit = entry?.unitText ? entry.unitText.toLowerCase() : null;
     return amount || unit ? [[amount, unit].filter(Boolean).join(' ')] : [];
   });

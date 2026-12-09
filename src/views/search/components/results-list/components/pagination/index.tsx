@@ -6,6 +6,7 @@ import {
   usePaginationContext,
   VisuallyHidden,
 } from '@chakra-ui/react';
+import SEARCH_COPY from 'configs/content/search.json';
 import React, { useEffect, useMemo, useState } from 'react';
 import {
   FaAngleLeft,
@@ -14,6 +15,7 @@ import {
   FaAnglesRight,
 } from 'react-icons/fa6';
 import { PageCombobox } from 'src/components/page-combobox';
+import { formatText } from 'src/components/rich-text';
 
 /*
  [COMPONENT INFO]: Pagination
@@ -152,16 +154,17 @@ export const Pagination: React.FC<PaginationProps> = React.memo(
         px={{ base: 0, sm: 4 }}
         translations={{
           rootLabel: ariaLabel,
-          firstTriggerLabel: 'First page',
-          prevTriggerLabel: 'Previous page',
-          nextTriggerLabel: 'Next page',
-          lastTriggerLabel: 'Last page',
-          itemLabel: ({ page, totalPages }) => `Page ${page} of ${totalPages}`,
+          firstTriggerLabel: SEARCH_COPY.pagination.firstPage,
+          prevTriggerLabel: SEARCH_COPY.pagination.previousPage,
+          nextTriggerLabel: SEARCH_COPY.pagination.nextPage,
+          lastTriggerLabel: SEARCH_COPY.pagination.lastPage,
+          itemLabel: ({ page, totalPages }) =>
+            formatText(SEARCH_COPY.pagination.pageLabel, { page, totalPages }),
         }}
         w='100%'
       >
         <VisuallyHidden>
-          <h2>Pagination</h2>
+          <h2>{ariaLabel}</h2>
         </VisuallyHidden>
 
         <ButtonGroup
@@ -171,7 +174,7 @@ export const Pagination: React.FC<PaginationProps> = React.memo(
           size='sm'
           w={['100%', 'unset']}
         >
-          <EdgeTrigger edge='first' label='First page'>
+          <EdgeTrigger edge='first' label={SEARCH_COPY.pagination.firstPage}>
             <FaAnglesLeft />
           </EdgeTrigger>
 
@@ -217,7 +220,7 @@ export const Pagination: React.FC<PaginationProps> = React.memo(
             </IconButton>
           </ChakraPagination.NextTrigger>
 
-          <EdgeTrigger edge='last' label='Last page'>
+          <EdgeTrigger edge='last' label={SEARCH_COPY.pagination.lastPage}>
             <FaAnglesRight />
           </EdgeTrigger>
         </ButtonGroup>

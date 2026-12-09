@@ -1,7 +1,9 @@
 import { Checkbox, Flex, Text } from '@chakra-ui/react';
 import React from 'react';
+import { formatText, pluralForm } from 'src/components/rich-text';
 import { formatNumber } from 'src/utils/helpers';
 
+import FILTERS_COPY from '../../../filters-copy.json';
 import { FilterItem } from '../../../types';
 import { DatePicker } from './date-picker';
 
@@ -43,6 +45,7 @@ export const DateControls: React.FC<DateControlsProps> = ({
     onDateSelect(updatedDates);
   };
 
+  const noDateTotal = resourcesWithNoDate[0]?.count ?? 0;
   const noDateCount =
     resourcesWithNoDate.length && resourcesWithNoDate[0].count
       ? formatNumber(resourcesWithNoDate[0].count)
@@ -70,7 +73,10 @@ export const DateControls: React.FC<DateControlsProps> = ({
           <Checkbox.Indicator />
         </Checkbox.Control>
         <Checkbox.Label>
-          Include {noDateCount} resources with no date information.
+          {formatText(
+            pluralForm(FILTERS_COPY.dateFilter.includeNoDate, noDateTotal),
+            { count: noDateCount },
+          )}
         </Checkbox.Label>
       </Checkbox.Root>
     </Flex>

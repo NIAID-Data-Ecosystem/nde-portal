@@ -1,7 +1,9 @@
 import { Box, Flex, Icon, IconButton, List } from '@chakra-ui/react';
+import KNOWLEDGE_CENTER_COPY from 'configs/content/knowledge-center.json';
 import NextLink from 'next/link';
 import { useEffect, useState } from 'react';
 import { FaAngleDown, FaAngleRight } from 'react-icons/fa6';
+import { formatText } from 'src/components/rich-text';
 
 import type { TocItemProps } from '../../types';
 
@@ -94,9 +96,13 @@ export const TocItem = ({
         >
           {hasChildren && (
             <IconButton
-              aria-label={
-                isExpanded ? 'Collapse subsections' : 'Expand subsections'
-              }
+              aria-label={formatText(
+                isExpanded
+                  ? KNOWLEDGE_CENTER_COPY.sidebar.subsections.collapseAriaLabel
+                  : KNOWLEDGE_CENTER_COPY.sidebar.subsections.expandAriaLabel,
+                { name: tocItem.title },
+              )}
+              aria-expanded={isExpanded}
               size='sm'
               variant='ghost'
               onClick={() => setIsExpanded(!isExpanded)}

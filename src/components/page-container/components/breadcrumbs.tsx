@@ -2,7 +2,7 @@ import { Breadcrumb } from '@chakra-ui/react';
 import React from 'react';
 import { FaHouse } from 'react-icons/fa6';
 
-import { getSafeInternalPath } from '../helpers';
+import { getLabelFromRoute, getSafeInternalPath } from '../helpers';
 import { BreadcrumbSegment } from '../hooks/useBreadcrumbs';
 
 interface BreadcrumbsProps {
@@ -26,7 +26,7 @@ export const Breadcrumbs: React.FC<BreadcrumbsProps> = ({ segments }) => {
         <Breadcrumb.Item key='home-page'>
           <Breadcrumb.Link href='/'>
             <FaHouse />
-            Home
+            {getLabelFromRoute('/')}
           </Breadcrumb.Link>
         </Breadcrumb.Item>
         {safeSegments.map(({ name, route, isCurrentPage }, idx) => {

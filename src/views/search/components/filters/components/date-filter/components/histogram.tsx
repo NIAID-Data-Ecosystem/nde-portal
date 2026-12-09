@@ -6,9 +6,11 @@ import { scaleBand, scaleLinear } from '@visx/scale';
 import { Bar } from '@visx/shape';
 import { defaultStyles, useTooltip, useTooltipInPortal } from '@visx/tooltip';
 import React, { useCallback, useMemo } from 'react';
+import { formatText } from 'src/components/rich-text';
 import { system } from 'src/theme';
 import { formatNumber } from 'src/utils/helpers';
 
+import FILTERS_COPY from '../../../filters-copy.json';
 import { FilterTermType } from '../../../types';
 import { addMissingYears } from '../helpers';
 import { useDateRangeContext } from '../hooks/useDateRangeContext';
@@ -132,7 +134,10 @@ const Histogram = ({ updatedData, handleClick }: HistogramProps) => {
       };
 
       display.countText = showFullDisplayText
-        ? `${display.updatedCount} of ${display.total}`
+        ? formatText(FILTERS_COPY.dateFilter.histogram.countText, {
+            count: display.updatedCount,
+            total: display.total,
+          })
         : display.total;
 
       // const displayText =
@@ -352,7 +357,7 @@ const Histogram = ({ updatedData, handleClick }: HistogramProps) => {
                         fill={system.token('colors.gray.600')}
                         fontSize='14'
                       >
-                        No data available. Please use a different date range.
+                        {FILTERS_COPY.dateFilter.histogram.emptyState}
                       </text>
                     </>
                   )}

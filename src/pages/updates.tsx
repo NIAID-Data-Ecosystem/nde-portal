@@ -8,10 +8,11 @@ import {
   Stack,
   StackSeparator,
   Text,
-  VisuallyHidden,
 } from '@chakra-ui/react';
 import { useQuery } from '@tanstack/react-query';
 import axios from 'axios';
+import GLOBAL_COPY from 'configs/content/global.json';
+import UPDATES_COPY from 'configs/content/updates.json';
 import type { NextPage } from 'next';
 import { MDXRemoteSerializeResult } from 'next-mdx-remote';
 import React, { useEffect, useState } from 'react';
@@ -24,6 +25,7 @@ import {
   PageContent,
 } from 'src/components/page-container';
 import Navigation from 'src/components/resource-sections/components/navigation';
+import { formatText, RichText } from 'src/components/rich-text';
 import {
   HeroBannerContainer,
   HeroBannerText,
@@ -114,9 +116,14 @@ const Updates: NextPage<UpdatesProps> = props => {
         };
       } catch (error: any) {
         // Assuming error is of type any, we throw as type Error for useQuery to handle
-        throw `Data fetching error: ${
-          error.message || 'An unknown error occurred'
-        }`;
+        // `fetchNews` rethrows `err.response`, which is undefined when the
+        // request never got a response, hence `error?.message`.
+        // `globalThis`: `Error` in this file is the imported component.
+        throw new globalThis.Error(
+          `Data fetching error: ${
+            error?.message || 'An unknown error occurred'
+          }`,
+        );
       }
     },
     initialData: {
@@ -127,21 +134,21 @@ const Updates: NextPage<UpdatesProps> = props => {
   });
   const [sections, setSections] = useState([
     {
-      title: 'Updates',
+      title: UPDATES_COPY.updates.heading,
       hash: 'updates',
       showMax: 5,
     },
     {
-      title: 'Events',
+      title: UPDATES_COPY.events.heading,
       hash: 'events',
       showMax: 5,
     },
     {
-      title: 'Additional Resources',
+      title: UPDATES_COPY.additionalResources.heading,
       hash: 'resources',
     },
     {
-      title: 'Join the Community',
+      title: UPDATES_COPY.community.heading,
       hash: 'community',
     },
   ]);
@@ -185,8 +192,8 @@ const Updates: NextPage<UpdatesProps> = props => {
           w='100%'
         >
           <HeroBannerText
-            title='Updates'
-            body='Updates and events from the NIAID Data Discovery Portal'
+            title={UPDATES_COPY.hero.heading}
+            body={UPDATES_COPY.hero.body}
             alignItems={{ base: 'flex-start', lg: 'center' }}
             color='#fff'
             maxWidth={{ md: '500px', xl: '680px' }}
@@ -212,219 +219,214 @@ const Updates: NextPage<UpdatesProps> = props => {
         mb={32}
         flex={1}
       >
-        <VisuallyHidden as='h1'>Updates and Events </VisuallyHidden>
-        {response ? (
-          <>
-            <Flex
-              flexDirection='column'
-              flex={1}
-              pb={32}
-              maxW={{ base: 'unset', lg: '70%' }}
-              width='100%'
-              alignItems='center'
-              m='0 auto'
+        <Flex
+          flexDirection='column'
+          flex={1}
+          pb={32}
+          maxW={{ base: 'unset', lg: '70%' }}
+          width='100%'
+          alignItems='center'
+          m='0 auto'
+        >
+          {/* UPDATES */}
+          <Section id='updates' title={UPDATES_COPY.updates.heading}>
+            <SectionList
+              id='updates'
+              numItems={response?.news?.length || 0}
+              sections={sections}
+              setSections={setSections}
             >
-              {/* UPDATES */}
-              <Section id='updates' title='Updates'>
-                <SectionList
-                  id='updates'
-                  numItems={response?.news?.length || 0}
-                  sections={sections}
-                  setSections={setSections}
-                >
-                  {isLoading || isRefetching ? (
-                    <SkeletonText />
+              {isLoading || isRefetching ? (
+                <SkeletonText />
+              ) : (
+                <>
+                  {!response?.news?.length ? (
+                    error ? (
+                      <Error
+                        minHeight='unset'
+                        bg='#fff'
+                        message={GLOBAL_COPY.status.serverError}
+                        headingProps={{ fontSize: 'md' }}
+                      />
+                    ) : (
+                      <Empty
+                        message={UPDATES_COPY.updates.emptyState.title}
+                        color='text.body'
+                        headingProps={{ size: 'sm' }}
+                        iconProps={{
+                          color: 'text.placeholder',
+                          opacity: 0.7,
+                        }}
+                      />
+                    )
                   ) : (
-                    <>
-                      {!response?.news?.length ? (
-                        error?.message ? (
-                          <Error
-                            minHeight='unset'
-                            bg='#fff'
-                            message={error.message}
-                            headingProps={{ fontSize: 'md' }}
-                          />
-                        ) : (
-                          <Empty
-                            message='No updates to display'
-                            color='text.body'
-                            headingProps={{ size: 'sm' }}
-                            iconProps={{
-                              color: 'text.placeholder',
-                              opacity: 0.7,
-                            }}
-                          />
-                        )
-                      ) : (
-                        response?.news
-                          ?.slice(
-                            0,
-                            sections.find(s => s.hash === 'updates')?.showMax,
-                          )
-                          .map((news: NewsOrEventsObject) => {
-                            return <SectionCard key={news.id} {...news} />;
-                          })
-                      )}
-                    </>
+                    response?.news
+                      ?.slice(
+                        0,
+                        sections.find(s => s.hash === 'updates')?.showMax,
+                      )
+                      .map((news: NewsOrEventsObject) => {
+                        return <SectionCard key={news.id} {...news} />;
+                      })
                   )}
-                </SectionList>
-              </Section>
+                </>
+              )}
+            </SectionList>
+          </Section>
 
-              {/* EVENTS */}
-              <Section id='events' title='Events'>
-                <SectionList
-                  id='events'
-                  numItems={response?.events?.length || 0}
-                  sections={sections}
-                  setSections={setSections}
-                >
-                  {isLoading || isRefetching ? (
-                    <SkeletonText />
+          {/* EVENTS */}
+          <Section id='events' title={UPDATES_COPY.events.heading}>
+            <SectionList
+              id='events'
+              numItems={response?.events?.length || 0}
+              sections={sections}
+              setSections={setSections}
+            >
+              {isLoading || isRefetching ? (
+                <SkeletonText />
+              ) : (
+                <>
+                  {!response?.events?.length ? (
+                    error ? (
+                      <Error
+                        minHeight='unset'
+                        bg='#fff'
+                        message={GLOBAL_COPY.status.serverError}
+                        headingProps={{ fontSize: 'md' }}
+                      />
+                    ) : (
+                      <Empty
+                        message={UPDATES_COPY.events.emptyState.title}
+                        color='text.body'
+                        headingProps={{ size: 'sm' }}
+                        iconProps={{
+                          color: 'text.placeholder',
+                          opacity: 0.7,
+                        }}
+                      />
+                    )
                   ) : (
                     <>
-                      {!response?.events?.length ? (
-                        error?.message ? (
-                          <Error
-                            minHeight='unset'
-                            bg='#fff'
-                            message={error.message}
-                            headingProps={{ fontSize: 'md' }}
-                          />
-                        ) : (
-                          <Empty
-                            message='No events to display'
-                            color='text.body'
-                            headingProps={{ size: 'sm' }}
-                            iconProps={{
-                              color: 'text.placeholder',
-                              opacity: 0.7,
-                            }}
-                          />
-                        )
-                      ) : (
+                      {/* Upcoming events */}
+                      {upcomingEvents && upcomingEvents?.length > 0 && (
                         <>
-                          {/* Upcoming events */}
-                          {upcomingEvents && upcomingEvents?.length > 0 && (
-                            <>
-                              <Heading as='h3' size='sm' color='gray.600'>
-                                Upcoming
-                              </Heading>
-                              {upcomingEvents
-                                .slice(
-                                  0,
-                                  sections.find(s => s.hash === 'events')
-                                    ?.showMax,
-                                )
-                                .map((event: NewsOrEventsObject) => {
-                                  return (
-                                    <SectionCard key={event.id} {...event} />
-                                  );
-                                })}
-                            </>
-                          )}
-                          {/* Past events */}
-                          {pastEvents && pastEvents?.length > 0 && (
-                            <>
-                              <Heading
-                                as='h3'
-                                size='sm'
-                                color='primary.600'
-                                fontWeight='semibold'
-                              >
-                                Past events
-                              </Heading>
-                              {pastEvents
-                                .slice(
-                                  0,
-                                  sections.find(s => s.hash === 'events')
-                                    ?.showMax,
-                                )
-                                .map((event: NewsOrEventsObject) => {
-                                  return (
-                                    <SectionCard key={event.id} {...event} />
-                                  );
-                                })}
-                            </>
-                          )}
+                          <Heading as='h3' size='sm' color='gray.600'>
+                            {UPDATES_COPY.events.upcomingHeading}
+                          </Heading>
+                          {upcomingEvents
+                            .slice(
+                              0,
+                              sections.find(s => s.hash === 'events')?.showMax,
+                            )
+                            .map((event: NewsOrEventsObject) => {
+                              return <SectionCard key={event.id} {...event} />;
+                            })}
+                        </>
+                      )}
+                      {/* Past events */}
+                      {pastEvents && pastEvents?.length > 0 && (
+                        <>
+                          <Heading
+                            as='h3'
+                            size='sm'
+                            color='primary.600'
+                            fontWeight='semibold'
+                          >
+                            {UPDATES_COPY.events.pastHeading}
+                          </Heading>
+                          {pastEvents
+                            .slice(
+                              0,
+                              sections.find(s => s.hash === 'events')?.showMax,
+                            )
+                            .map((event: NewsOrEventsObject) => {
+                              return <SectionCard key={event.id} {...event} />;
+                            })}
                         </>
                       )}
                     </>
                   )}
-                </SectionList>
-              </Section>
+                </>
+              )}
+            </SectionList>
+          </Section>
 
-              {/* Additional Resources */}
-              <Section id='resources' title='Additional Resources'>
-                <Stack
-                  direction={{ base: 'column', sm: 'row' }}
-                  gap={4}
-                  fontSize='md'
-                >
-                  <Link href='/knowledge-center'>Knowledge Center</Link>
-                  <StackSeparator borderColor='primary.200' />
-                  <Link href='/knowledge-center/frequently-asked-questions'>
-                    FAQ
+          {/* Additional Resources */}
+          <Section
+            id='resources'
+            title={UPDATES_COPY.additionalResources.heading}
+          >
+            <Stack
+              direction={{ base: 'column', sm: 'row' }}
+              gap={4}
+              fontSize='md'
+            >
+              {UPDATES_COPY.additionalResources.links.map((link, i) => (
+                <React.Fragment key={link.id}>
+                  {i > 0 && <StackSeparator borderColor='primary.200' />}
+                  <Link
+                    href={formatText(link.href, {
+                      email: GLOBAL_COPY.contact.email,
+                    })}
+                  >
+                    {link.label}
                   </Link>
-                  <StackSeparator borderColor='primary.200' />
-                  <Link href='mailto:NIAIDDataEcosystem@mail.nih.gov'>
-                    Ask a question
-                  </Link>
-                  <StackSeparator borderColor='primary.200' />
-                  <Link href='/changelog'>Changelog</Link>
-                </Stack>
-              </Section>
+                </React.Fragment>
+              ))}
+            </Stack>
+          </Section>
 
-              {/* Join the Community */}
-              <Section id='community' title='Join the community'>
-                <SimpleGrid
-                  columns={{ base: 1, sm: 2 }}
-                  gap={4}
-                  maxW='700px'
-                  css={{
-                    '& >div': {
-                      transform: 'translate(0, 2px)',
-                      boxShadow: 'sm',
-                      border: '1px solid',
-                      borderColor: 'gray.100',
-                      borderTopColor: 'transparent',
-                      transition: 'all 0.1s ease-in-out',
-                      _hover: {
-                        transform: 'translate(0, 0px)',
-                        boxShadow: 'base',
-                        transition: 'all 0.1s ease-in-out',
-                      },
-                      _after: {
-                        content: "''",
-                        bgGradient: 'to-r',
-                        gradientFrom: 'primary.200',
-                        gradientTo: 'accent.400',
-                        position: 'absolute',
-                        top: 0,
-                        left: 0,
-                        w: '100%',
-                        h: '4px',
-                      },
-                    },
-                  }}
-                >
-                  {/* Email */}
-                  {/* pt/gap stand in for v2's CardBody theme, which gave every child `mt: 4`. */}
-                  <Card.Root>
-                    <Card.Body>
-                      <Text
-                        lineHeight='moderate'
-                        color='gray.600'
-                        fontWeight='medium'
-                      >
-                        Share your discovery Portal story with us by{' '}
-                        <Link href='mailto:NIAIDDataEcosystem@mail.nih.gov'>
-                          emailing the team
-                        </Link>
-                      </Text>
-                    </Card.Body>
-                  </Card.Root>
-                  {/* Note: NIAID deleted their twitter and facebook accounts early 2026.*/}
-                  {/* {NDESOCIALS && NDESOCIALS['socials'] && (
+          {/* Join the Community */}
+          <Section id='community' title={UPDATES_COPY.community.heading}>
+            <SimpleGrid
+              columns={{ base: 1, sm: 2 }}
+              gap={4}
+              maxW='700px'
+              css={{
+                '& >div': {
+                  transform: 'translate(0, 2px)',
+                  boxShadow: 'sm',
+                  border: '1px solid',
+                  borderColor: 'gray.100',
+                  borderTopColor: 'transparent',
+                  transition: 'all 0.1s ease-in-out',
+                  _hover: {
+                    transform: 'translate(0, 0px)',
+                    boxShadow: 'base',
+                    transition: 'all 0.1s ease-in-out',
+                  },
+                  _after: {
+                    content: "''",
+                    bgGradient: 'to-r',
+                    gradientFrom: 'primary.200',
+                    gradientTo: 'accent.400',
+                    position: 'absolute',
+                    top: 0,
+                    left: 0,
+                    w: '100%',
+                    h: '4px',
+                  },
+                },
+              }}
+            >
+              {/* Email */}
+              {/* pt/gap stand in for v2's CardBody theme, which gave every child `mt: 4`. */}
+              <Card.Root>
+                <Card.Body>
+                  <Text
+                    lineHeight='moderate'
+                    color='gray.600'
+                    fontWeight='medium'
+                  >
+                    <RichText
+                      text={UPDATES_COPY.community.shareStory}
+                      values={{ email: GLOBAL_COPY.contact.email }}
+                    />
+                  </Text>
+                </Card.Body>
+              </Card.Root>
+              {/* Note: NIAID deleted their twitter and facebook accounts early 2026.*/}
+              {/* {NDESOCIALS && NDESOCIALS['socials'] && (
                     <Card.Root>
                       <Card.Body>
                         <Text
@@ -465,37 +467,33 @@ const Updates: NextPage<UpdatesProps> = props => {
                       </Card.Body>
                     </Card.Root>
                   )} */}
-                </SimpleGrid>
-              </Section>
-            </Flex>
+            </SimpleGrid>
+          </Section>
+        </Flex>
 
-            {/* TABLE OF CONTENTS */}
-            <Box
-              flex={1}
-              position='sticky'
-              top='0px'
-              w='100%'
-              h='100vh'
-              minW='250px'
-              maxW='350px'
-              display={{ base: 'none', lg: 'block' }}
-              flexDirection='column'
-              px={2}
-            >
-              <Box position='sticky' top='0px'>
-                <Navigation
-                  routes={sections}
-                  itemProps={{
-                    color: 'primary.500',
-                    borderLeftColor: 'primary.400',
-                  }}
-                />
-              </Box>
-            </Box>
-          </>
-        ) : (
-          <Empty message='Nothing to display.' alignSelf='center' h='50vh' />
-        )}
+        {/* TABLE OF CONTENTS */}
+        <Box
+          flex={1}
+          position='sticky'
+          top='0px'
+          w='100%'
+          h='100vh'
+          minW='250px'
+          maxW='350px'
+          display={{ base: 'none', lg: 'block' }}
+          flexDirection='column'
+          px={2}
+        >
+          <Box position='sticky' top='0px'>
+            <Navigation
+              routes={sections}
+              itemProps={{
+                color: 'primary.500',
+                borderLeftColor: 'primary.400',
+              }}
+            />
+          </Box>
+        </Box>
       </PageContent>
     </PageContainer>
   );
@@ -570,44 +568,35 @@ export const fetchWebinars = async (
   }
 };
 
+// A failed CMS fetch as `{ message, status }`. `fetchNews` rejects with the
+// axios response (undefined when there was none); `fetchEvents` and
+// `fetchWebinars` reject with the axios error, whose `response` is undefined
+// when the request got no response. `status` is null, not undefined, because
+// props must serialize to JSON.
+const describeFetchError = (err: any) => {
+  const response = err?.response ?? err;
+  return response?.status
+    ? {
+        message: `${response.status} : ${response.statusText}`,
+        status: response.status,
+      }
+    : { message: err?.message || 'An unknown error occurred', status: null };
+};
+
 export async function getStaticProps() {
   try {
     const news = await fetchNews({ paginate: { page: 1, pageSize: 100 } })
       .then(res => ({ data: res.news, error: null }))
-      .catch(err => {
-        return {
-          data: [],
-          error: {
-            message: `${err.response.status} : ${err.response.statusText}`,
-            status: err.response.status,
-          },
-        };
-      });
+      .catch(err => ({ data: [], error: describeFetchError(err) }));
 
     const events = await fetchEvents({ paginate: { page: 1, pageSize: 100 } })
       .then(res => ({ data: res.events, error: null }))
-      .catch(err => {
-        return {
-          data: [],
-          error: {
-            message: `${err.response.status} : ${err.response.statusText}`,
-            status: err.response.status,
-          },
-        };
-      });
+      .catch(err => ({ data: [], error: describeFetchError(err) }));
     const webinars = await fetchWebinars({
       paginate: { page: 1, pageSize: 100 },
     })
       .then(res => ({ data: res.webinars, error: null }))
-      .catch(err => {
-        return {
-          data: [],
-          error: {
-            message: `${err.response.status} : ${err.response.statusText}`,
-            status: err.response.status,
-          },
-        };
-      });
+      .catch(err => ({ data: [], error: describeFetchError(err) }));
 
     return { props: { data: { news, events, webinars } } };
   } catch (err: any) {

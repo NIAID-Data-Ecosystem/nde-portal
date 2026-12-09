@@ -1,10 +1,12 @@
 import { Button, Card, Flex, Skeleton, Text } from '@chakra-ui/react';
+import SEARCH_COPY from 'configs/content/search.json';
 import React, { useMemo, useState } from 'react';
 import {
   ConditionsOfAccess,
   CreativeWorkStatus,
   HasAPI,
 } from 'src/components/badges';
+import { formatText } from 'src/components/rich-text';
 import { SearchableItems } from 'src/components/searchable-items';
 import { isProgramCollectionResource } from 'src/components/type-banner/helpers';
 import { FormattedResource } from 'src/utils/api/types';
@@ -103,7 +105,7 @@ export const ResourceCatalogCard = ({
         <Skeleton loading={loading}>
           {date && (
             <Flex whiteSpace='nowrap' alignItems='flex-start' gap={1}>
-              <Tooltip content='Corresponds to the most recent of date modified, date published and date created.'>
+              <Tooltip content={SEARCH_COPY.resultCard.dateTooltip}>
                 <Text fontSize='xs' fontWeight='medium'>
                   {date}
                 </Text>
@@ -156,7 +158,7 @@ export const ResourceCatalogCard = ({
                 textTransform='uppercase'
                 color='inherit'
               >
-                Content Types
+                {SEARCH_COPY.resourceCatalogCard.contentTypes}
               </Text>
               <SearchableItems
                 size='xs'
@@ -169,8 +171,13 @@ export const ResourceCatalogCard = ({
                 onToggle={handleTypesToggle}
                 generateButtonLabel={(limit, length) =>
                   limit === length
-                    ? 'Show fewer types'
-                    : `Show more types (${length - limit} more)`
+                    ? SEARCH_COPY.resourceCatalogCard.showFewerTypes
+                    : formatText(
+                        SEARCH_COPY.resourceCatalogCard.showMoreTypes,
+                        {
+                          count: length - limit,
+                        },
+                      )
                 }
               />
             </Flex>
@@ -195,7 +202,7 @@ export const ResourceCatalogCard = ({
                   alignSelf='flex-start'
                   {...(isRetired && { color: 'gray.700' })}
                 >
-                  See description
+                  {SEARCH_COPY.resourceCatalogCard.seeDescription}
                 </Button>
               )}
             </>

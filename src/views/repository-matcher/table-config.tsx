@@ -1,9 +1,12 @@
 import { Circle, Tag } from '@chakra-ui/react';
+import GLOBAL_COPY from 'configs/content/global.json';
+import REPOSITORY_MATCHER_COPY from 'configs/content/repository-matcher.json';
 import React from 'react';
 import {
   getMetadataDescription,
   getMetadataName,
 } from 'src/components/metadata';
+import { RichText } from 'src/components/rich-text';
 import { ExpandableText, LinkCell } from 'src/components/table';
 import { formatDate } from 'src/utils/api/helpers';
 import { AccessTypes, DefinedTerm } from 'src/utils/api/types';
@@ -29,11 +32,21 @@ columns the shared text, link and "No data" handling. Only cells with their
 own look (name link, access badge, temporal coverage, license, type) set
 `cell`.
 
+Hard-coded headers and descriptions live in
+configs/content/repository-matcher.json. The dictionary terms' `label`s stay
+here: they're the data values the table and filters show, and the dictionary
+lists a term only when its label is present in the data.
+
 Commented-out columns further down still use the pre-DataTable column shape
 (`label`, `columns`, `component`) and need converting before re-enabling.
 */
 
+const COPY = REPOSITORY_MATCHER_COPY.table.columns;
+
 const SEMIBOLD: React.CSSProperties = { fontWeight: 600 };
+
+// The line breaks in the temporal coverage's date range.
+const DATE_RANGE_COMPONENTS = { br: <br /> };
 
 const toArray = <T,>(value: T | T[] | null | undefined): T[] =>
   Array.isArray(value) ? value : value ? [value] : [];
@@ -102,7 +115,7 @@ export const REPOSITORY_MATCHER_COLUMNS: RepositoryMatcherColumn[] = [
     sort: true,
     transform: (item): RepositoryMatcherItem['description'] =>
       item.description || '',
-    // Eight lines before "Show More", as before (the shared default is four).
+    // Eight lines before "Show more", as before (the shared default is four).
     cell: ({ value, column }) =>
       value ? (
         <ExpandableText
@@ -130,7 +143,7 @@ export const REPOSITORY_MATCHER_COLUMNS: RepositoryMatcherColumn[] = [
   {
     id: 'researchDomain',
     header: getMetadataName('genre') || '',
-    description: 'Categorical information about the content of a resource.',
+    description: COPY.researchDomain.description,
     fields: ['genre'],
     type: 'tags',
     sort: true,
@@ -142,23 +155,20 @@ export const REPOSITORY_MATCHER_COLUMNS: RepositoryMatcherColumn[] = [
       filterDescription: getMetadataDescription('genre') || '',
       terms: [
         {
-          label: 'Generalist',
-          description:
-            'A resource not specifically designed for Infectious and/or Immune-Mediated Disease content',
+          label: GLOBAL_COPY.researchDomains.generalist.label,
+          description: GLOBAL_COPY.researchDomains.generalist.description,
         },
         {
-          label: 'IID',
-          description:
-            'A resource specifically designed for Infectious and/or Immune-Mediated Disease content',
+          label: GLOBAL_COPY.researchDomains.iid.label,
+          description: GLOBAL_COPY.researchDomains.iid.description,
         },
       ],
     },
   },
   {
     id: 'coa',
-    header: 'Access',
-    description:
-      'Access-level definitions options include open (freely available), controlled (may include restrictions such as on use), or registered (requires registration to access).',
+    header: COPY.access.label,
+    description: COPY.access.description,
     fields: ['conditionsOfAccess'],
     size: { min: 170 },
     sort: true,
@@ -192,21 +202,19 @@ export const REPOSITORY_MATCHER_COLUMNS: RepositoryMatcherColumn[] = [
       terms: [
         {
           label: 'Controlled Access',
-          description:
-            'The repository may include restrictions such as for access or use',
+          description: COPY.access.terms.controlledAccess.description,
         },
         {
           label: 'Open Access',
-          description: 'The data in the repository is freely available',
+          description: COPY.access.terms.openAccess.description,
         },
         {
           label: 'Registered Access',
-          description: 'The repository requires registration to access',
+          description: COPY.access.terms.registeredAccess.description,
         },
         {
           label: 'Varied Access',
-          description:
-            'The repository contains data that varies at the record level',
+          description: COPY.access.terms.variedAccess.description,
         },
       ],
     },
@@ -228,7 +236,7 @@ export const REPOSITORY_MATCHER_COLUMNS: RepositoryMatcherColumn[] = [
 
   definedTermTagColumn({
     id: 'species',
-    header: 'Host Species',
+    header: COPY.species.label,
     field: 'species',
     description: getMetadataDescription('species') || '',
     filterDescription: getMetadataDescription('species') || '',
@@ -285,11 +293,14 @@ export const REPOSITORY_MATCHER_COLUMNS: RepositoryMatcherColumn[] = [
           <div key={index}>{tc.name}</div>
         ) : (
           <div key={index}>
-            {formatDate(tc.startDate) || '-'}
-            <br />
-            to
-            <br />
-            {formatDate(tc.endDate) || '-'}
+            <RichText
+              text={COPY.temporalCoverage.dateRange}
+              values={{
+                start: formatDate(tc.startDate) || '-',
+                end: formatDate(tc.endDate) || '-',
+              }}
+              components={DATE_RANGE_COMPONENTS}
+            />
           </div>
         ),
       );
@@ -316,8 +327,7 @@ export const REPOSITORY_MATCHER_COLUMNS: RepositoryMatcherColumn[] = [
   {
     id: 'type',
     header: getMetadataName('type') || '',
-    description:
-      'Type is a Portal-specific classification that indicates how repository content is organized and displayed within the Portal.',
+    description: COPY.type.description,
     fields: ['@type', 'collectionType', 'type'],
     size: { min: 160, max: 220 },
     sort: { value: (value: string[]) => value?.[0] },
@@ -332,28 +342,23 @@ export const REPOSITORY_MATCHER_COLUMNS: RepositoryMatcherColumn[] = [
       terms: [
         {
           label: 'Dataset Repository',
-          description:
-            'A repository which holds Dataset records. Dataset metadata records are mapped and directly ingested into the Discovery Portal on a one-to-one basis.',
+          description: COPY.type.terms.datasetRepository.description,
         },
         {
           label: 'Resource Catalog',
-          description:
-            ' A manually curated record about the repository/resource/portal etc. itself. Repositories displayed only as Resource Catalogs in the Discovery Portal are not sources of record ingest at this time.',
+          description: COPY.type.terms.resourceCatalog.description,
         },
         {
           label: 'Computational Tool Repository',
-          description:
-            'A repository which holds Computational Tool records. Tool metadata records are mapped and directly ingested into the Discovery Portal on a one-to-one basis.',
+          description: COPY.type.terms.computationalToolRepository.description,
         },
         {
           label: 'Sample Repository',
-          description:
-            'A repository which holds biological specimen or sample records. Metadata records about samples are mapped and directly ingested into the Discovery Portal on a one-to-one basis.',
+          description: COPY.type.terms.sampleRepository.description,
         },
         {
           label: 'Data Repository',
-          description:
-            'A repository which holds other types of records. Records of a searchable type are aggregated from the original source and used to create Data Collection records in the Discovery Portal. Multiple records submitted to a Data Repository may end up as a single Data Collection record in the Discovery Portal.',
+          description: COPY.type.terms.dataRepository.description,
         },
       ],
     },

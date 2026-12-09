@@ -1,12 +1,14 @@
 import { Box, List, Text } from '@chakra-ui/react';
+import SEARCH_COPY from 'configs/content/search.json';
 import Empty from 'src/components/empty';
 import { Link } from 'src/components/link';
+import { formatText } from 'src/components/rich-text';
 import { RESERVED_CHARS } from 'src/utils/querystring-helpers';
 
 export const EmptyState = () => {
   return (
-    <Empty message='No results found.' alignSelf='center'>
-      <Text>No results found. Please try again.</Text>
+    <Empty message={SEARCH_COPY.noResults.title} alignSelf='center'>
+      <Text>{SEARCH_COPY.noResults.body}</Text>
       <Box
         p={4}
         m={4}
@@ -15,25 +17,27 @@ export const EmptyState = () => {
         borderColor='gray.600'
         bg='niaid.50'
       >
-        <Text fontWeight='medium'>Suggestions:</Text>
+        <Text fontWeight='medium'>
+          {SEARCH_COPY.noResults.suggestionsHeading}
+        </Text>
         <List.Root as='ul' listStyleType='disc' gap={1} lineHeight='moderate'>
           <List.Item listStyleType='inherit'>
-            Try using more general keywords.
+            {SEARCH_COPY.noResults.suggestions.generalKeywords}
           </List.Item>
           <List.Item listStyleType='inherit'>
-            Use different or fewer keywords.
+            {SEARCH_COPY.noResults.suggestions.fewerKeywords}
           </List.Item>
           <List.Item listStyleType='inherit'>
-            Ensure that the use of reserved fields in fielded queries are
-            intentional and followed by a colon.
+            {SEARCH_COPY.noResults.suggestions.reservedFields}
           </List.Item>
           <List.Item listStyleType='inherit'>
-            Ensure reserved characters ( {RESERVED_CHARS.join(' ')}) are
-            preceded by a backslash (\).
+            {formatText(SEARCH_COPY.noResults.suggestions.reservedCharacters, {
+              reservedChars: RESERVED_CHARS.join(' '),
+            })}
           </List.Item>
           <List.Item>
-            <Link href={'/knowledge-center/advanced-searching'} isExternal>
-              For more information, see the documentation.
+            <Link href={SEARCH_COPY.noResults.cta.href} isExternal>
+              {SEARCH_COPY.noResults.cta.label}
             </Link>
           </List.Item>
         </List.Root>

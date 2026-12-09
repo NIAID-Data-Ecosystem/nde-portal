@@ -1,0 +1,9 @@
+{
+  "bar": {
+    "ariaLabel": "{{label}} bar chart",
+    "ariaLabelFallback": "Bar chart"
+  },
+  "tooltip": {
+    "searchHint": "Click to find related search results in the portal."
+  }
+}

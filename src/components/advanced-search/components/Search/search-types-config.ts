@@ -1,3 +1,4 @@
+import ADVANCED_SEARCH_COPY from 'configs/content/advanced-search.json';
 import SCHEMA_DEFINITIONS from 'configs/schema-definitions.json';
 import { SchemaDefinitions } from 'scripts/generate-schema-definitions/types';
 
@@ -8,8 +9,9 @@ import { wildcardQueryString } from '../../utils/query-helpers';
  * @interface SearchTypesConfigProps:
  *
  * @id Unique ID for the search type.
- * @label String used for display for the search type.
- * @description Description of the search type.
+ * @label String used for display for the search type. Groups (search types
+ * with `options`) have none: only their sub-types are shown.
+ * @description Description of the search type. Groups have none either.
  * @example Example of how to use the search type.
  * @additionalInfo Additional warnings/information to be displayed in tooltip.
  * @options Optional list of sub items. If present, this search type will be a dropdown.
@@ -21,8 +23,8 @@ import { wildcardQueryString } from '../../utils/query-helpers';
 
 export interface SearchTypesConfigProps {
   id: string;
-  label: string;
-  description: string;
+  label?: string;
+  description?: string;
   example?: string;
   additionalInfo?: string;
   isDefault?: boolean;
@@ -36,11 +38,16 @@ export interface SearchTypesConfigProps {
 
 const metadataFields = SCHEMA_DEFINITIONS as SchemaDefinitions;
 
+const SEARCH_TYPES_COPY = ADVANCED_SEARCH_COPY.addTerms.searchTypes;
+
+// Examples are shown one per line (the tooltip preserves line breaks).
+const formatExamples = (examples: string[]) => examples.join('\n');
+
 export const SEARCH_TYPES_CONFIG: SearchTypesConfigProps[] = [
   {
     id: '_exists_',
-    label: 'Field exists',
-    description: 'Matches where selected field has a value.',
+    label: SEARCH_TYPES_COPY.exists.label,
+    description: SEARCH_TYPES_COPY.exists.description,
     isDefault: false,
     shouldDisable: queryValue => {
       return !queryValue?.field;
@@ -66,8 +73,8 @@ export const SEARCH_TYPES_CONFIG: SearchTypesConfigProps[] = [
   },
   {
     id: '-_exists_',
-    label: "Field doesn't exist",
-    description: 'Matches where selected field has no set value.',
+    label: SEARCH_TYPES_COPY.notExists.label,
+    description: SEARCH_TYPES_COPY.notExists.description,
     isDefault: false,
     shouldDisable: queryValue => {
       return !queryValue.field;
@@ -93,8 +100,8 @@ export const SEARCH_TYPES_CONFIG: SearchTypesConfigProps[] = [
   },
   {
     id: 'contains',
-    label: 'Field contains',
-    description: 'Contains this term or phrase',
+    label: SEARCH_TYPES_COPY.contains.label,
+    description: SEARCH_TYPES_COPY.contains.description,
     isDefault: true,
     shouldOmit: queryValue => {
       if (!queryValue.field) {
@@ -128,8 +135,6 @@ export const SEARCH_TYPES_CONFIG: SearchTypesConfigProps[] = [
   },
   {
     id: 'contains-multi',
-    label: 'MultiField contains',
-    description: 'Contains this term or phrase',
     shouldOmit: queryValue => {
       if (!queryValue.field) {
         return false;
@@ -158,10 +163,10 @@ export const SEARCH_TYPES_CONFIG: SearchTypesConfigProps[] = [
     options: [
       {
         id: 'exact',
-        label: 'Exact Match',
-        description: 'Contains the exact term or phrase.',
+        label: SEARCH_TYPES_COPY.exact.label,
+        description: SEARCH_TYPES_COPY.exact.description,
         isDefault: true,
-        example: `west siberian virus · contains the exact phrase 'west siberian virus'`,
+        example: formatExamples(SEARCH_TYPES_COPY.exact.examples),
         transformValue: query => {
           const qs =
             query.term.charAt(0) === '"' &&
@@ -201,14 +206,10 @@ export const SEARCH_TYPES_CONFIG: SearchTypesConfigProps[] = [
 
       {
         id: 'contains-option',
-        label: 'Contains',
-        description:
-          'Field contains value that starts or ends with given term. Note that when given multiple terms, terms wil be searched for separately and not grouped together.',
-        example: `oronaviru · contains results that contain the string fragment 'oronaviru' such as 'coronavirus'.
-    immune dis · contains results that contain the string fragment 'immune' and 'dis' - though not always sequentially.
-    `,
-        additionalInfo:
-          'Querying for records containing phrase fragments can be slow. "Exact" matching yields quicker results.',
+        label: SEARCH_TYPES_COPY.containsFragment.label,
+        description: SEARCH_TYPES_COPY.containsFragment.description,
+        example: formatExamples(SEARCH_TYPES_COPY.containsFragment.examples),
+        additionalInfo: SEARCH_TYPES_COPY.containsFragment.additionalInfo,
         isDefault: false,
         transformValue: query => {
           return {
@@ -247,9 +248,9 @@ export const SEARCH_TYPES_CONFIG: SearchTypesConfigProps[] = [
 
       {
         id: 'starts-with',
-        label: 'Starts With',
-        description: 'Field contains value that starts with given term.',
-        example: `covid · contains results beginning with 'covid' such as 'covid-19`,
+        label: SEARCH_TYPES_COPY.startsWith.label,
+        description: SEARCH_TYPES_COPY.startsWith.description,
+        example: formatExamples(SEARCH_TYPES_COPY.startsWith.examples),
         isDefault: false,
         transformValue: query => {
           return {
@@ -289,9 +290,9 @@ export const SEARCH_TYPES_CONFIG: SearchTypesConfigProps[] = [
 
       {
         id: 'ends-with',
-        label: 'Ends With',
-        description: 'Field contains value that ends with given term.',
-        example: `osis · contains results ending with 'osis' such as 'tuberculosis'`,
+        label: SEARCH_TYPES_COPY.endsWith.label,
+        description: SEARCH_TYPES_COPY.endsWith.description,
+        example: formatExamples(SEARCH_TYPES_COPY.endsWith.examples),
         isDefault: false,
         transformValue: query => {
           return {

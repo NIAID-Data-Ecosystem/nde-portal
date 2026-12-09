@@ -1,4 +1,4 @@
-import { Box } from '@chakra-ui/react';
+import { Box, VisuallyHidden } from '@chakra-ui/react';
 import { AxisBottom } from '@visx/axis';
 import { Brush } from '@visx/brush';
 import BaseBrush from '@visx/brush/lib/BaseBrush';
@@ -8,6 +8,7 @@ import { scaleBand } from '@visx/scale';
 import React, {
   useCallback,
   useEffect,
+  useId,
   useMemo,
   useRef,
   useState,
@@ -16,6 +17,7 @@ import { BrushHandle } from 'src/components/brush/components/brush-handle';
 import { useBrushKeyboardNavigation } from 'src/components/brush/hooks/useBrushKeyboardNavigation';
 import { system } from 'src/theme';
 
+import FILTERS_COPY from '../../../filters-copy.json';
 import { useDateRangeContext } from '../hooks/useDateRangeContext';
 
 interface DateBrushProps {
@@ -36,6 +38,7 @@ export const DateBrush = ({
     useDateRangeContext();
   const brushRef = useRef<BaseBrush | null>(null);
   const chartRef = useRef<HTMLDivElement>(null);
+  const instructionsId = useId();
 
   // Track current brush selection years for handle labels
   const [brushYears, setBrushYears] = useState<{
@@ -506,8 +509,13 @@ export const DateBrush = ({
         display: 'flex',
         justifyContent: 'center',
       }}
-      aria-label='Use the arrow keys to move the brush selection. Press Tab to toggle the brush handles.'
+      // A short name, with the keyboard instructions as its description.
+      aria-label={FILTERS_COPY.dateFilter.brush.ariaLabel}
+      aria-describedby={instructionsId}
     >
+      <VisuallyHidden id={instructionsId}>
+        {FILTERS_COPY.dateFilter.brush.instructions}
+      </VisuallyHidden>
       <Box
         width={containerWidth}
         height={TOTAL_HEIGHT}

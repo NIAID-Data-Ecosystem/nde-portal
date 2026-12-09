@@ -49,10 +49,12 @@ export const formatAuthorsList2String = (
       return author_name;
     }
 
-    // Add separator between names.
+    // Add separator between names: "A and B", "A, B, and C".
     const formattedAuthorString =
       i === authors.length - 1
         ? `and ${author_name}`
+        : authors.length === 2
+        ? author_name
         : shouldAppendPunctuation(author_name, separator);
 
     return formattedAuthorString;

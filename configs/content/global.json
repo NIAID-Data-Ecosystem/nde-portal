@@ -1,0 +1,62 @@
+{
+  "toggles": {
+    "showMore": "Show more",
+    "showDetails": "Show details",
+    "hide": "Hide",
+    "showLess": "Show less"
+  },
+  "actions": {
+    "clearAll": "Clear All",
+    "cancel": "Cancel",
+    "retry": "Retry",
+    "backToHome": "Back to Home",
+    "logOut": "Log Out",
+    "selectAll": "Select All"
+  },
+  "status": {
+    "loading": "Loading...",
+    "serverError": "It’s possible that the server is experiencing some issues."
+  },
+  "brand": {
+    "ecosystemName": "NIAID Data Ecosystem"
+  },
+  "contact": {
+    "email": "NIAIDDataEcosystem@mail.nih.gov"
+  },
+  "suggestSource": {
+    "label": "Suggest a New Source",
+    "href": "https://github.com/NIAID-Data-Ecosystem/nde-crawlers/issues/new?template=suggest-a-source.yml"
+  },
+  "resourceTypes": {
+    "dataset": "Dataset",
+    "resourceCatalog": "Resource Catalog",
+    "computationalTool": "Computational Tool",
+    "sample": "Sample",
+    "dataCollection": "Data Collection",
+    "scholarlyArticle": "Scholarly Article",
+    "creativeWork": "Creative Work",
+    "videoObject": "Video Object",
+    "webSite": "Website",
+    "other": "Other"
+  },
+  "cmsPage": {
+    "lastUpdated": "Last updated on <date>{{date}}</date>",
+    "emptyState": {
+      "title": "No content for this page exists."
+    }
+  },
+  "researchDomains": {
+    "iid": {
+      "label": "IID",
+      "description": "A resource specifically designed for Infectious and/or Immune-Mediated Disease content."
+    },
+    "generalist": {
+      "label": "Generalist",
+      "description": "A resource not specifically designed for Infectious and/or Immune-Mediated Disease content."
+    }
+  },
+  "niaidFunded": {
+    "label": "NIAID",
+    "description": "Funded by NIAID"
+  }
+}

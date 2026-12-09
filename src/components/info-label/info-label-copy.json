@@ -1,0 +1,6 @@
+{
+  "trigger": {
+    "ariaLabel": "More Information About {{label}}",
+    "ariaLabelFallback": "More Information"
+  }
+}

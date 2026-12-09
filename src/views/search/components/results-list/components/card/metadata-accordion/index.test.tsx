@@ -41,6 +41,6 @@ describe('MetadataAccordion', () => {
       name: /measurement technique/i,
     });
     expect(await within(region).findByText('sequencing assay')).toBeVisible();
-    expect(trigger).toHaveTextContent('hide metadata');
+    expect(trigger).toHaveTextContent('Hide metadata');
   });
 });

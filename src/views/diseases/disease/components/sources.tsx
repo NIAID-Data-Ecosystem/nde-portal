@@ -1,16 +1,18 @@
 import { Flex, Text } from '@chakra-ui/react';
 import { useQuery } from '@tanstack/react-query';
+import DISEASES_COPY from 'configs/content/diseases.json';
+import GLOBAL_COPY from 'configs/content/global.json';
 import { fetchMetadata } from 'src/hooks/api/helpers';
 import { Metadata } from 'src/hooks/api/types';
 import { fetchSearchResults } from 'src/utils/api';
 import { FacetTerm } from 'src/utils/api/types';
 import {
+  DISEASE_ANALYTICS_CATEGORIES,
   getSearchResultsRoute,
   trackDiseasesEvent,
 } from 'src/views/diseases/helpers';
 
 import { TopicQueryProps } from '../../types';
-import DISEASE_PAGE_COPY from '../disease-page.json';
 import { ChartWrapper } from '../layouts/chart-wrapper';
 import { MarkdownContent } from '../layouts/markdown-content';
 import { BarChart, SourceFacet } from '../visualizations/bar-chart';
@@ -127,12 +129,13 @@ export const Sources = ({
     <Flex flexWrap='wrap' width='100%'>
       <Flex flex={3} flexDirection='column' minWidth={200}>
         <ChartWrapper
-          title={DISEASE_PAGE_COPY['charts']['sources']['title']}
+          title={DISEASES_COPY.charts.sources.heading}
           description={
             <MarkdownContent
-              template={DISEASE_PAGE_COPY['charts']['sources']['description']}
+              template={DISEASES_COPY.charts.sources.description}
               replacements={{
                 topic,
+                ecosystemName: GLOBAL_COPY.brand.ecosystemName,
               }}
             />
           }
@@ -148,8 +151,8 @@ export const Sources = ({
             <BarChart
               id={id}
               data={data}
-              title={DISEASE_PAGE_COPY['charts']['sources']['title']}
-              description={DISEASE_PAGE_COPY['charts']['sources']['title']}
+              title={DISEASES_COPY.charts.sources.heading}
+              description={DISEASES_COPY.charts.sources.chart.description}
               loading={isLoading}
               defaultDimensions={{
                 width: 300,
@@ -166,7 +169,7 @@ export const Sources = ({
               handleGATracking={({ label, count }) => {
                 trackDiseasesEvent({
                   label,
-                  category: DISEASE_PAGE_COPY['charts']['sources']['title'],
+                  category: DISEASE_ANALYTICS_CATEGORIES.sources,
                   linkType: 'chart',
                   value: count,
                 });
@@ -174,7 +177,7 @@ export const Sources = ({
             />
           ) : (
             <Text color='text.placeholder' fontStyle='italic' mt={4}>
-              No data available.
+              {DISEASES_COPY.charts.sources.emptyState}
             </Text>
           )}
         </ChartWrapper>

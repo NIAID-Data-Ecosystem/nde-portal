@@ -12,8 +12,10 @@ import {
   useBreakpointValue,
   useDisclosure,
 } from '@chakra-ui/react';
+import REPOSITORY_MATCHER_COPY from 'configs/content/repository-matcher.json';
 import React from 'react';
 import { FaFilter } from 'react-icons/fa6';
+import { formatText } from 'src/components/rich-text';
 import { SelectedRepositoryMatcherFilters } from 'src/views/repository-matcher/hooks/useRepositoryMatcherFilters';
 import { FILTERABLE_REPOSITORY_MATCHER_COLUMNS } from 'src/views/repository-matcher/table-config';
 import { FiltersList } from 'src/views/search/components/filters/components/list';
@@ -24,6 +26,8 @@ import {
 } from 'src/views/search/components/filters/types';
 
 import { RepositoryMatcherColumn } from '../types';
+
+const COPY = REPOSITORY_MATCHER_COPY.filters;
 
 interface FiltersProps {
   termsByColumnId: Record<string, FilterTermType[]>;
@@ -39,7 +43,7 @@ const toFilterConfig = (col: RepositoryMatcherColumn): FilterConfig => ({
   id: col.id,
   name: col.header,
   property: col.id,
-  category: 'Dataset',
+  category: 'dataset',
   description: col.description ?? '',
   queryType: 'facet',
   groupBy: col.filter?.groupBy,
@@ -66,7 +70,9 @@ const FiltersAccordion: React.FC<
           <FiltersList
             config={config}
             colorPalette='secondary'
-            searchPlaceholder={`Search ${name.toLowerCase()} filters`}
+            searchPlaceholder={formatText(COPY.searchPlaceholder, {
+              name: name.toLowerCase(),
+            })}
             terms={termsByColumnId[col.id] ?? []}
             selectedFilters={selected[col.id] ?? []}
             handleSelectedFilters={values => onChange(col.id, values)}
@@ -102,7 +108,7 @@ export const Filters: React.FC<FiltersProps> = ({
           fontWeight='medium'
         >
           <Icon as={FaFilter} boxSize={3} />
-          Filters
+          {COPY.openLabel}
         </Button>
         <Drawer.Root
           open={open}
@@ -121,7 +127,7 @@ export const Filters: React.FC<FiltersProps> = ({
                 Named explicitly: v2's DrawerHeader labelled the drawer, but
                 v3's Drawer.Header is a plain div; only Drawer.Title would.
               */}
-              <Drawer.Content aria-label='Filters'>
+              <Drawer.Content aria-label={COPY.heading}>
                 <Drawer.Header
                   borderBottomWidth='1px'
                   borderBottomColor='gray.100'
@@ -140,10 +146,10 @@ export const Filters: React.FC<FiltersProps> = ({
                       fontWeight='medium'
                       onClick={onClearAll}
                     >
-                      Reset
+                      {COPY.resetLabel}
                     </Button>
                     <Text fontSize='md' fontWeight='semibold'>
-                      Filters
+                      {COPY.heading}
                     </Text>
                     <Box w='3.5rem' />
                   </Flex>
@@ -171,7 +177,7 @@ export const Filters: React.FC<FiltersProps> = ({
                     size='md'
                     w='full'
                   >
-                    Done
+                    {COPY.doneLabel}
                   </Button>
                 </Drawer.Footer>
               </Drawer.Content>
@@ -199,7 +205,7 @@ export const Filters: React.FC<FiltersProps> = ({
         borderBottomColor='gray.100'
         fontWeight='semibold'
       >
-        Filters
+        {COPY.heading}
       </Heading>
       <Box px={2} py={1} bg='blackAlpha.50'>
         <FiltersAccordion

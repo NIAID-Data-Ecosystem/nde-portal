@@ -21,7 +21,7 @@ export const formatUnitText = (unit: string | undefined): string => {
 
 /**
  * A quantity's number: exact (`1,234`), a range (`1 - 10`, or one number when
- * both ends match), or one-sided (`>= 7`, `<= 9`). Blank when there's none.
+ * both ends match), or one-sided (`≥ 7`, `≤ 9`). Blank when there's none.
  */
 export const formatNumericValue = ({
   value,
@@ -37,7 +37,7 @@ export const formatNumericValue = ({
     if (minValue === maxValue) return minValue.toLocaleString();
     return `${minValue.toLocaleString()} - ${maxValue.toLocaleString()}`;
   }
-  if (minValue != null) return `>= ${minValue.toLocaleString()}`;
-  if (maxValue != null) return `<= ${maxValue.toLocaleString()}`;
+  if (minValue != null) return `≥ ${minValue.toLocaleString()}`;
+  if (maxValue != null) return `≤ ${maxValue.toLocaleString()}`;
   return '';
 };

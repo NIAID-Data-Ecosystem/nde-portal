@@ -10,6 +10,7 @@ export const Action = React.memo((props: ActionProps) => {
   return (
     <IconButton
       aria-label={props['aria-label']}
+      aria-expanded={props['aria-expanded']}
       colorPalette={props.colorPalette || 'gray'}
       variant='ghost'
       bg={props.bg}

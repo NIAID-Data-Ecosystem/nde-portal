@@ -6,9 +6,11 @@ import {
   Text,
   VStack,
 } from '@chakra-ui/react';
+import SAVED_COPY from 'configs/content/saved.json';
 import { useRef, useState } from 'react';
 import { BookmarkIconButton } from 'src/components/bookmark-buttons/icon-button';
 import { getMetadataName } from 'src/components/metadata';
+import { formatText } from 'src/components/rich-text';
 import { LinkCell } from 'src/components/table/cells';
 import type { SortState } from 'src/components/table/types';
 import { toSearchValue } from 'src/components/table/utils/values';
@@ -42,6 +44,9 @@ bounds: they keep the 248px (280px with padding) the legacy table gave them at
 least. Within those bounds the widths follow the content (native table
 layout), where the legacy virtualized rows shared the width out evenly.
 */
+
+const QUERIES_COPY = SAVED_COPY.savedQueries.table;
+const RESOURCES_COPY = SAVED_COPY.savedResources.table;
 
 /****** Cell helpers ******/
 
@@ -102,6 +107,12 @@ const SavedResourceNameCell = ({ item }: { item: SavedResourceItem }) => {
     <HStack alignItems='flex-start' mt={-1}>
       <BookmarkIconButton
         isFavorited={isFavorited}
+        aria-label={formatText(
+          isFavorited
+            ? RESOURCES_COPY.bookmark.removeAriaLabel
+            : RESOURCES_COPY.bookmark.saveAriaLabel,
+          { name: item.name || item.dataset_id },
+        )}
         onClick={() =>
           isFavorited
             ? removeSavedDataset(item.dataset_id)
@@ -117,7 +128,7 @@ const SavedResourceNameCell = ({ item }: { item: SavedResourceItem }) => {
           />
         </Span>
         <Text fontSize='xs' color='gray.500'>
-          ID: {item.dataset_id}
+          {formatText(RESOURCES_COPY.idLabel, { id: item.dataset_id })}
         </Text>
       </VStack>
     </HStack>
@@ -151,7 +162,12 @@ const SavedQueryNameCell = ({ item }: { item: SavedQuery }) => {
     <HStack alignItems='flex-start' mt={-1}>
       <BookmarkIconButton
         isFavorited={isFavorited}
-        aria-label={isFavorited ? 'Remove saved query' : 'Save query'}
+        aria-label={formatText(
+          isFavorited
+            ? QUERIES_COPY.bookmark.removeAriaLabel
+            : QUERIES_COPY.bookmark.saveAriaLabel,
+          { name: item.name || item.query },
+        )}
         onClick={() =>
           isFavorited ? removeSavedQuery(item) : addSavedQuery(item)
         }
@@ -173,7 +189,7 @@ const SavedQueryNameCell = ({ item }: { item: SavedQuery }) => {
 export const SAVED_RESOURCE_COLUMNS: SavedColumnDef<SavedResourceItem>[] = [
   {
     id: 'name',
-    header: getMetadataName('name') || 'Name',
+    header: getMetadataName('name'),
     accessor: row => row.item.name,
     sort: { value: normalizeNameSortValue },
     size: { min: 248, max: undefined },
@@ -181,7 +197,7 @@ export const SAVED_RESOURCE_COLUMNS: SavedColumnDef<SavedResourceItem>[] = [
   },
   {
     id: 'type',
-    header: getMetadataName('type') || 'Type',
+    header: getMetadataName('type'),
     accessor: row =>
       row.item.type ? formatAPIResourceTypeForDisplay(row.item.type) : '',
     sort: true,
@@ -196,7 +212,7 @@ export const SAVED_RESOURCE_COLUMNS: SavedColumnDef<SavedResourceItem>[] = [
   },
   {
     id: 'source',
-    header: 'Source',
+    header: RESOURCES_COPY.columns.source,
     accessor: row => row.item.source ?? [],
     sort: true,
     size: { min: 128, max: 188 },
@@ -205,7 +221,7 @@ export const SAVED_RESOURCE_COLUMNS: SavedColumnDef<SavedResourceItem>[] = [
   },
   {
     id: 'dateModified',
-    header: 'Updated On',
+    header: RESOURCES_COPY.columns.updatedOn,
     type: 'date',
     accessor: row => row.item.dateModified,
     sort: { value: toTimestamp },
@@ -214,7 +230,7 @@ export const SAVED_RESOURCE_COLUMNS: SavedColumnDef<SavedResourceItem>[] = [
   },
   {
     id: 'saved_at',
-    header: 'Saved On',
+    header: SAVED_COPY.common.columns.savedOn,
     type: 'date',
     accessor: row => row.item.saved_at,
     sort: { value: toTimestamp },
@@ -238,7 +254,7 @@ const configMap = Object.fromEntries(
 export const SAVED_QUERY_COLUMNS: SavedColumnDef<SavedQuery>[] = [
   {
     id: 'total_count',
-    header: 'Total',
+    header: QUERIES_COPY.columns.total,
     type: 'number',
     // Left-aligned as before: the header's title would stay at the start
     // over right-aligned numbers.
@@ -254,7 +270,7 @@ export const SAVED_QUERY_COLUMNS: SavedColumnDef<SavedQuery>[] = [
   },
   {
     id: 'name',
-    header: 'Name',
+    header: QUERIES_COPY.columns.name,
     accessor: row => row.item.name || row.item.query,
     sort: { value: normalizeNameSortValue },
     size: { min: 248, max: undefined },
@@ -263,7 +279,7 @@ export const SAVED_QUERY_COLUMNS: SavedColumnDef<SavedQuery>[] = [
   },
   {
     id: 'filters',
-    header: 'Applied Filters',
+    header: QUERIES_COPY.columns.filters,
     accessor: (row): string[] =>
       generateTags(row.item.filters, configMap).map(
         tag => `${tag.name}: ${tag.displayValue}`,
@@ -280,7 +296,7 @@ export const SAVED_QUERY_COLUMNS: SavedColumnDef<SavedQuery>[] = [
   },
   {
     id: 'saved_at',
-    header: 'Saved On',
+    header: SAVED_COPY.common.columns.savedOn,
     type: 'date',
     accessor: row => row.item.saved_at,
     sort: { value: toTimestamp },
