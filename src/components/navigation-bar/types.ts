@@ -22,6 +22,8 @@ export interface NavigationSection {
 
 export interface Navigation {
   primary: NavigationSection[];
+  /** The signed-in user's menu: its fallback label and its links. */
+  account: NavigationSection;
 }
 
 export interface TransformedNavigationDropdown extends NavigationItem {

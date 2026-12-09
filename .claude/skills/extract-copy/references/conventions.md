@@ -22,7 +22,8 @@ scope that owns it:
 - **Vocabulary standardized on purpose across the app:**
   `configs/content/global.json`, imported as `GLOBAL_COPY`.
 - **Site name, nav labels, breadcrumbs, SEO:** `configs/site.config.json`, as
-  today. Reference it; never copy its values into `global.json`.
+  today, the account menu included (`navigation.account`). Reference it; never
+  copy its values into `global.json`.
 
 Ownership details:
 

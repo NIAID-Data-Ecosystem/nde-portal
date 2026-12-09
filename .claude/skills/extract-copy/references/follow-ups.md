@@ -150,6 +150,21 @@ Decisions from the filters pass (developer, 2026-12-03). Don't flag these again:
 - Login button text is page copy, in `login.json` → `providers.loginText` keyed
   by provider id, not in `KNOWN_PROVIDERS` (developer, 2026-12-09).
 
+## `src/components/navigation-bar`
+
+- Nav labels come from `site.config.json` where it describes the nav (developer,
+  2026-12-09): the account menu is `navigation.account` (its fallback label
+  `Account`, and its links from the pages' `nav`), and the login button reads
+  `pages['/login'].nav.label`. Only the rest (`Log Out`, `Loading`, the
+  aria-labels) is in `navigation-bar-copy.json`.
+- The account menu isn't filtered by `env`, unlike the primary nav: `/saved`'s
+  `env` (dev, staging) would hide it in production, where auth is on.
+
+## `src/components/logos`
+
+- Skipped by the nav-bar pass, for its own pass (`logos-copy.json`): the logo's
+  `alt` (`NIAID Data Ecosystem Logo`). The nav bar and footer render it.
+
 ## `src/components/search-input`
 
 - Skipped by the repository-matcher pass, for its own pass
@@ -183,6 +198,11 @@ Decisions from the filters pass (developer, 2026-12-03). Don't flag these again:
   is still in `src/pages/settings.tsx`. Its section titles
   (`Communication preferences`, `Search preferences`) are sentence case next to
   the shared toggles' Title Case labels: flag them in this pass.
+- `/settings` is in `site.config.json` since the nav-bar pass (developer,
+  2026-12-09): SEO title `Settings`, nav label `Account Settings` for the
+  account menu. Breadcrumbs prefer a page's nav label, so the page passes
+  `breadcrumbsTitle` from its own heading to keep `Settings`. Move that to the
+  page's heading key when this pass extracts it.
 
 ## `saved`
 
@@ -198,8 +218,9 @@ Decisions from the filters pass (developer, 2026-12-03). Don't flag these again:
 
 - `welcome.json` names two user-menu items in its copy, `Saved Searches` and
   `Account Settings`, as literal text (developer, 2026-12-08). The menu's own
-  labels are hard-coded in `navigation-bar/components/nav-auth-action.tsx`, so
-  renaming one there doesn't update the welcome page: change both.
+  labels are `site.config.json` → `pages['/saved'].nav` and
+  `pages['/settings'].nav`, so renaming one there doesn't update the welcome
+  page: change both.
 
 ## `home`
 

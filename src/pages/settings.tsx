@@ -53,7 +53,14 @@ function UserSettingsPage() {
   if (!ENABLE_AUTH) return null;
 
   return (
-    <PageContainer meta={getPageSeoConfig('/settings')} px={0} py={0}>
+    <PageContainer
+      meta={getPageSeoConfig('/settings')}
+      // site.config's nav label for /settings is the menu's "Account Settings";
+      // the breadcrumb keeps the page's own title.
+      breadcrumbsTitle={SETTINGS_COPY.page.title}
+      px={0}
+      py={0}
+    >
       <Box
         maxW='2xl'
         mx='auto'

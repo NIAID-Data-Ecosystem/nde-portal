@@ -10,6 +10,8 @@ import React from 'react';
 import { FaBars, FaXmark } from 'react-icons/fa6';
 import { Logo } from 'src/components/logos';
 
+import NAVIGATION_BAR_COPY from '../navigation-bar-copy.json';
+
 /*
 This file contains the layout components for the navigation bar, including:
 - Wrapper: The main container for the navigation bar, which is a <nav> element with appropriate ARIA attributes for accessibility.
@@ -25,7 +27,7 @@ const Wrapper: React.FC<BoxProps> = ({ children, ...props }) => {
       w='100%'
       minW={300}
       zIndex='popover'
-      aria-label='Main navigation'
+      aria-label={NAVIGATION_BAR_COPY.nav.ariaLabel}
       {...props}
     >
       {children}
@@ -56,7 +58,11 @@ const Toggle: React.FC<{
   return (
     <IconButton
       display={{ base: 'flex', md: 'none' }}
-      aria-label={isOpen ? 'Close navigation menu' : 'Open navigation menu'}
+      aria-label={
+        isOpen
+          ? NAVIGATION_BAR_COPY.mobileToggle.closeAriaLabel
+          : NAVIGATION_BAR_COPY.mobileToggle.openAriaLabel
+      }
       onClick={onToggle}
       colorPalette='niaid'
       color='white'

@@ -1,35 +1,29 @@
 import { Button, ButtonProps } from '@chakra-ui/react';
+import SITE_CONFIG from 'configs/site.config.json';
 import React from 'react';
 import { FaCircleUser } from 'react-icons/fa6';
+import { SiteConfig } from 'src/components/page-container/types';
 import { useAuth } from 'src/hooks/useAuth';
 import { ENABLE_AUTH } from 'src/utils/feature-flags';
 
+import NAVIGATION_BAR_COPY from '../navigation-bar-copy.json';
+import { buildAccountNavigationFromConfig } from '../utils';
 import { NavDropdown, NavDropdownTrigger } from './nav-desktop-dropdown';
 import { NavDropdownItem } from './nav-dropdown-item';
 import { MobileNavItem } from './nav-mobile-item';
 
-const ACCOUNTS_CONFIG = {
-  default: 'Account',
-  login: 'Log In',
-  logout: 'Log Out',
-  routes: [
-    {
-      label: 'Saved Searches',
-      description: 'View your saved resources and queries',
-      href: '/saved',
-    },
-    {
-      label: 'Account Settings',
-      description: 'Set site preferences',
-      href: '/settings',
-    },
-  ],
-};
+const siteConfig = SITE_CONFIG as SiteConfig;
+
+// The menu's label and links come from site.config.json (navigation.account
+// and its pages' nav), and the login button reads the login page's nav label.
+const ACCOUNT_NAVIGATION = buildAccountNavigationFromConfig(siteConfig);
+const LOGIN_LABEL = siteConfig.pages['/login']?.nav?.label ?? '';
+const COPY = NAVIGATION_BAR_COPY.account;
 
 const getDisplayName = (name?: string, username?: string) => {
   if (name && name.trim()) return name;
   if (username && username.trim()) return username;
-  return ACCOUNTS_CONFIG.default;
+  return ACCOUNT_NAVIGATION.label;
 };
 
 const useAuthActionData = () => {
@@ -62,7 +56,7 @@ const DesktopLoginAction = ({
       size='sm'
       ml={2}
     >
-      {ACCOUNTS_CONFIG.login}
+      {LOGIN_LABEL}
     </Button>
   );
 };
@@ -83,7 +77,7 @@ const LogoutButton = ({
       px={2}
       {...buttonProps}
     >
-      {ACCOUNTS_CONFIG.logout}
+      {COPY.logout}
     </Button>
   );
 };
@@ -97,7 +91,7 @@ const DesktopAccountAction = ({
   loading: boolean;
   onLogout: () => void;
 }) => {
-  const label = loading ? ACCOUNTS_CONFIG.default : displayName;
+  const label = loading ? ACCOUNT_NAVIGATION.label : displayName;
   return (
     <NavDropdownTrigger
       label={label}
@@ -110,7 +104,7 @@ const DesktopAccountAction = ({
     >
       {!loading && (
         <NavDropdown>
-          {ACCOUNTS_CONFIG['routes'].map(route => (
+          {ACCOUNT_NAVIGATION.routes.map(route => (
             <NavDropdownItem key={`${route.href ?? route.label}`} {...route} />
           ))}
           <LogoutButton onLogout={onLogout} />
@@ -129,7 +123,7 @@ const MobileLoadingAction = () => {
       colorPalette='niaid'
       variant='ghost'
     >
-      Loading
+      {COPY.loading}
     </Button>
   );
 };
@@ -137,7 +131,7 @@ const MobileLoadingAction = () => {
 const MobileLoginAction = ({ onLogin }: { onLogin: () => void }) => {
   return (
     <Button size='sm' w='100%' colorPalette='niaid' onClick={() => onLogin()}>
-      {ACCOUNTS_CONFIG.login}
+      {LOGIN_LABEL}
     </Button>
   );
 };
@@ -154,7 +148,7 @@ const MobileAccountAction = ({
       <MobileNavItem
         label={displayName}
         icon={FaCircleUser}
-        routes={ACCOUNTS_CONFIG['routes']}
+        routes={ACCOUNT_NAVIGATION.routes}
       />
 
       <LogoutButton onLogout={onLogout} width='100%' />
@@ -176,7 +170,7 @@ export const DesktopAuthAction = () => {
     return (
       <DesktopAccountAction
         loading={loading}
-        displayName={displayName ?? ACCOUNTS_CONFIG.default}
+        displayName={displayName ?? ACCOUNT_NAVIGATION.label}
         onLogout={logout}
       />
     );

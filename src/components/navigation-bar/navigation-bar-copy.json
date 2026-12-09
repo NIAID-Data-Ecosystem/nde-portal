@@ -1,0 +1,18 @@
+{
+  "nav": {
+    "ariaLabel": "Main navigation"
+  },
+  "mobileToggle": {
+    "openAriaLabel": "Open navigation menu",
+    "closeAriaLabel": "Close navigation menu"
+  },
+  "dropdown": {
+    "openAriaLabel": "Open {{label}} dropdown",
+    "closeAriaLabel": "Close {{label}} dropdown",
+    "externalAriaLabel": "Opens in new tab"
+  },
+  "account": {
+    "logout": "Log Out",
+    "loading": "Loading"
+  }
+}

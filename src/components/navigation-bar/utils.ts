@@ -1,5 +1,5 @@
 import { SiteConfig } from '../page-container/types';
-import { TransformedNavigationDropdown } from './types';
+import { NavigationItem, TransformedNavigationDropdown } from './types';
 
 // Helper function to filter navigation routes display based on the current environment (development, staging, production).
 export function filterRoutesByEnv(
@@ -67,3 +67,22 @@ export const buildNavigationFromConfig = (
 
   return navigationRoutes;
 };
+
+/**
+ * The account menu from `navigation.account`: its label (shown while the user
+ * is loading or has no name) and its links, each from its page's `nav`. Not
+ * filtered by `env`: the menu only shows to signed-in users.
+ */
+export const buildAccountNavigationFromConfig = (
+  config: SiteConfig,
+): { label: string; routes: NavigationItem[] } => ({
+  label: config.navigation.account.label,
+  routes: (config.navigation.account.routes ?? []).map(route => {
+    const nav = config.pages[route.page]?.nav;
+    return {
+      label: nav?.label ?? route.page,
+      description: nav?.description,
+      href: nav?.href || route.page,
+    };
+  }),
+});

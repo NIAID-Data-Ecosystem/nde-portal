@@ -296,7 +296,21 @@
         "title": "Saved Searches",
         "description": "View and manage your saved searches within the NIAID Data Ecosystem."
       },
+      "nav": {
+        "label": "Saved Searches",
+        "description": "View your saved resources and queries"
+      },
       "env": ["dev", "staging"]
+    },
+    "/settings": {
+      "seo": {
+        "title": "Settings",
+        "description": "Manage your account settings and preferences within the NIAID Data Ecosystem."
+      },
+      "nav": {
+        "label": "Account Settings",
+        "description": "Set site preferences"
+      }
     },
     "/welcome": {
       "seo": {
@@ -369,7 +383,18 @@
           }
         ]
       }
-    ]
+    ],
+    "account": {
+      "label": "Account",
+      "routes": [
+        {
+          "page": "/saved"
+        },
+        {
+          "page": "/settings"
+        }
+      ]
+    }
   },
   "footer": {
     "contact": {

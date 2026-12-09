@@ -5,8 +5,12 @@ import {
   FaAngleRight,
   FaArrowUpRightFromSquare,
 } from 'react-icons/fa6';
+import { formatText } from 'src/components/rich-text';
 
+import NAVIGATION_BAR_COPY from '../navigation-bar-copy.json';
 import { TransformedNavigationDropdown } from '../types';
+
+const COPY = NAVIGATION_BAR_COPY.dropdown;
 
 /*
  * NavDropdownItem — A single item inside a dropdown or mobile accordion dropdown.
@@ -66,7 +70,7 @@ const DropdownItemContent = ({
           w={3}
           h={3}
           color='inherit'
-          aria-label='Opens in new tab'
+          aria-label={COPY.externalAriaLabel}
         />
       )}
     </Flex>
@@ -131,7 +135,10 @@ export const NavDropdownItem = ({
     return (
       <Flex
         aria-expanded={isOpen}
-        aria-label={`${isOpen ? 'Close' : 'Open'} ${label} dropdown`}
+        aria-label={formatText(
+          isOpen ? COPY.closeAriaLabel : COPY.openAriaLabel,
+          { label },
+        )}
         {...SHARED_DROPDOWN_ITEM_STYLES}
         color='gray.700'
         _hover={{ bg: 'niaid.50', color: 'gray.700' }}
