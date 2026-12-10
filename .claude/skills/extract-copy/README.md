@@ -60,6 +60,8 @@ for leftovers after editing by hand.
 - Copy-string syntax: `src/components/rich-text/README.md`.
 - How a run applies the rules: `references/conventions.md`.
 - The full workflow: `SKILL.md`.
+- Metadata labels and definitions (from `schema-definitions.json`) are handled
+  by the sibling skill `/schema-copy`: `.claude/skills/schema-copy/README.md`.
 
 ## Useful manual commands
 

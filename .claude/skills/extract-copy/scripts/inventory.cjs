@@ -507,8 +507,11 @@ module.exports = {
   cleanJsxText,
   compare,
   format,
+  git,
   isScanned,
   listFiles,
+  listFilesAt,
   looksLikeProse,
   scanSource,
+  toPosix,
 };

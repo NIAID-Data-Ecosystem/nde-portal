@@ -53,7 +53,9 @@ Before starting, read:
 2. **Only hard-coded copy.** Leave API-driven content (`SCHEMA_DEFINITIONS`, API
    responses, metadata names and tooltips), CMS content (Strapi fetches,
    `getStaticProps` data) and `site.config.json` (SEO, nav labels) where they
-   are.
+   are. Metadata terminology (property labels, definitions, enum value
+   definitions) is `/schema-copy`'s: never extract it into copy JSON (see
+   conventions → "Schema definition items").
 3. **Skip shared components.** If a component is rendered by pages outside the
    target, don't touch its file. List it under **Shared components skipped**.
    Copy _passed as props_ from the target's own files is still the target's

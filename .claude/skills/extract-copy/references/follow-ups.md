@@ -1,9 +1,11 @@
 # Follow-ups
 
-Work that `/extract-copy` runs deferred, one entry per feature folder or page,
-for the run that targets it. An entry holds only what the code can't tell that
-run: decisions, couplings, and why something waited. The inventory script finds
-the strings themselves.
+Work that `/extract-copy` and `/schema-copy` runs deferred, one entry per
+feature folder or page, for the run that targets it. Both skills share this
+file: a schema decision goes under the feature's existing entry, not in a new
+one. An entry holds only what the code can't tell that run: decisions,
+couplings, and why something waited. The inventory and overlap scripts find the
+strings themselves.
 
 - A run starts from its target's entry, if there is one.
 - At the end of a run, add each shared feature it skipped, or merge it into its

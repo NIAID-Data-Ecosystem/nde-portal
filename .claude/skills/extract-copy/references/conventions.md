@@ -107,11 +107,15 @@ SKILL.md, step 2). If a target can't be resolved unambiguously, ask.
 - Shared components seen but skipped (listed in their own report section).
 
 **Schema definition items** (the rules → "Schema definitions"). A hard-coded
-string that labels or defines a metadata property (a "Conditions of Access"
-column header) isn't extracted: exclude it as "schema definition" and leave it
-in code for the schema-definitions pass. Don't flag code that patches or recases
-a definition. Copy keys extracted before the rule that duplicate a definition
-also wait for that pass: don't remove them.
+string that labels or defines a metadata property, or one of its enum values (a
+"Conditions of Access" column header, a filter's description), isn't extracted.
+Exclude it as "schema definition" and leave it in code for
+`/schema-copy <target>`. Decide by property, not by text: a downloads table's
+`Name` column is copy. Don't flag code that patches or re-cases a definition,
+and don't switch code to the schema helpers. Copy keys extracted before the rule
+that duplicate a definition also wait for `/schema-copy`: don't remove them.
+Suggest a `/schema-copy` run for the target in the summary when you excluded
+any.
 
 ### Finding deviations
 
