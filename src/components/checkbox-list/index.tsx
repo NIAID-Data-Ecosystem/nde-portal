@@ -54,7 +54,7 @@ interface Option {
 
 export interface CheckboxMenuProps<T extends Option> extends FlexProps {
   buttonProps?: ButtonProps;
-  description?: string;
+  description?: React.ReactNode;
   handleChange: (filters: T[]) => void;
   label: string | React.ReactNode;
   options: T[];

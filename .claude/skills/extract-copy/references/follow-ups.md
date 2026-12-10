@@ -164,6 +164,26 @@ Decisions from the filters pass (developer, 2026-12-03). Don't flag these again:
   when a request gets no response. The updates page guards against it
   (`error?.message`). Home's carousel query still reads `error.message`: not
   fixed.
+- Schema pass (developer, 2026-12-10). These are home-only decisions; don't
+  apply them elsewhere, and don't flag them again:
+  - The resources table lists sources (repositories and resource catalogs), so
+    lookups use `ResourceCatalog`. The Type column and filter show
+    `collectionType`, and Research Domain shows `genre`.
+  - The Type filter label (`resources.table.filters.type`) and all five column
+    headers (`resources.table.columns`) stay as copy, although the schema says
+    `Resource Type` and `Abstract`. The Description cells show each source's
+    `abstract`.
+  - The Type and Research Domain filter descriptions are the `collectionType`
+    and `genre` abstracts. The `genre` one shows the source typo ("WThe research
+    area…") until the data is fixed; the developer is requesting the fix.
+  - The Conditions of Access filter's label comes from the schema, but its
+    description doesn't: it's `resources.table.filters.accessDescriptionIntro`
+    followed by each `formatting-copy.json` → `conditionsOfAccess.descriptions`
+    entry under its display name (Controlled and Registered, not Restricted and
+    Closed), so it matches the options and the column's badge tooltips. The
+    intro ends with a period and each name is bold (`Open:`), built as JSX in
+    `filters/index.tsx`; `CheckboxMenu`'s `description` accepts a React node for
+    this.
 
 ## `ontology-browser`
 
@@ -200,6 +220,12 @@ these again:
   It turns filter values from old links into API types, so it must keep
   accepting a label after `global.json` → `resourceTypes` renames it. Don't
   derive it from the JSON.
+- `formatting-copy.json` → `conditionsOfAccess.descriptions` are hand-written
+  definitions keyed by display names (`controlled`, `registered`), and they
+  differ from the schema's `disambiguatingDescription` (keyed `Restricted`,
+  `Closed`). A `/schema-copy` run here must decide the mapping. Besides the
+  badge tooltips and the disease chart legend, home's Conditions of Access
+  filter description now reads them too (developer, 2026-12-10).
 
 ## `search`
 

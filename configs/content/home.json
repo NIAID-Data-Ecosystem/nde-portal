@@ -110,8 +110,7 @@
       "searchAriaLabel": "Search table",
       "filters": {
         "type": "Type",
-        "domain": "Research Domain",
-        "access": "Access"
+        "accessDescriptionIntro": "How the resource can be accessed."
       },
       "resultCount": {
         "one": "{{count}} result",

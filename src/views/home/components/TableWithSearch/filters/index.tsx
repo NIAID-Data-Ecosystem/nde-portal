@@ -1,11 +1,41 @@
 import HOME_COPY from 'configs/content/home.json';
-import SCHEMA_DEFINITIONS from 'configs/schema-definitions.json';
-import { useMemo } from 'react';
+import { Fragment, useMemo } from 'react';
 import { CheckboxMenu } from 'src/components/checkbox-list';
+import { formatConditionsOfAccess } from 'src/utils/formatting/formatConditionsOfAccess';
+import FORMATTING_COPY from 'src/utils/formatting/formatting-copy.json';
+import {
+  getSchemaDefinition,
+  getSchemaLabel,
+} from 'src/utils/schema-definitions';
 
 import { TableData } from '..';
 import { getFilterData } from '../helpers';
 import { formatDomainName, formatTypeName } from '../helpers';
+
+const COPY = HOME_COPY.resources.table.filters;
+
+// The table lists repositories and resource catalogs.
+const SCHEMA_TYPE = 'ResourceCatalog';
+
+/*
+The Conditions of Access description lists each access type with the same
+definitions the column's badge tooltips show (formatting-copy.json), under the
+names the filter options show (formatConditionsOfAccess), so the menu, the
+options and the badges agree. Each name is bold (developer, 2026-12-10).
+*/
+const ACCESS_DESCRIPTION = (
+  <>
+    {COPY.accessDescriptionIntro}
+    {Object.entries(FORMATTING_COPY.conditionsOfAccess.descriptions).map(
+      ([access, description]) => (
+        <Fragment key={access}>
+          {' '}
+          <strong>{formatConditionsOfAccess(access)}:</strong> {description}
+        </Fragment>
+      ),
+    )}
+  </>
+);
 
 interface TableFiltersProps {
   data: TableData[];
@@ -79,8 +109,10 @@ export const Filters = ({ data, filters, setFilters }: TableFiltersProps) => {
       {types.length > 0 && (
         <CheckboxMenu
           id='explore-type'
-          label={HOME_COPY.resources.table.filters.type}
-          description={SCHEMA_DEFINITIONS['type'].abstract['Dataset']}
+          label={COPY.type}
+          description={getSchemaDefinition('collectionType', {
+            type: SCHEMA_TYPE,
+          })}
           options={types.sort((a, b) => a.name.localeCompare(b.name))}
           selectedOptions={
             filters.filter(item => item.property === 'type') || []
@@ -95,8 +127,11 @@ export const Filters = ({ data, filters, setFilters }: TableFiltersProps) => {
       {domains.length > 0 && (
         <CheckboxMenu
           id='explore-domain'
-          label={HOME_COPY.resources.table.filters.domain}
-          description={SCHEMA_DEFINITIONS['domain'].abstract['Dataset']}
+          label={getSchemaLabel('genre', {
+            type: SCHEMA_TYPE,
+            casing: 'title',
+          })}
+          description={getSchemaDefinition('genre', { type: SCHEMA_TYPE })}
           options={domains.sort((a, b) => a.name.localeCompare(b.name))}
           selectedOptions={
             filters.filter(item => item.property === 'domain') || []
@@ -111,16 +146,11 @@ export const Filters = ({ data, filters, setFilters }: TableFiltersProps) => {
       {conditionsOfAccess.length > 0 && (
         <CheckboxMenu
           id='explore-access'
-          label={HOME_COPY.resources.table.filters.access}
-          description={
-            SCHEMA_DEFINITIONS['conditionsOfAccess'].abstract['Dataset']
-              .charAt(0)
-              .toUpperCase() +
-            SCHEMA_DEFINITIONS['conditionsOfAccess'].abstract['Dataset'].slice(
-              1,
-            ) +
-            '.'
-          }
+          label={getSchemaLabel('conditionsOfAccess', {
+            type: SCHEMA_TYPE,
+            casing: 'title',
+          })}
+          description={ACCESS_DESCRIPTION}
           options={conditionsOfAccess.sort((a, b) =>
             a.name.localeCompare(b.name),
           )}
