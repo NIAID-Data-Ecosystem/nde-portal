@@ -11,6 +11,7 @@ import { useSearchQueryFromURL } from '../../../hooks/useSearchQueryFromURL';
 import { updateRoute } from '../../../utils/update-route';
 import { FILTER_CONFIGS } from '../config';
 import { useFilterQueries } from '../hooks/useFilterQueries';
+import { useOwnFacetAggregations } from '../hooks/useOwnFacetAggregations';
 import { useScopedAggregations } from '../hooks/useScopedAggregations';
 import { FilterCategory, SelectedFilterType } from '../types';
 import { addBaselineTerms, getBaselineFilters } from '../utils/baseline-terms';
@@ -105,12 +106,23 @@ export const Filters = React.memo(
       { enabled: router.isReady },
     );
 
+    // Multi-select faceting: a selected filter is counted as if nothing in it
+    // were selected (other filters still apply), so its unselected values keep
+    // their counts and can be added to the selection.
+    const ownFacetAggregations = useOwnFacetAggregations({
+      configs: visibleFiltersList,
+      filters: queryParams.filters || {},
+      params: filtersAggParams,
+      enabled: router.isReady,
+    });
+
     const filtersAggQuery = useFilterQueries({
       configs: visibleFiltersList,
       enabled: isFiltersFetchEnabled,
       enableMainAggregation: false,
       params: filtersAggParams,
       ...scopedAggregations,
+      facetAggregations: ownFacetAggregations,
     });
 
     const baselineAggQuery = useFilterQueries({

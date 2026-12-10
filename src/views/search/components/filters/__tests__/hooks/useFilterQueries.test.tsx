@@ -411,4 +411,119 @@ describe('useFilterQueries', () => {
     // "Any" comes from the field matching the most records: 1000 - 250.
     expect(terms[0].count).toBe(750);
   });
+
+  describe('facetAggregations', () => {
+    const config = {
+      id: 'facet-id',
+      name: 'Facet',
+      property: 'facet.field',
+      description: '',
+      category: 'sharedDataset',
+      queryType: 'facet',
+    } as any;
+
+    const response = (terms: [string, number][]) => ({
+      results: [],
+      total: 100,
+      facets: {
+        'facet.field': {
+          _type: 'terms',
+          terms: terms.map(([term, count]) => ({ term, count })),
+          missing: 0,
+          other: 0,
+          total: 100,
+        },
+      },
+    });
+
+    const settled = (data: any) => ({
+      data,
+      isPending: false,
+      isFetching: false,
+      error: null,
+    });
+    const LOADING = {
+      data: undefined,
+      isPending: true,
+      isFetching: true,
+      error: null,
+    };
+
+    const termCounts = (current: any) =>
+      current.results['facet-id'].terms.map((t: any) => [t.term, t.count]);
+
+    it("reads a filter's counts from its own query instead of its category's", () => {
+      const { result } = renderHook(
+        () =>
+          useFilterQueries({
+            configs: [config],
+            params: { q: 'term' } as any,
+            enableMainAggregation: false,
+            sharedDatasetAggregation: settled(response([['a', 5]])),
+            facetAggregations: {
+              'facet-id': settled(
+                response([
+                  ['a', 40],
+                  ['b', 30],
+                ]),
+              ),
+            },
+          }),
+        { wrapper: createWrapper() },
+      );
+
+      expect(termCounts(result.current)).toEqual([
+        ['_exists_', 100],
+        ['a', 40],
+        ['b', 30],
+      ]);
+    });
+
+    // Another filter's selection changed: the own query has a new key and no
+    // response yet.
+    it('shows the last settled terms as updating while its own query loads', () => {
+      const { result, rerender } = renderHook(
+        ({ own }) =>
+          useFilterQueries({
+            configs: [config],
+            params: { q: 'term' } as any,
+            enableMainAggregation: false,
+            sharedDatasetAggregation: settled(response([['a', 5]])),
+            facetAggregations: { 'facet-id': own },
+          }),
+        {
+          wrapper: createWrapper(),
+          initialProps: { own: settled(response([['a', 40]])) as any },
+        },
+      );
+
+      rerender({ own: LOADING });
+
+      expect(termCounts(result.current)).toEqual([
+        ['_exists_', 100],
+        ['a', 40],
+      ]);
+      expect(result.current.results?.['facet-id'].loading).toBe(false);
+      expect(result.current.results?.['facet-id'].isUpdating).toBe(true);
+      expect(result.current.loading).toBe(false);
+      expect(result.current.isUpdating).toBe(true);
+    });
+
+    it('shows loading when there are no settled terms to show', () => {
+      const { result } = renderHook(
+        () =>
+          useFilterQueries({
+            configs: [config],
+            params: { q: 'term' } as any,
+            enableMainAggregation: false,
+            sharedDatasetAggregation: settled(response([['a', 5]])),
+            facetAggregations: { 'facet-id': LOADING },
+          }),
+        { wrapper: createWrapper() },
+      );
+
+      expect(result.current.results?.['facet-id'].loading).toBe(true);
+      expect(result.current.loading).toBe(true);
+    });
+  });
 });
