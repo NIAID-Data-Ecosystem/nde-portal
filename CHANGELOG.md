@@ -1,8 +1,19 @@
 # Changelog
 
-All notable changes to this project will be documented in this file. See
-[standard-version](https://github.com/conventional-changelog/standard-version)
-for commit guidelines.
+All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
+
+## [8.0.0](https://github.com/NIAID-Data-Ecosystem/nde-portal/compare/v7.5.0...v8.0.0) (2026-12-10)
+
+
+### 🐛 Bugfixes
+
+* **search:** allow zero count tabs to be clickable ([2ff2846](https://github.com/NIAID-Data-Ecosystem/nde-portal/commit/2ff2846d4ee313538d68e945b4aa31dea0344d14))
+
+
+### 🚀 Features
+
+* change carousel card titles ([#617](https://github.com/NIAID-Data-Ecosystem/nde-portal/issues/617)) ([fa4416d](https://github.com/NIAID-Data-Ecosystem/nde-portal/commit/fa4416d8c60541e1d7e538d7beaac222784f5393))
+* consolidate portal tables ([#619](https://github.com/NIAID-Data-Ecosystem/nde-portal/issues/619)) ([97c12ba](https://github.com/NIAID-Data-Ecosystem/nde-portal/commit/97c12baad3e3b98e68336bce77736616a6aed210))
 
 ## [7.5.0](https://github.com/NIAID-Data-Ecosystem/nde-portal/compare/v7.4.0...v7.5.0) (2026-11-17)
 
