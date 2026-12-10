@@ -18,11 +18,13 @@ jest.mock('src/views/search/utils/update-route', () => ({
   updateRoute: (...args: any[]) => updateRoute(...args),
 }));
 
+let mockQueryFilters: Record<string, any> = { topic: ['alpha'] };
+
 jest.mock('src/views/search/hooks/useSearchQueryFromURL', () => ({
   useSearchQueryFromURL: () => ({
     q: 'virus',
     use_ai_search: 'false',
-    filters: { topic: ['alpha'] },
+    filters: mockQueryFilters,
   }),
 }));
 
@@ -89,10 +91,17 @@ jest.mock('../../components/section', () => ({
 }));
 
 jest.mock('../../components/list', () => ({
-  FiltersList: ({ handleSelectedFilters }: any) => (
-    <button onClick={() => handleSelectedFilters(['_exists_'])}>
-      select-filter
-    </button>
+  FiltersList: ({ handleSelectedFilters, terms }: any) => (
+    <>
+      <button onClick={() => handleSelectedFilters(['_exists_'])}>
+        select-filter
+      </button>
+      <ul>
+        {terms.map((t: any) => (
+          <li key={t.term}>{`${t.label}: ${t.count}`}</li>
+        ))}
+      </ul>
+    </>
   ),
 }));
 
@@ -112,6 +121,7 @@ jest.mock('../../components/date-filter', () => ({
 describe('filters/components/filters', () => {
   beforeEach(() => {
     jest.clearAllMocks();
+    mockQueryFilters = { topic: ['alpha'] };
     useFilterQueries.mockReturnValue({
       results: {
         includedInDataCatalog: {
@@ -157,5 +167,42 @@ describe('filters/components/filters', () => {
     fireEvent.click(screen.getByText('clear-all'));
     expect(removeAllFilters).toHaveBeenCalled();
     expect(updateRoute).toHaveBeenCalled();
+  });
+
+  it('keeps terms the selection rules out, at a count of 0', () => {
+    mockQueryFilters = {
+      'includedInDataCatalog.name': ['ImmuneSpace'],
+      _id: ['dde_123'],
+    };
+    const sourcesResult = (terms: any[]) => ({
+      results: {
+        includedInDataCatalog: { terms, loading: false, isUpdating: false },
+      },
+      error: null,
+      loading: false,
+      isUpdating: false,
+    });
+    // The baseline query drops the panel selection but keeps `_id`, which
+    // can't be changed in the panel.
+    useFilterQueries.mockImplementation(({ params }) =>
+      params.extra_filter === '(_id:("dde_123"))'
+        ? sourcesResult([
+            { term: 'Zenodo', label: 'Zenodo', count: 900 },
+            { term: 'ImmuneSpace', label: 'ImmuneSpace', count: 220 },
+          ])
+        : sourcesResult([
+            { term: 'ImmuneSpace', label: 'ImmuneSpace', count: 220 },
+          ]),
+    );
+
+    render(
+      <Filters
+        selectedFilters={mockQueryFilters}
+        removeAllFilters={jest.fn()}
+      />,
+    );
+
+    expect(screen.getByText('ImmuneSpace: 220')).toBeInTheDocument();
+    expect(screen.getByText('Zenodo: 0')).toBeInTheDocument();
   });
 });
