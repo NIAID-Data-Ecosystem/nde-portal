@@ -79,7 +79,8 @@ export const IntroSection: React.FC<IntroSectionProps> = ({
           >
             {topicEmphasizedDescription && (
               <ReactMarkdown
-                rehypePlugins={[rehypeRaw, remarkGfm]}
+                remarkPlugins={[remarkGfm]}
+                rehypePlugins={[rehypeRaw]}
                 components={MDXComponents}
               >
                 {topicEmphasizedDescription}
@@ -107,7 +108,8 @@ export const IntroSection: React.FC<IntroSectionProps> = ({
           {/* Image caption: can include a credit link so using markdown renderer */}
           {image?.caption && (
             <ReactMarkdown
-              rehypePlugins={[rehypeRaw, remarkGfm]}
+              remarkPlugins={[remarkGfm]}
+              rehypePlugins={[rehypeRaw]}
               components={{
                 ...MDXComponents,
                 p: props => (

@@ -9,7 +9,9 @@ import {
   useMediaQuery,
 } from '@chakra-ui/react';
 import { useQuery } from '@tanstack/react-query';
-import DOCUMENTATION_COPY from 'configs/docs.json';
+import GLOBAL_COPY from 'configs/content/global.json';
+import KNOWLEDGE_CENTER_COPY from 'configs/content/knowledge-center.json';
+import SITE_CONFIG from 'configs/site.config.json';
 import type { GetStaticProps, NextPage } from 'next';
 import NextLink from 'next/link';
 import { useRouter } from 'next/router';
@@ -22,6 +24,7 @@ import {
   PageContainer,
   PageContent,
 } from 'src/components/page-container';
+import { SiteConfig } from 'src/components/page-container/types';
 import { HeroBanner } from 'src/views/docs/components/HeroBanner';
 import MainContent from 'src/views/docs/components/MainContent';
 import { DocsSearchBar } from 'src/views/docs/components/search-bar';
@@ -41,6 +44,8 @@ import type {
   SidebarContent,
 } from 'src/views/docs/types';
 import IntegrationMain from 'src/views/integration/components/Main';
+
+const siteConfig = SITE_CONFIG as SiteConfig;
 
 const Docs: NextPage<{
   slug: string[];
@@ -109,7 +114,8 @@ const Docs: NextPage<{
     }
   }, [router]);
 
-  const pageTitle = props?.data?.name || 'Knowledge Center';
+  const pageTitle =
+    props?.data?.name || siteConfig.pages['/knowledge-center'].seo.title;
 
   return (
     <PageContainer
@@ -122,9 +128,8 @@ const Docs: NextPage<{
       py={0}
     >
       <HeroBanner
-        title={DOCUMENTATION_COPY.sections.hero.heading}
-        subtitle={DOCUMENTATION_COPY.sections.hero.subtitle}
-        body={!props.slug ? DOCUMENTATION_COPY.sections.hero.body : ''}
+        title={KNOWLEDGE_CENTER_COPY.hero.heading}
+        body={!props.slug ? KNOWLEDGE_CENTER_COPY.hero.body : ''}
       />
       <Flex
         w='100%'
@@ -134,17 +139,15 @@ const Docs: NextPage<{
         borderBottomColor='gray.200'
       >
         <DocsSearchBar
-          placeholder='Search Knowledge Center'
-          ariaLabel='Search Knowledge Center'
+          placeholder={KNOWLEDGE_CENTER_COPY.searchBar.placeholder}
+          ariaLabel={KNOWLEDGE_CENTER_COPY.searchBar.ariaLabel}
         />
       </Flex>
       {error ? (
         <Error>
           <Flex flexDirection='column' justifyContent='center'>
             <Text fontWeight='light' color='gray.600' fontSize='lg'>
-              API Request:{' '}
-              {error?.statusText ||
-                "It's possible that the server is experiencing some issues."}{' '}
+              {error?.statusText || GLOBAL_COPY.status.serverError}{' '}
             </Text>
           </Flex>
         </Error>
@@ -213,7 +216,9 @@ const Docs: NextPage<{
                 {!isLoading &&
                 (!documentationPagesList || !documentationPagesList?.length) ? (
                   <Empty
-                    message='No documentation currently available.'
+                    message={
+                      KNOWLEDGE_CENTER_COPY.categoryList.emptyState.title
+                    }
                     alignItems='flex-start'
                     mt={8}
                     color='gray.500'

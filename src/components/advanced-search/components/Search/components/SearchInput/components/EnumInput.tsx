@@ -5,6 +5,7 @@ import {
   Portal,
   useFilter,
 } from '@chakra-ui/react';
+import ADVANCED_SEARCH_COPY from 'configs/content/advanced-search.json';
 import { useEffect, useMemo, useState } from 'react';
 
 import {
@@ -87,7 +88,9 @@ export const EnumInput: React.FC<EnumInputProps> = ({
           size={size}
           css={comboboxStyles.root(size)}
         >
-          <Combobox.Label srOnly>Select value</Combobox.Label>
+          <Combobox.Label srOnly>
+            {ADVANCED_SEARCH_COPY.addTerms.termInput.select.label}
+          </Combobox.Label>
           <Combobox.Control>
             <Combobox.Input
               placeholder={selectedOption?.label}
@@ -105,7 +108,7 @@ export const EnumInput: React.FC<EnumInputProps> = ({
             <Combobox.Positioner>
               <Combobox.Content {...comboboxStyles.content}>
                 <Combobox.Empty {...comboboxStyles.empty}>
-                  No options
+                  {ADVANCED_SEARCH_COPY.addTerms.noOptions}
                 </Combobox.Empty>
                 {collection.items.map(item => (
                   <Combobox.Item

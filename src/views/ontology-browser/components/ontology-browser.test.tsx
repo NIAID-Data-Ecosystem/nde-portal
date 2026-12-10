@@ -2,8 +2,10 @@ import { ChakraProvider } from '@chakra-ui/react';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
+import ONTOLOGY_BROWSER_COPY from 'configs/content/ontology-browser.json';
 import { useRouter } from 'next/router';
 import React from 'react';
+import { formatText } from 'src/components/rich-text';
 import { system } from 'src/theme';
 import { useLocalStorage } from 'usehooks-ts';
 
@@ -133,7 +135,9 @@ describe('OntologyBrowser', () => {
     });
 
     await waitFor(() => {
-      expect(screen.getByRole('alert')).toHaveTextContent('API Error');
+      expect(screen.getByRole('alert')).toHaveTextContent(
+        ONTOLOGY_BROWSER_COPY.tree.error.title,
+      );
     });
   });
 
@@ -185,7 +189,12 @@ describe('OntologyBrowser', () => {
     // Simulate adding the node to the search list.
 
     const searchButton = within(firstItem).getByRole('button', {
-      name: /Search portal for resources related to/i,
+      name: formatText(
+        ONTOLOGY_BROWSER_COPY.tree.node.addToSearchListAriaLabel,
+        {
+          label: 'root',
+        },
+      ),
     });
     expect(searchButton).toBeInTheDocument();
 
@@ -423,7 +432,9 @@ describe('OntologyBrowser', () => {
         await screen.findByRole('link', { name: 'root' }),
       ).toBeInTheDocument();
       expect(
-        screen.queryByRole('button', { name: 'show parent node' }),
+        screen.queryByRole('button', {
+          name: ONTOLOGY_BROWSER_COPY.tree.showParent.label,
+        }),
       ).not.toBeInTheDocument();
       expect(fetchPortalCounts).toHaveBeenCalledTimes(1);
       expect(labels((fetchPortalCounts as jest.Mock).mock.calls[0][0])).toEqual(
@@ -442,7 +453,9 @@ describe('OntologyBrowser', () => {
         await screen.findByRole('link', { name: 'root' }),
       ).toBeInTheDocument();
       expect(
-        screen.queryByRole('button', { name: 'show parent node' }),
+        screen.queryByRole('button', {
+          name: ONTOLOGY_BROWSER_COPY.tree.showParent.label,
+        }),
       ).not.toBeInTheDocument();
     });
   });

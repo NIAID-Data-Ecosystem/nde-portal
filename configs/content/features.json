@@ -1,0 +1,14 @@
+{
+  "index": {
+    "sidebar": {
+      "ariaLabel": "Featured pages"
+    },
+    "header": {
+      "heading": "Features"
+    },
+    "search": {
+      "ariaLabel": "Search for a featured page",
+      "placeholder": "Search for a featured page"
+    }
+  }
+}

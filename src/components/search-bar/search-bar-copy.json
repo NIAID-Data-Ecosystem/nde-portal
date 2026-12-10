@@ -1,0 +1,8 @@
+{
+  "submit": "Search",
+  "history": {
+    "ariaLabel": "View search history.",
+    "heading": "Previous searches",
+    "emptyState": "No previous searches."
+  }
+}

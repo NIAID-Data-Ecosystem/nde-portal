@@ -1,4 +1,6 @@
 import { Box, Button, Flex, List, Text } from '@chakra-ui/react';
+import GLOBAL_COPY from 'configs/content/global.json';
+import SEARCH_COPY from 'configs/content/search.json';
 import { useRouter } from 'next/router';
 import React from 'react';
 import { validateQueryString } from 'src/components/advanced-search/components/EditableQueryText/utils';
@@ -28,10 +30,7 @@ export const ErrorMessage: React.FC<ErrorMessageProps> = ({
         {/* Query string validation error */}
         {!validation.isValid && (
           <>
-            <Text>
-              It looks like something may be wrong with the format of your
-              query. Here are some suggestions:
-            </Text>
+            <Text>{SEARCH_COPY.queryError.invalidQuery}</Text>
             <List.Root as='ul' listStyleType='disc' p={4} gap={2}>
               {!validation.isValid && validation.errors.length > 0
                 ? validation.errors.map(error => (
@@ -49,8 +48,7 @@ export const ErrorMessage: React.FC<ErrorMessageProps> = ({
         {/* Query status error */}
         {validation.isValid && (
           <Text>
-            {queryStatusError?.message ||
-              'It’s possible that the server is experiencing some issues.'}{' '}
+            {queryStatusError?.message || GLOBAL_COPY.status.serverError}{' '}
             {queryStatusError?.relatedLinks &&
               queryStatusError?.relatedLinks?.length > 0 &&
               queryStatusError.relatedLinks.map(
@@ -77,7 +75,7 @@ export const ErrorMessage: React.FC<ErrorMessageProps> = ({
                 size='md'
                 colorPalette='primary'
               >
-                Retry
+                {SEARCH_COPY.queryError.retry}
               </Button>
             )}
           </ErrorCTA>

@@ -24,8 +24,12 @@ export const fetchFeaturedContent = async (
       return null;
     }
     return featured.data.data[0];
-  } catch (err: any) {
-    throw err.response;
+  } catch (err) {
+    // Rethrow the axios error itself (its response would be undefined after a
+    // network failure, which react-query doesn't treat as an error). The page
+    // shows the server-error message, so log the details here.
+    console.error('Error fetching featured content:', err);
+    throw err;
   }
 };
 

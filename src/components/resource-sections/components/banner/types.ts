@@ -5,6 +5,8 @@ export interface ResourceBannerProps {
 }
 
 export interface BannerDate {
+  /** The field the date comes from: unique, so it keys the chip. */
+  property: 'date' | 'datePublished' | 'dateCreated' | 'dateModified';
   label?: string;
   value: string;
 }

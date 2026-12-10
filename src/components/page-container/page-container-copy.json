@@ -1,0 +1,33 @@
+{
+  "loginError": {
+    "dismissAriaLabel": "Dismiss login error"
+  },
+  "environmentBanner": {
+    "title": "This is the staging version of the {{ecosystemName}} Discovery Portal.",
+    "apiNotice": "Currently using the: [{{environment}} API]({{href}})",
+    "environments": {
+      "staging": "Staging",
+      "production": "Production",
+      "development": "Development"
+    }
+  },
+  "aiToggle": {
+    "label": "AI-assisted search",
+    "tooltip": "AI-assisted search uses AI to interpret your query and suggest more relevant results. Turn off to see results matched only to your exact keywords. This tool does not act as a chatbot. [Read more here]({{href}}).",
+    "active": "Active"
+  },
+  "search": {
+    "placeholder": "Search for resources",
+    "ariaLabel": "Search for resources",
+    "typeFilter": {
+      "label": "Type",
+      "options": {
+        "computationalTool": "Computational Tool Repository",
+        "dataCollection": "Data Collection",
+        "dataset": "Dataset Repository",
+        "resourceCatalog": "Resource Catalog",
+        "sample": "Sample Repository"
+      }
+    }
+  }
+}

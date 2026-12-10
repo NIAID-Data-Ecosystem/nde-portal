@@ -12,6 +12,7 @@ import {
   ScrollArea,
   Text,
 } from '@chakra-ui/react';
+import GLOBAL_COPY from 'configs/content/global.json';
 import React from 'react';
 import { FaChevronDown } from 'react-icons/fa6';
 import {
@@ -158,8 +159,8 @@ export const CheckboxMenu = <T extends Option>({
                         colorPalette={colorPalette}
                       >
                         {selectedOptions.length === options.length
-                          ? 'Clear all'
-                          : 'Select all'}
+                          ? GLOBAL_COPY.actions.clearAll
+                          : GLOBAL_COPY.actions.selectAll}
                       </Button>
                     </Menu.Item>
                   )}

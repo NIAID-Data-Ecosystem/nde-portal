@@ -11,25 +11,27 @@ import {
   Text,
   TextProps,
 } from '@chakra-ui/react';
+import DISEASES_COPY from 'configs/content/diseases.json';
 
 /**
  * A container component for displaying a legend with a title and children elements.
  *
  * @param {Object} props - The props for the LegendContainer component.
  * @param {React.ReactNode} [props.children] - The child elements to be displayed within the legend.
- * @param {string} [props.title='Legend'] - The title of the legend. Defaults to 'Legend'.
+ * @param {string} [props.title] - The title of the legend. Defaults to the diseases copy's legend title.
+ * @param {string} props.tableHeader - The header above the legend items, naming what they list.
  *
- * @returns {JSX.Element} A styled container with a title, a "Resources" label, and a list of children.
+ * @returns {JSX.Element} A styled container with a title, a table header, and a list of children.
  */
 export const LegendContainer = ({
   children,
-  title = 'Legend',
-  tableHeader = 'Resources',
+  title = DISEASES_COPY.common.legend.title,
+  tableHeader,
   orientation = 'vertical',
   ...props
 }: StackProps & {
   title?: string;
-  tableHeader?: string;
+  tableHeader: string;
   orientation?: 'horizontal' | 'vertical';
 }) => {
   return (

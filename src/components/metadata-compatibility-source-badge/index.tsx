@@ -1,5 +1,6 @@
 import { Box, Flex, FlexProps } from '@chakra-ui/react';
 import { ParentSize } from '@visx/responsive';
+import SOURCES_COPY from 'configs/content/sources.json';
 import { MetadataSource } from 'src/hooks/api/types';
 
 import { InfoLabel } from '../info-label';
@@ -17,14 +18,13 @@ export const MetadataCompatibilitySourceBadge: React.FC<
   return (
     <Flex flexDirection='column' {...flexProps}>
       <InfoLabel
-        href='/knowledge-center/metadata-compatibility-badge'
+        href={SOURCES_COPY.compatibilityBadge.href}
         tooltipProps={{
           interactive: true,
-          content:
-            'The metadata compatibility badge is a quantitative measure that represents how well a repository aligns with the metadata standards of the NIAID Data Ecosystem.',
+          content: SOURCES_COPY.compatibilityBadge.tooltip,
         }}
       >
-        Metadata Compatibility
+        {SOURCES_COPY.compatibilityBadge.label}
       </InfoLabel>
 
       {/* Fluid up to 350px so ParentSize reports the real available width and

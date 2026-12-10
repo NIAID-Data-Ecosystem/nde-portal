@@ -1,5 +1,7 @@
+import ADVANCED_SEARCH_COPY from 'configs/content/advanced-search.json';
 import SCHEMA_DEFINITIONS from 'configs/schema-definitions.json';
 import { QueryValue } from 'src/components/advanced-search/types';
+import { formatText } from 'src/components/rich-text';
 
 import { SearchTypesConfigProps } from '../../../Search/search-types-config';
 
@@ -17,6 +19,39 @@ export const getFieldDetails = (
     field === '_exists_' || field === '-_exists_' ? term : field
   ) as keyof typeof SCHEMA_DEFINITIONS;
   return SCHEMA_DEFINITIONS[dotfield];
+};
+
+/**
+ * [getItemLabel] Plain-text name of a query builder item, for its buttons'
+ * accessible names and the drag announcements. Says what the item shows: the
+ * term (with its field), whether a field exists, or a group's terms.
+ * @param value Item value
+ * @param childCount Number of child items; a group shows its children's terms
+ * @returns Item name
+ */
+export const getItemLabel = (
+  {
+    field = '',
+    term,
+  }: { field?: QueryValue['field']; term: QueryValue['term'] },
+  childCount = 0,
+) => {
+  if (childCount) {
+    // A group's term joins its children's, with stray spaces at the seams.
+    return term.replace(/\s+/g, ' ').trim();
+  }
+  const ITEM_COPY = ADVANCED_SEARCH_COPY.queryBuilder.item;
+  const fieldName =
+    (field && term && getFieldDetails(field, term)?.name) || field;
+  if (field === '_exists_' || field === '-_exists_') {
+    return formatText(
+      field === '_exists_' ? ITEM_COPY.exists : ITEM_COPY.notExists,
+      { name: fieldName },
+    );
+  }
+  return field
+    ? formatText(ITEM_COPY.termInField, { term, field: fieldName })
+    : term;
 };
 
 /**

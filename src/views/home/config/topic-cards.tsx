@@ -1,44 +1,21 @@
+import HOME_COPY from 'configs/content/home.json';
 import React from 'react';
-import { Link } from 'src/components/link';
+import { RichText } from 'src/components/rich-text';
 import { ImageCardProps } from 'src/views/home/components/ImageCard';
 
-/** Cards for the home page's "Find Resources By Topic" section. */
-export const TOPIC_CARDS: Pick<
+/**
+ * Cards for the home page's "Find Resources By Topic" section. The copy lives
+ * in configs/content/home.json (`topics.cards`). `id` is for the React key:
+ * take it out before spreading a card onto `ImageCard`, or it becomes the
+ * card's DOM `id`.
+ */
+export const TOPIC_CARDS: (Pick<
   ImageCardProps,
   'title' | 'titleHref' | 'description' | 'imageProps'
->[] = [
-  {
-    title: 'Diseases and Conditions',
-    titleHref: '/diseases',
-    description: (
-      <>
-        Explore datasets and computational tools for diseases and conditions
-        such as <Link href='/diseases/asthma'>asthma</Link>,{' '}
-        <Link href='/diseases/HIV-AIDS'>HIV/AIDS</Link>,{' '}
-        <Link href='/diseases/influenza'>influenza</Link>,{' '}
-        <Link href='/diseases/malaria'>malaria</Link>,{' '}
-        <Link href='/diseases/tuberculosis'>tuberculosis</Link>, and{' '}
-        <Link href='/diseases'>more</Link>.
-      </>
-    ),
-    imageProps: {
-      src: '/assets/homepage/influenza-a-virus-h1n1.png',
-      alt: 'Microscopic view of the influenza A virus, a key focus in infectious disease research and vaccine development.',
-    },
-  },
-  {
-    title: 'NIAID-Funded Programs',
-    titleHref: '/program-collections',
-    description: (
-      <>
-        Find high-impact datasets and other resources from{' '}
-        <Link href='/program-collections'>NIAID-funded programs</Link> that are
-        driving innovation.
-      </>
-    ),
-    imageProps: {
-      src: '/assets/homepage/student-scrubs-green.png',
-      alt: 'Group of biomedical researchers collaborating in a laboratory setting.',
-    },
-  },
-];
+> & { id: string })[] = HOME_COPY.topics.cards.map(card => ({
+  id: card.id,
+  title: card.title,
+  titleHref: card.href,
+  description: <RichText text={card.description} />,
+  imageProps: card.image,
+}));

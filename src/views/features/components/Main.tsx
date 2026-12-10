@@ -8,12 +8,14 @@ import {
   Tag,
   Text,
 } from '@chakra-ui/react';
+import GLOBAL_COPY from 'configs/content/global.json';
 import React, { useEffect, useState } from 'react';
 import ReactMarkdown from 'react-markdown';
 import rehypeRaw from 'rehype-raw';
 import remarkGfm from 'remark-gfm';
 import Empty from 'src/components/empty';
 import { useMDXComponents } from 'src/components/mdx/hooks/useMDXComponents';
+import { RichText } from 'src/components/rich-text';
 
 import { FeaturedPageProps } from '../types';
 
@@ -81,7 +83,8 @@ const Main = ({ data, loading }: MainContentProps) => {
               flexDirection='column'
             >
               <ReactMarkdown
-                rehypePlugins={[rehypeRaw, remarkGfm]}
+                remarkPlugins={[remarkGfm]}
+                rehypePlugins={[rehypeRaw]}
                 components={MDXComponents}
               >
                 {data?.content || ''}
@@ -110,15 +113,18 @@ const Main = ({ data, loading }: MainContentProps) => {
                 color='gray.600'
                 textAlign='end'
               >
-                Last updated on{' '}
-                <Text as='span' fontWeight='semibold'>
-                  {updatedAt}
-                </Text>
+                <RichText
+                  text={GLOBAL_COPY.cmsPage.lastUpdated}
+                  values={{ date: updatedAt }}
+                  components={{
+                    date: <Text as='span' fontWeight='semibold' />,
+                  }}
+                />
               </Text>
             </SkeletonText>
           </>
         ) : (
-          <Empty>No content for this page exists.</Empty>
+          <Empty>{GLOBAL_COPY.cmsPage.emptyState.title}</Empty>
         )}
       </Flex>
     </>

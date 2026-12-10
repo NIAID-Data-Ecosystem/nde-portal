@@ -4,6 +4,8 @@ import React, { useMemo } from 'react';
 import { FaCircleXmark } from 'react-icons/fa6';
 import { getLoginErrorMessage } from 'src/utils/auth/helpers';
 
+import PAGE_CONTAINER_COPY from '../page-container-copy.json';
+
 export const LoginErrorBanner = () => {
   const router = useRouter();
 
@@ -42,7 +44,7 @@ export const LoginErrorBanner = () => {
           </Text>
         </HStack>
         <CloseButton
-          aria-label='Dismiss login error'
+          aria-label={PAGE_CONTAINER_COPY.loginError.dismissAriaLabel}
           size='sm'
           onClick={handleClose}
         />

@@ -103,7 +103,6 @@ describe('auth config', () => {
       {
         id: 'okta',
         label: 'Okta',
-        loginText: 'Use another sign-in method',
         methodIcons: ['google', 'microsoft', 'orcid'],
       },
       { id: 'custom-id', label: 'Custom Id' },

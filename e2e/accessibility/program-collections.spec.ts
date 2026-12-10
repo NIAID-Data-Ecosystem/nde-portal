@@ -209,12 +209,14 @@ test.describe('a11y: Program Collections — error', () => {
     );
     await page.goto(ROUTE, { waitUntil: 'domcontentloaded' });
 
-    // The shared <Error> renders an h2 "Something went wrong." plus the route's
-    // "API Request:" detail text.
+    // The shared <Error> renders an h2 "Something went wrong." plus the
+    // server-error message (configs/content/global.json -> status.serverError).
     await expect(
       page.getByRole('heading', { name: /something went wrong/i }),
     ).toBeVisible();
-    await expect(page.getByText(/API Request:/i)).toBeVisible();
+    await expect(
+      page.getByText(/the server is experiencing some issues/i),
+    ).toBeVisible();
 
     await runAxeScans(page, testInfo, 'error');
   });

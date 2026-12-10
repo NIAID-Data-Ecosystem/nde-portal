@@ -2,8 +2,10 @@ import { Accordion } from '@chakra-ui/react';
 import userEvent from '@testing-library/user-event';
 import React from 'react';
 import { fireEvent, render, screen } from 'src/__tests__/utils/render';
+import { formatText } from 'src/components/rich-text';
 
 import { FiltersSection } from '../../components/section';
+import FILTERS_COPY from '../../filters-copy.json';
 
 jest.mock('src/components/tooltip', () => ({
   __esModule: true,
@@ -53,7 +55,9 @@ describe('filters/components/section', () => {
     );
 
     fireEvent.click(
-      screen.getByRole('button', { name: /add topic visualisation chart/i }),
+      screen.getByRole('button', {
+        name: formatText(FILTERS_COPY.chartToggle.addLabel, { name: 'Topic' }),
+      }),
     );
     expect(onToggleViz).toHaveBeenCalledWith('topic');
   });

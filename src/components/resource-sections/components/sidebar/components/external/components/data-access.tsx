@@ -1,7 +1,9 @@
 import { Button, ButtonProps, Flex, Stack, VStack } from '@chakra-ui/react';
+import RESOURCES_COPY from 'configs/content/resources.json';
 import NextLink from 'next/link';
 import React from 'react';
 import { FaArrowRight } from 'react-icons/fa6';
+import { formatText } from 'src/components/rich-text';
 import { SourceLogo } from 'src/components/source-logo';
 import {
   formatSourcesWithLogos,
@@ -45,6 +47,11 @@ const AccessResourceButton: React.FC<
   );
 };
 
+// Each source gets its own buttons, so their accessible names say which source
+// they're for. Without a source name, the visible label names them.
+const formatSourceAriaLabel = (ariaLabel: string, source?: string) =>
+  source ? formatText(ariaLabel, { source }) : undefined;
+
 export const DataAccess: React.FC<DataAccessProps> = ({
   loading,
   includedInDataCatalog,
@@ -83,7 +90,14 @@ export const DataAccess: React.FC<DataAccessProps> = ({
             <Flex w='100%' mt={2} justifyContent='flex-end'>
               <VStack w='100%' maxWidth='300px'>
                 <AccessResourceButton
-                  label='Access Resource'
+                  label={
+                    RESOURCES_COPY.sidebar.resourceAccess.accessResource.label
+                  }
+                  aria-label={formatSourceAriaLabel(
+                    RESOURCES_COPY.sidebar.resourceAccess.accessResource
+                      .ariaLabel,
+                    source.name,
+                  )}
                   url={getAccessResourceURL({
                     recordType,
                     source,
@@ -94,7 +108,14 @@ export const DataAccess: React.FC<DataAccessProps> = ({
                 />
                 {submittingDataUrl && (
                   <AccessResourceButton
-                    label='Submit Data'
+                    label={
+                      RESOURCES_COPY.sidebar.resourceAccess.submitData.label
+                    }
+                    aria-label={formatSourceAriaLabel(
+                      RESOURCES_COPY.sidebar.resourceAccess.submitData
+                        .ariaLabel,
+                      source.name,
+                    )}
                     url={submittingDataUrl}
                     colorPalette={colorPalette}
                     variant='outline'

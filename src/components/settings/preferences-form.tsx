@@ -5,6 +5,8 @@
  */
 
 import { Button, chakra, HStack, Icon, Text } from '@chakra-ui/react';
+import GLOBAL_COPY from 'configs/content/global.json';
+import SETTINGS_COPY from 'configs/content/settings.json';
 import {
   FormEvent,
   ReactNode,
@@ -14,6 +16,7 @@ import {
   useState,
 } from 'react';
 import { FaCircleCheck } from 'react-icons/fa6';
+import { RichText } from 'src/components/rich-text';
 import { useUserData } from 'src/hooks/useUserData';
 import {
   SavePreferencesOptions,
@@ -29,14 +32,9 @@ import {
   SettingToggle,
   TOGGLE_TO_PREF,
   ToggleKey,
-  TOGGLES_COPY,
 } from './toggles';
 
-export const PREFERENCES_FORM_COPY = {
-  saveButton: 'Save Settings',
-  saving: 'Saving',
-  saved: 'Your settings have been saved.',
-};
+const COPY = SETTINGS_COPY.preferencesForm;
 
 export interface PreferencesFormSection {
   title: ReactNode;
@@ -80,7 +78,7 @@ const pickValues = (
 export function PreferencesForm({
   sections,
   initialValues,
-  saveLabel = PREFERENCES_FORM_COPY.saveButton,
+  saveLabel = COPY.save.label,
   saveOptions,
   allowUnchangedSave = false,
   onSaved,
@@ -179,8 +177,13 @@ export function PreferencesForm({
           {section.toggleKeys.map((key, index) => (
             <SettingToggle
               key={key}
-              label={TOGGLES_COPY[key].label}
-              description={TOGGLES_COPY[key].description}
+              label={SETTINGS_COPY.toggles[key].label}
+              description={
+                <RichText
+                  text={SETTINGS_COPY.toggles[key].description}
+                  values={{ ecosystemName: GLOBAL_COPY.brand.ecosystemName }}
+                />
+              }
               isChecked={Boolean(values[TOGGLE_TO_PREF[key]])}
               onChange={checked => handleToggle(key, checked)}
               // Nothing to edit until the profile loads: its values would
@@ -215,7 +218,7 @@ export function PreferencesForm({
           // Don't let a save send defaults before the real values have loaded.
           disabled={!hasLoadedProfile || (!allowUnchangedSave && !hasChanges)}
           loading={status === 'saving'}
-          loadingText={PREFERENCES_FORM_COPY.saving}
+          loadingText={COPY.save.loading}
         >
           {saveLabel}
         </Button>
@@ -226,7 +229,7 @@ export function PreferencesForm({
             <Icon as={FaCircleCheck} color='primary.400' aria-hidden='true' />
           )}
           <Text role='status' color='primary.700' fontSize='sm'>
-            {showSaved ? PREFERENCES_FORM_COPY.saved : ''}
+            {showSaved ? COPY.saved : ''}
           </Text>
         </HStack>
       </HStack>

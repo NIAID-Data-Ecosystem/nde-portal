@@ -1,0 +1,6 @@
+{
+  "ariaLabel": "Select page",
+  "emptyState": "No such page",
+  "option": "Page {{page}}",
+  "current": "current"
+}

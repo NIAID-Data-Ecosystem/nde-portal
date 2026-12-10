@@ -1,6 +1,6 @@
 import { useQuery } from '@tanstack/react-query';
 
-import { fetchDocumentation } from '../services/api';
+import { DocsFetchError, fetchDocumentation } from '../services/api';
 import type { DocumentationProps } from '../types';
 
 interface UseDocumentationOptions {
@@ -13,7 +13,11 @@ export const useDocumentation = ({
   slug,
   initialData,
 }: UseDocumentationOptions) => {
-  return useQuery<DocumentationProps[] | null, Error, DocumentationProps>({
+  return useQuery<
+    DocumentationProps[] | null,
+    DocsFetchError,
+    DocumentationProps
+  >({
     queryKey: ['doc', { slug }],
     queryFn: () => fetchDocumentation(slug),
     placeholderData: initialData ? [initialData] : undefined,

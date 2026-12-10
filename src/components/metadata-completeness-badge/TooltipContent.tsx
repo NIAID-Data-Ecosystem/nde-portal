@@ -12,6 +12,10 @@ import React from 'react';
 import { FaCircleCheck, FaRegCircleUp } from 'react-icons/fa6';
 import { FormattedResource } from 'src/utils/api/types';
 
+import METADATA_COMPLETENESS_BADGE_COPY from './metadata-completeness-badge-copy.json';
+
+const COPY = METADATA_COMPLETENESS_BADGE_COPY;
+
 interface Stat {
   label: string;
   fields: { label: string; property: string; subLabel?: string }[];
@@ -61,12 +65,12 @@ export const TooltipContent = ({ data }: TooltipContentProps) => {
   return (
     <Flex flexDirection='column' p={1} minW={200} maxWidth='90vw'>
       <Text fontWeight='semibold' fontSize='sm'>
-        Metadata Compatibility
+        {COPY.heading}
       </Text>
       {/* Total score */}
       <Flex my={1}>
         <Text fontWeight='semibold' flex={1}>
-          Total Score
+          {COPY.totalScore}
         </Text>
         <Text mx={1} color='gray.600' fontWeight='bold'>
           {current_total_score} / {max_total_score}
@@ -135,8 +139,7 @@ export const TooltipContent = ({ data }: TooltipContentProps) => {
       </Stack>
       <Text fontStyle='italic' textAlign='end' mt={1}>
         <Icon as={FaRegCircleUp} color='green.500' boxSize={4} mr={1} />
-        Indicates a field has been augmented and does not count towards the
-        score.
+        {COPY.augmentedNote}
       </Text>
     </Flex>
   );

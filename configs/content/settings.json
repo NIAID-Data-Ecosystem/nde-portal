@@ -1,0 +1,53 @@
+{
+  "header": {
+    "heading": "Settings",
+    "subtitle": "Manage account settings and preferences"
+  },
+  "accountDetails": {
+    "heading": "Account Details",
+    "email": {
+      "label": "Email",
+      "empty": "No email on record"
+    },
+    "signInMethod": {
+      "label": "Sign-in method"
+    }
+  },
+  "sections": {
+    "communication": {
+      "title": "Communication Preferences"
+    },
+    "search": {
+      "title": "Search Preferences"
+    }
+  },
+  "emailRequired": {
+    "missingEmail": "These communication settings are unavailable because your account does not have an email address on record. Please add an email to your account to enable them.",
+    "missingOrcidEmail": "We couldn’t access a public email address from your ORCID record. To enable these communication settings, your ORCID record must include a verified email address with visibility set to <setting>Everyone</setting>. You can update this in [the email notification settings of your ORCID account](https://orcid.org/account)."
+  },
+  "toggles": {
+    "emailUpdates": {
+      "label": "Email Updates",
+      "description": "Get monthly emails about new features and updates to the {{ecosystemName}}."
+    },
+    "feedbackTesting": {
+      "label": "Feedback and Testing",
+      "description": "Help improve the {{ecosystemName}} by getting occasional emails to participate in feedback and usability testing sessions."
+    },
+    "betaFeatures": {
+      "label": "Beta Features",
+      "description": "Receive emails to try experimental features."
+    },
+    "aiSearch": {
+      "label": "AI-Assisted Search",
+      "description": "Turn on AI-assisted search by default. [Learn about AI-assisted search](/knowledge-center/ai-assisted-search)."
+    }
+  },
+  "preferencesForm": {
+    "save": {
+      "label": "Save Settings",
+      "loading": "Saving"
+    },
+    "saved": "Your settings have been saved."
+  }
+}

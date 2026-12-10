@@ -8,9 +8,11 @@ import {
 } from '@chakra-ui/react';
 import { useEffect, useState } from 'react';
 import { Link } from 'src/components/link';
+import { formatText } from 'src/components/rich-text';
 import { FormattedResource, IncludedInDataCatalog } from 'src/utils/api/types';
 
 import { getSourceImagePath } from './helpers';
+import SOURCE_LOGO_COPY from './source-logo-copy.json';
 
 const LOGO_HEIGHT = ['20px', '20px', '40px'];
 
@@ -104,11 +106,10 @@ const Component = ({
       w='100%'
       h={LOGO_HEIGHT}
       src={logo}
-      alt={
-        source.url
-          ? `Click to open the source (${source.name}) in a new tab.`
-          : `Logo for ${source.name}`
-      }
+      alt={formatText(
+        source.url ? SOURCE_LOGO_COPY.linkedAlt : SOURCE_LOGO_COPY.alt,
+        { name: source.name },
+      )}
       fallback={<Fallback name={source.name} />}
       {...imageProps}
     />

@@ -1,5 +1,6 @@
 import '@testing-library/jest-dom';
 
+import GLOBAL_COPY from 'configs/content/global.json';
 import React from 'react';
 import { render, screen } from 'src/__tests__/utils/render';
 import { ErrorMessage } from 'src/components/error';
@@ -40,15 +41,18 @@ describe('ChartWrapper', () => {
     expect(screen.getByRole('status')).toBeInTheDocument();
   });
 
-  it('renders an error message when error is provided', () => {
+  it('renders the server-error message, not the developer error, when error is provided', () => {
     const error = new Error('Test Error');
     render(<ChartWrapper loading={false} error={error} />);
 
     expect(ErrorMessage).toHaveBeenCalledWith(
-      expect.objectContaining({ message: 'Test Error' }),
+      expect.objectContaining({ message: GLOBAL_COPY.status.serverError }),
       {},
     );
-    expect(screen.getByText('Test Error')).toBeInTheDocument();
+    expect(
+      screen.getByText(GLOBAL_COPY.status.serverError),
+    ).toBeInTheDocument();
+    expect(screen.queryByText('Test Error')).not.toBeInTheDocument();
   });
 
   it('renders children when loading is false and no error exists', () => {

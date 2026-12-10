@@ -1,6 +1,5 @@
 import { MDXComponents } from 'mdx/types';
 import ReactMarkdown from 'react-markdown';
-import rehypeRaw from 'rehype-raw';
 import remarkGfm from 'remark-gfm';
 import { useMDXComponents } from 'src/components/mdx/hooks/useMDXComponents';
 
@@ -36,11 +35,9 @@ export const MarkdownContent = ({
 }) => {
   const MDXComponents = useMDXComponents(mdxComponentsOverrides);
 
+  // No rehype-raw: these templates are the page's own copy, which has no HTML.
   return (
-    <ReactMarkdown
-      rehypePlugins={[rehypeRaw, remarkGfm]}
-      components={MDXComponents}
-    >
+    <ReactMarkdown remarkPlugins={[remarkGfm]} components={MDXComponents}>
       {fillTemplatePlaceholders(template, replacements)}
     </ReactMarkdown>
   );

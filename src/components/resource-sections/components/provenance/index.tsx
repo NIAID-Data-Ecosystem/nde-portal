@@ -10,12 +10,14 @@ import {
   Tag,
   Text,
 } from '@chakra-ui/react';
+import RESOURCES_COPY from 'configs/content/resources.json';
 import NextLink from 'next/link';
 import React from 'react';
 import { FaArrowRight, FaMagnifyingGlass } from 'react-icons/fa6';
 import { InfoLabel } from 'src/components/info-label';
 import { Link } from 'src/components/link';
 import { getMetadataDescription } from 'src/components/metadata';
+import { formatText } from 'src/components/rich-text';
 import { SourceLogo } from 'src/components/source-logo';
 import { getSourceLogoLinkOut } from 'src/components/source-logo/helpers';
 import Tooltip from 'src/components/tooltip';
@@ -23,6 +25,8 @@ import { formatDate } from 'src/utils/api/helpers';
 import { FormattedResource } from 'src/utils/api/types';
 import { SHOW_PROGRAM_RESOURCE_UI } from 'src/utils/feature-flags';
 import { queryFilterObject2String } from 'src/views/search/components/filters';
+
+const COPY = RESOURCES_COPY.provenance;
 
 interface Provenance {
   loading: boolean;
@@ -53,6 +57,7 @@ const ProvenanceSection = ({
 }: ProvenanceSectionProps) => (
   <Box mt={4}>
     <InfoLabel
+      as='h3'
       label={label}
       fontWeight='semibold'
       lineHeight='tall'
@@ -71,6 +76,9 @@ const ProvenanceSection = ({
 interface ProvenanceCardProps {
   children: React.ReactNode;
   label: string;
+  // The element for an unlinked label: the cards under "Source information"
+  // title their own subsection.
+  labelAs?: 'h4';
   // Renders the label as a link (e.g. the sourceOrganization name). A linked
   // label has no tooltip, since the label text itself is the hover target.
   href?: string;
@@ -84,6 +92,7 @@ const ProvenanceCard = ({
   footer,
   href,
   label,
+  labelAs,
   tooltip,
 }: ProvenanceCardProps) => (
   <Flex
@@ -101,7 +110,11 @@ const ProvenanceCard = ({
       </Text>
     ) : (
       <>
-        <InfoLabel label={label} tooltipProps={{ content: tooltip }} />
+        <InfoLabel
+          as={labelAs}
+          label={label}
+          tooltipProps={{ content: tooltip }}
+        />
         <Separator />
       </>
     )}
@@ -145,7 +158,7 @@ const Field = ({
         children
       ) : (
         <Text as='span' fontStyle='italic' color='gray.600'>
-          No data
+          {COPY.noData}
         </Text>
       )}
     </Text>
@@ -172,86 +185,97 @@ const Provenance: React.FC<Provenance> = ({
       : [sdPublisher]
     : [];
 
+  const { viewCollection, viewProgramSite } = COPY.collectionInformation;
+
   return (
     <Skeleton loading={!!loading}>
-      <ProvenanceSection label='Source information'>
-        {sources.map(source => (
-          <ProvenanceCard
-            key={source.name}
-            label='Provided By'
-            tooltip={getMetadataDescription('includedInDataCatalog', type)}
-          >
-            <Flex minW='100px' mt={2} bg='#fff'>
-              <SourceLogo.Component
-                imageProps={{
-                  width: 'auto',
-                  height: 'unset',
-                  maxWidth: '100%',
-                  maxHeight: '80px',
-                  mb: 1,
-                }}
-                source={source}
-                url={getSourceLogoLinkOut(source)}
-              />
-            </Flex>
-            <dl>
-              <Field label='Name'>{source.name}</Field>
-              <Field label='Version Date'>
-                {source.versionDate
-                  ? formatDate(source.versionDate)
-                  : undefined}
-              </Field>
-            </dl>
-          </ProvenanceCard>
-        ))}
+      {/* Without sources or publishers there is nothing to show under the
+          label (the skeleton keeps it while loading). */}
+      {(loading || sources.length > 0 || publishers.length > 0) && (
+        <ProvenanceSection label={COPY.sourceInformation}>
+          {sources.map(source => (
+            <ProvenanceCard
+              key={source.name}
+              label={COPY.providedBy}
+              labelAs='h4'
+              tooltip={getMetadataDescription('includedInDataCatalog', type)}
+            >
+              <Flex minW='100px' mt={2} bg='#fff'>
+                <SourceLogo.Component
+                  imageProps={{
+                    width: 'auto',
+                    height: 'unset',
+                    maxWidth: '100%',
+                    maxHeight: '80px',
+                    mb: 1,
+                  }}
+                  source={source}
+                  url={getSourceLogoLinkOut(source)}
+                />
+              </Flex>
+              <dl>
+                <Field label={COPY.fields.name}>{source.name}</Field>
+                <Field label={COPY.fields.versionDate}>
+                  {source.versionDate
+                    ? formatDate(source.versionDate)
+                    : undefined}
+                </Field>
+              </dl>
+            </ProvenanceCard>
+          ))}
 
-        {publishers.length > 0 && (
-          <ProvenanceCard
-            label='Original Source'
-            tooltip={getMetadataDescription('sdPublisher', type)}
-          >
-            <dl>
-              <Field label='Name'>
-                {/* Only bullet (and indent for) multiple publishers, so a
+          {publishers.length > 0 && (
+            <ProvenanceCard
+              label={COPY.originalSource}
+              labelAs='h4'
+              tooltip={getMetadataDescription('sdPublisher', type)}
+            >
+              <dl>
+                <Field label={COPY.fields.name}>
+                  {/* Only bullet (and indent for) multiple publishers, so a
                     single one sits flush like the other cards' values. */}
-                <List.Root
-                  as='ul'
-                  {...(publishers.length > 1
-                    ? { variant: 'marker' }
-                    : { variant: 'plain', ps: 0 })}
-                >
-                  {publishers.map(publisher => (
-                    <List.Item key={publisher.identifier || publisher.name}>
-                      <HStack alignItems='center' flexWrap='wrap' gap={2}>
-                        {publisher.url ? (
-                          <Link href={publisher.url} isExternal>
-                            {publisher.name}
-                          </Link>
-                        ) : (
-                          publisher.name
-                        )}
-                        {publisher.identifier && (
-                          <Tag.Root
-                            variant='subtle'
-                            size='xs'
-                            colorPalette='primary'
-                          >
-                            <Tag.Label>ID | {publisher.identifier}</Tag.Label>
-                          </Tag.Root>
-                        )}
-                      </HStack>
-                    </List.Item>
-                  ))}
-                </List.Root>
-              </Field>
-            </dl>
-          </ProvenanceCard>
-        )}
-      </ProvenanceSection>
+                  <List.Root
+                    as='ul'
+                    {...(publishers.length > 1
+                      ? { variant: 'marker' }
+                      : { variant: 'plain', ps: 0 })}
+                  >
+                    {publishers.map(publisher => (
+                      <List.Item key={publisher.identifier || publisher.name}>
+                        <HStack alignItems='center' flexWrap='wrap' gap={2}>
+                          {publisher.url ? (
+                            <Link href={publisher.url} isExternal>
+                              {publisher.name}
+                            </Link>
+                          ) : (
+                            publisher.name
+                          )}
+                          {publisher.identifier && (
+                            <Tag.Root
+                              variant='subtle'
+                              size='xs'
+                              colorPalette='primary'
+                            >
+                              <Tag.Label>
+                                {RESOURCES_COPY.common.identifierTags.id}{' '}
+                                {publisher.identifier}
+                              </Tag.Label>
+                            </Tag.Root>
+                          )}
+                        </HStack>
+                      </List.Item>
+                    ))}
+                  </List.Root>
+                </Field>
+              </dl>
+            </ProvenanceCard>
+          )}
+        </ProvenanceSection>
+      )}
 
       {sourceOrganization && (
         <ProvenanceSection
-          label='Collection information'
+          label={COPY.collectionInformation.label}
           tooltip={getMetadataDescription('sourceOrganization', type)}
         >
           {sourceOrganization.map(organization => {
@@ -276,7 +300,7 @@ const Provenance: React.FC<Provenance> = ({
                 }
                 footer={
                   <>
-                    <Tooltip content='Search for results from this program collection.'>
+                    <Tooltip content={viewCollection.tooltip}>
                       <Button
                         variant='solid'
                         size='sm'
@@ -291,18 +315,35 @@ const Provenance: React.FC<Provenance> = ({
                               filters: queryFilterObject2String(filters),
                             },
                           }}
+                          aria-label={
+                            organization.name
+                              ? formatText(viewCollection.ariaLabel, {
+                                  name: organization.name,
+                                })
+                              : undefined
+                          }
                         >
                           <FaMagnifyingGlass />
                           <Text truncate color='inherit'>
-                            View collection
+                            {viewCollection.label}
                           </Text>
                         </NextLink>
                       </Button>
                     </Tooltip>
                     {organization.url && (
                       <Button variant='outline' size='sm' asChild>
-                        <NextLink href={organization.url} target='_blank'>
-                          View program site
+                        <NextLink
+                          href={organization.url}
+                          target='_blank'
+                          aria-label={
+                            organization.name
+                              ? formatText(viewProgramSite.ariaLabel, {
+                                  name: organization.name,
+                                })
+                              : undefined
+                          }
+                        >
+                          {viewProgramSite.label}
                           <FaArrowRight />
                         </NextLink>
                       </Button>
@@ -311,11 +352,11 @@ const Provenance: React.FC<Provenance> = ({
                 }
               >
                 <dl>
-                  <Field label='Parent Organization'>
+                  <Field label={COPY.fields.parentOrganization}>
                     {organization.parentOrganization}
                   </Field>
                   {organization.description && (
-                    <Field label='About'>
+                    <Field label={COPY.fields.about}>
                       <Text lineClamp={10}>{organization.description}</Text>
                     </Field>
                   )}

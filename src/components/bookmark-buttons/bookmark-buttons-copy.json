@@ -1,0 +1,10 @@
+{
+  "button": {
+    "save": "Save",
+    "saved": "Saved"
+  },
+  "iconButton": {
+    "saveAriaLabel": "Save this resource",
+    "removeAriaLabel": "Remove from saved"
+  }
+}

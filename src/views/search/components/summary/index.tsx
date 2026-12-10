@@ -6,9 +6,11 @@ import {
   Text,
   VStack,
 } from '@chakra-ui/react';
-import { useEffect, useRef, useState } from 'react';
+import SEARCH_COPY from 'configs/content/search.json';
+import { useEffect, useId, useRef, useState } from 'react';
 import { FaMinus, FaPlus } from 'react-icons/fa6';
 import { InfoLabel } from 'src/components/info-label';
+import { RichText } from 'src/components/rich-text';
 import { FiltersDisclaimer } from 'src/views/search/components/filters/components/filters-chart-toggle';
 
 import { FilterConfig } from '../filters';
@@ -49,6 +51,9 @@ const SummaryGrid = (props: SummaryGridProps) => {
     getStoredAccordionState,
   );
   const prevVizIdsLength = useRef(props.activeVizIds.length);
+  // The heading's InfoLabel sits inside the accordion trigger, so the trigger
+  // carries its description instead of a nested info button.
+  const tooltipDescriptionId = useId();
 
   // Open the accordion when a new chart is added
   useEffect(() => {
@@ -83,7 +88,10 @@ const SummaryGrid = (props: SummaryGridProps) => {
               {({ expanded }) => (
                 <>
                   <h2>
-                    <Accordion.ItemTrigger cursor='pointer'>
+                    <Accordion.ItemTrigger
+                      cursor='pointer'
+                      aria-describedby={tooltipDescriptionId}
+                    >
                       <VStack
                         width='100%'
                         alignItems='flex-start'
@@ -91,22 +99,25 @@ const SummaryGrid = (props: SummaryGridProps) => {
                         gap={1}
                       >
                         <InfoLabel
+                          descriptionId={tooltipDescriptionId}
                           tooltipProps={{
                             content: (
                               <Flex direction='column' gap={2}>
                                 <Text>
-                                  A visual summary of your search results.
-                                  Interact with the charts and/or the filters
-                                  list on the left to filter your results.
+                                  {SEARCH_COPY.visualSummary.tooltip.intro}
                                 </Text>
                                 <Text>
-                                  The visual summary charts are based on the{' '}
-                                  <Text as='span' fontWeight='bold'>
-                                    top 100 facet values
-                                  </Text>{' '}
-                                  (e.g., sources, pathogen species) in your
-                                  search and may not reflect the full
-                                  distribution of your search results.
+                                  <RichText
+                                    text={
+                                      SEARCH_COPY.visualSummary.tooltip
+                                        .facetLimit
+                                    }
+                                    components={{
+                                      bold: (
+                                        <Text as='span' fontWeight='bold' />
+                                      ),
+                                    }}
+                                  />
                                 </Text>
                               </Flex>
                             ),
@@ -114,14 +125,15 @@ const SummaryGrid = (props: SummaryGridProps) => {
                           fontSize='sm'
                           fontWeight='semibold'
                         >
-                          Visual Summary
+                          {SEARCH_COPY.visualSummary.heading}
                         </InfoLabel>
                         <FiltersDisclaimer />
                       </VStack>
                       <Icon
                         as={expanded ? FaMinus : FaPlus}
                         fontSize='xs'
-                        aria-label={expanded ? 'Collapse' : 'Expand'}
+                        // Decorative: v3's Icon is aria-hidden, and the
+                        // trigger's aria-expanded already conveys the state.
                       />
                     </Accordion.ItemTrigger>
                   </h2>

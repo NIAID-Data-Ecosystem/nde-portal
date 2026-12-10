@@ -1,13 +1,14 @@
-import { Flex, Heading, VStack } from '@chakra-ui/react';
+import { Flex, Heading, Text, VStack } from '@chakra-ui/react';
+import ONTOLOGY_BROWSER_COPY from 'configs/content/ontology-browser.json';
 import type { NextPage } from 'next';
 import { useState } from 'react';
 import { InfoLabel } from 'src/components/info-label';
-import { Link } from 'src/components/link';
 import {
   getPageSeoConfig,
   PageContainer,
   PageContent,
 } from 'src/components/page-container';
+import { RichText } from 'src/components/rich-text';
 import { OntologyBrowser } from 'src/views/ontology-browser/components/ontology-browser';
 import { OntologySearchList } from 'src/views/ontology-browser/components/ontology-search-list';
 import { OntologyBrowserSearch } from 'src/views/ontology-browser/components/search';
@@ -49,36 +50,34 @@ const OntologyBrowserPage: NextPage = () => {
           >
             <VStack alignItems='flex-start' gap={2}>
               <Heading as='h1' fontSize='4xl' textAlign='left'>
-                Ontology Browser
+                {ONTOLOGY_BROWSER_COPY.header.heading}
               </Heading>
-              <Heading
-                as='h2'
+              <Text
                 color='gray.600'
                 fontSize='sm'
                 fontWeight='medium'
                 lineHeight='moderate'
                 textAlign='left'
               >
-                Find datasets, tools, and more by exploring related{' '}
-                <InfoLabel
-                  as='span'
-                  color='inherit'
-                  fontSize='inherit'
-                  fontWeight='inherit'
-                  tooltipProps={{
-                    content:
-                      'An ontology is a way of organizing knowledge by defining a set of terms and the relationships between them and some of the simplest ontologies can be considered controlled vocabularies with hierarchically organized terms.',
+                <RichText
+                  text={ONTOLOGY_BROWSER_COPY.header.subtitle}
+                  components={{
+                    term: (
+                      <InfoLabel
+                        as='span'
+                        color='inherit'
+                        fontSize='inherit'
+                        fontWeight='inherit'
+                        tooltipProps={{
+                          content:
+                            ONTOLOGY_BROWSER_COPY.header.ontologyTermsTooltip,
+                        }}
+                      />
+                    ),
+                    br: <br />,
                   }}
-                >
-                  ontology terms
-                </InfoLabel>
-                <br />
-                See what&apos;s available for connected, nearby, or nested
-                terms.{' '}
-                <Link href='/knowledge-center/ontology-browser/'>
-                  Learn more about this tool.
-                </Link>
-              </Heading>
+                />
+              </Text>
             </VStack>
             <OntologyBrowserSearch
               ontologyMenuOptions={ONTOLOGY_BROWSER_OPTIONS}

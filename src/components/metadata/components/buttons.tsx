@@ -10,6 +10,8 @@ import NextLink from 'next/link';
 import { FaMagnifyingGlass, FaSitemap } from 'react-icons/fa6';
 import Tooltip from 'src/components/tooltip';
 
+import METADATA_COPY from '../metadata-copy.json';
+
 /*
 `attached` styling comes from the `data-first` / `data-last` / `style` props that
 ButtonGroup clones onto each of its direct children, and its CSS only matches
@@ -46,7 +48,7 @@ export const OntologyButton = ({
   }
 
   return (
-    <Tooltip content={ariaLabel || 'See ontology information.'}>
+    <Tooltip content={ariaLabel || METADATA_COPY.ontologyAriaLabels.generic}>
       <Button
         variant='outline'
         colorPalette='gray'
@@ -60,7 +62,7 @@ export const OntologyButton = ({
             label || inDefinedTermSet
           ) : (
             <VisuallyHidden>
-              {ariaLabel || 'View the ontology for this value.'}
+              {ariaLabel || METADATA_COPY.buttons.ontology.label}
             </VisuallyHidden>
           )}
           <FaSitemap />
@@ -85,7 +87,7 @@ export const SearchButton = ({
   }
 
   return (
-    <Tooltip content={ariaLabel || `Search the NDE for this property value`}>
+    <Tooltip content={ariaLabel || METADATA_COPY.buttons.search.label}>
       <Button colorPalette='gray' variant='outline' px={0} {...props} asChild>
         <NextLink
           href={{
@@ -96,7 +98,7 @@ export const SearchButton = ({
           }}
         >
           <VisuallyHidden>
-            {ariaLabel || `Search the NDE for this property value`}
+            {ariaLabel || METADATA_COPY.buttons.search.label}
           </VisuallyHidden>
           <Icon as={FaMagnifyingGlass} fontSize='xs' />
         </NextLink>

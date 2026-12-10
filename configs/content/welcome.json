@@ -1,0 +1,27 @@
+{
+  "header": {
+    "heading": "Welcome",
+    "provider": "You logged in with <providerIcon/> {{provider}}. Use your {{provider}} account every time to see saved items."
+  },
+  "savedItems": {
+    "heading": "Manage Your Saved Items",
+    "tips": [
+      {
+        "id": "save-search",
+        "body": "To save a search, use the bookmark icon <bookmark/> on any search results page."
+      },
+      {
+        "id": "save-resource",
+        "body": "To save a resource, use the <saveButton>Save</saveButton> button."
+      },
+      {
+        "id": "find-saved",
+        "body": "Find saved items in <menuItem>Saved Searches</menuItem>."
+      }
+    ]
+  },
+  "preferences": {
+    "heading": "Set Your Preferences",
+    "subtitle": "You can change your preferences at any time in <menuItem>Account Settings</menuItem>."
+  }
+}

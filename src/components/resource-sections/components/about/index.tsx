@@ -1,4 +1,5 @@
 import { Box, SimpleGrid, VStack } from '@chakra-ui/react';
+import RESOURCES_COPY from 'configs/content/resources.json';
 import { FaMagnifyingGlass } from 'react-icons/fa6';
 import { SearchableItems } from 'src/components/searchable-items';
 import { TagWithUrl } from 'src/components/tag-with-url';
@@ -10,6 +11,8 @@ import {
 
 import { ResourceCatalogCollection } from '../collection-information';
 import { OverviewSectionWrapper } from '../overview-section-wrapper';
+
+const COPY = RESOURCES_COPY.overview.about;
 
 // Note: `about` and `exampleOfWork.about` are displayed under the umbrella term "Content Types" since they both generally describe the type of content associated with the resource. `genre` is displayed separately as "Research Domain" since it typically describes the broader domain or field of research that the resource is associated with, which is a different aspect than the specific content types described by `about` and `exampleOfWork.about`.
 
@@ -64,7 +67,7 @@ export const AboutResource = ({
           .map(item => {
             const term = item.about || item;
             return {
-              name: term.displayName || term.name || 'N/A',
+              name: term.displayName || term.name || COPY.unnamedContentType,
               url: term.url,
             };
           })
@@ -87,7 +90,7 @@ export const AboutResource = ({
         {genre && (
           <OverviewSectionWrapper
             loading={loading}
-            label='Research Domain'
+            label={COPY.researchDomain}
             scrollContainerProps={{
               border: 'none',
               py: 0,
@@ -117,7 +120,7 @@ export const AboutResource = ({
         {searchableContentTypeItems.length > 0 && (
           <OverviewSectionWrapper
             loading={loading}
-            label='Content Types'
+            label={COPY.contentTypes}
             scrollContainerProps={{
               border: 'none',
               py: 0,
@@ -137,7 +140,7 @@ export const AboutResource = ({
         {contentTypes.length > 0 && (
           <OverviewSectionWrapper
             loading={loading}
-            label='Content Types'
+            label={COPY.contentTypes}
             scrollContainerProps={{
               border: 'none',
               py: 0,
@@ -165,7 +168,7 @@ export const AboutResource = ({
       {collectionSize && (
         <OverviewSectionWrapper
           loading={loading}
-          label='Collection Size Details'
+          label={COPY.collectionSizeDetails}
           maxWidth={{ base: 'unset', xl: '500px' }}
           hasScroll={false}
         >

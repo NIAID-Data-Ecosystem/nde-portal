@@ -31,7 +31,7 @@ export const BIOSAMPLE_EXTRA_FILTER =
  * Uses size=0 so no result documents are fetched (only facet data and the
  * total count are returned), keeping the request lightweight.
  *
- * Only requests the "Sample" category's facet properties. The Samples tab
+ * Only requests the `sample` category's facet properties. The Samples tab
  * count reads `total`, which is unaffected by `facets`.
  */
 export const useBioSampleAggregation = (
@@ -66,7 +66,7 @@ export const useBioSampleAggregation = (
         extra_filter: combinedFilter,
         // Omitted entirely (rather than sent empty) when feature flags hide
         // every Sample filter, so the request still returns `total`.
-        facets: getFacetPropertiesForCategory('Sample') || undefined,
+        facets: getFacetPropertiesForCategory('sample') || undefined,
         size: 0,
         facet_size: 1000,
         use_ai_search,

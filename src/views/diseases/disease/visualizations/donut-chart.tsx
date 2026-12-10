@@ -7,9 +7,11 @@ import { useParentSize } from '@visx/responsive';
 import { scaleLog } from '@visx/scale';
 import Pie, { PieArcDatum, ProvidedProps } from '@visx/shape/lib/shapes/Pie';
 import { useTooltip, useTooltipInPortal } from '@visx/tooltip';
+import DISEASES_COPY from 'configs/content/diseases.json';
 import NextLink from 'next/link';
-import React, { useMemo, useState } from 'react';
+import React, { useId, useMemo, useState } from 'react';
 import { InfoLabel } from 'src/components/info-label';
+import { formatText, pluralForm } from 'src/components/rich-text';
 import {
   customTooltipStyles,
   TooltipSubtitle,
@@ -116,6 +118,9 @@ export const DonutChart = ({
   });
   // State: whether to apply log scale or raw counts
   const [applyLogScale, setApplyLogScale] = useState<boolean>(useLogScale);
+  // The log-scale InfoLabel is the checkbox's label, so the checkbox carries
+  // its description instead of a nested info button.
+  const logScaleDescriptionId = useId();
 
   // State: currently selected slice (for filtering, interaction between the data visualizations)
   // const [selection, setSelection] = useState<string | null>(null);
@@ -201,18 +206,18 @@ export const DonutChart = ({
         // v2's default colorScheme; v3 leaves the control fill empty without a palette.
         colorPalette='blue'
       >
-        <Checkbox.HiddenInput />
+        <Checkbox.HiddenInput aria-describedby={logScaleDescriptionId} />
         <Checkbox.Control>
           <Checkbox.Indicator />
         </Checkbox.Control>
         <Checkbox.Label>
           <InfoLabel
+            descriptionId={logScaleDescriptionId}
             tooltipProps={{
-              content:
-                'Log scale compresses large values, making smaller categories more visible while preserving proportions. Original counts are shown in tooltips.',
+              content: DISEASES_COPY.common.logScale.tooltip,
             }}
           >
-            Apply log scale
+            {DISEASES_COPY.common.logScale.label}
           </InfoLabel>
         </Checkbox.Label>
       </Checkbox.Root>
@@ -295,9 +300,10 @@ export const DonutChart = ({
           <TooltipWrapper showsSearchHint>
             <TooltipTitle>{tooltipData.label}</TooltipTitle>
             <TooltipSubtitle>
-              {`${tooltipData.count.toLocaleString()} result${
-                tooltipData.count == 1 ? '' : 's'
-              }`}
+              {formatText(
+                pluralForm(DISEASES_COPY.common.resultCount, tooltipData.count),
+                { count: tooltipData.count.toLocaleString() },
+              )}
             </TooltipSubtitle>
           </TooltipWrapper>
         </TooltipInPortal>

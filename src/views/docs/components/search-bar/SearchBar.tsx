@@ -8,6 +8,7 @@ import {
   List,
   Text,
 } from '@chakra-ui/react';
+import KNOWLEDGE_CENTER_COPY from 'configs/content/knowledge-center.json';
 import { debounce, uniq } from 'lodash';
 import { useRouter } from 'next/router';
 import React, {
@@ -23,6 +24,7 @@ import {
   useDropdownContext,
 } from 'src/components/input-with-dropdown';
 import { DropdownContent } from 'src/components/input-with-dropdown/components/DropdownContent';
+import { formatText } from 'src/components/rich-text';
 import { SearchHistoryItem } from 'src/components/search-bar/components/search-history-item';
 import Tooltip from 'src/components/tooltip';
 
@@ -142,18 +144,9 @@ export const SearchBar = ({
 
   const handleSubmit = (value: string, idx: number) => {
     if (showHistory && idx >= 0 && idx < historyList.length) {
-      const historyValue = historyList[idx];
-      addToHistory(historyValue);
-      setShowHistory(false);
-      setCursor(-1);
-      // Persist the history value in the input
-      setInputValue(historyValue);
-      setCurrentInputValue(historyValue);
-      setSearchTerm(historyValue);
-      // Close dropdown after navigation and prevent auto-open
-      setIsOpen(false);
-      setShouldAutoOpen(false);
-      router.push(`/knowledge-center/${historyValue}`);
+      // History holds search terms, not page slugs: search for the term, as
+      // clicking the item does, instead of navigating to it.
+      handleHistoryClick(historyList[idx]);
       return;
     }
 
@@ -275,19 +268,22 @@ export const SearchBar = ({
           <HStack height='100%'>
             <Button
               colorPalette={colorPalette}
-              aria-label={ariaLabel}
               size={size}
               type='submit'
               display={{ base: 'none', md: 'flex' }}
             >
-              Search Knowledge Center
+              {KNOWLEDGE_CENTER_COPY.searchBar.submitLabel}
             </Button>
             <Flex borderLeft='1px solid' borderLeftColor='gray.200' pl={1}>
-              <Tooltip content='View search history.'>
+              <Tooltip
+                content={KNOWLEDGE_CENTER_COPY.searchBar.historyButtonLabel}
+              >
                 <IconButton
                   variant='ghost'
                   size={size}
-                  aria-label='View search history.'
+                  aria-label={
+                    KNOWLEDGE_CENTER_COPY.searchBar.historyButtonLabel
+                  }
                   onClick={toggleHistory}
                 >
                   <Flex px={2}>
@@ -318,8 +314,8 @@ export const SearchBar = ({
                 fontWeight='medium'
               >
                 {historyList.length
-                  ? 'Previous searches'
-                  : 'No previous searches.'}
+                  ? KNOWLEDGE_CENTER_COPY.searchBar.history.label
+                  : KNOWLEDGE_CENTER_COPY.searchBar.history.emptyState.title}
               </Text>
             </List.Item>
             {historyList.map((str, index) => (
@@ -347,13 +343,16 @@ export const SearchBar = ({
                   mb={4}
                 />
                 <Text fontWeight='medium' color='gray.600'>
-                  Start typing to search…
+                  {KNOWLEDGE_CENTER_COPY.searchBar.results.prompt}
                 </Text>
               </Flex>
             )}
             {searchTerm && (!results || !results.length) && !isLoading && (
               <Text fontWeight='medium' color='gray.600' textAlign='center'>
-                No search results for &quot;{searchTerm}&quot;.
+                {formatText(
+                  KNOWLEDGE_CENTER_COPY.searchBar.results.emptyState.title,
+                  { term: searchTerm },
+                )}
               </Text>
             )}
 

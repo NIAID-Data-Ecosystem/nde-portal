@@ -67,7 +67,7 @@ export async function waitForAnimationsSettled(page: Page, timeout = 5000) {
 }
 
 /**
- * Wait for the search-filters "Clear All" button to finish fading in before a
+ * Wait for the search-filters "Clear all" button to finish fading in before a
  * scan on the `/search` route (search results and visual-summary specs).
  *
  * The button (`FiltersContainer`, a secondary `variant='link'` button) starts
@@ -90,7 +90,7 @@ export async function waitForSearchFiltersSettled(page: Page, timeout = 5000) {
     await page.waitForFunction(
       () =>
         Array.from(document.querySelectorAll('button'))
-          .filter(b => b.textContent?.trim() === 'Clear All')
+          .filter(b => /^clear all$/i.test(b.textContent?.trim() ?? ''))
           .every(b => getComputedStyle(b).opacity === '1'),
       undefined,
       { timeout },

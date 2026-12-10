@@ -90,7 +90,7 @@ describe('renderTerm', () => {
     );
     expect(screen.getByText('1,234')).toBeInTheDocument();
     expect(screen.getByText('5 - 10 years')).toBeInTheDocument();
-    expect(screen.getByText('>= 7 cell counts')).toBeInTheDocument();
+    expect(screen.getByText('≥ 7 cell counts')).toBeInTheDocument();
   });
 
   it('treats a QuantitativeValue with only a name as a quantity, not a term', () => {
@@ -120,7 +120,7 @@ describe('TermsCell', () => {
     );
     expect(screen.queryByText('F')).not.toBeInTheDocument();
     const toggle = screen.getByRole('button', {
-      name: 'Show 2 More Species',
+      name: 'Show 2 more Species',
     });
     await user.click(toggle);
     expect(screen.getByText('G')).toBeInTheDocument();

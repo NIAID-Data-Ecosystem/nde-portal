@@ -1,0 +1,20 @@
+{
+  "button": "Customize",
+  "header": "Customize",
+  "description": "Select items to display.",
+  "selectAll": "Select All",
+  "searchPlaceholder": "Search",
+  "item": {
+    "dragTooltip": {
+      "required": "Required — cannot be reordered",
+      "searching": "Clear search to reorder",
+      "default": "Drag to reorder"
+    },
+    "reorderAriaLabel": "Reorder {{title}}",
+    "titleShownByDefault": "{{title}} (shown by default)",
+    "shownByDefault": "(shown by default)",
+    "moveUpAriaLabel": "Move {{title}} up",
+    "moveDownAriaLabel": "Move {{title}} down"
+  },
+  "noItemsFound": "No items found"
+}

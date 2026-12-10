@@ -1,4 +1,5 @@
 import { Image, Text, VStack } from '@chakra-ui/react';
+import RESOURCES_COPY from 'configs/content/resources.json';
 import SCHEMA_DEFINITIONS from 'configs/schema-definitions.json';
 import React from 'react';
 import { InfoLabel } from 'src/components/info-label';
@@ -21,7 +22,7 @@ export const License: React.FC<LicenseProps> = ({ loading, license, type }) => {
   return (
     <VStack align='start' gap={0.5}>
       <InfoLabel
-        label='License'
+        label={RESOURCES_COPY.sidebar.usage.license}
         tooltipProps={{
           content: `${
             SCHEMA_DEFINITIONS['license']?.description?.[
@@ -36,7 +37,8 @@ export const License: React.FC<LicenseProps> = ({ loading, license, type }) => {
       {licenseInfo?.img && (
         <Image
           src={licenseInfo.img}
-          alt={licenseInfo.type}
+          // Decorative: the license link or text below names the license.
+          alt=''
           width='auto'
           height={7}
           mb={0.5}

@@ -24,6 +24,7 @@ import {
   verticalListSortingStrategy,
 } from '@dnd-kit/sortable';
 import { CSS } from '@dnd-kit/utilities';
+import ADVANCED_SEARCH_COPY from 'configs/content/advanced-search.json';
 import React, {
   useCallback,
   useEffect,
@@ -32,9 +33,11 @@ import React, {
   useState,
 } from 'react';
 import { createPortal } from 'react-dom';
+import { formatText } from 'src/components/rich-text';
 import { system } from 'src/theme';
 
 import { SortableTreeItem } from './components/SortableTreeItem';
+import { getItemLabel } from './components/TreeItem/helpers';
 import { sortableTreeKeyboardCoordinates } from './keyboardCoordinates';
 import type { FlattenedItem, SensorContext, TreeItem } from './types';
 import {
@@ -71,6 +74,8 @@ const dropAnimationConfig: DropAnimation = {
     });
   },
 };
+
+const ANNOUNCEMENTS_COPY = ADVANCED_SEARCH_COPY.queryBuilder.announcements;
 
 const measuring = {
   droppable: {
@@ -147,10 +152,19 @@ export function SortableWithCombine({
     [flattenedItems],
   );
 
-  // Announcements for accessibility.
+  // Announcements name items by what they show, not by their generated ids.
+  const labelOf = (item: Pick<FlattenedItem, 'value' | 'children'>) =>
+    getItemLabel(item.value, item.children.length);
+  const labelById = (id: UniqueIdentifier) => {
+    const item = flattenTree(items).find(item => item.id === id);
+    return item ? labelOf(item) : `${id}`;
+  };
+
   const announcements: Announcements = {
     onDragStart({ active }) {
-      return `Picked up ${active.id}.`;
+      return formatText(ANNOUNCEMENTS_COPY.pickedUp, {
+        item: labelById(active.id),
+      });
     },
     onDragMove({ active, over }) {
       return getMovementAnnouncement('onDragMove', active.id, over?.id);
@@ -162,7 +176,9 @@ export function SortableWithCombine({
       return getMovementAnnouncement('onDragEnd', active.id, over?.id);
     },
     onDragCancel({ active }) {
-      return `Moving was cancelled. ${active.id} was dropped in its original position.`;
+      return formatText(ANNOUNCEMENTS_COPY.cancelled, {
+        item: labelById(active.id),
+      });
     },
   };
 
@@ -475,15 +491,28 @@ export function SortableWithCombine({
       const previousItem = sortedItems[overIndex - 1];
 
       let announcement;
-      const movedVerb = eventName === 'onDragEnd' ? 'dropped' : 'moved';
-      const nestedVerb = eventName === 'onDragEnd' ? 'dropped' : 'nested';
+      const isDrop = eventName === 'onDragEnd';
+      const item = labelById(activeId);
 
       if (!previousItem) {
         const nextItem = sortedItems[overIndex + 1];
-        announcement = `${activeId} was ${movedVerb} before ${nextItem?.id}.`;
+        // A lone item has no neighbour to name, so there's nothing to say.
+        if (nextItem) {
+          announcement = formatText(
+            isDrop
+              ? ANNOUNCEMENTS_COPY.droppedBefore
+              : ANNOUNCEMENTS_COPY.movedBefore,
+            { item, target: labelOf(nextItem) },
+          );
+        }
       } else {
         if (projected.depth > previousItem.depth) {
-          announcement = `${activeId} was ${nestedVerb} under ${previousItem.id}.`;
+          announcement = formatText(
+            isDrop
+              ? ANNOUNCEMENTS_COPY.droppedUnder
+              : ANNOUNCEMENTS_COPY.nestedUnder,
+            { item, target: labelOf(previousItem) },
+          );
         } else {
           let previousSibling: FlattenedItem | undefined = previousItem;
           while (previousSibling && projected.depth < previousSibling.depth) {
@@ -492,7 +521,12 @@ export function SortableWithCombine({
           }
 
           if (previousSibling) {
-            announcement = `${activeId} was ${movedVerb} after ${previousSibling.id}.`;
+            announcement = formatText(
+              isDrop
+                ? ANNOUNCEMENTS_COPY.droppedAfter
+                : ANNOUNCEMENTS_COPY.movedAfter,
+              { item, target: labelOf(previousSibling) },
+            );
           }
         }
       }

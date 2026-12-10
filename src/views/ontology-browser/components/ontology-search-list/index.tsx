@@ -10,16 +10,28 @@ import {
   Text,
   useDisclosure,
 } from '@chakra-ui/react';
+import GLOBAL_COPY from 'configs/content/global.json';
+import ONTOLOGY_BROWSER_COPY from 'configs/content/ontology-browser.json';
 import NextLink from 'next/link';
 import { useRouter } from 'next/router';
 import React from 'react';
 import { FaAnglesRight, FaMagnifyingGlass, FaX } from 'react-icons/fa6';
+import { formatText } from 'src/components/rich-text';
 import { ScrollContainer } from 'src/components/scroll-container';
 import { SearchListItem } from 'src/pages/ontology-browser';
 
 import { ListToggle } from './toggle';
 
 const WIDTH = 400;
+
+const COPY = ONTOLOGY_BROWSER_COPY.searchList;
+
+// Copy for each way of combining the terms, keyed by the query operator.
+const MATCH_OPTIONS = {
+  OR: COPY.matchOptions.or,
+  AND: COPY.matchOptions.and,
+};
+type MatchOperator = keyof typeof MATCH_OPTIONS;
 
 export const OntologySearchList = ({
   searchList,
@@ -30,7 +42,7 @@ export const OntologySearchList = ({
 }) => {
   const router = useRouter();
   const { open, onOpen, onClose } = useDisclosure({ defaultOpen: true });
-  const [union, setUnion] = React.useState<string>('OR');
+  const [union, setUnion] = React.useState<MatchOperator>('OR');
 
   if (!searchList.length) {
     return <></>;
@@ -53,7 +65,7 @@ export const OntologySearchList = ({
         <ListToggle
           isOpen={open}
           toggleOpen={open ? onClose : onOpen}
-          label='Expand list of selected search terms'
+          label={COPY.expand.label}
         />
         {/* List of terms to search. Below `lg` it overlays the top of the
             viewport, so it is capped and scrolls rather than growing with
@@ -84,7 +96,7 @@ export const OntologySearchList = ({
             overflow={open ? 'visible' : 'hidden'}
           >
             <Button
-              aria-label='Collapse selected search terms list'
+              aria-label={COPY.collapse.ariaLabel}
               onClick={onClose}
               colorPalette='gray'
               variant='ghost'
@@ -101,7 +113,7 @@ export const OntologySearchList = ({
               <Icon as={FaMagnifyingGlass} />
 
               <Text fontSize='sm' fontWeight='medium'>
-                List of selected search terms
+                {COPY.collapse.label}
               </Text>
               <Icon as={FaAnglesRight} ml={4} fill='gray.600' />
             </Button>
@@ -122,7 +134,9 @@ export const OntologySearchList = ({
                   {/* v2 defaulted radios to `colorScheme='blue'`; v3 has no
                       default palette, so a checked radio would be transparent. */}
                   <RadioGroup.Root
-                    onValueChange={e => e.value && setUnion(e.value)}
+                    onValueChange={e =>
+                      e.value && setUnion(e.value as MatchOperator)
+                    }
                     value={union}
                     size='sm'
                     colorPalette='blue'
@@ -133,14 +147,14 @@ export const OntologySearchList = ({
                         <RadioGroup.ItemHiddenInput />
                         <RadioGroup.ItemIndicator />
                         <RadioGroup.ItemText _disabled={{ opacity: 0.4 }}>
-                          Match Any
+                          {MATCH_OPTIONS.OR.label}
                         </RadioGroup.ItemText>
                       </RadioGroup.Item>
                       <RadioGroup.Item value='AND'>
                         <RadioGroup.ItemHiddenInput />
                         <RadioGroup.ItemIndicator />
                         <RadioGroup.ItemText _disabled={{ opacity: 0.4 }}>
-                          Match All
+                          {MATCH_OPTIONS.AND.label}
                         </RadioGroup.ItemText>
                       </RadioGroup.Item>
                     </HStack>
@@ -153,7 +167,7 @@ export const OntologySearchList = ({
                   variant='unstyled'
                   underline
                 >
-                  Clear all
+                  {GLOBAL_COPY.actions.clearAll}
                 </Button>
               </Flex>
 
@@ -182,7 +196,7 @@ export const OntologySearchList = ({
                           colorPalette='niaid'
                           variant='surface'
                         >
-                          <Tag.Label>{union}</Tag.Label>
+                          <Tag.Label>{MATCH_OPTIONS[union].tagLabel}</Tag.Label>
                         </Tag.Root>
                       )}
                       <Flex
@@ -209,7 +223,11 @@ export const OntologySearchList = ({
                       <Flex alignItems='center'>
                         <IconButton
                           ml={4}
-                          aria-label={`remove ${label} from search`}
+                          aria-label={formatText(
+                            ONTOLOGY_BROWSER_COPY.common
+                              .removeFromSearchListAriaLabel,
+                            { label },
+                          )}
                           variant='ghost'
                           colorPalette='gray'
                           size='sm'
@@ -264,7 +282,7 @@ export const OntologySearchList = ({
                     }}
                   >
                     <FaMagnifyingGlass />
-                    Search resources
+                    {COPY.submitLabel}
                   </NextLink>
                 </Button>
               </Flex>

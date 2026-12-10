@@ -1,0 +1,7 @@
+{
+  "previousAriaLabel": "Previous carousel item",
+  "nextAriaLabel": "Next carousel item",
+  "progressAriaLabel": "Carousel progress: {{percent}}% complete",
+  "indicatorAriaLabel": "Carousel indicator {{index}} of {{total}}",
+  "currentIndicatorAriaLabel": "Carousel indicator {{index}} of {{total}} (current)"
+}

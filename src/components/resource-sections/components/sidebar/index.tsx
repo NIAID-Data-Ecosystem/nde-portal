@@ -8,6 +8,7 @@ import {
   Separator,
   Stack,
 } from '@chakra-ui/react';
+import RESOURCES_COPY from 'configs/content/resources.json';
 import NextLink from 'next/link';
 import { useEffect, useState } from 'react';
 import { FaMagnifyingGlass } from 'react-icons/fa6';
@@ -16,6 +17,7 @@ import { CompletenessBadgeCircle } from 'src/components/metadata-completeness-ba
 import { Navigation } from 'src/components/resource-sections/components';
 import { CardContainer } from 'src/components/resource-sections/components/card-container';
 import { Route } from 'src/components/resource-sections/helpers';
+import { formatText } from 'src/components/rich-text';
 import { ScrollContainer } from 'src/components/scroll-container';
 import { isProgramCollectionResource } from 'src/components/type-banner/helpers';
 import { ResourceData } from 'src/pages/resources';
@@ -92,7 +94,10 @@ export const Sidebar = ({
                   )}`}
                   loading={loading}
                 >
-                  Learn more about {data?.name} in the program collections page
+                  {formatText(
+                    RESOURCES_COPY.sidebar.programCollectionsPageLink,
+                    { name: data?.name ?? '' },
+                  )}
                 </LinkToSourcePage>
               ) : (
                 <LinkToSourcePage
@@ -101,7 +106,9 @@ export const Sidebar = ({
                   )}`}
                   loading={loading}
                 >
-                  Learn more about {data?.name} in the sources page
+                  {formatText(RESOURCES_COPY.sidebar.sourcesPageLink, {
+                    name: data?.name ?? '',
+                  })}
                 </LinkToSourcePage>
               ))}
           </Stack>
@@ -126,7 +133,9 @@ export const Sidebar = ({
         {isMounted && (
           <Collapsible.Root open={!!searchHistory.length}>
             <Collapsible.Content>
-              <CardContainer heading='Previous Searches'>
+              <CardContainer
+                heading={RESOURCES_COPY.sidebar.previousSearches.heading}
+              >
                 <ScrollContainer maxH={250}>
                   <List.Root as='ul' pl={0} gap={2} my={2}>
                     {searchHistory.slice(0, 3).map((search, idx) => (

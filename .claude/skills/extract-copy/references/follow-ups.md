@@ -1,0 +1,210 @@
+# Follow-ups
+
+Work that `/extract-copy` runs deferred, one entry per feature folder or page,
+for the run that targets it. An entry holds only what the code can't tell that
+run: decisions, couplings, and why something waited. The inventory script finds
+the strings themselves.
+
+- A run starts from its target's entry, if there is one.
+- At the end of a run, add each shared feature it skipped, or merge it into its
+  existing entry (one entry per folder). Delete entries and lines the run
+  resolved, and anything no longer true.
+
+## Server-error fallback
+
+- `global.json` → `status.serverError`
+  (`It’s possible that the server is experiencing some issues.`) is the one copy
+  of this fallback (developer, 2026-12-04). Pages that render it read the global
+  entry.
+- Program collections, diseases and features stopped showing `error.message`,
+  the developer error their fetchers throw: they always show
+  `status.serverError`, and the fetchers log the details (developer,
+  2026-12-07/08). Flag the same in pages whose fetchers throw developer
+  messages.
+
+## `src/views/search/components/filters`
+
+Decisions from the filters pass (developer, 2026-12-03). Don't flag these again:
+
+- `existsOptions.anyTooltip` ("One or more {{name}} is specified…") stays as
+  worded.
+- The checkbox's GTM events send the filter's display name. Kept, so renaming a
+  filter in `filters-copy.json` also renames it in analytics.
+- `useFilterQueries.ts` labels the exists terms `Any`/`No` (and the date's
+  `Missing`) as data, never shown, so not copy: the checkbox picks its label by
+  term, and the list's search matches the Any/No options by that label
+  (developer, 2026-12-09).
+
+## `advanced-search`
+
+- The number input's operator options show their query operators (`=`, `>`,
+  `>=`, `<=`, `<`) after the word labels (`Greater than or equal to`), and keep
+  them (developer, 2026-12-03). Don't flag the symbols again.
+
+## `src/components/error`
+
+- `ErrorBanner`'s headings are in `ErrorBanner/error-banner-copy.json`, beside
+  the component (developer, 2026-12-09).
+- Only `ErrorBanner`'s headings (`Errors`, `Warnings`, `Information`) are its
+  own: the titles and messages it lists come from `advanced-search.json` →
+  `common.queryErrors` and `queryBuilder.rawQuery.noResultsWarning`. Leave them
+  there.
+
+## `src/components/table-of-contents`
+
+- The sources page appends a markdown link (`Visit {{name}} website`) to each
+  API description it passes to `StyledCardDescription`, so that component must
+  keep rendering markdown. It renders with `rehype-raw`, so raw HTML in an API
+  description renders too: not fixed.
+
+## `src/components/brush`
+
+- The brush keyboard instructions are in two files, word for word:
+  `filters-copy.json` → `dateFilter.brush.instructions` and `diseases.json` →
+  `charts.treemapList.brush.instructions`. Both describe
+  `useBrushKeyboardNavigation`. Kept separate for now (developer, 2026-12-08);
+  this pass should give both brushes one copy in `brush-copy.json`.
+
+## `src/components/bookmark-buttons`
+
+- `BookmarkIconButton`'s tooltip shows its whole `aria-label`, so the saved
+  page's labels, which name the item, show the full name in the tooltip.
+
+## `src/components/alert`
+
+- `Read More` / `Read Less` stay in the file, as `READ_TOGGLE_LABELS`, not in
+  JSON, and keep their casing (developer, 2026-12-09). Don't flag them again.
+
+## `src/utils/auth`
+
+- The provider labels (`GitHub`, `ORCID`, `NIH Login`) are product names and
+  stay in code. Don't flag them again.
+- Login button text is page copy, in `login.json` → `providers.loginText` keyed
+  by provider id, not in `KNOWN_PROVIDERS` (developer, 2026-12-09).
+
+## `src/components/navigation-bar`
+
+- Nav labels come from `site.config.json` where it describes the nav (developer,
+  2026-12-09): the account menu is `navigation.account` (its fallback label
+  `Account`, and its links from the pages' `nav`), and the login button reads
+  `pages['/login'].nav.label`. `Log Out` and `Loading...` are `global.json`
+  entries (`actions.logOut`, shared with the settings page; `status.loading`).
+  Only the aria-labels and the new-tab hint are in `navigation-bar-copy.json`.
+- The account menu isn't filtered by `env`, unlike the primary nav: `/saved`'s
+  `env` (dev, staging) would hide it in production, where auth is on.
+
+## `src/components/footer`
+
+- All footer copy is in `site.config.json` → `footer` (developer, 2026-12-09):
+  the data-harvest link (`dataHarvest`, filled with `{{date}}`, shown once the
+  date loads) and the last-update link's wording (`contentUpdate`), which
+  `scripts/generate-footer-content.ts` reads to write `lastUpdate` at build
+  time. Edit `contentUpdate`, not `lastUpdate`.
+- The Disclaimer link keeps `isExternal: true`, although `/disclaimer` is a
+  portal page, so it looks like the other policy links (developer, 2026-12-09).
+  Don't flag it again.
+
+## `src/components/search-input`
+
+- `SearchInput` uses the caller's `ariaLabel` copy as the input's `id` and its
+  hidden label's `htmlFor` (seen in the program-collections pass), so the id has
+  spaces and changes whenever the copy does. Not fixed.
+
+## `diseases`
+
+- The strings that came from `disease-page.json` (`showcase`, the chart headings
+  and descriptions, `external`) still render through `MarkdownContent` and
+  `fillTemplatePlaceholders` (react-markdown; `{{Topic}}` capitalizes the
+  value). Keep them there: RichText changes the DOM. `MarkdownContent` dropped
+  `rehype-raw` (developer, 2026-12-08), so HTML in those templates shows as
+  text; `IntroSection` keeps it for the CMS description and image caption.
+- The chart analytics categories are fixed values in code
+  (`DISEASE_ANALYTICS_CATEGORIES`, the facets' `analyticsLabel`), so renaming
+  copy doesn't rename them (developer, 2026-12-08). Event labels still send
+  display text (`global.json` → `resourceTypes`, `formatConditionsOfAccess`):
+  not decided.
+
+## `features`
+
+- The list cards' button text is the page title, the same as the card's title.
+  Kept as it is (developer, 2026-12-08). Don't flag it again.
+
+## `settings`
+
+- `/settings` in `site.config.json` (developer, 2026-12-09): SEO title
+  `Settings`, nav label `Account Settings` for the account menu. Breadcrumbs
+  prefer a page's nav label, so the page passes its heading (`settings.json` →
+  `header.heading`) as `breadcrumbsTitle` to keep `Settings`.
+- `/settings`, `/saved` and `/welcome` set `preventIndexing` (developer,
+  2026-12-09), but `/settings` has no `env`, so the sitemap still lists it.
+
+## `saved`
+
+- The page is `Saved Searches`, as its nav label and SEO title say; what it
+  lists are "queries" (`Saved Queries`), and the search page's bookmark labels
+  say query too (developer, 2026-12-09). The welcome tips still say "To save a
+  search": not decided.
+- `SavedTableSection`'s default `noItemsState` (`common.noItems.body`) never
+  renders: both callers pass their own. Extracted at parity; removing it isn't
+  decided.
+
+## `welcome`
+
+- `welcome.json` names two user-menu items in its copy, `Saved Searches` and
+  `Account Settings`, as literal text (developer, 2026-12-08). The menu's own
+  labels are `site.config.json` → `pages['/saved'].nav` and
+  `pages['/settings'].nav`, so renaming one there doesn't update the welcome
+  page: change both.
+
+## `home`
+
+- `fetchNews` (`NewsCarousel.tsx`) rethrows `err.response`, which is undefined
+  when a request gets no response. The updates page guards against it
+  (`error?.message`). Home's carousel query still reads `error.message`: not
+  fixed.
+
+## `ontology-browser`
+
+- The `NCBI Taxonomy` option name stays in code in `ONTOLOGY_BROWSER_OPTIONS`
+  (`utils/api-helpers.ts`), the ontology's own name, shared with `/search`'s
+  popup (developer, 2026-12-04). Don't flag it again.
+
+## `repository-matcher`
+
+Decisions from the repository-matcher pass (developer, 2026-12-04). Don't flag
+these again:
+
+- The dictionary terms' `label`s stay in code (`table-config.tsx`): they're the
+  data values the table and filters show, and `DataDictionary` lists a term only
+  when its label is present in the data. Only their descriptions are copy, in
+  `global.json` → `researchDomains` (developer, 2026-12-08).
+- The filter drawer's `Reset` and `Done` stay page-owned for now, rather than
+  global entries.
+
+## `resources`
+
+- Kept with only the first word capitalized, for now (developer, 2026-12-01).
+  Don't flag again: `resources.json` → `provenance.sourceInformation` and
+  `collectionInformation.label`, `exampleOfWork` labels,
+  `dataCollection.actionProcess.nameFallback`.
+- The About section's Research Domain shows each `genre` as the API sends it,
+  not the `global.json` → `researchDomains` labels (developer, 2026-12-08).
+  Don't flag it again.
+
+## `src/utils/formatting`
+
+- `formatResourceTypeForAPI` keeps its hard-coded display-label aliases
+  (`resource catalog`, `computational tool`) on purpose (developer, 2026-12-03).
+  It turns filter values from old links into API types, so it must keep
+  accepting a label after `global.json` → `resourceTypes` renames it. Don't
+  derive it from the JSON.
+
+## `search`
+
+- `CONTENT_TYPE_TOOLTIP` (`config/content-type.ts`) stays in code for the
+  schema-definitions pass (developer, 2026-12-03). It stands in for the missing
+  Content Type definition, `FILTER_CONFIGS` and the result card both read it,
+  and its module must stay import-free. Don't flag it again.
+- A data collection's card shows a bare number when its collection size has only
+  a `maxValue` (`20`, not `≤ 20`). Kept (developer, 2026-12-09). Don't flag it
+  again.

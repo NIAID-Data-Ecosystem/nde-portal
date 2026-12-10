@@ -2,6 +2,7 @@ import React from 'react';
 import { Link } from 'src/components/link';
 import type { DefinedTerm, QuantitativeValue } from 'src/utils/api/types';
 
+import TABLE_COPY from '../table-copy.json';
 import { formatNumericValue, formatTerm, formatUnitText } from '../utils/terms';
 import { EmptyValue } from './EmptyValue';
 import { ExpandableList } from './Expandable';
@@ -51,7 +52,9 @@ export const toTermEntry = (
   term: TermValue,
 ): { text: string; url?: string } | null => {
   if (term == null) return null;
-  if (typeof term === 'boolean') return { text: term ? 'Yes' : 'No' };
+  if (typeof term === 'boolean') {
+    return { text: term ? TABLE_COPY.values.yes : TABLE_COPY.values.no };
+  }
   if (typeof term === 'number') {
     return Number.isFinite(term) ? { text: term.toLocaleString() } : null;
   }

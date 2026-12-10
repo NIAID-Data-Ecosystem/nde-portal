@@ -4,6 +4,7 @@
  */
 
 import { chakra, HStack, Skeleton } from '@chakra-ui/react';
+import SETTINGS_COPY from 'configs/content/settings.json';
 import { ReactNode } from 'react';
 import { ProviderIcon } from 'src/components/auth/provider-icon';
 import { useAuth } from 'src/hooks/useAuth';
@@ -12,12 +13,7 @@ import { useUserData } from 'src/hooks/useUserData';
 
 import { SettingsSection } from './settings-section';
 
-export const ACCOUNT_DETAILS_COPY = {
-  title: 'Account details',
-  email: 'Email',
-  noEmail: 'No email on record',
-  signInMethod: 'Sign-in method',
-};
+const COPY = SETTINGS_COPY.accountDetails;
 
 interface AccountDetailProps {
   label: string;
@@ -72,22 +68,22 @@ export function AccountDetails() {
     // The section's stack is the <dl>, so its separators fall between the
     // details. A plain <div> separator is allowed there (axe flattens them).
     <SettingsSection
-      title={ACCOUNT_DETAILS_COPY.title}
+      title={COPY.heading}
       mb={4}
       as='dl'
       aria-busy={!hasLoadedProfile}
     >
       <AccountDetail
-        label={ACCOUNT_DETAILS_COPY.email}
+        label={COPY.email.label}
         // Whether there's an email is only known once the profile loads.
         isLoading={!hasLoadedProfile}
         skeletonWidth='14rem'
       >
-        {email || ACCOUNT_DETAILS_COPY.noEmail}
+        {email || COPY.email.empty}
       </AccountDetail>
       {showMethod && (
         <AccountDetail
-          label={ACCOUNT_DETAILS_COPY.signInMethod}
+          label={COPY.signInMethod.label}
           isLoading={!method.isReady}
           skeletonWidth='7rem'
         >

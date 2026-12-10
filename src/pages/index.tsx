@@ -12,11 +12,12 @@ import {
   Text,
   VStack,
 } from '@chakra-ui/react';
-import HOMEPAGE_COPY from 'configs/homepage.json';
-import HOME_QUERIES from 'configs/queries/home-queries.json';
+import GLOBAL_COPY from 'configs/content/global.json';
+import HOME_COPY from 'configs/content/home.json';
 import type { NextPage } from 'next';
 import NextLink from 'next/link';
 import React, { useMemo } from 'react';
+import type { IconType } from 'react-icons';
 import { FaGithub, FaMagnifyingGlass, FaRegEnvelope } from 'react-icons/fa6';
 import { InternalLinkButton } from 'src/components/internal-link-button';
 import {
@@ -25,6 +26,7 @@ import {
   PageContent,
   Search,
 } from 'src/components/page-container';
+import { formatText, RichText } from 'src/components/rich-text';
 import { useSourcesList } from 'src/hooks/api/useSourcesList';
 import { SHOW_AI_ASSISTED_SEARCH } from 'src/utils/feature-flags';
 import { formatConditionsOfAccess } from 'src/utils/formatting/formatConditionsOfAccess';
@@ -45,6 +47,19 @@ import { TOPIC_CARDS } from 'src/views/home/config/topic-cards';
 import { useReadLocalStorage } from 'usehooks-ts';
 
 import { fetchEvents, NewsOrEventsObject } from './updates';
+
+/** Help link icons by `id` (configs/content/home.json); GitHub otherwise. */
+const HELP_LINK_ICONS: Record<string, IconType> = {
+  'ask-question': FaRegEnvelope,
+};
+
+/**
+ * Help links the app shares, by `id`: home.json lists them by `id` alone, in
+ * place, and their label and href come from global.json.
+ */
+const SHARED_HELP_LINKS: Record<string, { label: string; href: string }> = {
+  'suggest-source': GLOBAL_COPY.suggestSource,
+};
 
 const Home: NextPage<{
   data: {
@@ -89,8 +104,8 @@ const Home: NextPage<{
     <PageContainer meta={getPageSeoConfig('/')} overflowX='hidden'>
       {/**** Hero banner + search bar *****/}
       <HeroBanner
-        title={HOMEPAGE_COPY.sections.hero.heading}
-        subtitle={HOMEPAGE_COPY.sections.hero.subtitle}
+        title={HOME_COPY.hero.heading}
+        subtitle={HOME_COPY.hero.subtitle}
       >
         <Card.Root
           w='100%'
@@ -122,13 +137,13 @@ const Home: NextPage<{
               </Flex>
               <Box>
                 <Text fontWeight='semibold' mb={1}>
-                  Try these searches:
+                  {HOME_COPY.hero.searchSuggestions.label}
                 </Text>
                 <Stack flexDirection='row' flexWrap={'wrap'}>
-                  {HOME_QUERIES.map(query => {
+                  {HOME_COPY.hero.searchSuggestions.queries.map(query => {
                     return (
                       <Button
-                        key={query.title}
+                        key={query.id}
                         size='xs'
                         colorPalette='niaid'
                         asChild
@@ -176,32 +191,29 @@ const Home: NextPage<{
             >
               <ImageCard
                 id='getting-started-card'
-                title='Getting Started'
+                title={HOME_COPY.gettingStarted.title}
                 titleAs='h2'
                 size='md'
-                description='If you are new to the NIAID Data Ecosystem Discovery Portal you can find tips for searching infectious and immune disease datasets, learn about the different repositories, discover how best to filter results, and more...'
-                imageProps={{
-                  src: '/assets/homepage/getting-started.png',
-                  alt: 'The image shows a healthcare professional, likely a doctor, wearing a white coat and stethoscope, interacting with a digital interface. The interface displays various health-related icons, such as a heart, a DNA helix, a medical cross, a microscope, a pill, an apple, and a syringe, representing different aspects of healthcare and medical research. The doctor is pointing at the heart icon, indicating a focus on heart health or medical diagnostics.',
-                }}
+                description={HOME_COPY.gettingStarted.description}
+                imageProps={HOME_COPY.gettingStarted.image}
                 footer={
-                  <InternalLinkButton href='/knowledge-center/getting-started-with-niaid-data-ecosystem-discovery-portal'>
-                    Read more about getting started
+                  <InternalLinkButton href={HOME_COPY.gettingStarted.cta.href}>
+                    {HOME_COPY.gettingStarted.cta.label}
                   </InternalLinkButton>
                 }
               />
 
               <Box width='100%'>
                 <Heading as='h2' fontSize='xl' fontWeight='semibold' mb={4}>
-                  Find Resources By Topic
+                  {HOME_COPY.topics.heading}
                 </Heading>
                 <SimpleGrid
                   columns={{ base: 1, md: 2 }}
                   gap={{ base: 6, xl: 4 }}
                 >
-                  {TOPIC_CARDS.map(card => (
+                  {TOPIC_CARDS.map(({ id, ...card }) => (
                     <ImageCard
-                      key={card.title}
+                      key={id}
                       size='sm'
                       css={{
                         '--card-padding': 'var(--chakra-spacing-4)',
@@ -220,28 +232,26 @@ const Home: NextPage<{
 
               <Box width='100%'>
                 <Heading as='h2' fontSize='xl' fontWeight='semibold' mb={4}>
-                  Explore All Included Resources
+                  {HOME_COPY.resources.heading}
                 </Heading>
                 <Text lineHeight='moderate'>
-                  The following <strong>Resource Catalogs</strong> (collections
-                  of scientific information or research outputs) and{' '}
-                  <strong>Dataset Repositories</strong> (collections of data of
-                  a particular experimental type) are currently included in the
-                  NIAID Data Ecosystem
+                  <RichText text={HOME_COPY.resources.intro} />
                 </Text>
                 <Flex justifyContent='flex-end' fontSize='sm' />
                 <Separator my={4} />
 
                 <TableWithSearch
-                  label='List of repositories and resource catalogs'
+                  label={HOME_COPY.resources.table.label}
                   data={tableData}
                   loading={repositoriesIsLoading}
                   columns={RESOURCES_TABLE_COLUMNS}
                   emptyState={
                     <Flex direction='column' align='center'>
-                      <Text fontWeight='bold'>No items match</Text>
+                      <Text fontWeight='bold'>
+                        {HOME_COPY.resources.table.emptyState.title}
+                      </Text>
                       <Text color='gray.600'>
-                        Try clearing some filters or broadening your search.
+                        {HOME_COPY.resources.table.emptyState.body}
                       </Text>
                     </Flex>
                   }
@@ -255,20 +265,28 @@ const Home: NextPage<{
                   justifyContent='flex-end'
                   mt={4}
                 >
-                  {HOMEPAGE_COPY.sections.help.routes.map(
+                  {HOME_COPY.resources.helpLinks.map(
                     (
-                      route: {
-                        title: string;
-                        path: string;
+                      link: {
+                        id: string;
+                        label?: string;
+                        href?: string;
                         isExternal?: boolean;
                       },
                       index,
                     ) => {
-                      const icon = route.title.includes('question')
-                        ? FaRegEnvelope
-                        : FaGithub;
+                      const route = { ...link, ...SHARED_HELP_LINKS[link.id] };
+                      const icon = HELP_LINK_ICONS[route.id] ?? FaGithub;
+                      // `mailto:{{email}}` takes global.json's address.
+                      const href = formatText(route.href, {
+                        email: GLOBAL_COPY.contact.email,
+                      });
+                      // A new tab for `mailto:` would be left blank while
+                      // the mail client opens.
+                      const opensNewTab =
+                        route.isExternal && !href.startsWith('mailto:');
                       return (
-                        <Box key={route.title} w={['100%', 'unset']}>
+                        <Box key={route.id} w={['100%', 'unset']}>
                           <Button
                             w='100%'
                             minWidth='150px'
@@ -279,11 +297,11 @@ const Home: NextPage<{
                             asChild
                           >
                             <NextLink
-                              href={route.path}
-                              target={route.isExternal ? '_blank' : '_self'}
+                              href={href}
+                              target={opensNewTab ? '_blank' : '_self'}
                             >
                               <Icon as={icon} />
-                              {route.title}
+                              {route.label}
                             </NextLink>
                           </Button>
                         </Box>

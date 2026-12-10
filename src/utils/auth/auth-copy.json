@@ -1,0 +1,6 @@
+{
+  "loginErrors": {
+    "unavailable": "{{label}} is temporarily unavailable. Please try again in a moment.",
+    "loginFailed": "Signing in with {{label}} could not be completed. Please try signing in again."
+  }
+}

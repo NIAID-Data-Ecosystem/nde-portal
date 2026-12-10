@@ -1,6 +1,6 @@
 import { Grid, GridItem, VStack } from '@chakra-ui/react';
+import RESOURCES_COPY from 'configs/content/resources.json';
 import SCHEMA_DEFINITIONS from 'configs/schema-definitions.json';
-import { uniqueId } from 'lodash';
 import React from 'react';
 import { SchemaDefinitions } from 'scripts/generate-schema-definitions/types';
 import type { FormattedResource } from 'src/utils/api/types';
@@ -10,6 +10,7 @@ import { RelatedResourceBlock } from './components/block';
 import { RelatedResourceSectionWrapper } from './components/section';
 
 const schema = SCHEMA_DEFINITIONS as SchemaDefinitions;
+const HEADINGS = RESOURCES_COPY.relatedResources.headings;
 
 // Adding trailing comma explicitly tells TypeScript that this is not JSX but rather a generic declaration
 const hasValidProperties = <T,>(
@@ -76,19 +77,19 @@ export const RelatedResources = ({
             <>
               <GridItem colSpan={1}>
                 <ContentHeader
-                  title='Basis For'
+                  title={HEADINGS.isBasisFor}
                   subtitle={schema['isBasisFor']['description']?.[type]}
                 />
               </GridItem>
               <GridItem colSpan={1}>
-                <RelatedResourceSectionWrapper>
+                <RelatedResourceSectionWrapper
+                  regionLabel={HEADINGS.isBasisFor}
+                >
                   {data?.isBasisFor?.map((item, index) => (
                     <RelatedResourceBlock
-                      key={uniqueId(
-                        `isBasisFor-${
-                          item['name'] || item['identifier'] || index
-                        }`,
-                      )}
+                      key={`isBasisFor-${
+                        item['name'] || item['identifier'] || ''
+                      }-${index}`}
                       data={item}
                     />
                   ))}
@@ -102,19 +103,19 @@ export const RelatedResources = ({
             <>
               <GridItem colSpan={1}>
                 <ContentHeader
-                  title='Related To'
+                  title={HEADINGS.isRelatedTo}
                   subtitle={schema['isRelatedTo']['description']?.[type]}
                 />
               </GridItem>
               <GridItem colSpan={1}>
-                <RelatedResourceSectionWrapper>
+                <RelatedResourceSectionWrapper
+                  regionLabel={HEADINGS.isRelatedTo}
+                >
                   {data?.isRelatedTo?.map((item, index) => (
                     <RelatedResourceBlock
-                      key={uniqueId(
-                        `isRelatedTo-${
-                          item['name'] || item['identifier'] || index
-                        }`,
-                      )}
+                      key={`isRelatedTo-${
+                        item['name'] || item['identifier'] || ''
+                      }-${index}`}
                       data={item}
                     />
                   ))}
@@ -143,19 +144,17 @@ export const RelatedResources = ({
             <>
               <GridItem colSpan={1} width='100%'>
                 <ContentHeader
-                  title='Part Of'
+                  title={HEADINGS.isPartOf}
                   subtitle={schema['isPartOf']['description']?.[type]}
                 />
               </GridItem>
               <GridItem colSpan={1}>
-                <RelatedResourceSectionWrapper>
+                <RelatedResourceSectionWrapper regionLabel={HEADINGS.isPartOf}>
                   {data?.isPartOf?.map((item, index) => (
                     <RelatedResourceBlock
-                      key={uniqueId(
-                        `isPartOf-${
-                          item['name'] || item['identifier'] || index
-                        }`,
-                      )}
+                      key={`isPartOf-${
+                        item['name'] || item['identifier'] || ''
+                      }-${index}`}
                       data={item}
                     />
                   ))}
@@ -169,20 +168,18 @@ export const RelatedResources = ({
             <>
               <GridItem colSpan={1}>
                 <ContentHeader
-                  title='Has Part'
+                  title={HEADINGS.hasPart}
                   subtitle={schema['hasPart']['description']?.[type]}
                 />
               </GridItem>
               <GridItem colSpan={1}>
-                <RelatedResourceSectionWrapper>
+                <RelatedResourceSectionWrapper regionLabel={HEADINGS.hasPart}>
                   {data?.hasPart?.map((item, index) => {
                     return (
                       <RelatedResourceBlock
-                        key={uniqueId(
-                          `hasPart-${
-                            item['name'] || item['identifier'] || index
-                          }`,
-                        )}
+                        key={`hasPart-${
+                          item['name'] || item['identifier'] || ''
+                        }-${index}`}
                         data={item}
                       />
                     );

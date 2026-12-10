@@ -1,0 +1,261 @@
+{
+  "ontologyBrowserLink": "Use ontology browser?",
+  "resultsHeader": {
+    "aiBanner": "AI-assisted search is active. Results are limited to the top 1,000 most relevant matches. Applying any filter or changing tabs triggers a new search, so result counts may change. [See documentation for more details.]({{docsHref}})",
+    "showingAllResults": "Showing All Results",
+    "showingResultsFor": "Showing Results For:",
+    "saveSearchAriaLabel": "Save this query",
+    "removeSavedSearchAriaLabel": "Remove query from saved queries",
+    "allResultsSearchName": "All results"
+  },
+  "visualSummary": {
+    "heading": "Visual Summary",
+    "tooltip": {
+      "intro": "A visual summary of your search results. Interact with the charts and/or the filters list on the left to filter your results.",
+      "facetLimit": "The visual summary charts are based on the <bold>top 100 facet values</bold> (e.g., sources, pathogen species) in your search and may not reflect the full distribution of your search results."
+    },
+    "chart": {
+      "expandAriaLabel": "Expand chart to modal view",
+      "expandTooltip": "Expand chart to modal view",
+      "removeAriaLabel": "Remove chart from display",
+      "removeTooltip": "Remove chart from display",
+      "typeAriaLabel": "Chart type for {{label}}",
+      "typeAriaLabelFallback": "Chart type",
+      "typeOption": "{{type}} chart",
+      "typeLabels": {
+        "pie": "Pie",
+        "bar": "Bar",
+        "histogram": "Histogram"
+      },
+      "back": "Back",
+      "moreLabel": "More",
+      "moreGroupLabel": {
+        "one": "{{label}} ({{count}} item)",
+        "other": "{{label}} ({{count}} items)"
+      },
+      "tooltip": {
+        "one": "{{label}} ({{count}} resource)",
+        "other": "{{label}} ({{count}} resources)"
+      },
+      "emptyState": "No data available for the selected aggregation.",
+      "error": "Failed to load chart data.",
+      "retry": "Retry"
+    }
+  },
+  "tabs": {
+    "typeLabels": {
+      "diseaseOverview": "Disease Overview",
+      "otherResources": "Other Resources"
+    },
+    "pluralTypeLabels": {
+      "resourceCatalog": "Resource Catalogs",
+      "dataset": "Datasets",
+      "diseaseOverview": "Disease Overviews",
+      "computationalTool": "Computational Tools",
+      "sample": "Samples",
+      "dataCollection": "Data Collections"
+    },
+    "computationalToolsLabel": "Tools",
+    "samplesAccordionLabel": "Samples and Specimens",
+    "andOtherResources": "and {{otherResources}}"
+  },
+  "resourceCatalogCard": {
+    "contentTypes": "Content Types",
+    "showFewerTypes": "Show fewer types",
+    "showMoreTypes": "Show all types ({{count}} more)",
+    "seeDescription": "See description"
+  },
+  "diseaseOverviewCard": {
+    "invitation": "Learn about {{title}} resources in the {{ecosystemName}}.",
+    "invitationFallback": "Learn about resources in the {{ecosystemName}}."
+  },
+  "toolbar": {
+    "viewMode": {
+      "label": "View mode",
+      "options": {
+        "card": "Card",
+        "table": "Table"
+      }
+    },
+    "sortBy": "Sort by",
+    "sortOptions": {
+      "bestMatch": {
+        "label": "Best match",
+        "description": "Sort by relevancy (field name is boosted)."
+      },
+      "dateAsc": {
+        "label": "Date: Least recent",
+        "description": "Sort by least recent activity (created, published or modified)."
+      },
+      "dateDesc": {
+        "label": "Date: Most recent",
+        "description": "Sort by most recent activity (created, published or modified)."
+      },
+      "nameAsc": {
+        "label": "A-Z",
+        "description": "Sort in alphabetical order (title)."
+      },
+      "nameDesc": {
+        "label": "Z-A",
+        "description": "Sort in reverse alphabetical order (title)."
+      }
+    },
+    "rowsPerPage": "Rows per page",
+    "selectPlaceholder": "Select {{label}}",
+    "downloadMetadata": "Download Metadata"
+  },
+  "pagination": {
+    "topAriaLabel": "Pagination, top of results",
+    "bottomAriaLabel": "Pagination, bottom of results",
+    "firstPage": "First page",
+    "previousPage": "Previous page",
+    "nextPage": "Next page",
+    "lastPage": "Last page",
+    "pageLabel": "Page {{page}} of {{totalPages}}"
+  },
+  "resultsLimit": {
+    "title": "Results limit reached",
+    "body": "Only the first {{maxResults}} results are displayed. Please limit your query to get better results or [use our API]({{apiHref}}) to download all results."
+  },
+  "resultCard": {
+    "nameFallback": "N/A",
+    "authorsToggleAriaLabel": "Toggle authors list",
+    "dateTooltip": "Corresponds to the most recent of date modified, date published and date created.",
+    "operatingSystemTooltip": "Operating system supported: {{os}}",
+    "collectionSize": {
+      "tooltip": "What the data collection contains and its size",
+      "suffix": "in this collection"
+    },
+    "metadata": {
+      "showLabel": "Show metadata",
+      "hideLabel": "Hide metadata",
+      "noDataTooltip": "No {{label}} data.",
+      "showMoreDetails": "Show more details",
+      "showMoreItems": {
+        "one": "Show {{count}} more item",
+        "other": "Show {{count}} more items"
+      }
+    },
+    "sections": {
+      "topicCategory": {
+        "label": "Topic Categories",
+        "itemLabel": "topics"
+      },
+      "contentType": {
+        "label": "Content Type",
+        "itemLabel": "content types"
+      },
+      "applicationCategory": {
+        "label": "Application Categories",
+        "itemLabel": "application categories"
+      },
+      "programmingLanguage": {
+        "label": "Programming Languages",
+        "itemLabel": "languages"
+      }
+    },
+    "viewResource": "View Resource",
+    "viewResourceAriaLabel": "View Resource: {{name}}"
+  },
+  "resultsTable": {
+    "columns": {
+      "name": "Name",
+      "source": "Source",
+      "date": "Date",
+      "author": "Author",
+      "conditionsOfAccess": "Conditions of Access",
+      "description": "Description",
+      "measurementTechnique": "Measurement Technique",
+      "funder": "Funder",
+      "fundingId": "Funding ID",
+      "topicCategory": "Topic Category",
+      "license": "License"
+    },
+    "datasets": {
+      "label": "Dataset search results",
+      "sheetName": "Datasets",
+      "columns": {
+        "infectiousAgent": "Pathogen",
+        "species": "Species",
+        "healthCondition": "Health Condition",
+        "variableMeasured": "Variable Measured",
+        "samples": "Samples",
+        "usageInfo": "Usage Info",
+        "topicCategory": "Topic Category"
+      }
+    },
+    "computationalTools": {
+      "label": "Computational tool search results",
+      "sheetName": "Computational Tools",
+      "columns": {
+        "applicationCategory": "Application Categories",
+        "programmingLanguage": "Programming Languages",
+        "operatingSystem": "Operating System",
+        "input": "Input",
+        "featureList": "Feature List",
+        "output": "Output",
+        "softwareHelp": "Software Help",
+        "softwareVersion": "Software Version"
+      }
+    },
+    "dataCollections": {
+      "label": "Data collection search results",
+      "sheetName": "Data Collections",
+      "columns": {
+        "contentType": "Content Type",
+        "healthCondition": "Health Condition",
+        "infectiousAgent": "Pathogen Species",
+        "species": "Host Species",
+        "isBasedOn": "Based On",
+        "collectionSize": "Collection Size"
+      }
+    },
+    "samples": {
+      "label": "Sample search results",
+      "sheetName": "Samples",
+      "columns": {
+        "identifier": "Identifier",
+        "alternateIdentifier": "Alternate Identifier",
+        "name": "Name",
+        "includedInDataCatalog": "Source",
+        "healthCondition": "Health Condition",
+        "infectiousAgent": "Pathogen Species",
+        "species": "Host Species",
+        "creativeWorkStatus": "Status",
+        "variableMeasured": "Variable Measured",
+        "anatomicalStructure": "Anatomical Structure",
+        "anatomicalSystem": "Anatomical System",
+        "sampleType": "Sample Type",
+        "sampleAvailability": "Sample Availability",
+        "sampleQuantity": "Sample Quantity",
+        "instrument": "Instrument",
+        "sex": "Sex",
+        "developmentalStage": "Developmental Stage",
+        "associatedGenotype": "Associated Genotype",
+        "associatedPhenotype": "Associated Phenotype",
+        "cellType": "Cell Type",
+        "locationOfOrigin": "Location of Origin",
+        "itemLocation": "Item Location"
+      }
+    }
+  },
+  "queryError": {
+    "invalidQuery": "It looks like something may be wrong with the format of your query. Here are some suggestions:",
+    "retry": "Retry"
+  },
+  "noResults": {
+    "title": "No results found.",
+    "body": "Please try again.",
+    "suggestionsHeading": "Suggestions:",
+    "suggestions": {
+      "generalKeywords": "Try using more general keywords.",
+      "fewerKeywords": "Use different or fewer keywords.",
+      "reservedFields": "Ensure that the use of reserved fields in fielded queries is intentional and followed by a colon.",
+      "reservedCharacters": "Ensure reserved characters ({{reservedChars}}) are preceded by a backslash (\\)."
+    },
+    "cta": {
+      "label": "For more information, see the documentation.",
+      "href": "/knowledge-center/advanced-searching"
+    }
+  }
+}

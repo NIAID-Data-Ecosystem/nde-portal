@@ -124,7 +124,7 @@ test.describe('DataTable layout: desktop', () => {
     await page
       .getByRole('textbox', { name: /search repositories/i })
       .fill('bv-brc 13');
-    await expect(page.getByText('1 results')).toBeVisible();
+    await expect(page.getByText('1 result')).toBeVisible();
     const size = await viewport(page).evaluate(el => ({
       innerScroll: el.scrollHeight - el.clientHeight,
       height: el.parentElement!.getBoundingClientRect().height,
@@ -371,7 +371,7 @@ test.describe('DataTable layout: desktop', () => {
     page,
   }) => {
     await gotoPopulated(page);
-    // Pin the row by index: a locator filtered on "Show More" would move on
+    // Pin the row by index: a locator filtered on "Show more" would move on
     // to the next collapsed row once this one expands.
     const index = await page
       .locator('tbody tr')

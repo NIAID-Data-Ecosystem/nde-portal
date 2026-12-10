@@ -1,6 +1,7 @@
 import NextLink from 'next/link';
 import React from 'react';
 import { Link } from 'src/components/link';
+import { normalizeUrl } from 'src/utils/helpers';
 
 import { EmptyValue } from './EmptyValue';
 
@@ -26,7 +27,7 @@ export const LinkCell = ({
   // nodes would merge into one line.
   if (!href) return text ? <span>{text}</span> : <EmptyValue />;
   if (external ?? isExternalHref(href)) {
-    const url = /^www\./i.test(href) ? `https://${href}` : href;
+    const url = normalizeUrl(href);
     return (
       <Link href={url} isExternal>
         {text}

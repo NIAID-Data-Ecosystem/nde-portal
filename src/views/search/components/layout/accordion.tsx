@@ -29,7 +29,8 @@ export const AccordionContent = ({
                 <Icon
                   as={expanded ? FaMinus : FaPlus}
                   fontSize='xs'
-                  aria-label={expanded ? 'Collapse' : 'Expand'}
+                  // Decorative: v3's Icon is aria-hidden, and the trigger's
+                  // aria-expanded already conveys the state.
                 />
               </Accordion.ItemTrigger>
             </h2>

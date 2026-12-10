@@ -7,6 +7,7 @@ import {
   Text,
   useDisclosure,
 } from '@chakra-ui/react';
+import KNOWLEDGE_CENTER_COPY from 'configs/content/knowledge-center.json';
 import { FaAnglesLeft, FaAnglesRight } from 'react-icons/fa6';
 import { ScrollContainer } from 'src/components/scroll-container';
 
@@ -25,7 +26,7 @@ export const SidebarContainer = ({
     <>
       {!open && (
         <Button
-          aria-label='Expand documentation navigation menu'
+          aria-label={KNOWLEDGE_CENTER_COPY.sidebar.showMenuAriaLabel}
           onClick={onOpen}
           colorPalette='gray'
           bg={bg || 'white'}
@@ -61,7 +62,6 @@ export const SidebarContainer = ({
             overflow={open ? 'visible' : 'hidden'}
           >
             <Button
-              aria-label='Collapse documentation navigation menu'
               onClick={onClose}
               colorPalette='gray'
               variant='ghost'
@@ -72,7 +72,7 @@ export const SidebarContainer = ({
             >
               <Icon as={FaAnglesLeft} />
               <Text fontSize='sm' fontWeight='semibold'>
-                Hide Menu
+                {KNOWLEDGE_CENTER_COPY.sidebar.hideMenuLabel}
               </Text>
             </Button>
             <ScrollContainer

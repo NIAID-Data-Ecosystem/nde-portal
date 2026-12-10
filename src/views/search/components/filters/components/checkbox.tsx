@@ -8,9 +8,11 @@ import {
 } from '@chakra-ui/react';
 import { sendGTMEvent } from '@next/third-parties/google';
 import React, { useCallback, useRef } from 'react';
+import { formatText } from 'src/components/rich-text';
 import Tooltip from 'src/components/tooltip';
 import { SHOW_FILTER_SPECIFIED_UNSPECIFIED_LABELS } from 'src/utils/feature-flags';
 
+import FILTERS_COPY from '../filters-copy.json';
 import { FilterItem } from '../types';
 
 // [chakra-to-do]: consider: Virtualized listbox component https://chakra-ui.com/docs/components/listbox#virtualized
@@ -31,14 +33,11 @@ const getTooltipLabel = (
   if (term === '-_exists_') {
     const name =
       filterName.charAt(0).toUpperCase() + filterName.slice(1).toLowerCase();
-    return <>{name} not specified, missing, or unavailable.</>;
+    return formatText(FILTERS_COPY.existsOptions.noneTooltip, { name });
   } else if (term === '_exists_') {
-    return (
-      <>
-        One or more {filterName.toLocaleLowerCase()} is specified, found, or
-        available.
-      </>
-    );
+    return formatText(FILTERS_COPY.existsOptions.anyTooltip, {
+      name: filterName.toLocaleLowerCase(),
+    });
   }
   return '';
 };
@@ -65,7 +64,9 @@ const LabelSkeleton = ({ loading, ...props }: SkeletonProps) => {
 const capitalize = (str: string) =>
   str ? str.charAt(0).toUpperCase() + str.slice(1) : str;
 
-const transformCheckboxLabel = ({
+// The label and sublabel a term's checkbox shows. The filter list's search
+// matches the Any/No options by this label.
+export const transformCheckboxLabel = ({
   facet,
   filterName,
   label,
@@ -84,12 +85,23 @@ const transformCheckboxLabel = ({
   } else if (term.includes('_exists_')) {
     if (SHOW_FILTER_SPECIFIED_UNSPECIFIED_LABELS) {
       return {
-        label: term === '-_exists_' ? 'Unspecified' : 'Specified',
+        label:
+          term === '-_exists_'
+            ? FILTERS_COPY.existsOptions.unspecified
+            : FILTERS_COPY.existsOptions.specified,
         subLabel: '',
       };
     }
+    // Chosen by term: the term's own label ("Any"/"No") is data, never shown.
     return {
-      label: capitalize(`${label} ${filterName.toLowerCase()}`),
+      label: capitalize(
+        formatText(
+          term === '-_exists_'
+            ? FILTERS_COPY.existsOptions.none
+            : FILTERS_COPY.existsOptions.any,
+          { name: filterName.toLowerCase() },
+        ),
+      ),
       subLabel: '',
     };
   }

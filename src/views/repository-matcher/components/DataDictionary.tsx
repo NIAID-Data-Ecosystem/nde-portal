@@ -1,7 +1,10 @@
 import { Box, Heading, Text, VStack } from '@chakra-ui/react';
+import REPOSITORY_MATCHER_COPY from 'configs/content/repository-matcher.json';
 import React from 'react';
 
 import { RepositoryMatcherColumn } from '../types';
+
+const COPY = REPOSITORY_MATCHER_COPY.dictionary;
 
 interface DataDictionaryProps {
   columns: RepositoryMatcherColumn[];
@@ -24,11 +27,9 @@ export const DataDictionary: React.FC<DataDictionaryProps> = ({
     >
       <VStack p={4} alignItems='flex-start'>
         <Heading as='h2' fontSize='lg'>
-          Table Dictionary
+          {COPY.heading}
         </Heading>
-        <Text lineHeight='moderate'>
-          Definitions of fields and values used in the Repository Matcher
-        </Text>
+        <Text lineHeight='moderate'>{COPY.subtitle}</Text>
       </VStack>
       {[...columns]
         .sort((a, b) => a.header.localeCompare(b.header))

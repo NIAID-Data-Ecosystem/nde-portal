@@ -2,6 +2,7 @@ import type { AlertRootProps } from '@chakra-ui/react';
 import { Flex, FlexProps, Stack } from '@chakra-ui/react';
 import { useQuery } from '@tanstack/react-query';
 import axios from 'axios';
+import GLOBAL_COPY from 'configs/content/global.json';
 import { useMemo } from 'react';
 import ReactMarkdown from 'react-markdown';
 import rehypeRaw from 'rehype-raw';
@@ -12,13 +13,17 @@ import { Footer } from 'src/components/footer';
 import { MDXComponents as DefaultMDXComponents } from 'src/components/mdx/components';
 import { useMDXComponents } from 'src/components/mdx/hooks/useMDXComponents';
 import { Navigation } from 'src/components/navigation-bar';
+import { formatText, RichText } from 'src/components/rich-text';
 import { SHOW_AI_ASSISTED_SEARCH } from 'src/utils/feature-flags';
 
 import { useBreadcrumbs } from '../hooks/useBreadcrumbs';
+import PAGE_CONTAINER_COPY from '../page-container-copy.json';
 import { Breadcrumbs } from './breadcrumbs';
 import { LoginErrorBanner } from './login-error-banner';
 import { Search } from './search';
 import { SeoMetaFields, SeoMetaFieldsProps } from './seo-meta-fields';
+
+const COPY = PAGE_CONTAINER_COPY.environmentBanner;
 
 /** The Strapi notices API returns states uppercased, e.g. `WARNING`. */
 export type NoticeState = Uppercase<
@@ -41,6 +46,15 @@ export interface NoticeProps {
 // Module-level so the link keeps a stable component identity across renders.
 const EnvironmentBannerLink = (props: any) =>
   DefaultMDXComponents.a({ ...props, color: 'inherit' });
+const EnvironmentBannerParagraph = DefaultMDXComponents.p;
+const renderEnvironmentBannerLink = (
+  href: string,
+  children: React.ReactNode,
+) => (
+  <EnvironmentBannerLink href={href} target='_blank'>
+    {children}
+  </EnvironmentBannerLink>
+);
 
 interface PageContainerProps extends FlexProps {
   meta: SeoMetaFieldsProps;
@@ -56,9 +70,6 @@ export const PageContainer: React.FC<PageContainerProps> = ({
   ...props
 }) => {
   const MDXComponents = useMDXComponents();
-  const EnvironmentBannerMDXComponents = useMDXComponents({
-    a: EnvironmentBannerLink,
-  });
 
   const breadcrumbs = useBreadcrumbs(breadcrumbsTitle);
   // Fetch Notices from STRAPI API.
@@ -85,9 +96,9 @@ export const PageContainer: React.FC<PageContainerProps> = ({
 
   const apiEnvironment = useMemo(() => {
     const url = process.env.NEXT_PUBLIC_API_URL || '';
-    if (url.includes('api-staging')) return 'Staging';
-    if (url.includes('api.data')) return 'Production';
-    return 'Development';
+    if (url.includes('api-staging')) return COPY.environments.staging;
+    if (url.includes('api.data')) return COPY.environments.production;
+    return COPY.environments.development;
   }, []);
 
   return (
@@ -120,16 +131,21 @@ export const PageContainer: React.FC<PageContainerProps> = ({
             {!isProd && (
               <Alert
                 id='banner-environment-notice'
-                title='This is the staging version of the NIAID Data Ecosystem Discovery
-            Portal.'
+                title={formatText(COPY.title, {
+                  ecosystemName: GLOBAL_COPY.brand.ecosystemName,
+                })}
                 status='info'
               >
-                <ReactMarkdown
-                  rehypePlugins={[rehypeRaw, remarkGfm]}
-                  components={EnvironmentBannerMDXComponents}
-                >
-                  {`Currently using the: <a href="${process.env.NEXT_PUBLIC_API_URL}/metadata" target="_blank">${apiEnvironment} API</a>`}
-                </ReactMarkdown>
+                <EnvironmentBannerParagraph>
+                  <RichText
+                    text={COPY.apiNotice}
+                    values={{
+                      environment: apiEnvironment,
+                      href: `${process.env.NEXT_PUBLIC_API_URL}/metadata`,
+                    }}
+                    renderLink={renderEnvironmentBannerLink}
+                  />
+                </EnvironmentBannerParagraph>
               </Alert>
             )}
             {/* <!-- Banner for service warnings and notices --> */}
@@ -143,7 +159,8 @@ export const PageContainer: React.FC<PageContainerProps> = ({
                 >
                   {notice?.description && (
                     <ReactMarkdown
-                      rehypePlugins={[rehypeRaw, remarkGfm]}
+                      remarkPlugins={[remarkGfm]}
+                      rehypePlugins={[rehypeRaw]}
                       components={MDXComponents}
                     >
                       {notice.description}

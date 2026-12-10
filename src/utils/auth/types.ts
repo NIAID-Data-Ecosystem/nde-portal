@@ -8,7 +8,6 @@ import { IconType } from 'react-icons';
 export interface AuthLoginProvider {
   id: string;
   label: string;
-  loginText?: string;
   methodIcons?: string[];
 }
 
@@ -17,8 +16,6 @@ export interface KnownProvider {
   label: string;
   /** Brand icon on the login button. Providers without one show no icon. */
   icon?: { component: IconType; color: string };
-  /** Login button text. Defaults to "Log In with <label>". */
-  loginText?: string;
   /**
    * Ids of other known providers whose icons are shown in a row below the
    * login button text, e.g. the sign-in methods Okta offers. Ids without a

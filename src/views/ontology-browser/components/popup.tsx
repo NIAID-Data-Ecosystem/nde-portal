@@ -1,5 +1,6 @@
 import { Button } from '@chakra-ui/react';
 import { useQuery } from '@tanstack/react-query';
+import SEARCH_COPY from 'configs/content/search.json';
 import NextLink from 'next/link';
 import {
   SelectedFilterType,
@@ -163,7 +164,7 @@ export const OntologyBrowserPopup = ({
           },
         }}
       >
-        use ontology browser?
+        {SEARCH_COPY.ontologyBrowserLink}
       </NextLink>
     </Button>
   );

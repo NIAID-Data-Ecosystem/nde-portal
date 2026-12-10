@@ -28,6 +28,7 @@ import {
 } from '../input-with-dropdown';
 import Tooltip from '../tooltip';
 import { SearchHistoryItem } from './components/search-history-item';
+import SEARCH_BAR_COPY from './search-bar-copy.json';
 
 const DropdownContent = dynamic(() =>
   import('src/components/input-with-dropdown/components/DropdownContent').then(
@@ -86,14 +87,14 @@ const SearchInput = ({
               type='submit'
               display={{ base: 'none', sm: 'flex' }}
             >
-              Search
+              {SEARCH_BAR_COPY.submit}
             </Button>
             {showSearchHistory && (
-              <Tooltip content='View search history.'>
+              <Tooltip content={SEARCH_BAR_COPY.history.ariaLabel}>
                 <IconButton
                   variant='outline'
                   size={inputProps.size}
-                  aria-label='View search history.'
+                  aria-label={SEARCH_BAR_COPY.history.ariaLabel}
                   onClick={() => setIsOpen(!isOpen)}
                   display={{ base: 'none', md: 'flex' }}
                 >
@@ -274,12 +275,12 @@ const SearchBar = ({
             ></CheckboxMenu>
           )}
           {showSearchHistory && (
-            <Tooltip content='View search history.'>
+            <Tooltip content={SEARCH_BAR_COPY.history.ariaLabel}>
               <IconButton
                 variant='outline'
                 size={size}
                 bg='white'
-                aria-label='View search history.'
+                aria-label={SEARCH_BAR_COPY.history.ariaLabel}
                 onClick={() => setIsOpen(!isOpen)}
               >
                 <Icon as={FaClockRotateLeft} />
@@ -306,8 +307,8 @@ const SearchBar = ({
                 fontWeight='medium'
               >
                 {historyList.length
-                  ? 'Previous searches'
-                  : 'No previous searches.'}
+                  ? SEARCH_BAR_COPY.history.heading
+                  : SEARCH_BAR_COPY.history.emptyState}
               </Text>
             </List.Item>
             {historyList.map((str, index) => {

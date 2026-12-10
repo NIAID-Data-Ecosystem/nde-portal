@@ -122,6 +122,25 @@ describe('BasedOnTable', () => {
     return view;
   };
 
+  it('shows the subtitle, without repeating the section title as a heading', async () => {
+    renderWithChakra(
+      <BasedOnTable
+        loading={false}
+        title='Based On'
+        subtitle='Works this one is derived from.'
+        items={[{ '@type': 'Dataset', name: 'Source dataset' }]}
+      />,
+    );
+    await act(async () => {});
+
+    expect(
+      screen.getByText('Works this one is derived from.'),
+    ).toBeInTheDocument();
+    expect(screen.queryByRole('heading')).not.toBeInTheDocument();
+    // The title still names the table.
+    expect(screen.getByRole('table', { name: 'Based On' })).toBeInTheDocument();
+  });
+
   it('renders nothing when there are no items and loading has finished', async () => {
     const { container } = await renderTable([]);
 
@@ -203,13 +222,13 @@ describe('BasedOnTable', () => {
     expect(getBodyRows()).toEqual([
       [
         'An articlePMID |123',
-        'ScholarlyArticle',
+        'Scholarly Article',
         '2014-12-03',
         'What the article is about.',
       ],
       [
         'No name providedID |fasta',
-        'ComputationalTool',
+        'Computational Tool',
         '—No data',
         '—No data',
       ],

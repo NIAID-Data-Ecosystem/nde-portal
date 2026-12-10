@@ -1,3 +1,4 @@
+import ADVANCED_SEARCH_COPY from 'configs/content/advanced-search.json';
 import Tooltip from 'src/components/tooltip';
 
 import { SearchTypesConfigProps } from '../../../search-types-config';
@@ -33,7 +34,7 @@ export const SearchTypeTooltip = ({
         )}
         {example && (
           <>
-            Example
+            {ADVANCED_SEARCH_COPY.addTerms.searchTypes.exampleLabel}
             <br />
             {example}
           </>

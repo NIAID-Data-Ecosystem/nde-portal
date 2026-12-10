@@ -1,7 +1,9 @@
 import type { UniqueIdentifier } from '@dnd-kit/core';
 import { arrayMove } from '@dnd-kit/sortable';
+import ADVANCED_SEARCH_COPY from 'configs/content/advanced-search.json';
 import SCHEMA_DEFINITIONS from 'configs/schema-definitions.json';
 import { uniqueId } from 'lodash';
+import { formatText } from 'src/components/rich-text';
 
 import type { FlattenedItem, TreeItem, TreeItems } from './types';
 
@@ -446,9 +448,13 @@ export const transformTerm4Display = (
       term as TreeItem['value']['field'],
     );
     if (field === '_exists_') {
-      return `Must contain: ${field_name}`;
+      return formatText(ADVANCED_SEARCH_COPY.queryBuilder.item.groupExists, {
+        name: field_name,
+      });
     } else {
-      return `Must not contain: ${field_name}`;
+      return formatText(ADVANCED_SEARCH_COPY.queryBuilder.item.groupNotExists, {
+        name: field_name,
+      });
     }
   } else {
     return term;

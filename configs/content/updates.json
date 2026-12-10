@@ -1,0 +1,53 @@
+{
+  "common": {
+    "showMore": "Show More",
+    "showMoreAriaLabel": "Show More {{section}}"
+  },
+  "hero": {
+    "heading": "Updates",
+    "body": "Updates and events from the NIAID Data Discovery Portal"
+  },
+  "updates": {
+    "heading": "Updates",
+    "emptyState": {
+      "title": "No updates to display"
+    }
+  },
+  "events": {
+    "heading": "Events",
+    "emptyState": {
+      "title": "No events to display"
+    },
+    "upcomingHeading": "Upcoming",
+    "pastHeading": "Past Events"
+  },
+  "additionalResources": {
+    "heading": "Additional Resources",
+    "links": [
+      {
+        "id": "knowledge-center",
+        "label": "Knowledge Center",
+        "href": "/knowledge-center"
+      },
+      {
+        "id": "faq",
+        "label": "FAQ",
+        "href": "/knowledge-center/frequently-asked-questions"
+      },
+      {
+        "id": "ask-question",
+        "label": "Ask a question",
+        "href": "mailto:{{email}}"
+      },
+      {
+        "id": "changelog",
+        "label": "Changelog",
+        "href": "/changelog"
+      }
+    ]
+  },
+  "community": {
+    "heading": "Join the Community",
+    "shareStory": "Share your Discovery Portal story with us by [emailing the team](mailto:{{email}})."
+  }
+}

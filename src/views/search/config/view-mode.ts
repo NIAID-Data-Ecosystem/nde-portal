@@ -1,9 +1,11 @@
+import SEARCH_COPY from 'configs/content/search.json';
+
 import { SearchViewMode, TabType } from '../types';
 
 // Options shown in the "View mode" radio, in display order.
 export const VIEW_MODE_OPTIONS: { value: SearchViewMode; label: string }[] = [
-  { value: 'card', label: 'Card' },
-  { value: 'table', label: 'Table' },
+  { value: 'card', label: SEARCH_COPY.toolbar.viewMode.options.card },
+  { value: 'table', label: SEARCH_COPY.toolbar.viewMode.options.table },
 ];
 
 // Tabs that let the user pick a view mode. Samples ('s') is deliberately

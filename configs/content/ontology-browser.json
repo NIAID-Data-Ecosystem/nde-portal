@@ -1,0 +1,90 @@
+{
+  "common": {
+    "removeFromSearchListAriaLabel": "Remove {{label}} from Search List"
+  },
+  "header": {
+    "heading": "Ontology Browser",
+    "subtitle": "Find datasets, tools, and more by exploring related <term>ontology terms</term>.<br/>See what's available for connected, nearby, or nested terms. [Learn more about this tool.](/knowledge-center/ontology-browser/)",
+    "ontologyTermsTooltip": "An ontology is a way of organizing knowledge by defining a set of terms and the relationships between them and some of the simplest ontologies can be considered controlled vocabularies with hierarchically organized terms."
+  },
+  "search": {
+    "label": "Search ontology browser",
+    "placeholder": "Enter an ontology term or identifier",
+    "submitLabel": "Search",
+    "ontologyMenuLabel": "Selected Ontologies",
+    "error": {
+      "title": "Unable to load search suggestions",
+      "description": "There was an error processing your search. Please try again later."
+    },
+    "noResults": {
+      "title": "No results found",
+      "body": "No results found for **{{term}}**. Please try a different search term."
+    },
+    "noMatch": {
+      "title": "No match",
+      "partialTitle": "No complete match",
+      "body": "Search term **{{term}}** not found in selected ontologies.",
+      "partialResults": "Returning results for **{{label}}**."
+    }
+  },
+  "selectedTerm": {
+    "label": "Selected ontology term:",
+    "ncbiLinkLabel": "View NCBI classification"
+  },
+  "viewSettings": {
+    "label": "Configure View",
+    "switches": {
+      "isCondensed": "Enable condensed view?",
+      "hideEmptyCounts": "Hide terms with 0 datasets?"
+    }
+  },
+  "tree": {
+    "error": {
+      "title": "Unable to load ontology terms",
+      "description": "There was a network issue communicating with the server. Please try again in a few moments."
+    },
+    "columns": {
+      "term": { "label": "Term Name" },
+      "termCount": {
+        "label": "Exact Matches",
+        "tooltip": "Number of datasets **for this term** in the {{portalName}}"
+      },
+      "termAndChildrenCount": {
+        "label": "Matches Including Sub-terms",
+        "tooltip": "Number of datasets **for this term and sub-terms** in the {{portalName}}"
+      }
+    },
+    "showParent": { "label": "Show Parent Term" },
+    "node": {
+      "expandAriaLabel": "Show All Children of {{label}}",
+      "addToSearchListAriaLabel": "Add {{label}} to Search List",
+      "error": {
+        "title": "Unable to load child terms.",
+        "body": "Something went wrong. Try refreshing the page."
+      }
+    },
+    "hiddenChildren": {
+      "body": "<nodeName>{{label}} (Taxon ID: {{taxonId}})</nodeName> has hidden children with 0 associated datasets.",
+      "showLabel": "Show hidden terms"
+    },
+    "pagination": {
+      "status": {
+        "one": "Displaying {{displayed}} of {{total}} child for <nodeName>{{label}} (Taxon ID: {{taxonId}}).</nodeName>",
+        "other": "Displaying {{displayed}} of {{total}} children for <nodeName>{{label}} (Taxon ID: {{taxonId}}).</nodeName>"
+      },
+      "showMoreAriaLabel": "Show more children of {{label}}"
+    }
+  },
+  "searchList": {
+    "expand": { "label": "Expand Search List" },
+    "collapse": {
+      "label": "List of Selected Search Terms",
+      "ariaLabel": "Collapse List of Selected Search Terms"
+    },
+    "matchOptions": {
+      "or": { "label": "Match Any", "tagLabel": "OR" },
+      "and": { "label": "Match All", "tagLabel": "AND" }
+    },
+    "submitLabel": "Search Resources"
+  }
+}

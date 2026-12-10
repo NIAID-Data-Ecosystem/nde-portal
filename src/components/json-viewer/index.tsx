@@ -4,6 +4,7 @@ import { CopyButton } from 'src/components/copy-button';
 
 import { ScrollContainerProps } from '../scroll-container';
 import { ScrollContainer } from '../scroll-container';
+import JSON_VIEWER_COPY from './json-viewer-copy.json';
 import theme from './theme';
 
 /*
@@ -33,12 +34,11 @@ export const JsonViewer = ({ data, ...props }: JsonViewerProps) => {
           textTransform='uppercase'
           color='whiteAlpha.700'
         >
-          JSON Metadata
+          {JSON_VIEWER_COPY.heading}
         </Heading>
         <CopyButton
           textToCopy={JSON.stringify(data, null, 2)}
-          buttonText='Copy'
-          copiedText='Metadata copied!'
+          copiedText={JSON_VIEWER_COPY.copied}
           buttonProps={{
             size: 'xs',
           }}

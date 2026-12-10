@@ -13,7 +13,6 @@ const LIVE = !!process.env.PLAYWRIGHT_BASE_URL;
 const ROUTES = [
   '/',
   '/about',
-  '/faq',
   '/disclaimer',
   '/changelog',
   '/search?q=covid',

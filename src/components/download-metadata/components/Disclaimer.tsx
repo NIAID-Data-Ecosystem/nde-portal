@@ -1,6 +1,8 @@
 import { Collapsible, FlexProps, Text } from '@chakra-ui/react';
 import React, { useEffect, useState } from 'react';
 
+import DOWNLOAD_METADATA_COPY from '../download-metadata-copy.json';
+
 /*
  [COMPONENT INFO]: Disclaimer for large dataset downloads when a certain about of [timeDelay] has passed.
 */
@@ -14,7 +16,7 @@ interface DisclaimerProps extends FlexProps {
 export const Disclaimer: React.FC<DisclaimerProps> = ({
   isFetching,
   timeDelay = 5000,
-  message = 'Note: Large sets of metadata may take a long time to download.',
+  message = DOWNLOAD_METADATA_COPY.notes.largeDownload,
 }) => {
   // Disclaimer for downloading large sets of metadata.
   const [showDisclaimer, setShowDisclaimer] = useState(false);

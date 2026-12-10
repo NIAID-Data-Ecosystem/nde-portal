@@ -7,6 +7,7 @@ import {
   Text,
   VStack,
 } from '@chakra-ui/react';
+import RESOURCES_COPY from 'configs/content/resources.json';
 import React from 'react';
 import {
   generateMetadataContentforCompToolCard,
@@ -22,8 +23,11 @@ import {
   MetadataListItem,
   sortMetadataArray,
 } from 'src/components/metadata';
+import { formatText } from 'src/components/rich-text';
 import { ScrollContainer } from 'src/components/scroll-container';
 import { FormattedResource } from 'src/utils/api/types';
+
+const COPY = RESOURCES_COPY.overview.spatiotemporalCoverage;
 
 export interface OverviewProps extends Partial<FormattedResource> {
   loading: boolean;
@@ -87,7 +91,7 @@ const Overview: React.FC<OverviewProps> = ({
             ...content,
             {
               id: `${id}-spatialCoverage`,
-              label: 'Spatiotemporal Coverage',
+              label: COPY.label,
               property: 'spatialCoverage',
               disabled: !(
                 spatialCoverage ||
@@ -207,7 +211,7 @@ const SpatiotemporalCoverage: React.FC<SpatiotemporalCoverageProps> = ({
   return (
     <Skeleton key={`block-${id}-spatioTemporal`} loading={!!loading}>
       <MetadataBlock
-        label='Spatiotemporal Coverage'
+        label={COPY.label}
         property='spatialCoverage'
         disabled={disabled}
         bg='gray.700'
@@ -215,14 +219,22 @@ const SpatiotemporalCoverage: React.FC<SpatiotemporalCoverageProps> = ({
           content: (
             <>
               <Box>
-                Spatial Coverage:{' '}
-                {getMetadataDescription('spatialCoverage', type)}
+                {formatText(COPY.tooltip.spatialCoverage, {
+                  description:
+                    getMetadataDescription('spatialCoverage', type) ?? '',
+                })}
               </Box>
               <Box>
-                Temporal Coverage:{' '}
-                {getMetadataDescription('temporalCoverage', type)}
+                {formatText(COPY.tooltip.temporalCoverage, {
+                  description:
+                    getMetadataDescription('temporalCoverage', type) ?? '',
+                })}
               </Box>
-              <Box>Language: {getMetadataDescription('inLanguage', type)}</Box>
+              <Box>
+                {formatText(COPY.tooltip.language, {
+                  description: getMetadataDescription('inLanguage', type) ?? '',
+                })}
+              </Box>
             </>
           ),
         }}
@@ -232,7 +244,7 @@ const SpatiotemporalCoverage: React.FC<SpatiotemporalCoverageProps> = ({
           {spatialInformation && (
             <>
               <Text fontWeight='medium' color='gray.600'>
-                Spatial Coverage
+                {COPY.spatialCoverage}
               </Text>
               <MetadataContent name={spatialInformation.join(', ')} />
             </>
@@ -240,15 +252,13 @@ const SpatiotemporalCoverage: React.FC<SpatiotemporalCoverageProps> = ({
           {/* Period information of dataset */}
           {temporalCoverage &&
             temporalCoverage.map((coverage, idx) => {
-              if (!coverage) {
-                return (
-                  <React.Fragment key={'temporal' + idx}> </React.Fragment>
-                );
-              }
+              // Nothing for an empty entry: even a blank fragment would be a
+              // stack child and get a separator.
+              if (!coverage) return null;
               return (
                 <React.Fragment key={'temporal' + idx}>
                   <Text fontWeight='medium' color='gray.600'>
-                    Temporal Coverage
+                    {COPY.temporalCoverage}
                   </Text>
                   {/* Start */}
                   {coverage?.name && (
@@ -256,17 +266,17 @@ const SpatiotemporalCoverage: React.FC<SpatiotemporalCoverageProps> = ({
                   )}
                   {coverage?.startDate && (
                     <Text>
-                      Start Date:
                       <Text as='span' fontWeight='medium'>
-                        {coverage.startDate}
-                      </Text>
+                        {COPY.startDate}
+                      </Text>{' '}
+                      {coverage.startDate}
                     </Text>
                   )}
                   {/* End */}
                   {coverage?.endDate && (
                     <Text>
                       <Text as='span' fontWeight='medium'>
-                        End Date:
+                        {COPY.endDate}
                       </Text>{' '}
                       {coverage.endDate}
                     </Text>
@@ -275,7 +285,7 @@ const SpatiotemporalCoverage: React.FC<SpatiotemporalCoverageProps> = ({
                   {coverage.duration && (
                     <Text>
                       <Text as='span' fontWeight='medium'>
-                        Duration:
+                        {COPY.duration}
                       </Text>{' '}
                       {coverage.duration}
                     </Text>
@@ -287,7 +297,7 @@ const SpatiotemporalCoverage: React.FC<SpatiotemporalCoverageProps> = ({
           {inLanguage?.name && (
             <>
               <Text fontWeight='medium' color='gray.600'>
-                Language
+                {COPY.language}
               </Text>
               <MetadataContent name={getLanguageDisplayName(inLanguage.name)} />
             </>

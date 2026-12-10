@@ -1,7 +1,10 @@
+import SETTINGS_COPY from 'configs/content/settings.json';
 import React from 'react';
 import { act, fireEvent, render, screen } from 'src/__tests__/utils/render';
 import { UserPreferences } from 'src/hooks/useUserData/types';
 import WelcomePage from 'src/pages/welcome';
+
+const TOGGLES = SETTINGS_COPY.toggles;
 
 const mockUseUserData = jest.fn();
 const mockReplace = jest.fn();
@@ -63,9 +66,9 @@ const clickToggle = (label: string) =>
   });
 
 const toggleStates = () => ({
-  email: toggle('Email updates').checked,
-  feedback: toggle('Feedback and testing').checked,
-  beta: toggle('Beta features').checked,
+  email: toggle(TOGGLES.emailUpdates.label).checked,
+  feedback: toggle(TOGGLES.feedbackTesting.label).checked,
+  beta: toggle(TOGGLES.betaFeatures.label).checked,
 });
 
 describe('WelcomePage', () => {
@@ -101,7 +104,7 @@ describe('WelcomePage', () => {
       feedback: true,
       beta: false,
     });
-    expect(toggle('Email updates')).toBeDisabled();
+    expect(toggle(TOGGLES.emailUpdates.label)).toBeDisabled();
     expect(screen.queryByText(/email address/i)).not.toBeInTheDocument();
   });
 
@@ -138,8 +141,8 @@ describe('WelcomePage', () => {
     mockUseUserData.mockReturnValue(userData({ onboardingComplete: true }));
     const { rerender } = render(<WelcomePage />);
 
-    await clickToggle('Feedback and testing');
-    expect(toggle('Feedback and testing').checked).toBe(true);
+    await clickToggle(TOGGLES.feedbackTesting.label);
+    expect(toggle(TOGGLES.feedbackTesting.label).checked).toBe(true);
 
     mockUseUserData.mockReturnValue(
       userData({
@@ -161,7 +164,7 @@ describe('WelcomePage', () => {
     sessionStorage.setItem('auth_return_to', '/search?q=malaria');
     render(<WelcomePage />);
 
-    await clickToggle('Beta features');
+    await clickToggle(TOGGLES.betaFeatures.label);
     expect(savePreferences).not.toHaveBeenCalled();
 
     await act(async () => {
@@ -192,7 +195,7 @@ describe('WelcomePage', () => {
       feedback: false,
       beta: false,
     });
-    expect(toggle('Feedback and testing')).toBeDisabled();
+    expect(toggle(TOGGLES.feedbackTesting.label)).toBeDisabled();
 
     await act(async () => {
       fireEvent.click(screen.getByRole('button', { name: 'Save Settings' }));

@@ -3,6 +3,7 @@ import React from 'react';
 import { InfoLabel, InfoLabelProps } from 'src/components/info-label';
 
 import { getMetadataColorPalette } from '../helpers';
+import METADATA_COPY from '../metadata-copy.json';
 
 interface MetadataBlockProps {
   label: string;
@@ -50,7 +51,7 @@ export const MetadataBlock = ({
       />
 
       <Box fontSize='sm' mx={1} lineHeight='moderate'>
-        {disabled ? <>N/A</> : children}
+        {disabled ? <>{METADATA_COPY.emptyValue}</> : children}
       </Box>
     </Box>
   );

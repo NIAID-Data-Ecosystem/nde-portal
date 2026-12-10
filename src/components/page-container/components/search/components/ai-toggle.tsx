@@ -11,24 +11,29 @@ import { useRouter } from 'next/router';
 import { useEffect } from 'react';
 import { FaRegCircleQuestion } from 'react-icons/fa6';
 import { Link } from 'src/components/link';
+import { RichText } from 'src/components/rich-text';
 import Tooltip from 'src/components/tooltip';
 import { useUserData } from 'src/hooks/useUserData';
 import { useLocalStorage } from 'usehooks-ts';
+
+import PAGE_CONTAINER_COPY from '../../../page-container-copy.json';
+
+const COPY = PAGE_CONTAINER_COPY.aiToggle;
 
 // Knowledge center link for AI-assisted search documentation.
 export const AI_ASSISTED_SEARCH_KC_LINK =
   '/knowledge-center/ai-assisted-search';
 
 const DEFAULT_AI_TOOLTIP_CONTENT = (
-  <>
-    AI-assisted search uses AI to interpret your query and suggest more relevant
-    results. Turn off to see results matched only to your exact keywords. This
-    tool does not act as a chatbot.{' '}
-    <Link href={AI_ASSISTED_SEARCH_KC_LINK} fontSize='inherit'>
-      Read more here
-    </Link>
-    .
-  </>
+  <RichText
+    text={COPY.tooltip}
+    values={{ href: AI_ASSISTED_SEARCH_KC_LINK }}
+    renderLink={(href, children) => (
+      <Link href={href} fontSize='inherit'>
+        {children}
+      </Link>
+    )}
+  />
 );
 
 interface AIToggleProps extends Switch.RootProps {
@@ -40,7 +45,7 @@ interface AIToggleProps extends Switch.RootProps {
 
 export const AIToggle: React.FC<AIToggleProps> = ({
   id = 'ai-search',
-  label = 'AI-assisted search',
+  label = COPY.label,
   colorPalette = 'primary',
   tagProps,
   popoverProps,
@@ -134,7 +139,7 @@ export const AIToggle: React.FC<AIToggleProps> = ({
         <Tooltip content={tooltipContent} interactive>
           <Switch.Label>
             <HStack gap={1} cursor='help' alignItems='flex-start' my={1}>
-              <Text>AI-assisted search</Text>
+              <Text>{label}</Text>
               <Icon
                 as={FaRegCircleQuestion}
                 color='text.placeholder'
@@ -154,7 +159,7 @@ export const AIToggle: React.FC<AIToggleProps> = ({
           fontWeight='inherit'
           {...tagProps}
         >
-          <Tag.Label>Active</Tag.Label>
+          <Tag.Label>{COPY.active}</Tag.Label>
         </Tag.Root>
       )}
     </HStack>

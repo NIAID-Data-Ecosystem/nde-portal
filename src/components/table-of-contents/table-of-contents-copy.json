@@ -1,0 +1,8 @@
+{
+  "search": {
+    "resultCount": {
+      "one": "<count>{{count}}</count> result.",
+      "other": "<count>{{count}}</count> results."
+    }
+  }
+}

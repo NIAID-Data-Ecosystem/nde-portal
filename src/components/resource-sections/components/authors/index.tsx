@@ -1,6 +1,5 @@
 import {
   Box,
-  Heading,
   HStack,
   Icon,
   IconButton,
@@ -11,16 +10,20 @@ import {
   Separator,
   Text,
 } from '@chakra-ui/react';
+import RESOURCES_COPY from 'configs/content/resources.json';
 import React from 'react';
 import { FaGlobe, FaRegEnvelope } from 'react-icons/fa6';
 import { DetailsAccordion } from 'src/components/details-accordion';
 import { Link } from 'src/components/link';
+import { formatText } from 'src/components/rich-text';
 import Tooltip from 'src/components/tooltip';
 import { Author, FormattedResource } from 'src/utils/api/types';
 import {
   formatAuthorName,
   formatAuthorsList2String,
 } from 'src/utils/helpers/authors';
+
+const COPY = RESOURCES_COPY.authors;
 
 // The collapsed summary names this many authors before truncating to "et al".
 const MAX_SUMMARY_AUTHORS = 10;
@@ -38,19 +41,26 @@ const formatOrcid = (id: string) =>
 const hasDetails = ({ affiliation, email, url, role, identifier }: Author) =>
   !!(affiliation?.name || email || url || role || isOrcid(identifier));
 
+interface ContactLinkCopy {
+  tooltip: string;
+  ariaLabel: string;
+}
+
 const ContactLink = ({
-  label,
+  copy,
+  authorName,
   href,
   isExternal,
   children,
   ...props
 }: {
-  label: string;
+  copy: ContactLinkCopy;
+  authorName: string;
   href: string;
   isExternal?: boolean;
   children: React.ReactNode;
 } & IconButtonProps) => (
-  <Tooltip content={label}>
+  <Tooltip content={copy.tooltip}>
     <IconButton
       asChild
       size='2xs'
@@ -60,7 +70,12 @@ const ContactLink = ({
     >
       <ChakraLink
         href={href}
-        aria-label={label}
+        // Every author in the list has these links, so each names its author.
+        aria-label={
+          authorName
+            ? formatText(copy.ariaLabel, { name: authorName })
+            : copy.tooltip
+        }
         // display='flex'
         {...(isExternal && { target: '_blank', rel: 'noopener noreferrer' })}
       >
@@ -71,30 +86,42 @@ const ContactLink = ({
 );
 
 // Icon links to the author's website, email and ORCID profile.
-const AuthorContacts = ({ url, email, identifier }: Author) => {
+const AuthorContacts = (author: Author) => {
+  const { url, email, identifier } = author;
   const website = isOrcid(url) ? null : url;
   const orcid = [url, identifier].find(isOrcid);
 
   if (!website && !email && !orcid) {
     return null;
   }
+  const authorName = formatAuthorName(author).trim();
   return (
     <HStack gap={2} mx={1} pl={1.5}>
       <Separator borderColor='gray.300' height='1rem' orientation='vertical' />
 
       {website && (
-        <ContactLink label='Website' href={website} isExternal>
+        <ContactLink
+          copy={COPY.contactLinks.website}
+          authorName={authorName}
+          href={website}
+          isExternal
+        >
           <Icon as={FaGlobe} />
         </ContactLink>
       )}
       {email && (
-        <ContactLink label='Email' href={`mailto:${email}`}>
+        <ContactLink
+          copy={COPY.contactLinks.email}
+          authorName={authorName}
+          href={`mailto:${email}`}
+        >
           <Icon as={FaRegEnvelope} />
         </ContactLink>
       )}
       {orcid && (
         <ContactLink
-          label='ORCID'
+          copy={COPY.contactLinks.orcid}
+          authorName={authorName}
           href={formatOrcid(orcid)}
           isExternal
           colorPalette='green'
@@ -127,16 +154,20 @@ const ResourceAuthors = ({
   // Only offer to expand when the list shows more than the summary.
   const isExpandable = showAsList || authors.length > MAX_SUMMARY_AUTHORS;
 
+  // Not a heading: when expandable it sits inside the accordion's button. Styled
+  // as the heading it used to be (the heading recipe's font family and color).
   const summary = (
-    <Heading
+    <Text
+      as='span'
+      display='block'
+      fontFamily='heading'
       fontSize='sm'
       color='text.heading'
       fontWeight='light'
       lineHeight='moderate'
     >
       {formatAuthorsList2String(authors, ',', MAX_SUMMARY_AUTHORS)}
-      {authors.length > 1 && '.'}
-    </Heading>
+    </Text>
   );
 
   if (!isExpandable) {
@@ -182,10 +213,18 @@ const ResourceAuthors = ({
               mr={1}
             >
               <Text fontWeight='medium'>
-                {!showAsList && isLast && 'and '}
-                {formatAuthorName(author)}
+                {!showAsList && isLast
+                  ? formatText(COPY.lastAuthor, {
+                      name: formatAuthorName(author),
+                    })
+                  : formatAuthorName(author)}
               </Text>
-              {role && <Text>{role}</Text>}
+              {role && (
+                <>
+                  ,&nbsp;
+                  <Text>{role}</Text>
+                </>
+              )}
 
               <AuthorContacts {...author} />
               {affiliation?.name && (

@@ -1,3 +1,4 @@
+import HOME_COPY from 'configs/content/home.json';
 import React from 'react';
 import {
   AccessBadgeCell,
@@ -19,6 +20,8 @@ render as wide as before: Name 280px, Type 180px, Research Domain 225px and
 Access 150px, with Description at least 280px and taking the rest.
 */
 
+const HEADERS = HOME_COPY.resources.table.columns;
+
 const SEMIBOLD: React.CSSProperties = { fontWeight: 600 };
 
 /** Alphabetical and comma-joined, as the legacy cells showed them. */
@@ -32,7 +35,7 @@ const semiboldCell = ({ value }: { value: string }) =>
 export const RESOURCES_TABLE_COLUMNS: ColumnDef<TableData>[] = [
   {
     id: 'name',
-    header: 'Name',
+    header: HEADERS.name,
     sort: true,
     size: { min: 248, max: 248 },
     // Links to the source's search results (a relative `/search` URL).
@@ -42,10 +45,10 @@ export const RESOURCES_TABLE_COLUMNS: ColumnDef<TableData>[] = [
   },
   {
     id: 'abstract',
-    header: 'Description',
+    header: HEADERS.abstract,
     type: 'longText',
     size: { min: 248 },
-    // Three lines before "Show More", as the legacy clamp (the shared default
+    // Three lines before "Show more", as the legacy clamp (the shared default
     // is four).
     cell: ({ value, column }) =>
       value ? (
@@ -58,7 +61,7 @@ export const RESOURCES_TABLE_COLUMNS: ColumnDef<TableData>[] = [
   },
   {
     id: 'type',
-    header: 'Type',
+    header: HEADERS.type,
     sort: true,
     size: { min: 148, max: 148 },
     accessor: row => joinSorted((row.type ?? []).map(formatTypeName)),
@@ -66,7 +69,7 @@ export const RESOURCES_TABLE_COLUMNS: ColumnDef<TableData>[] = [
   },
   {
     id: 'domain',
-    header: 'Research Domain',
+    header: HEADERS.domain,
     sort: true,
     size: { min: 193, max: 193 },
     accessor: row => joinSorted(formatDomainName(row.domain)),
@@ -74,7 +77,7 @@ export const RESOURCES_TABLE_COLUMNS: ColumnDef<TableData>[] = [
   },
   {
     id: 'conditionsOfAccess',
-    header: 'Conditions of Access',
+    header: HEADERS.conditionsOfAccess,
     sort: true,
     size: { min: 200 },
     cell: ({ value }) => <AccessBadgeCell value={value} />,

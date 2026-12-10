@@ -1,10 +1,14 @@
 import { Flex, Icon } from '@chakra-ui/react';
 import { UniqueIdentifier } from '@dnd-kit/core';
+import ADVANCED_SEARCH_COPY from 'configs/content/advanced-search.json';
 import React, { useMemo } from 'react';
 import { FaAngleDown, FaRegPenToSquare } from 'react-icons/fa6';
+import { formatText } from 'src/components/rich-text';
 
 import { TreeItemComponentProps } from '..';
 import { Action, Handle, Remove } from './Actions';
+
+const ITEM_COPY = ADVANCED_SEARCH_COPY.queryBuilder.item;
 
 interface TreeItemActionsProps
   extends Pick<
@@ -12,6 +16,8 @@ interface TreeItemActionsProps
     'clone' | 'collapsed' | 'handleProps' | 'id' | 'onCollapse' | 'onRemove'
   > {
   children?: React.ReactNode;
+  /** Plain-text name of the item, which names each of its buttons. */
+  label: string;
   onUpdate?: (id: UniqueIdentifier) => void;
 }
 
@@ -22,10 +28,12 @@ export const TreeItemActions = React.memo(
     collapsed,
     handleProps,
     id,
+    label,
     onCollapse,
     onRemove,
     onUpdate,
   }: TreeItemActionsProps) => {
+    const values = { item: label };
     const collapseIcon = useMemo(
       () => (
         <Icon
@@ -43,7 +51,7 @@ export const TreeItemActions = React.memo(
         {/* Drag handle used to move item */}
         <Handle
           {...handleProps}
-          aria-label='drag item'
+          aria-label={formatText(ITEM_COPY.dragAriaLabel, values)}
           className='tree-item-handle'
           color='text.placeholder'
         />
@@ -51,7 +59,8 @@ export const TreeItemActions = React.memo(
         {!clone && onCollapse && (
           <Action
             id={id}
-            aria-label='collapse items'
+            aria-label={formatText(ITEM_COPY.collapseAriaLabel, values)}
+            aria-expanded={!collapsed}
             handleClick={onCollapse}
             colorPalette='gray'
             variant='ghost'
@@ -65,7 +74,7 @@ export const TreeItemActions = React.memo(
         {!clone && onUpdate && (
           <Action
             id={id}
-            aria-label='edit item'
+            aria-label={formatText(ITEM_COPY.editAriaLabel, values)}
             handleClick={onUpdate}
             colorPalette='gray'
             variant='ghost'
@@ -81,7 +90,7 @@ export const TreeItemActions = React.memo(
             id={id}
             className='remove'
             handleClick={onRemove}
-            aria-label='remove item'
+            aria-label={formatText(ITEM_COPY.removeAriaLabel, values)}
           />
         )}
       </Flex>

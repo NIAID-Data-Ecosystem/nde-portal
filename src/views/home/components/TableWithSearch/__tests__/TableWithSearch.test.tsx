@@ -1,4 +1,5 @@
 import userEvent from '@testing-library/user-event';
+import GLOBAL_COPY from 'configs/content/global.json';
 import React from 'react';
 import { renderWithClient } from 'src/__tests__/mocks/utils';
 import { render, screen, waitFor, within } from 'src/__tests__/utils/render';
@@ -168,6 +169,20 @@ describe('TableWithSearch Component', () => {
     expect(screen.getByText('0 results')).toBeInTheDocument();
   });
 
+  it('pluralizes the result count', async () => {
+    const user = userEvent.setup();
+    renderWithClient(
+      <TableWithSearch
+        data={mockData}
+        columns={mockColumns}
+        {...defaultProps}
+      />,
+    );
+    expect(screen.getByText('4 results')).toBeInTheDocument();
+    await user.type(screen.getByLabelText('Search table'), 'Sample Article');
+    expect(await screen.findByText('1 result')).toBeInTheDocument();
+  });
+
   it('updates search term and filters data', async () => {
     renderWithClient(
       <TableWithSearch
@@ -213,7 +228,7 @@ describe('TableWithSearch Component', () => {
       />,
     );
 
-    expect(screen.getByText('Clear all')).toBeInTheDocument();
+    expect(screen.getByText(GLOBAL_COPY.actions.clearAll)).toBeInTheDocument();
   });
 
   it('clears all filters when clear all is clicked', async () => {
@@ -240,14 +255,21 @@ describe('TableWithSearch Component', () => {
 
     await user.click(checkbox);
 
-    // "Clear all" should show up once filter applied
+    // "Clear All" should show up once filter applied
     const clearAll = await screen.findByText(/clear all/i);
 
     const clearAllContainer = clearAll.parentElement;
     if (!clearAllContainer) throw new Error('Clear all container not found');
 
+    // Each filter tag's remove button names its filter.
+    expect(
+      screen.getByRole('button', {
+        name: /^remove .*resource catalog.* filter$/i,
+      }),
+    ).toBeInTheDocument();
+
     const closeButton = within(clearAllContainer).getByRole('button', {
-      name: /close/i,
+      name: 'Clear all filters',
     });
 
     await user.click(closeButton);
@@ -255,8 +277,11 @@ describe('TableWithSearch Component', () => {
     // Don't do `expect(closeButton).not.toBeInTheDocument()` on the same node reference
     await waitFor(() => {
       expect(
-        screen.queryByRole('button', { name: /close/i }),
+        screen.queryByRole('button', { name: 'Clear all filters' }),
       ).not.toBeInTheDocument();
     });
+    expect(
+      screen.queryByRole('button', { name: /^remove .* filter$/i }),
+    ).not.toBeInTheDocument();
   });
 });
