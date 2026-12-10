@@ -2,6 +2,13 @@
 
 All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
+### [8.0.1](https://github.com/NIAID-Data-Ecosystem/nde-portal/compare/v8.0.0...v8.0.1) (2026-12-10)
+
+
+### 🐛 Bugfixes
+
+* **search:** restore zero-count filter terms ([#628](https://github.com/NIAID-Data-Ecosystem/nde-portal/issues/628)) ([7e06e1c](https://github.com/NIAID-Data-Ecosystem/nde-portal/commit/7e06e1c7ac70c6a1f2df6ee6e61fb2bf69c6ee7e))
+
 ## [8.0.0](https://github.com/NIAID-Data-Ecosystem/nde-portal/compare/v7.5.0...v8.0.0) (2026-12-10)
 
 
