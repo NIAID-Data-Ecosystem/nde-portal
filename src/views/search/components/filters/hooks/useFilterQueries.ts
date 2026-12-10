@@ -392,8 +392,13 @@ export const useFilterQueries = ({
         }
       }
 
-      const finalTerms =
-        terms.length > 0 ? terms : prev[config.id]?.terms || [];
+      // Fall back to the last settled terms only while this filter's query has
+      // no response. A response with no terms means nothing matches the
+      // selection; falling back then would show the previous terms with their
+      // old counts.
+      const finalTerms = activeResponse?.facets
+        ? terms
+        : prev[config.id]?.terms || [];
 
       acc[config.id] = {
         id: config.id,
