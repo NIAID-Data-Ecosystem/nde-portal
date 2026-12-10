@@ -30,19 +30,35 @@ Fallbacks, in the helper and nowhere else:
 A string is schema terminology when you can name the **dotfield** it labels or
 defines. Evidence, strongest first:
 
-1. The code already ties it to a property: a filter's `property`, a column's
-   `accessorKey`/`id`, a `getMetadata*('x')` argument, a
-   `SCHEMA_DEFINITIONS['x']` read next to it, or `item.property === 'x'` logic.
-2. Its copy key names the property (`names.measurementTechnique`,
+1. **The data it shows.** Trace the filter's options or the column's cells to
+   the hook or fetcher that builds them, and the API field they come from
+   (home's rows come from `useSourcesList`, whose `type` is each source's
+   `collectionType` and whose `domain` is its `genre`). This also gives the
+   `@type`: a list of sources means `ResourceCatalog`.
+2. The code ties it to a property: a filter's `property`, a column's
+   `accessorKey`/`id`, a `getMetadata*('x')` argument, or
+   `item.property === 'x'` logic. These are often local names, not schema
+   properties, so confirm them with 1.
+3. Its copy key names the property (`names.measurementTechnique`,
    `columns.conditionsOfAccess`), shown by the overlap script as `key→`.
-3. Its text equals the property's label or definition (`value≈`). This alone is
-   **not** enough. Confirm it with 1 or 2.
+4. Its text equals the property's label or definition (`value≈`). This alone is
+   **not** enough. Confirm it with 1.
+
+An existing `SCHEMA_DEFINITIONS['x']` read is not evidence: it may read the
+wrong property.
+
+**Check the property's `count`** in the schema (the number of records that use
+it). A count of 0 means no data holds that property, so it's almost certainly
+not what the page shows. Before the pilot, home read the definitions of `type`
+and `domain`, both count 0, while its columns showed `collectionType` and
+`genre` (count 90 each). Report a count-0 property you were about to use, and
+list it as a source cleanup candidate if nothing should use it.
 
 Watch for:
 
-- **Key ≠ property.** home's `filters.domain` filters on `domain`, but its text
-  `Research Domain` is `genre`'s `alternateName`. Use the property the code
-  queries, and flag the mismatch when the label belongs to another property.
+- **Key ≠ property.** home's `filters.type` and `filters.domain` keys show
+  `collectionType` and `genre`. Use the property the data comes from, and flag
+  the mismatch.
 - **Presentation concepts.** One UI field can combine several properties
   (Content Type = `about` + `exampleOfWork.about`). Use the property whose
   `alternateName` names the concept (`about` → `Content Type`), and say so in
@@ -53,17 +69,21 @@ Watch for:
 
 ## Classification
 
-| Category              | When                                                               | Action                                                |
-| --------------------- | ------------------------------------------------------------------ | ----------------------------------------------------- |
-| **label**             | Names a property                                                   | `getSchemaLabel`. Remove the duplicate key or literal |
-| **definition**        | Defines a property                                                 | `getSchemaDefinition`. Remove the duplicate           |
-| **enum definitions**  | Defines a property's enum values                                   | `getEnumDefinitions`. Remove the duplicate            |
-| **not schema**        | Same words, another concept, or general UI copy                    | Leave it. List it under Excluded with the reason      |
-| **missing in schema** | The property has no `alternateName`/`name`, or no definition       | Keep the copy. Flag it as a source fix                |
-| **waiting**           | The duplicate is in a shared feature's file the target doesn't own | Leave it. List it under Shared components skipped     |
+| Category               | When                                                               | Action                                                |
+| ---------------------- | ------------------------------------------------------------------ | ----------------------------------------------------- |
+| **label**              | Names a property                                                   | `getSchemaLabel`. Remove the duplicate key or literal |
+| **definition**         | Defines a property                                                 | `getSchemaDefinition`. Remove the duplicate           |
+| **enum definitions**   | Defines a property's enum values                                   | `getEnumDefinitions`. Remove the duplicate            |
+| **not schema**         | Same words, another concept, or general UI copy                    | Leave it. List it under Excluded with the reason      |
+| **missing in schema**  | The property has no `alternateName`/`name`, or no definition       | Keep the copy. Flag it as a source fix                |
+| **waiting**            | The duplicate is in a shared feature's file the target doesn't own | Leave it. List it under Shared components skipped     |
+| **approved exception** | The developer explicitly kept the page's own wording for this item | Leave it. Record it in follow-ups with its reason     |
 
 The schema value wins even when today's copy reads better. Wording problems in
-the schema are flagged as source fixes, never overridden in copy.
+the schema are flagged as source fixes, never overridden in copy. An approved
+exception (SKILL.md rule 4) is the only way a page keeps its own wording, and it
+applies to that page only: the home resources table's exceptions don't carry
+over to other tables.
 
 ## Casing
 
@@ -82,8 +102,8 @@ special-case it at the call site.
 
 Definitions (`abstract`) are shown as the schema writes them. Today some call
 sites capitalize them or add a period (home's Conditions of Access filter).
-That's re-casing, which rule 4 forbids: list the visible change, and flag the
-schema value if it reads badly.
+That's re-casing, which SKILL.md rule 5 forbids: list the visible change, and
+flag the schema value if it reads badly.
 
 ## Enum definitions
 
@@ -126,6 +146,25 @@ In **Scope**, add:
 
 - `Overlap: <the overlap script's summary line>`
 
+Right after **Scope**, add the **Decisions** table: one row per filter, column
+or field in scope that shows metadata terminology. The developer answers it row
+by row ("Type: keep the label, use the abstract"), so it replaces most open
+questions.
+
+```markdown
+### Decisions
+
+| Item        | Data → property (type, count)                             | Label: now → schema  | Description: now → schema                   | Recommended               |
+| ----------- | --------------------------------------------------------- | -------------------- | ------------------------------------------- | ------------------------- |
+| Type filter | `useSourcesList` → `collectionType` (ResourceCatalog, 90) | Type → Resource Type | `type` abstract → `collectionType` abstract | Schema label and abstract |
+```
+
+- **Recommended** is always the schema value, unless follow-ups already record
+  an approved exception for this item (say so). Add a short reason when the
+  schema value has a problem (typo, fallback, count 0).
+- A cell with no change says `same`. Enum definitions get their own column only
+  when the target shows them.
+
 After **Proposed content**, add:
 
 ```markdown
@@ -153,4 +192,4 @@ property, field and type.
 **Proposed content** lists only removals (duplicate keys), each with its
 replacement helper call and the grep that proves nothing else reads it.
 **Excluded** uses the reasons `not schema (<concept>)`, `missing in schema`,
-plus extract-copy's reasons.
+`approved exception (<follow-ups entry>)`, plus extract-copy's reasons.

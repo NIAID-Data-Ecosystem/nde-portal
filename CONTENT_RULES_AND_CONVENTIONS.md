@@ -160,6 +160,11 @@ Each string goes in the narrowest scope that owns it.
   terminology: property labels, property definitions and enum value definitions.
   Where copy JSON or code says the same thing, the schema wins. Remove the
   duplicate.
+- **Exceptions are rare and need explicit approval.** A page keeps its own
+  wording for a metadata term only when the developer approves it for that item
+  (the home page's resources table, 2026-12-10). Each exception is recorded in
+  `follow-ups.md` with its reason and applies to that page only. Today's copy
+  reading better isn't a reason: flag the schema value as a source fix instead.
 - Read it through `src/utils/schema-definitions`, never field by field:
   - **Labels:** `alternateName` → `getSchemaLabel(property, { type, casing })`.
   - **Definitions:** `abstract` → `getSchemaDefinition(property, { type })`.

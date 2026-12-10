@@ -63,26 +63,32 @@ Before starting, read:
    same words for another concept (a downloads table's `Name` column, an
    account's `Email`, the `Features` page heading) stay copy. The overlap script
    lists candidates. You decide each one.
-4. **Read through the helpers.** Code reads labels with `getSchemaLabel`,
+4. **Schema text takes precedence. Exceptions need explicit approval.** Always
+   recommend the schema value. Keep a page's own wording for a metadata term
+   only when the developer explicitly approves it for that item. Record the
+   exception in follow-ups with its reason, as applying to that page only, and
+   never propose it for another target. Don't suggest an exception yourself
+   because today's copy reads better: flag the schema value as a source fix.
+5. **Read through the helpers.** Code reads labels with `getSchemaLabel`,
    definitions with `getSchemaDefinition` and enum definitions with
    `getEnumDefinitions`. It never reads `SCHEMA_DEFINITIONS[…]` fields directly,
    and never re-cases, slices or appends to their output. Switch the target's
    `getMetadataName` / `getMetadataDescription` calls and direct reads to the
    helpers. Don't change the old helpers themselves, because other pages use
    them.
-5. **Scope, ownership and idempotence follow `/extract-copy`** (its hard rules
+6. **Scope, ownership and idempotence follow `/extract-copy`** (its hard rules
    3–5 and workflow steps 1–2): one target, shared components skipped and
    reported, and legacy sources removed only after a repo-wide grep.
-6. **Remove a duplicate copy key only when nothing else reads it.** Grep for the
+7. **Remove a duplicate copy key only when nothing else reads it.** Grep for the
    key path (`grep -rn "<NAME>_COPY" src`, following aliases and destructuring).
    A key in a shared feature's file (`filters-copy.json`, `metadata-copy.json`,
    `global.json`) waits for that feature's own run, unless the target _is_ that
    feature. Don't leave a key empty: remove it, or leave it as it is.
-7. **`--dry-run` writes nothing**: no code, no JSON, no temporary tests. Report
+8. **`--dry-run` writes nothing**: no code, no JSON, no temporary tests. Report
    and stop.
-8. **Don't commit.** Leave changes for the developer to review.
-9. **Be gentle with the machine**, as extract-copy hard rule 8 says: no
-   `next dev`, targeted Jest with `-w 2`, and one typecheck per approved batch.
+9. **Don't commit.** Leave changes for the developer to review.
+10. **Be gentle with the machine**, as extract-copy hard rule 8 says: no
+    `next dev`, targeted Jest with `-w 2`, and one typecheck per approved batch.
 
 ## Workflow
 
@@ -106,13 +112,22 @@ built at runtime, or definitions passed through props.
 
 ### 3. Classify
 
+**First, trace each filter, column or field to its data.** Find the hook or
+fetcher that builds its rows or options, and the API field it reads. Choose the
+property and the `@type` from that, not from the copy key or an old
+`SCHEMA_DEFINITIONS` read: on home, the `type` and `domain` keys showed the
+`collectionType` and `genre` of resource catalogs. Then check the property's
+`count` in the schema. A count of 0 means no record uses it, so you most likely
+have the wrong property: look for the one that holds the data, and say so in the
+report (conventions → "Identifying the property").
+
 For every candidate, record its location (`file:line`, or file + key path) and a
 category from the conventions' classification table:
 
 - **label**, **definition** or **enum definitions**: the property (dotfield),
-  the `@type` it's shown for, the casing (`title` / `sentence`), the current
-  text, and what the helper returns. Work this out with `node -e` reading the
-  JSON, or the helper's test. Never estimate it.
+  its `count`, the `@type` it's shown for, the casing (`title` / `sentence`),
+  the current text, and what the helper returns. Work this out with `node -e`
+  reading the JSON, or the helper's test. Never estimate it.
 - **not schema**: why (another concept).
 - **missing in schema**: the property has no usable value. Keep the current copy
   and flag it as a source fix.
@@ -129,7 +144,11 @@ Then check every **label / definition / enum** item for:
 ### 4. Report
 
 Write the report using extract-copy's report template, plus this skill's
-additions (conventions → "Report additions"). With `--dry-run`, **stop here**.
+additions (conventions → "Report additions"). Put the developer's choices in the
+**Decisions** table, one row per filter, column or field, with the schema value
+as the recommendation. They answer row by row. Keep **Open questions** for what
+a row can't hold (a display-rename mapping, a property you couldn't trace). With
+`--dry-run`, **stop here**.
 
 ### 5. Refactor
 
@@ -138,9 +157,9 @@ additions (conventions → "Report additions"). With `--dry-run`, **stop here**.
   as it does today with `getMetadataDescription`.
 - Pass the resource `@type` when the page shows one type; leave it out only when
   the text isn't type-specific.
-- Remove the duplicate copy keys rule 6 allows, and imports that end up unused.
-- Copy that stays (not schema, missing in schema, waiting for a shared run) is
-  left exactly as it is.
+- Remove the duplicate copy keys rule 7 allows, and imports that end up unused.
+- Copy that stays (not schema, missing in schema, waiting for a shared run, an
+  approved exception) is left exactly as it is.
 
 ### 6. Validate
 
@@ -176,7 +195,9 @@ target's entry (one entry per folder, never a duplicate):
 - shared features skipped that still hold schema duplicates;
 - source fixes flagged (missing `abstract`, casing the helper can't fix, enum
   quirks), so later runs don't re-flag them;
-- decisions the developer made (a display rename kept, a fallback accepted).
+- decisions the developer made (a display rename kept, a fallback accepted);
+- approved exceptions (rule 4), each with its reason, marked as applying to that
+  page only.
 
 Delete lines this run resolved, including the rules' "Waiting for this pass"
 items it finished.
