@@ -3,17 +3,15 @@ import { useRouter } from 'next/router';
 import React, { useCallback, useMemo, useState } from 'react';
 import { APPLY_DEFAULT_DATE_PARAM } from 'src/views/search/config/defaultQuery';
 import { useSearchResultsFetchedContext } from 'src/views/search/context/search-results-fetched-context';
-import { useBioSampleAggregation } from 'src/views/search/hooks/useBioSampleAggregation';
-import { useComputationalToolAggregation } from 'src/views/search/hooks/useComputationalToolAggregation';
-import { useDataCollectionAggregation } from 'src/views/search/hooks/useDataCollectionAggregation';
-import { useSharedDatasetAggregation } from 'src/views/search/hooks/useSharedDatasetAggregation';
 
 import { usePaginationContext } from '../../../context/pagination-context';
 import { useSearchQueryFromURL } from '../../../hooks/useSearchQueryFromURL';
 import { updateRoute } from '../../../utils/update-route';
-import { FILTER_CONFIGS, getFacetPropertiesForCategory } from '../config';
+import { FILTER_CONFIGS } from '../config';
 import { useFilterQueries } from '../hooks/useFilterQueries';
+import { useScopedAggregations } from '../hooks/useScopedAggregations';
 import { SelectedFilterType } from '../types';
+import { addBaselineTerms, getBaselineFilters } from '../utils/baseline-terms';
 import {
   getFacetSelection,
   queryFilterObject2String,
@@ -81,76 +79,58 @@ export const Filters = React.memo(
       queryParams.advancedSearch,
     ]);
 
-    // Sample filters: @type:Sample AND additionalType:"BioSample"
-    // Passes extra_filter so counts respect the user's selected filters,
-    // consistent with the Shared/Dataset and Computational Tool hooks.
-    const bioSampleAgg = useBioSampleAggregation(
-      {
-        q: queryParams.q,
-        use_ai_search: queryParams.use_ai_search ?? 'false',
-        advancedSearch: queryParams.advancedSearch,
-        extra_filter: filtersAggParams.extra_filter,
-      },
+    // The same search without the selections made in the panel. It lists
+    // every term each filter offers, so a term the selections rule out stays
+    // in the list with a count of 0 instead of disappearing.
+    const baselineAggParams = useMemo(
+      () => ({
+        ...filtersAggParams,
+        extra_filter:
+          queryFilterObject2String(
+            getBaselineFilters(queryParams.filters || {}),
+          ) || '',
+      }),
+      [filtersAggParams, queryParams.filters],
+    );
+
+    // The four scoped aggregations cover every filter category, so the
+    // unscoped all-facet aggregation is disabled below.
+    const scopedAggregations = useScopedAggregations(filtersAggParams, {
+      enabled: router.isReady,
+    });
+    const baselineScopedAggregations = useScopedAggregations(
+      baselineAggParams,
       { enabled: router.isReady },
     );
 
-    // Computational Tool filters: @type:ComputationalTool
-    // User-selected filters are passed via extra_filter so the counts stay
-    // consistent with what the user has already narrowed down.
-    const computationalToolAgg = useComputationalToolAggregation(
-      {
-        q: queryParams.q,
-        use_ai_search: queryParams.use_ai_search ?? 'false',
-        advancedSearch: queryParams.advancedSearch,
-        extra_filter: filtersAggParams.extra_filter,
-      },
-      { enabled: router.isReady },
-    );
-
-    // Shared/Dataset filters: all types except non-BioSample Sample records
-    const sharedDatasetAgg = useSharedDatasetAggregation(
-      {
-        q: queryParams.q,
-        use_ai_search: queryParams.use_ai_search ?? 'false',
-        advancedSearch: queryParams.advancedSearch,
-        extra_filter: filtersAggParams.extra_filter,
-      },
-      { enabled: router.isReady },
-    );
-
-    // Data Collection filters: @type:DataCollection.
-    // The category currently has no filters of its own — Content Type covers
-    // DataCollection records from the Shared/Dataset section — so skip the
-    // request rather than send one with no `facets` param.
-    const dataCollectionAgg = useDataCollectionAggregation(
-      {
-        q: queryParams.q,
-        use_ai_search: queryParams.use_ai_search ?? 'false',
-        advancedSearch: queryParams.advancedSearch,
-        extra_filter: filtersAggParams.extra_filter,
-      },
-      {
-        enabled:
-          router.isReady &&
-          getFacetPropertiesForCategory('Data Collection') !== '',
-      },
-    );
-
-    // Use simplified filter queries hook.
-    // The four scoped aggregations above cover every filter category, so the
-    // unscoped all-facet aggregation is disabled here.
     const filtersAggQuery = useFilterQueries({
       configs: visibleFiltersList,
       enabled: isFiltersFetchEnabled,
       enableMainAggregation: false,
       params: filtersAggParams,
-      bioSampleAggregation: bioSampleAgg,
-      computationalToolAggregation: computationalToolAgg,
-      sharedDatasetAggregation: sharedDatasetAgg,
-      dataCollectionAggregation: dataCollectionAgg,
+      ...scopedAggregations,
     });
 
-    const { results, error } = filtersAggQuery;
+    const baselineAggQuery = useFilterQueries({
+      configs: visibleFiltersList,
+      enabled: isFiltersFetchEnabled,
+      enableMainAggregation: false,
+      params: baselineAggParams,
+      ...baselineScopedAggregations,
+    });
+
+    // A failed baseline only means terms that don't match go unlisted, so its
+    // error is not shown.
+    const { error } = filtersAggQuery;
+    const results = useMemo(
+      () =>
+        addBaselineTerms(
+          visibleFiltersList,
+          filtersAggQuery.results,
+          baselineAggQuery.results,
+        ),
+      [visibleFiltersList, filtersAggQuery.results, baselineAggQuery.results],
+    );
 
     const groupedFilters = useMemo(() => {
       return visibleFiltersList.reduce((groups, config) => {
