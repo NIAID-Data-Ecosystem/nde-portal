@@ -159,6 +159,57 @@ describe('useFilterQueries', () => {
     expect(results['source-id'].data[0].groupBy).toBe('IID');
   });
 
+  it('does not reuse the previous terms once a response has none', async () => {
+    const sourceFacet = (terms: { term: string; count: number }[]) => ({
+      total: terms.length,
+      facets: {
+        'includedInDataCatalog.name': {
+          _type: 'terms',
+          terms,
+          missing: 0,
+          other: 0,
+          total: terms.length,
+        },
+      },
+    });
+    fetchSearchResults
+      .mockResolvedValueOnce(sourceFacet([{ term: 'repoA', count: 5 }]))
+      // Nothing matches the new selection.
+      .mockResolvedValueOnce(sourceFacet([]));
+    fetchMetadata.mockResolvedValue({ src: {} });
+
+    const configs = [
+      {
+        id: 'source-id',
+        name: 'Source',
+        property: 'includedInDataCatalog.name',
+        description: '',
+        category: 'Shared',
+        queryType: 'source',
+      },
+    ] as any;
+
+    const { result, rerender } = renderHook(
+      ({ extra_filter }) =>
+        useFilterQueries({
+          configs,
+          params: { q: 'term', extra_filter } as any,
+        }),
+      { wrapper: createWrapper(), initialProps: { extra_filter: '' } },
+    );
+
+    await waitFor(() =>
+      expect(result.current.results?.['source-id']?.terms).toHaveLength(1),
+    );
+
+    rerender({ extra_filter: '(includedInDataCatalog.name:("none"))' });
+
+    await waitFor(() =>
+      expect(result.current.results?.['source-id']?.terms).toEqual([]),
+    );
+    expect(fetchSearchResults).toHaveBeenCalledTimes(2);
+  });
+
   it('fetches histogram query and appends not-exists count', async () => {
     fetchSearchResults.mockResolvedValueOnce({
       total: 5,
