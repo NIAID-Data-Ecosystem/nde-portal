@@ -40,7 +40,7 @@ export const useScopedAggregations = (
   // DataCollection records from the Shared/Dataset section — so skip the
   // request rather than send one with no `facets` param.
   const dataCollectionAggregation = useDataCollectionAggregation(params, {
-    enabled: enabled && getFacetPropertiesForCategory('dataCollection') !== '',
+    enabled: enabled && getFacetPropertiesForCategory('Data Collection') !== '',
   });
 
   return {
