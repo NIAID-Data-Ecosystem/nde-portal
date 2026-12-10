@@ -12,6 +12,7 @@ import { TreeItemActions } from './components/TreeItemActions';
 import { TreeItemContent } from './components/TreeItemContent';
 import { StyledWrapper, Wrapper } from './components/TreeItemWrapper';
 import { UnionButton } from './components/UnionButton';
+import { getItemLabel } from './helpers';
 import { getStyles } from './styles';
 
 export interface TreeItemComponentProps
@@ -163,6 +164,7 @@ export const TreeItem = React.memo(
                       collapsed={collapsed}
                       handleProps={handleProps}
                       id={id}
+                      label={getItemLabel(value, childCount)}
                       onCollapse={onCollapse}
                       onRemove={onRemove}
                       onUpdate={

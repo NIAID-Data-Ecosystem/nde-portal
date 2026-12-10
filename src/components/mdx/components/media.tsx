@@ -1,6 +1,8 @@
 import { chakra, Image, SystemStyleObject } from '@chakra-ui/react';
 import React from 'react';
 
+import MDX_COPY from '../mdx-copy.json';
+
 /*
 Aspect ratios and fits for images and videos uploaded to Strapi.
 
@@ -216,7 +218,7 @@ export const MDXMedia = ({ node, src, alt, title, ...props }: any) => {
         {...props}
       >
         <source src={resolvedSrc} type={videoType} />
-        Your browser does not support the video tag.
+        {MDX_COPY.video.unsupported}
       </chakra.video>
     );
   }

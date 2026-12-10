@@ -25,12 +25,15 @@ const TABS: TabsWithCounts = [
   },
 ];
 
-const setup = async (programInfoCount: number | undefined, tabs = TABS) => {
+const setup = async (
+  programCollectionCount: number | undefined,
+  tabs = TABS,
+) => {
   const view = render(
     <SearchTabs
       tabs={tabs}
       defaultValue='d'
-      programInfoCount={programInfoCount}
+      programCollectionCount={programCollectionCount}
       renderTabPanels={() =>
         TABS.map(tab => (
           <Tabs.Content key={tab.id} value={tab.id}>
@@ -45,10 +48,10 @@ const setup = async (programInfoCount: number | undefined, tabs = TABS) => {
 };
 
 describe('SearchTabs', () => {
-  it('counts Program Info cards with the Other Resources', async () => {
+  it('counts Program Collection cards with the Other Resources', async () => {
     const { container } = await setup(4);
 
-    // Resource Catalogs (2) + Disease Overviews (1) + Program Info (4).
+    // Resource Catalogs (2) + Disease Overviews (1) + Program Collections (4).
     expect(screen.getByRole('tab', { name: /Datasets/ })).toHaveTextContent(
       /^Datasets5and Other Resources7$/,
     );
@@ -56,17 +59,17 @@ describe('SearchTabs', () => {
       /^Tools7$/,
     );
     // Consumed, not spread onto the DOM.
-    expect(container.querySelector('[programinfocount]')).toBeNull();
+    expect(container.querySelector('[programcollectioncount]')).toBeNull();
   });
 
   it('shows a placeholder, not zero, for a count still loading', async () => {
-    // Program Info and the Tools count haven't loaded yet.
+    // Program Collections and the Tools count haven't loaded yet.
     await setup(undefined, [
       TABS[0],
       { ...TABS[1], types: [{ ...TABS[1].types[0], count: undefined }] },
     ]);
 
-    // Other Resources needs every part, so it waits for Program Info too.
+    // Other Resources needs every part, so it waits for Program Collections too.
     const datasets = screen.getByRole('tab', { name: /Datasets/ });
     expect(datasets).toHaveTextContent(/^Datasets5and Other Resources$/);
     const tools = screen.getByRole('tab', { name: /Tools/ });

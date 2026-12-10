@@ -14,6 +14,7 @@ import {
   UseComboboxReturn,
 } from '@chakra-ui/react';
 import ADVANCED_SEARCH from 'configs/advanced-search-fields.json';
+import ADVANCED_SEARCH_COPY from 'configs/content/advanced-search.json';
 import SCHEMA_DEFINITIONS from 'configs/schema-definitions.json';
 import Fuse from 'fuse.js';
 import React, { useMemo, useRef, useState } from 'react';
@@ -27,6 +28,7 @@ import {
 } from 'react-icons/fa6';
 import { SchemaDefinition } from 'scripts/generate-schema-definitions/types';
 import { QueryValue } from 'src/components/advanced-search/types';
+import { formatText, pluralForm } from 'src/components/rich-text';
 import { INPUT_HEIGHTS } from 'src/theme/recipes/input.recipe';
 import {
   HIDDEN_SAMPLE_FIELDS,
@@ -36,6 +38,8 @@ import { formatNumber } from 'src/utils/helpers';
 
 import Tooltip from '../../../../../tooltip';
 import { useAdvancedSearchContext } from '../AdvancedSearchFormContext';
+
+const FIELD_SELECT_COPY = ADVANCED_SEARCH_COPY.addTerms.fieldSelect;
 
 /****
  * Overlapping or unnecessary fields.
@@ -146,27 +150,34 @@ type FieldOption = SchemaDefinition & {
   property: string;
 };
 
+// `fieldType` keys the tooltip label: the numeric types share `number`.
 const getFieldTypeIcon = ({ type, enum: enumValues }: FieldOption) => {
   if (type === 'text' || type === 'keyword') {
-    return { icon: enumValues ? FaListUl : FaFont, label: type };
+    return { icon: enumValues ? FaListUl : FaFont, fieldType: type };
   } else if (type === 'date') {
-    return { icon: FaRegCalendarDays, label: type };
+    return { icon: FaRegCalendarDays, fieldType: type };
   } else if (
     type === 'unsigned_long' ||
     type === 'integer' ||
     type === 'double' ||
     type === 'float'
   ) {
-    return { icon: FaHashtag, label: 'number' };
+    return { icon: FaHashtag, fieldType: 'number' };
   } else if (type === 'boolean') {
-    return { icon: FaRegCircleCheck, label: type };
+    return { icon: FaRegCircleCheck, fieldType: type };
   }
-  return { icon: undefined, label: type };
+  return { icon: undefined, fieldType: type };
 };
+
+// Types without a label (none show today) fall back to the capitalized type.
+const getFieldTypeLabel = (fieldType: string) =>
+  FIELD_SELECT_COPY.fieldTypes[
+    fieldType as keyof typeof FIELD_SELECT_COPY.fieldTypes
+  ] ?? fieldType.charAt(0).toUpperCase() + fieldType.slice(1);
 
 const FieldSelectOption = ({ item }: { item: FieldOption }) => {
   const { label, count, property } = item;
-  const { icon, label: tooltipLabel } = getFieldTypeIcon(item);
+  const { icon, fieldType } = getFieldTypeIcon(item);
 
   // Description is the abstract or description field from the metadata fields config.
   const description = useMemo(() => {
@@ -205,7 +216,7 @@ const FieldSelectOption = ({ item }: { item: FieldOption }) => {
     >
       <HStack alignItems='flex-start' color='inherit' gap={3}>
         <Tooltip
-          content={tooltipLabel.charAt(0).toUpperCase() + tooltipLabel.slice(1)}
+          content={getFieldTypeLabel(fieldType)}
           positioning={{ placement: 'top-start' }}
         >
           {/* The trigger is `asChild`, so it must be an element even for a
@@ -235,7 +246,9 @@ const FieldSelectOption = ({ item }: { item: FieldOption }) => {
               fontWeight='light'
               color='inherit'
             >
-              {formatNumber(count)} records
+              {formatText(pluralForm(FIELD_SELECT_COPY.recordCount, count), {
+                count: formatNumber(count),
+              })}
             </Text>
           )}
           {description && (
@@ -360,13 +373,13 @@ export const FieldSelect: React.FC<FieldSelectProps> = ({
         size={size}
         css={comboboxStyles.root(size)}
       >
-        <Combobox.Label srOnly>Select field</Combobox.Label>
+        <Combobox.Label srOnly>{FIELD_SELECT_COPY.label}</Combobox.Label>
         <Combobox.Control>
           <InputGroup
             startElement={<Icon as={FaMagnifyingGlass} color='gray.300' />}
           >
             <Combobox.Input
-              placeholder={selectedOption?.label ?? 'All Fields'}
+              placeholder={selectedOption?.label ?? FIELD_SELECT_COPY.allFields}
               {...comboboxStyles.input(size)}
               // Focus by keyboard selects the text, so typing replaces it.
               onFocus={e => e.currentTarget.select()}
@@ -383,7 +396,7 @@ export const FieldSelect: React.FC<FieldSelectProps> = ({
           <Combobox.Positioner>
             <Combobox.Content {...comboboxStyles.content}>
               <Combobox.Empty {...comboboxStyles.empty}>
-                No options
+                {ADVANCED_SEARCH_COPY.addTerms.noOptions}
               </Combobox.Empty>
               {collection.items.map(item => (
                 <FieldSelectOption key={item.value} item={item} />
@@ -404,7 +417,7 @@ export const FieldSelectWithContext = () => {
 
   const fields = [
     {
-      name: 'All Fields',
+      name: FIELD_SELECT_COPY.allFields,
       property: '',
       dotfield: '',
       count: SCHEMA_DEFINITIONS['@type']['count'],

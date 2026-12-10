@@ -1,4 +1,5 @@
 import { UniqueIdentifier } from '@dnd-kit/core';
+import ADVANCED_SEARCH_COPY from 'configs/content/advanced-search.json';
 import React from 'react';
 import { UnionTypes } from 'src/components/advanced-search/types';
 import {
@@ -23,7 +24,7 @@ export const UnionButton = React.memo((props: UnionButtonProps) => {
   return (
     <DropdownButton
       size='sm'
-      ariaLabel='union between query elements'
+      menuAriaLabel={ADVANCED_SEARCH_COPY.queryBuilder.item.unionMenuAriaLabel}
       onClick={() => {}}
       options={unionOptions.map(term => {
         return {

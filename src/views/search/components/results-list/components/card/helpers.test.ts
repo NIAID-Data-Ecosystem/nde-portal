@@ -19,12 +19,12 @@ describe('formatCollectionSize', () => {
     });
   });
 
-  it('prefers `minValue` over `maxValue` and `value`, formatting count as "N+"', () => {
+  it('prefers `minValue` over `maxValue` and `value`, formatting count as "≥ N"', () => {
     expect(
       formatCollectionSize([
         { minValue: 10, maxValue: 20, value: 30, unitText: 'genomes' },
       ]),
-    ).toEqual({ count: '10+', unitText: 'genomes' });
+    ).toEqual({ count: '≥ 10', unitText: 'genomes' });
   });
 
   it('prefers `maxValue` over `value` when `minValue` is absent', () => {

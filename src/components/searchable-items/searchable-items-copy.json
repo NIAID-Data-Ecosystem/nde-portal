@@ -1,0 +1,4 @@
+{
+  "showFewer": "Show fewer {{label}}",
+  "showAll": "Show all {{label}} ({{count}} more)"
+}

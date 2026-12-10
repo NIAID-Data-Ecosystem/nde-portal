@@ -1,5 +1,7 @@
-import { Flex, HStack, Text } from '@chakra-ui/react';
+import { ButtonGroup, Flex, HStack, Text } from '@chakra-ui/react';
 import { useQuery } from '@tanstack/react-query';
+import GLOBAL_COPY from 'configs/content/global.json';
+import PROGRAM_COLLECTIONS_COPY from 'configs/content/program-collections.json';
 import { GetStaticProps, NextPage } from 'next';
 import React, { useEffect, useMemo, useState } from 'react';
 import { Error } from 'src/components/error';
@@ -10,6 +12,7 @@ import {
   PageContainer,
   PageContent,
 } from 'src/components/page-container';
+import { formatText, pluralForm } from 'src/components/rich-text';
 import {
   StyledCard,
   StyledCardDescription,
@@ -22,8 +25,10 @@ import {
   Sidebar,
   SidebarItem,
 } from 'src/components/table-of-contents/layouts/sidebar';
+import { SHOW_PROGRAM_RESOURCE_UI } from 'src/utils/feature-flags';
 import {
   fetchProgramCollections,
+  getProgramCollectionResourceId,
   ProgramCollection,
 } from 'src/views/program-collections/helpers';
 import { queryFilterObject2String } from 'src/views/search/components/filters/utils/query-string';
@@ -97,15 +102,13 @@ const ProgramCollections: NextPage<{
           <Error>
             <Flex flexDirection='column' justifyContent='center'>
               <Text fontWeight='light' color='gray.600' fontSize='lg'>
-                API Request:{' '}
-                {error?.message ||
-                  'It’s possible that the server is experiencing some issues.'}{' '}
+                {GLOBAL_COPY.status.serverError}{' '}
               </Text>
             </Flex>
           </Error>
         ) : (
           <>
-            <Sidebar aria-label='Navigation for program collections list.'>
+            <Sidebar aria-label={PROGRAM_COLLECTIONS_COPY.sidebar.ariaLabel}>
               {data?.map(collection => {
                 return (
                   <SidebarItem
@@ -139,15 +142,17 @@ const ProgramCollections: NextPage<{
                 width='100%'
                 m='0 auto'
               >
-                <SectionHeader title='Program Collections'></SectionHeader>
+                <SectionHeader
+                  title={PROGRAM_COLLECTIONS_COPY.header.heading}
+                ></SectionHeader>
 
                 {/* Search bar */}
                 <Flex>
                   <SectionSearch
                     data={programCollections}
                     size='sm'
-                    ariaLabel='Search for a program collection'
-                    placeholder='Search for a program collection'
+                    ariaLabel={PROGRAM_COLLECTIONS_COPY.search.ariaLabel}
+                    placeholder={PROGRAM_COLLECTIONS_COPY.search.placeholder}
                     value={searchValue}
                     handleChange={e => setSearchValue(e.currentTarget.value)}
                   />
@@ -172,9 +177,20 @@ const ProgramCollections: NextPage<{
                         key={index}
                         id={collection.id}
                         title={label}
-                        subtitle={`${collection.count.toLocaleString()} resources available`}
-                        renderCTA={() =>
-                          collection.sourceOrganization?.name ? (
+                        subtitle={formatText(
+                          pluralForm(
+                            PROGRAM_COLLECTIONS_COPY.collectionCard
+                              .resourceCount,
+                            collection.count,
+                          ),
+                          { count: collection.count.toLocaleString() },
+                        )}
+                        renderCTA={() => {
+                          if (!collection.sourceOrganization?.name) {
+                            return <></>;
+                          }
+
+                          const searchButton = (
                             <InternalLinkButton
                               href={{
                                 pathname: `/search`,
@@ -188,12 +204,57 @@ const ProgramCollections: NextPage<{
                                 },
                               }}
                             >
-                              Search for resources related to {label}
+                              {formatText(
+                                PROGRAM_COLLECTIONS_COPY.collectionCard
+                                  .searchResources.label,
+                                { name: label },
+                              )}
                             </InternalLinkButton>
-                          ) : (
-                            <></>
-                          )
-                        }
+                          );
+
+                          // "Learn about program" is gated behind
+                          // SHOW_PROGRAM_RESOURCE_UI until approved for
+                          // production.
+                          if (!SHOW_PROGRAM_RESOURCE_UI) {
+                            return searchButton;
+                          }
+
+                          const resourceId =
+                            getProgramCollectionResourceId(collection);
+
+                          return (
+                            <ButtonGroup
+                              w='100%'
+                              justifyContent={{
+                                base: 'center',
+                                sm: 'space-between',
+                              }}
+                              flexWrap='wrap'
+                            >
+                              {/* Kept in the layout when hidden so the search
+                              button stays aligned across cards. */}
+                              <InternalLinkButton
+                                href={{
+                                  pathname: '/resources',
+                                  query: { id: resourceId },
+                                }}
+                                variant='outline'
+                                aria-label={formatText(
+                                  PROGRAM_COLLECTIONS_COPY.collectionCard
+                                    .learnAbout.ariaLabel,
+                                  { name: label },
+                                )}
+                                visibility={resourceId ? 'visible' : 'hidden'}
+                              >
+                                {
+                                  PROGRAM_COLLECTIONS_COPY.collectionCard
+                                    .learnAbout.label
+                                }
+                              </InternalLinkButton>
+                              {searchButton}
+                            </ButtonGroup>
+                          );
+                        }}
                       >
                         <>
                           {/* Description */}
@@ -207,9 +268,14 @@ const ProgramCollections: NextPage<{
                           {parentOrganizations.length > 0 && (
                             <HStack>
                               <StyledCardSubLabel key={index}>
-                                {`Parent Organization(s): ${parentOrganizations.join(
-                                  ', ',
-                                )}`}
+                                {formatText(
+                                  pluralForm(
+                                    PROGRAM_COLLECTIONS_COPY.collectionCard
+                                      .parentOrganizations,
+                                    parentOrganizations.length,
+                                  ),
+                                  { names: parentOrganizations.join(', ') },
+                                )}
                               </StyledCardSubLabel>
                             </HStack>
                           )}
@@ -220,7 +286,11 @@ const ProgramCollections: NextPage<{
                               href={collection.sourceOrganization?.url}
                               isExternal
                             >
-                              {`${label} Website`}
+                              {formatText(
+                                PROGRAM_COLLECTIONS_COPY.collectionCard
+                                  .websiteLink,
+                                { name: label },
+                              )}
                             </Link>
                           )}
                         </>

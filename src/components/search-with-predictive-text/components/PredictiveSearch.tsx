@@ -19,6 +19,7 @@ import { DropdownListItem } from 'src/components/input-with-dropdown/components/
 import { FormattedResource } from 'src/utils/api/types';
 
 import { usePredictiveSearchResponse } from '../hooks/usePredictiveSearch';
+import SEARCH_WITH_PREDICTIVE_TEXT_COPY from '../search-with-predictive-text-copy.json';
 
 const DropdownContent = dynamic(() =>
   import('src/components/input-with-dropdown/components/DropdownContent').then(
@@ -162,7 +163,7 @@ export const PredictiveSearch: React.FC<SearchWithPredictiveTextProps> = ({
             {!loading && !suggestions.length && searchField && searchTerm && (
               <Flex flexDirection='column' alignItems='center'>
                 <Text fontStyle='italic' p={2} fontSize='xs'>
-                  No results
+                  {SEARCH_WITH_PREDICTIVE_TEXT_COPY.emptyState.title}
                 </Text>
                 <Separator w='100%' mx={8} />
                 <Flex p={4}>
@@ -176,9 +177,7 @@ export const PredictiveSearch: React.FC<SearchWithPredictiveTextProps> = ({
                     <Icon as={FaInfo} boxSize={2} />
                   </Circle>
                   <Text fontSize='xs' lineHeight='shorter'>
-                    The Discovery Portal attempts to standardize metadata that
-                    is available, however the number of results are affected by
-                    metadata missing at the source.
+                    {SEARCH_WITH_PREDICTIVE_TEXT_COPY.emptyState.note}
                   </Text>
                 </Flex>
               </Flex>

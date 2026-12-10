@@ -1,7 +1,9 @@
 import { Box, Flex, List, Text } from '@chakra-ui/react';
+import DISEASES_COPY from 'configs/content/diseases.json';
 import NextLink from 'next/link';
 import { useCallback, useState } from 'react';
 import { Link } from 'src/components/link';
+import { formatText } from 'src/components/rich-text';
 import { ScrollContainer } from 'src/components/scroll-container';
 import { FacetTerm } from 'src/utils/api/types';
 import { UrlObject } from 'url';
@@ -41,6 +43,12 @@ export const BrushableListChart = ({
     <>
       {/* Add Brush */}
       <BrushableBarChart
+        ariaLabel={formatText(
+          DISEASES_COPY.charts.treemapList.brush.ariaLabel,
+          {
+            label: facet.label,
+          },
+        )}
         data={data}
         colorPalette={facet.colorPalette}
         onBrushSelection={onBrushSelection}
@@ -57,9 +65,11 @@ export const BrushableListChart = ({
           borderBottom='1px solid'
           borderBottomColor='niaid.placeholder'
         >
-          <Text fontSize='inherit'>Terms</Text>
+          <Text fontSize='inherit'>
+            {DISEASES_COPY.charts.treemapList.list.columns.term}
+          </Text>
           <Text fontSize='inherit' mr={4}>
-            Counts
+            {DISEASES_COPY.charts.treemapList.list.columns.count}
           </Text>
         </Flex>
         {/* List of terms and associated counts */}

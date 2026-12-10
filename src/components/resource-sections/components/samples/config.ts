@@ -1,3 +1,4 @@
+import RESOURCES_COPY from 'configs/content/resources.json';
 import { SampleAggregate, SampleCollection } from 'src/utils/api/types';
 import { formatSampleLabelFromProperty } from 'src/utils/formatting/formatSample';
 
@@ -87,7 +88,7 @@ export const SAMPLE_COLLECTION_COLUMNS: SamplePropertyConfig[] = [
 ];
 
 export const SAMPLE_TABLE_CONFIG = {
-  label: 'Sample properties',
+  label: RESOURCES_COPY.samples.propertiesTable.label,
   getColumns: (sample: SampleAggregate) => {
     return sample ? getAvailableSamplePropertyColumns(sample) : [];
   },
@@ -105,7 +106,7 @@ export const SAMPLE_COLLECTION_TABLE_CONFIG = {
       : [];
     return [
       {
-        title: 'Sample ID',
+        title: RESOURCES_COPY.samples.collectionTable.sampleIdColumn,
         property: 'identifier',
         isSortable: true,
       },

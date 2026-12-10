@@ -1,4 +1,5 @@
 import { InputProps } from '@chakra-ui/react';
+import ADVANCED_SEARCH_COPY from 'configs/content/advanced-search.json';
 import React, { useEffect, useState } from 'react';
 import { TreeItem } from 'src/components/advanced-search/components/SortableWithCombine';
 import {
@@ -47,8 +48,8 @@ export const InputSubmitButton: React.FC<InputSubmitButtonProps> = ({
 
   return (
     <DropdownButton
-      placeholder='Add'
-      ariaLabel='Submit button'
+      placeholder={ADVANCED_SEARCH_COPY.addTerms.submitButton.label}
+      menuAriaLabel={ADVANCED_SEARCH_COPY.addTerms.submitButton.menuAriaLabel}
       selectedOption={union}
       setSelectedOption={setUnion}
       options={
@@ -66,6 +67,9 @@ export const InputSubmitButton: React.FC<InputSubmitButtonProps> = ({
           : []
       }
       {...props}
+      // Named by its visible text ("Add", or the union it adds the term with).
+      // The `ariaLabel` PredictiveSearch passes along is the term input's.
+      ariaLabel={undefined}
       py={0}
       size={size}
       colorPalette={union ? getUnionTheme(union).colorPalette : colorPalette}

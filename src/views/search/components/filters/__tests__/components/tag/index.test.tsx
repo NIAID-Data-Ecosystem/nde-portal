@@ -79,7 +79,11 @@ describe('filters/components/tag', () => {
     expect(resetPagination).toHaveBeenCalled();
     expect(removeAllFilters).toHaveBeenCalled();
 
-    const closeButtons = screen.getAllByLabelText('close');
+    // Each tag's remove button names the filter it removes.
+    const closeButtons = screen.getAllByRole('button', {
+      name: /^Remove .+ filter$/,
+    });
+    expect(closeButtons).toHaveLength(2);
     fireEvent.click(closeButtons[0]);
     expect(handleRouteUpdate).toHaveBeenCalledWith(
       expect.objectContaining({ filters: '(compiled-filter)' }),
@@ -104,7 +108,9 @@ describe('filters/components/tag', () => {
     // Removing the `_id` drops the `_or` entry it's AND-ed into, flattening
     // the group back to a plain filter.
     // Tags render in order: "Topic: alpha", "Topic: beta", "ID: dde_123".
-    fireEvent.click(screen.getAllByLabelText('close')[2]);
+    fireEvent.click(
+      screen.getByRole('button', { name: 'Remove ID: dde_123 filter' }),
+    );
     expect(queryFilterObject2String).toHaveBeenLastCalledWith({
       topic: ['alpha'],
       _id: [],

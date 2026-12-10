@@ -1,4 +1,6 @@
 import { Button, Flex, Text } from '@chakra-ui/react';
+import ONTOLOGY_BROWSER_COPY from 'configs/content/ontology-browser.json';
+import { RichText } from 'src/components/rich-text';
 import { OntologyLineageItemWithCounts } from 'src/views/ontology-browser/types';
 
 interface WarningProps {
@@ -19,10 +21,11 @@ export const Warning = ({ node, onClick }: WarningProps) => {
       lineHeight='shorter'
     >
       <Text pr={4}>
-        <Text as='span' fontWeight='semibold'>
-          {node.label} (Taxon ID: {node.taxonId})
-        </Text>{' '}
-        has hidden children with 0 associated datasets.{' '}
+        <RichText
+          text={ONTOLOGY_BROWSER_COPY.tree.hiddenChildren.body}
+          values={{ label: node.label, taxonId: node.taxonId }}
+          components={{ nodeName: <Text as='span' fontWeight='semibold' /> }}
+        />{' '}
       </Text>
       {/* Button to update config to show hidden dataset */}
       <Button
@@ -33,7 +36,7 @@ export const Warning = ({ node, onClick }: WarningProps) => {
         onClick={onClick}
         fontSize='inherit'
       >
-        Show hidden terms
+        {ONTOLOGY_BROWSER_COPY.tree.hiddenChildren.showLabel}
       </Button>
     </Flex>
   );

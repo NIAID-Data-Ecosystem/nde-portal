@@ -1,5 +1,7 @@
 import { Portal, Select, SelectRootProps, Span, Stack } from '@chakra-ui/react';
+import SEARCH_COPY from 'configs/content/search.json';
 import React from 'react';
+import { formatText } from 'src/components/rich-text';
 
 interface SelectWithLabelProps extends SelectRootProps {
   label: string;
@@ -25,7 +27,11 @@ export const SelectWithLabel = ({
       <Select.Label>{label}</Select.Label>
       <Select.Control>
         <Select.Trigger>
-          <Select.ValueText placeholder={`Select ${label.toLowerCase()}`} />
+          <Select.ValueText
+            placeholder={formatText(SEARCH_COPY.toolbar.selectPlaceholder, {
+              label: label.toLowerCase(),
+            })}
+          />
         </Select.Trigger>
         <Select.IndicatorGroup>
           <Select.Indicator />

@@ -2,6 +2,7 @@ import { Icon, IconButton, IconButtonProps } from '@chakra-ui/react';
 import { FaBookmark, FaRegBookmark } from 'react-icons/fa6';
 
 import Tooltip from '../tooltip';
+import BOOKMARK_BUTTONS_COPY from './bookmark-buttons-copy.json';
 
 export const BookmarkIconButton: React.FC<
   Omit<IconButtonProps, 'aria-label'> & {
@@ -10,7 +11,10 @@ export const BookmarkIconButton: React.FC<
   }
 > = ({ isFavorited, onClick, 'aria-label': ariaLabel, ...props }) => {
   const label =
-    ariaLabel || (isFavorited ? 'Remove from saved' : 'Save this resource');
+    ariaLabel ||
+    (isFavorited
+      ? BOOKMARK_BUTTONS_COPY.iconButton.removeAriaLabel
+      : BOOKMARK_BUTTONS_COPY.iconButton.saveAriaLabel);
 
   return (
     <Tooltip content={label}>

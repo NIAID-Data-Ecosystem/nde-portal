@@ -1,0 +1,208 @@
+{
+  "common": {
+    "queryErrors": {
+      "unbalancedPunctuation": {
+        "title": "Unbalanced punctuation",
+        "message": "Check for mismatched parentheses, brackets, quotations or curly braces."
+      },
+      "missingUnion": {
+        "title": "Missing union",
+        "message": "Check for missing unions (AND, OR, NOT) or that all unions are of type (AND, OR, NOT) and between grouped elements."
+      },
+      "unnecessaryUnions": {
+        "title": "Unnecessary unions",
+        "message": "Check for unnecessary unions (AND, OR, NOT) at the beginning or end of the query."
+      },
+      "invalidUnion": {
+        "title": "Invalid union",
+        "message": "Check that unions between grouped elements are AND, OR or NOT."
+      }
+    }
+  },
+  "header": {
+    "heading": "Advanced Search"
+  },
+  "addTerms": {
+    "heading": "Add terms to the query builder.",
+    "searchTypes": {
+      "exampleLabel": "Example",
+      "exists": {
+        "label": "Field exists",
+        "description": "Matches where selected field has a value."
+      },
+      "notExists": {
+        "label": "Field doesn't exist",
+        "description": "Matches where selected field has no set value."
+      },
+      "contains": {
+        "label": "Field contains",
+        "description": "Contains this term or phrase."
+      },
+      "exact": {
+        "label": "Exact match",
+        "description": "Contains the exact term or phrase.",
+        "examples": [
+          "west siberian virus · contains the exact phrase 'west siberian virus'"
+        ]
+      },
+      "containsFragment": {
+        "label": "Contains",
+        "description": "Matches values that contain the given text anywhere, even as part of a word. Multiple terms are searched for separately, not as a phrase.",
+        "examples": [
+          "oronaviru · contains results that contain the string fragment 'oronaviru' such as 'coronavirus'.",
+          "immune dis · contains results that contain the string fragment 'immune' and 'dis' - though not always sequentially."
+        ],
+        "additionalInfo": "Querying for records containing phrase fragments can be slow. \"Exact\" matching yields quicker results."
+      },
+      "startsWith": {
+        "label": "Starts with",
+        "description": "Field contains value that starts with given term.",
+        "examples": [
+          "covid · contains results beginning with 'covid' such as 'covid-19'"
+        ]
+      },
+      "endsWith": {
+        "label": "Ends with",
+        "description": "Field contains value that ends with given term.",
+        "examples": [
+          "osis · contains results ending with 'osis' such as 'tuberculosis'"
+        ]
+      }
+    },
+    "noOptions": "No options",
+    "fieldSelect": {
+      "label": "Select field",
+      "allFields": "All Fields",
+      "recordCount": {
+        "one": "{{count}} record",
+        "other": "{{count}} records"
+      },
+      "fieldTypes": {
+        "text": "Text",
+        "keyword": "Keyword",
+        "date": "Date",
+        "number": "Number",
+        "boolean": "Boolean"
+      }
+    },
+    "termInput": {
+      "text": {
+        "ariaLabel": "Search term",
+        "placeholder": "Search for resources"
+      },
+      "select": {
+        "label": "Select value"
+      },
+      "boolean": {
+        "yes": "Yes",
+        "no": "No"
+      },
+      "date": {
+        "fromLabel": "From:",
+        "toLabel": "To:",
+        "terms": {
+          "any": "Any date",
+          "between": "Between {{startDate}} and {{endDate}}",
+          "before": "Before {{endDate}}",
+          "after": "After {{startDate}}"
+        }
+      },
+      "number": {
+        "operators": {
+          "equalTo": {
+            "label": "Equal to",
+            "term": "Equal to {{value}}"
+          },
+          "greaterThan": {
+            "label": "Greater than",
+            "term": "Greater than {{value}}"
+          },
+          "greaterThanOrEqual": {
+            "label": "Greater than or equal to",
+            "term": "Greater than or equal to {{value}}"
+          },
+          "lessThanOrEqual": {
+            "label": "Less than or equal to",
+            "term": "Less than or equal to {{value}}"
+          },
+          "lessThan": {
+            "label": "Less than",
+            "term": "Less than {{value}}"
+          }
+        }
+      }
+    },
+    "submitButton": {
+      "label": "Add",
+      "menuAriaLabel": "Choose Union"
+    },
+    "disclaimer": {
+      "show": "About This Query",
+      "dismiss": "Got It"
+    }
+  },
+  "sampleQueries": {
+    "heading": "Or choose from the sample queries below."
+  },
+  "queryBuilder": {
+    "heading": "Query Builder",
+    "clearQuery": "Clear Query",
+    "instructions": "Re-order query terms by click and drag. Group items together by dragging an element over another.",
+    "resultCount": {
+      "one": "{{count}} result",
+      "other": "{{count}} results"
+    },
+    "item": {
+      "dragAriaLabel": "Drag {{item}}",
+      "collapseAriaLabel": "Items in {{item}}",
+      "editAriaLabel": "Edit {{item}}",
+      "removeAriaLabel": "Remove {{item}}",
+      "unionMenuAriaLabel": "Change Union",
+      "exists": "{{name}} exists",
+      "notExists": "{{name}} doesn't exist",
+      "termInField": "{{term}} in {{field}}",
+      "groupExists": "Must contain: {{name}}",
+      "groupNotExists": "Must not contain: {{name}}",
+      "edit": {
+        "searchTypeLabel": "Select search type",
+        "submit": "Submit"
+      }
+    },
+    "announcements": {
+      "pickedUp": "Picked up {{item}}.",
+      "cancelled": "Moving was cancelled. {{item}} was dropped in its original position.",
+      "movedBefore": "{{item}} was moved before {{target}}.",
+      "droppedBefore": "{{item}} was dropped before {{target}}.",
+      "nestedUnder": "{{item}} was nested under {{target}}.",
+      "droppedUnder": "{{item}} was dropped under {{target}}.",
+      "movedAfter": "{{item}} was moved after {{target}}.",
+      "droppedAfter": "{{item}} was dropped after {{target}}."
+    },
+    "rawQuery": {
+      "placeholder": "Click to write query string",
+      "editTooltip": "Click to edit",
+      "editAriaLabel": "Edit",
+      "previewAriaLabel": "Edit query string",
+      "inputAriaLabel": "Edit query input",
+      "submitAriaLabel": "Accept Edit",
+      "expectedOutput": {
+        "one": "Expected output: <output>{{count}} result</output>",
+        "other": "Expected output: <output>{{count}} results</output>"
+      },
+      "noResultsWarning": {
+        "title": "Search generates no results",
+        "message": "Your search query has no errors but it generates 0 results. Try making it more general."
+      },
+      "hide": "Hide Raw Query",
+      "view": "View Raw Query"
+    },
+    "submit": "Submit"
+  },
+  "searchHistory": {
+    "heading": "Search History",
+    "resultCount": {
+      "one": "{{count}} <unit>result</unit>",
+      "other": "{{count}} <unit>results</unit>"
+    }
+  }
+}

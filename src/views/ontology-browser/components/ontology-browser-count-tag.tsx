@@ -1,4 +1,7 @@
 import { Flex, Spinner, Text } from '@chakra-ui/react';
+import ONTOLOGY_BROWSER_COPY from 'configs/content/ontology-browser.json';
+import SITE_CONFIG from 'configs/site.config.json';
+import { RichText } from 'src/components/rich-text';
 import Tooltip from 'src/components/tooltip';
 
 import { CountsType } from '../types';
@@ -12,23 +15,17 @@ import { CountsType } from '../types';
 export const getTooltipContentByCountType = (type: keyof CountsType) => {
   if (type === 'termCount') {
     return (
-      <>
-        Number of datasets{' '}
-        <Text as='span' textDecoration='underline'>
-          for this term
-        </Text>{' '}
-        in the NIAID Discovery Portal
-      </>
+      <RichText
+        text={ONTOLOGY_BROWSER_COPY.tree.columns.termCount.tooltip}
+        values={{ portalName: SITE_CONFIG.site.name }}
+      />
     );
   } else if (type === 'termAndChildrenCount') {
     return (
-      <>
-        Number of datasets{' '}
-        <Text as='span' textDecoration='underline'>
-          for this term and sub-terms
-        </Text>{' '}
-        in the NIAID Discovery Portal
-      </>
+      <RichText
+        text={ONTOLOGY_BROWSER_COPY.tree.columns.termAndChildrenCount.tooltip}
+        values={{ portalName: SITE_CONFIG.site.name }}
+      />
     );
   }
 };

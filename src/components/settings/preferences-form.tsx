@@ -5,16 +5,18 @@
  */
 
 import { Button, chakra, HStack, Icon, Text } from '@chakra-ui/react';
+import GLOBAL_COPY from 'configs/content/global.json';
+import SETTINGS_COPY from 'configs/content/settings.json';
 import {
   FormEvent,
   ReactNode,
   useEffect,
   useId,
   useMemo,
-  useRef,
   useState,
 } from 'react';
 import { FaCircleCheck } from 'react-icons/fa6';
+import { RichText } from 'src/components/rich-text';
 import { useUserData } from 'src/hooks/useUserData';
 import {
   SavePreferencesOptions,
@@ -30,14 +32,9 @@ import {
   SettingToggle,
   TOGGLE_TO_PREF,
   ToggleKey,
-  TOGGLES_COPY,
 } from './toggles';
 
-export const PREFERENCES_FORM_COPY = {
-  saveButton: 'Save Settings',
-  saving: 'Saving',
-  saved: 'Your settings have been saved.',
-};
+const COPY = SETTINGS_COPY.preferencesForm;
 
 export interface PreferencesFormSection {
   title: ReactNode;
@@ -81,7 +78,7 @@ const pickValues = (
 export function PreferencesForm({
   sections,
   initialValues,
-  saveLabel = PREFERENCES_FORM_COPY.saveButton,
+  saveLabel = COPY.save.label,
   saveOptions,
   allowUnchangedSave = false,
   onSaved,
@@ -107,12 +104,14 @@ export function PreferencesForm({
   // Re-seed once when the profile loads (unless it had already loaded on
   // mount), so the toggles show the real values rather than the pre-load ones.
   // Seed only once so later preference updates never overwrite edits.
-  const hasSeededRef = useRef(hasLoadedProfile);
-  useEffect(() => {
-    if (!hasLoadedProfile || hasSeededRef.current) return;
-    hasSeededRef.current = true;
+  // Done during render, not in an effect: an effect would first commit the
+  // pre-load draft against the loaded preferences, which reads as unsaved
+  // changes and briefly arms the page's leave warning.
+  const [hasSeeded, setHasSeeded] = useState(hasLoadedProfile);
+  if (hasLoadedProfile && !hasSeeded) {
+    setHasSeeded(true);
     setDraft(pickValues({ ...preferences, ...initialValues }, prefKeys));
-  }, [hasLoadedProfile, preferences, initialValues, prefKeys]);
+  }
 
   const emailToggle = getEmailToggleState(account);
   const emailAlertId = useId();
@@ -178,11 +177,15 @@ export function PreferencesForm({
           {section.toggleKeys.map((key, index) => (
             <SettingToggle
               key={key}
-              label={TOGGLES_COPY[key].label}
-              description={TOGGLES_COPY[key].description}
+              label={SETTINGS_COPY.toggles[key].label}
+              description={
+                <RichText
+                  text={SETTINGS_COPY.toggles[key].description}
+                  values={{ ecosystemName: GLOBAL_COPY.brand.ecosystemName }}
+                />
+              }
               isChecked={Boolean(values[TOGGLE_TO_PREF[key]])}
               onChange={checked => handleToggle(key, checked)}
-              showBorder={index < section.toggleKeys.length - 1}
               // Nothing to edit until the profile loads: its values would
               // replace any change made before then.
               isDisabled={
@@ -215,7 +218,7 @@ export function PreferencesForm({
           // Don't let a save send defaults before the real values have loaded.
           disabled={!hasLoadedProfile || (!allowUnchangedSave && !hasChanges)}
           loading={status === 'saving'}
-          loadingText={PREFERENCES_FORM_COPY.saving}
+          loadingText={COPY.save.loading}
         >
           {saveLabel}
         </Button>
@@ -226,7 +229,7 @@ export function PreferencesForm({
             <Icon as={FaCircleCheck} color='primary.400' aria-hidden='true' />
           )}
           <Text role='status' color='primary.700' fontSize='sm'>
-            {showSaved ? PREFERENCES_FORM_COPY.saved : ''}
+            {showSaved ? COPY.saved : ''}
           </Text>
         </HStack>
       </HStack>

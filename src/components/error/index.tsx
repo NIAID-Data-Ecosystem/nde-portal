@@ -9,9 +9,12 @@ import {
   Text,
   VStack,
 } from '@chakra-ui/react';
+import GLOBAL_COPY from 'configs/content/global.json';
 import NextLink from 'next/link';
 import React from 'react';
 import { PageContent } from 'src/components/page-container';
+
+import ERROR_COPY from './error-copy.json';
 
 interface Error {
   title?: string;
@@ -36,7 +39,7 @@ export const Error: React.FC<Error & FlexProps> = ({
     >
       <Flex flexDirection='column' alignItems='center'>
         <Heading as='h2' my={4} color='inherit' {...headingProps}>
-          {title || 'Something went wrong.'}
+          {title || ERROR_COPY.error.title}
         </Heading>
         {message ? <Text color='inherit'>{message}</Text> : <></>}
         {children && (
@@ -49,7 +52,7 @@ export const Error: React.FC<Error & FlexProps> = ({
   );
 };
 
-// Error call to action to redirect user. Has default "Back to home page" button.
+// Error call to action to redirect user. Always ends with a Back to Home button.
 export const ErrorCTA: React.FC<{ children: React.ReactNode }> = ({
   children,
 }) => {
@@ -57,7 +60,7 @@ export const ErrorCTA: React.FC<{ children: React.ReactNode }> = ({
     <Stack w='100%' flexWrap='wrap' flexDirection='row' gap={2}>
       {children}
       <Button size='md' variant='outline' asChild>
-        <NextLink href='/'>Back to Home</NextLink>
+        <NextLink href='/'>{GLOBAL_COPY.actions.backToHome}</NextLink>
       </Button>
     </Stack>
   );
@@ -68,7 +71,8 @@ export const ErrorMessage: React.FC<Error & StackProps> = ({
   children,
   message,
   headingProps,
-  title = 'Error:  ',
+  // The trailing spaces keep a gap before the message.
+  title = `${ERROR_COPY.errorMessage.title}  `,
   ...props
 }) => {
   return (

@@ -1,0 +1,13 @@
+{
+  "conditionsOfAccess": {
+    "label": "{{value}} Access",
+    "descriptions": {
+      "open": "The resource is freely available without access restrictions.",
+      "controlled": "The resource may have conditions that limit access.",
+      "registered": "The resource requires registration or authorization to access.",
+      "embargoed": "Public access is restricted until publication.",
+      "varied": "Access to the resource varies by record.",
+      "unknown": "Conditions of access information was not found."
+    }
+  }
+}

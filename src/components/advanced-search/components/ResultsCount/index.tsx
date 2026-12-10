@@ -1,6 +1,8 @@
-import { Flex, Heading, Spinner } from '@chakra-ui/react';
+import { Flex, Heading, Spinner, Text } from '@chakra-ui/react';
 import { useQuery } from '@tanstack/react-query';
+import ADVANCED_SEARCH_COPY from 'configs/content/advanced-search.json';
 import { useEffect } from 'react';
+import { pluralForm, RichText } from 'src/components/rich-text';
 import { fetchSearchResults } from 'src/utils/api';
 import { FetchSearchResultsResponse } from 'src/utils/api/types';
 import { formatNumber } from 'src/utils/helpers';
@@ -68,28 +70,45 @@ export const ResultsCount: React.FC<ResultsCountProps> = ({
 
   return (
     <Flex w='100%' justifyContent='flex-end'>
-      <Heading
-        as='h3'
+      {/* A count, not a heading. Styled like the `h3` it was: the heading
+      recipe's color, font and default-size line height. A polite status, so
+      screen readers hear the new count as terms change; busy while loading,
+      so only the number is announced, not the spinner's interim text. */}
+      <Text
+        role='status'
+        aria-busy={isLoading}
+        color='text.heading'
+        fontFamily='heading'
+        lineHeight={[1.33, null, 1.2]}
         fontSize='md'
         fontWeight='medium'
         bg='blackAlpha.50'
         p={2}
         px={4}
       >
-        {isLoading ? (
-          <Spinner
-            color='primary.500'
-            css={{ '--spinner-track-color': 'colors.gray.200' }}
-            borderWidth='2px'
-            mx={2}
-          />
-        ) : (
-          <Heading as='span' mx={1} fontSize='inherit' color='inherit'>
-            {data?.total ? formatNumber(data.total) : 0}
-          </Heading>
-        )}
-        result{data?.total === 1 ? '' : 's'}
-      </Heading>
+        <RichText
+          text={pluralForm(
+            ADVANCED_SEARCH_COPY.queryBuilder.resultCount,
+            data?.total ?? 0,
+          )}
+          values={{
+            count: isLoading ? (
+              <Spinner
+                color='primary.500'
+                css={{ '--spinner-track-color': 'colors.gray.200' }}
+                borderWidth='2px'
+                // The space before the noun now separates them.
+                ml={2}
+                mr={1}
+              />
+            ) : (
+              <Heading as='span' ml={1} fontSize='inherit' color='inherit'>
+                {data?.total ? formatNumber(data.total) : 0}
+              </Heading>
+            ),
+          }}
+        />
+      </Text>
     </Flex>
   );
 };

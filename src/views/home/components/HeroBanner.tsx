@@ -8,6 +8,7 @@ import {
   Text,
   VStack,
 } from '@chakra-ui/react';
+import HOME_COPY from 'configs/content/home.json';
 
 interface HeroBannerProps {
   title?: string;
@@ -24,7 +25,7 @@ export const HeroBanner: React.FC<HeroBannerProps> = ({
 }) => {
   return (
     <HeroBannerContainer>
-      {/* Nodes background image */}
+      {/* Nodes background image (decorative) */}
       <Box
         width='100%'
         height='100%'
@@ -33,7 +34,7 @@ export const HeroBanner: React.FC<HeroBannerProps> = ({
         left={0}
       >
         <Image
-          alt='A complex network of interconnected lines and nodes, resembling a molecular or neural network structure. The image features various shades of blue and white, with nodes of different sizes connected by thin lines, creating a web-like pattern.'
+          alt=''
           src='/assets/homepage/ecosystem-hero-nodes.png'
           position='absolute'
           objectFit='cover'
@@ -57,8 +58,8 @@ export const HeroBanner: React.FC<HeroBannerProps> = ({
       >
         {/* Hexagons image */}
         <Image
-          alt='An abstract graphic featuring three hexagons. The top-right hexagon shows a person typing on a keyboard with a microscope in the background, symbolizing a blend of technology and science.'
-          src='/assets/homepage/ecosystem-hero-hexagons-02.png'
+          alt={HOME_COPY.hero.illustration.alt}
+          src={HOME_COPY.hero.illustration.src}
           position='absolute'
           top={{ base: 4, sm: 2, md: 16 }}
           right={{ base: 4, sm: 0, md: 6, lg: 0 }}

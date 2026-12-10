@@ -78,8 +78,8 @@ const ACTION_NAME =
   'DataCollection Generation Process in the NIAID Data Ecosystem';
 // The action's header row is its accordion trigger, so its accessible name is
 // the action name plus the show/hide label.
-const ACTION_SHOW = `${ACTION_NAME} show details`;
-const ACTION_HIDE = `${ACTION_NAME} hide`;
+const ACTION_SHOW = `${ACTION_NAME} Show details`;
+const ACTION_HIDE = `${ACTION_NAME} Hide`;
 
 // A representative raw NDE /query hit. `getResourceById` reads `hits[0]` and
 // runs it through `formatAPIResource` (which spreads the record, so `about` and
@@ -435,8 +435,8 @@ test.describe('a11y: DataCollection resource — populated', () => {
     await expect(page.getByText(DESCRIPTION_SNIPPET).first()).toBeVisible();
 
     // Generation-process card, collapsed at rest. The whole header row is its
-    // toggle, named "<action> show details", so match exactly — a loose /show/i
-    // would also pick up any collapsed Section toggle ("<title> show details").
+    // toggle, named "<action> Show details", so match exactly — a loose /show/i
+    // would also pick up any collapsed Section toggle ("<title> Show details").
     await expect(page.getByText(ACTION_NAME).first()).toBeVisible();
     await expect(
       page.getByRole('button', { name: ACTION_SHOW, exact: true }),
@@ -451,9 +451,9 @@ test.describe('a11y: DataCollection resource — populated', () => {
 
     // "Example of Work" section — a collapsible Section, so its accessible
     // surface is the accordion trigger. It is open by default: the trigger is
-    // named from its title plus the "hide" control shown only while expanded.
+    // named from its title plus the "Hide" control shown only while expanded.
     await expect(
-      page.getByRole('button', { name: 'Example of Work hide', exact: true }),
+      page.getByRole('button', { name: 'Example of Work Hide', exact: true }),
     ).toHaveAttribute('aria-expanded', 'true');
     await expect(page.getByText('Schema version').first()).toBeVisible();
     await expect(page.getByText('Encoding format').first()).toBeVisible();
@@ -490,10 +490,10 @@ test.describe('a11y: DataCollection resource — action process details', () => 
     await gotoDataCollection(page);
 
     // Expand the action's details, then wait for the panel's own accessible
-    // proof — the toggle flips from "show details" to "hide" — before scanning,
+    // proof — the toggle flips from "Show details" to "Hide" — before scanning,
     // so we scan the expanded DOM and not the frame before it. Both names are
     // matched exactly: the collapsible Section toggles are named
-    // "<title> show details" / "<title> hide" too.
+    // "<title> Show details" / "<title> Hide" too.
     await page.getByRole('button', { name: ACTION_SHOW, exact: true }).click();
 
     await expect(

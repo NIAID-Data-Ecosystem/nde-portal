@@ -16,6 +16,8 @@ export const NavLink: React.FC<NavLinkProps> = ({
 }) => {
   return (
     <Link
+      // Tells screen readers which section is current, which the styles below only show visually.
+      aria-current={isSelected ? 'location' : undefined}
       variant='plain'
       display='flex'
       lineHeight='moderate'

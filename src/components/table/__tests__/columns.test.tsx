@@ -170,7 +170,7 @@ describe('resolveColumn', () => {
     renderCell(tags.renderCell({ id: '1', tags: values }));
     expect(screen.getAllByText(/^tag \d+$/)).toHaveLength(12);
     expect(
-      screen.getByRole('button', { name: /^Show 2 More\s+Tags$/ }),
+      screen.getByRole('button', { name: /^Show 2 more\s+Tags$/ }),
     ).toHaveAttribute('aria-expanded', 'false');
   });
 });

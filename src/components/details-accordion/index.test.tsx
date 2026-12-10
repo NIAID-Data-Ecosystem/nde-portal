@@ -23,7 +23,7 @@ describe('DetailsAccordion', () => {
     const trigger = await renderAccordion();
 
     expect(trigger).toHaveAttribute('aria-expanded', 'false');
-    expect(trigger).toHaveTextContent('show details');
+    expect(trigger).toHaveTextContent('Show details');
     expect(screen.queryByText('Author affiliations')).not.toBeInTheDocument();
   });
 
@@ -36,7 +36,7 @@ describe('DetailsAccordion', () => {
     const region = await screen.findByRole('region', { name: /ten authors/i });
     expect(region).toContainElement(screen.getByText('Author affiliations'));
     expect(trigger).toHaveAttribute('aria-expanded', 'true');
-    expect(trigger).toHaveTextContent('hide');
+    expect(trigger).toHaveTextContent('Hide');
   });
 
   it('unmounts the details again on collapse', async () => {
@@ -51,7 +51,7 @@ describe('DetailsAccordion', () => {
       expect(screen.queryByText('Author affiliations')).not.toBeInTheDocument(),
     );
     expect(trigger).toHaveAttribute('aria-expanded', 'false');
-    expect(trigger).toHaveTextContent('show details');
+    expect(trigger).toHaveTextContent('Show details');
   });
 
   it('uses the given control labels', async () => {
@@ -70,7 +70,7 @@ describe('DetailsAccordion', () => {
   it('marks the control label for the hover underline', async () => {
     await renderAccordion();
 
-    expect(screen.getByText('show details')).toHaveAttribute(
+    expect(screen.getByText('Show details')).toHaveAttribute(
       'data-accordion-control',
     );
   });

@@ -11,23 +11,39 @@ export interface ProgramCollection {
 /**
  * Converts a display name into a URL-safe ID.
  */
-const transformTermToId = (term: string) => {
+export const transformTermToId = (term: string) => {
   return term.toLowerCase().replace(/\s+/g, '-');
 };
 
 /**
- * Whether a program collection should be displayed as "Program Info", i.e., its
- * sourceOrganization has no sameAs, or none of its sameAs URLs link to a
- * resource catalog.
+ * The id of a program collection's Program Collection resource page, parsed
+ * from the first sourceOrganization.sameAs URL that links to a resource
+ * catalog (contains "dde_"), e.g.,
+ * "https://data.niaid.nih.gov/resources?id=dde_20d2077cd3bb4503" ->
+ * "dde_20d2077cd3bb4503". Undefined when there is no such URL.
  */
-export const isProgramInfoCollection = (
+export const getProgramCollectionResourceId = (
   collection: ProgramCollection,
-): boolean => {
+): string | undefined => {
   const sameAs = collection.sourceOrganization?.sameAs;
   // sameAs comes from upstream metadata, so it may be a single value or a list.
   const urls = sameAs == null ? [] : [sameAs].flat();
-  return !urls.some(url => typeof url === 'string' && url.includes('dde_'));
+  for (const url of urls) {
+    if (typeof url !== 'string') continue;
+    const match = url.match(/dde_[A-Za-z0-9]+/);
+    if (match) return match[0];
+  }
+  return undefined;
 };
+
+/**
+ * Whether a program collection gets its own "Program Collection" card in the
+ * search carousel, i.e., its sourceOrganization has no sameAs, or none of its
+ * sameAs URLs link to a resource catalog (contain "dde_").
+ */
+export const isProgramCollectionCard = (
+  collection: ProgramCollection,
+): boolean => !getProgramCollectionResourceId(collection);
 
 /**
  * Whether every term of a search query appears in a program collection's

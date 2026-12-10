@@ -13,11 +13,12 @@
  *     only it can be intercepted with `page.route`; we wait for the client
  *     fixture's own h1 text before scanning so the mock — not the SSR seed —
  *     owns the DOM we scan.
- *   - There is no loading UI: `content` is truthy from first paint, so no
- *     skeleton/spinner renders while the client query is in flight.
- *   - The error block only renders when `contentError && !content`, but
- *     `content` is always seeded truthy by getStaticProps, so it is unreachable
- *     via browser-side mocking. There is no distinct empty-state UI either.
+ *   - There is no loading UI: `content` is seeded from props on first paint, so
+ *     no skeleton/spinner renders while the client query is in flight.
+ *   - The error block only renders when `contentError && !content`, and
+ *     `content` is only empty when the getStaticProps fetch failed. That fetch
+ *     runs at build time, so the error block can't be reached via browser-side
+ *     mocking. There is no distinct empty-state UI either.
  * The deterministic, accessible state for this route is the populated content
  * state, which is what we scan below. This route does NOT render the site-wide
  * search bar (no `includeSearchBar`), so there is no search control to assert.

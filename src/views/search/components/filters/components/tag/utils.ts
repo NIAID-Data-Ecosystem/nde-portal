@@ -1,12 +1,14 @@
 import SCHEMA_DEFINITIONS from 'configs/schema-definitions.json';
 import { capitalize, has, isPlainObject, uniqBy } from 'lodash';
 import { SchemaDefinitions } from 'scripts/generate-schema-definitions/types';
+import { formatText } from 'src/components/rich-text';
 import { SHOW_FILTER_SPECIFIED_UNSPECIFIED_LABELS } from 'src/utils/feature-flags';
 import {
   APIResourceType,
   formatAPIResourceTypeForDisplay,
 } from 'src/utils/formatting/formatResourceType';
 
+import FILTERS_COPY from '../../filters-copy.json';
 import {
   FilterConfig,
   SelectedFilterType,
@@ -66,7 +68,7 @@ const formatDisplayName = (value: string): string => {
 
 // Formats a date range for display
 const formatDateRange = (startDate: string, endDate: string): string =>
-  `From ${startDate} to ${endDate}`;
+  formatText(FILTERS_COPY.tags.dateRange, { start: startDate, end: endDate });
 
 // Applies custom label transformation from filter config
 const applyConfigTransform = (value: string, config?: FilterConfig): string => {
@@ -90,9 +92,11 @@ const getDisplayValue = (
     const objectKey = Object.keys(value)[0];
     const isNotExists = objectKey?.startsWith(NOT_EXISTS_PREFIX);
     if (SHOW_FILTER_SPECIFIED_UNSPECIFIED_LABELS) {
-      return isNotExists ? 'Unspecified' : 'Specified';
+      return isNotExists
+        ? FILTERS_COPY.existsOptions.unspecified
+        : FILTERS_COPY.existsOptions.specified;
     }
-    return isNotExists ? 'None' : 'Any';
+    return isNotExists ? FILTERS_COPY.tags.none : FILTERS_COPY.tags.any;
   }
 
   // Handle date ranges (skip subsequent values in range)
@@ -220,7 +224,7 @@ const createOrGroupTags = (
 // "SDPublisher Name".
 export const generateTagName = (key: string, config?: FilterConfig): string => {
   if (key === '_id') {
-    return 'ID';
+    return FILTERS_COPY.tags.idName;
   }
   return (
     config?.name ??

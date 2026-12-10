@@ -2,6 +2,8 @@ import { useCallback } from 'react';
 import { useAuth } from 'src/hooks/useAuth';
 import { useUserData } from 'src/hooks/useUserData';
 
+import HOOKS_COPY from './hooks-copy.json';
+
 interface UseBookmarkDatasetArgs {
   id?: string | null;
   name?: string | null;
@@ -33,7 +35,7 @@ export const useBookmarkDataset = ({ id, name }: UseBookmarkDatasetArgs) => {
     } else {
       addSavedDataset({
         dataset_id: id,
-        name: name || 'Untitled Dataset',
+        name: name || HOOKS_COPY.bookmark.untitledDataset,
         saved_at: new Date().toISOString(),
       });
     }

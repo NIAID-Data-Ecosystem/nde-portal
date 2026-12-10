@@ -1,6 +1,8 @@
 import { Flex, FlexProps, Icon, Span } from '@chakra-ui/react';
+import SEARCH_COPY from 'configs/content/search.json';
 import React from 'react';
 import { FaComputer } from 'react-icons/fa6';
+import { formatText } from 'src/components/rich-text';
 import Tooltip from 'src/components/tooltip';
 import { operatingSystemIcons } from 'src/utils/helpers/operating-system-icons';
 
@@ -17,7 +19,9 @@ const OperatingSystems: React.FC<OperatingSystemProps> = ({ data }) => {
         return (
           <Tooltip
             key={`${item}`}
-            content={`Operating system supported: ${item}`}
+            content={formatText(SEARCH_COPY.resultCard.operatingSystemTooltip, {
+              os: item,
+            })}
           >
             {/* The tooltip trigger is `asChild` and hands its child a ref, which
             react-icons can't take, so wrap the icon in an element. */}

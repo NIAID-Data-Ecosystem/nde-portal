@@ -1,4 +1,5 @@
 import userEvent from '@testing-library/user-event';
+import SAVED_COPY from 'configs/content/saved.json';
 import React from 'react';
 import {
   act,
@@ -7,6 +8,7 @@ import {
   waitFor,
   within,
 } from 'src/__tests__/utils/render';
+import { formatText } from 'src/components/rich-text';
 import { useUserData } from 'src/hooks/useUserData';
 import { SavedQuery } from 'src/hooks/useUserData/types';
 
@@ -68,6 +70,9 @@ const QUERIES: SavedQuery[] = [
 ];
 
 const getResourceRowId = (item: SavedResourceItem) => item.dataset_id;
+
+const RESOURCE_BOOKMARK = SAVED_COPY.savedResources.table.bookmark;
+const QUERY_BOOKMARK = SAVED_COPY.savedQueries.table.bookmark;
 const getQueryRowId = (item: SavedQuery) =>
   item.query + JSON.stringify(item.filters);
 
@@ -84,7 +89,6 @@ const userData = (overrides = {}) => ({
 const COMMON_PROPS = {
   title: 'Saved Things',
   description: 'Things you saved.',
-  unit: { singular: 'item', plural: 'items' },
   searchPlaceholder: 'Search saved things',
   searchAriaLabel: 'Search saved things',
 };
@@ -206,12 +210,20 @@ describe('SavedTableSection', () => {
       ).getAllByRole('row');
 
       await user.click(
-        within(rows[1]).getByRole('button', { name: 'Remove from saved' }),
+        within(rows[1]).getByRole('button', {
+          name: formatText(RESOURCE_BOOKMARK.removeAriaLabel, {
+            name: RESOURCES[1].name,
+          }),
+        }),
       );
       expect(removeSavedDataset).toHaveBeenCalledWith('figshare_1');
 
       await user.click(
-        within(rows[3]).getByRole('button', { name: 'Save this resource' }),
+        within(rows[3]).getByRole('button', {
+          name: formatText(RESOURCE_BOOKMARK.saveAriaLabel, {
+            name: RESOURCES[2].name,
+          }),
+        }),
       );
       // The saved item itself, without the table's row id or search text.
       expect(addSavedDataset).toHaveBeenCalledWith(RESOURCES[2]);
@@ -297,7 +309,11 @@ describe('SavedTableSection', () => {
         screen.getByRole('table', { name: 'Saved queries' }),
       ).getAllByRole('row');
       await user.click(
-        within(rows[1]).getByRole('button', { name: 'Remove saved query' }),
+        within(rows[1]).getByRole('button', {
+          name: formatText(QUERY_BOOKMARK.removeAriaLabel, {
+            name: QUERIES[1].name,
+          }),
+        }),
       );
       expect(removeSavedQuery).toHaveBeenCalledWith(QUERIES[1]);
     });

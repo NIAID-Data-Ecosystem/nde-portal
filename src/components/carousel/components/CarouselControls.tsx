@@ -1,7 +1,9 @@
 import { Box, Button, Flex, Icon, Progress, Skeleton } from '@chakra-ui/react';
 import React from 'react';
 import { FaAngleLeft, FaAngleRight } from 'react-icons/fa6';
+import { formatText } from 'src/components/rich-text';
 
+import CAROUSEL_COPY from '../carousel-copy.json';
 import { CarouselControlsProps } from '../types';
 
 export const CarouselControls = ({
@@ -36,7 +38,7 @@ export const CarouselControls = ({
       justifyContent='center'
     >
       <Button
-        aria-label='previous carousel item'
+        aria-label={CAROUSEL_COPY.previousAriaLabel}
         onClick={handleDecrementClick}
         onFocus={handleFocus}
         disabled={activeItem <= 0}
@@ -57,9 +59,9 @@ export const CarouselControls = ({
           aria-valuemin={0}
           aria-valuemax={100}
           aria-valuenow={Math.round(progressPercentage)}
-          aria-label={`Carousel progress: ${Math.round(
-            progressPercentage,
-          )}% complete`}
+          aria-label={formatText(CAROUSEL_COPY.progressAriaLabel, {
+            percent: Math.round(progressPercentage),
+          })}
         >
           <Progress.Root
             value={progressPercentage}
@@ -84,9 +86,12 @@ export const CarouselControls = ({
 
             return (
               <Box
-                aria-label={`carousel indicator ${i + 1} of ${totalDots}${
-                  shouldHighlight ? ' (current)' : ''
-                }`}
+                aria-label={formatText(
+                  shouldHighlight
+                    ? CAROUSEL_COPY.currentIndicatorAriaLabel
+                    : CAROUSEL_COPY.indicatorAriaLabel,
+                  { index: i + 1, total: totalDots },
+                )}
                 key={i}
                 w={3}
                 h={3}
@@ -122,7 +127,7 @@ export const CarouselControls = ({
         </Flex>
       )}
       <Button
-        aria-label='next carousel item'
+        aria-label={CAROUSEL_COPY.nextAriaLabel}
         onClick={handleIncrementClick}
         onFocus={handleFocus}
         disabled={activeItem >= maxActiveItem}

@@ -1,70 +1,74 @@
 import SCHEMA_DEFINITIONS from 'configs/schema-definitions.json';
 
 import {
-  getProgramResourceVariant,
   getTypeColors,
   getTypeDefinition,
-  PROGRAM_COLLECTIONS_SAMEAS_STUB,
+  isProgramCollectionResource,
+  isProgramCollectionType,
 } from './helpers';
 
 const sourceOrganization = [{ name: 'A program' }] as any;
+const collectionType = 'Program Collection';
 
-describe('getProgramResourceVariant', () => {
-  it('returns undefined when there is no sourceOrganization', () => {
-    expect(
-      getProgramResourceVariant({ '@type': 'ResourceCatalog' }),
-    ).toBeUndefined();
-    expect(
-      getProgramResourceVariant({
-        '@type': 'ResourceCatalog',
-        sourceOrganization: [],
-      }),
-    ).toBeUndefined();
+describe('isProgramCollectionType', () => {
+  it('matches "Program Collection" as a string or within a list', () => {
+    expect(isProgramCollectionType('Program Collection')).toBe(true);
+    expect(isProgramCollectionType(['Database', 'Program Collection'])).toBe(
+      true,
+    );
   });
 
-  it('returns undefined for non-ResourceCatalog types', () => {
+  it('does not match other or missing collection types', () => {
+    expect(isProgramCollectionType('Database')).toBe(false);
+    expect(isProgramCollectionType(['Database'])).toBe(false);
+    expect(isProgramCollectionType([])).toBe(false);
+    expect(isProgramCollectionType(null)).toBe(false);
+    expect(isProgramCollectionType(undefined)).toBe(false);
+  });
+});
+
+describe('isProgramCollectionResource', () => {
+  it('returns true for a ResourceCatalog whose collectionType is Program Collection', () => {
     expect(
-      getProgramResourceVariant({ '@type': 'Dataset', sourceOrganization }),
-    ).toBeUndefined();
+      isProgramCollectionResource({
+        '@type': 'ResourceCatalog',
+        collectionType,
+      }),
+    ).toBe(true);
+    expect(
+      isProgramCollectionResource({
+        '@type': 'ResourceCatalog',
+        collectionType: ['Database', collectionType],
+      }),
+    ).toBe(true);
   });
 
-  it('returns "resource" when sameAs does not link to a program collection', () => {
+  it('returns false when collectionType is not Program Collection', () => {
+    expect(isProgramCollectionResource({ '@type': 'ResourceCatalog' })).toBe(
+      false,
+    );
     expect(
-      getProgramResourceVariant({
+      isProgramCollectionResource({
         '@type': 'ResourceCatalog',
-        sourceOrganization,
+        collectionType: 'Database',
       }),
-    ).toBe('resource');
-    expect(
-      getProgramResourceVariant({
-        '@type': 'ResourceCatalog',
-        sourceOrganization,
-        sameAs: 'https://example.org/program',
-      }),
-    ).toBe('resource');
+    ).toBe(false);
+    expect(isProgramCollectionResource(undefined)).toBe(false);
   });
 
-  it('returns "info-and-resource" when sameAs links to a program collection', () => {
+  it('ignores sourceOrganization', () => {
     expect(
-      getProgramResourceVariant({
+      isProgramCollectionResource({
         '@type': 'ResourceCatalog',
         sourceOrganization,
-        sameAs: `${PROGRAM_COLLECTIONS_SAMEAS_STUB}a-program`,
-      }),
-    ).toBe('info-and-resource');
+      } as any),
+    ).toBe(false);
   });
 
-  it('handles sameAs arrays', () => {
+  it('returns false for non-ResourceCatalog types', () => {
     expect(
-      getProgramResourceVariant({
-        '@type': 'ResourceCatalog',
-        sourceOrganization,
-        sameAs: [
-          'https://example.org/program',
-          `${PROGRAM_COLLECTIONS_SAMEAS_STUB}a-program`,
-        ],
-      }),
-    ).toBe('info-and-resource');
+      isProgramCollectionResource({ '@type': 'Dataset', collectionType }),
+    ).toBe(false);
   });
 });
 
@@ -85,14 +89,19 @@ describe('getTypeColors', () => {
     expect(getTypeColors()).toEqual(fallback);
   });
 
-  it('overrides the type colours for program resources, and retired over both', () => {
-    const program = getTypeColors('ResourceCatalog', { isProgram: true });
+  it('overrides the type colours for program collections, and retired over both', () => {
+    const program = getTypeColors('ResourceCatalog', {
+      isProgramCollection: true,
+    });
     const retired = getTypeColors('ResourceCatalog', { isRetired: true });
 
     expect(program).not.toEqual(getTypeColors('ResourceCatalog'));
     expect(retired).not.toEqual(program);
     expect(
-      getTypeColors('ResourceCatalog', { isRetired: true, isProgram: true }),
+      getTypeColors('ResourceCatalog', {
+        isRetired: true,
+        isProgramCollection: true,
+      }),
     ).toEqual(retired);
   });
 });

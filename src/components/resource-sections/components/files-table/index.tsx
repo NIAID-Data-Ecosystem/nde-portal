@@ -1,4 +1,5 @@
 import { Box, Flex, Icon, Span, Text } from '@chakra-ui/react';
+import RESOURCES_COPY from 'configs/content/resources.json';
 import React from 'react';
 import {
   ColumnDef,
@@ -24,6 +25,9 @@ legacy columns always sat at their minimums. A page with width to spare shares
 it out between them, as the legacy columns did.
 */
 
+const COPY = RESOURCES_COPY.downloads;
+const HEADERS = COPY.table.columns;
+
 const fixed = (width: number) => ({ min: width, max: width });
 
 /** Each format with its icon, then the file's size. */
@@ -47,7 +51,7 @@ const FileFormatCell = ({ file }: { file: Distribution }) => {
       })}
       {file.contentSize != null && (
         <Text mb={1}>
-          <strong>size: </strong> {formatNumber(file.contentSize)}
+          <strong>{COPY.sizeLabel} </strong> {formatNumber(file.contentSize)}
         </Text>
       )}
     </Box>
@@ -70,14 +74,14 @@ const dateColumn = (
 export const FILE_COLUMNS: ColumnDef<Distribution>[] = [
   {
     id: 'name',
-    header: 'Name',
+    header: HEADERS.name,
     sort: true,
     size: fixed(248),
     cell: ({ value }) => (value ? <Span lineClamp={3}>{value}</Span> : null),
   },
   {
     id: 'contentUrl',
-    header: 'Download',
+    header: HEADERS.contentUrl,
     type: 'link',
     sort: true,
     size: fixed(248),
@@ -90,11 +94,11 @@ export const FILE_COLUMNS: ColumnDef<Distribution>[] = [
   },
   {
     id: 'description',
-    header: 'Description',
+    header: HEADERS.description,
     type: 'longText',
     sort: true,
     size: fixed(248),
-    // Three lines before "Show More", the legacy clamp (the shared default is
+    // Three lines before "Show more", the legacy clamp (the shared default is
     // four).
     cell: ({ value, column }) =>
       value ? (
@@ -107,7 +111,7 @@ export const FILE_COLUMNS: ColumnDef<Distribution>[] = [
   },
   {
     id: 'encodingFormat',
-    header: 'File Format',
+    header: HEADERS.encodingFormat,
     sort: true,
     size: fixed(148),
     // The size shows under the formats, so a file with no format shows "No
@@ -117,9 +121,9 @@ export const FILE_COLUMNS: ColumnDef<Distribution>[] = [
         <FileFormatCell file={row} />
       ) : null,
   },
-  dateColumn('dateCreated', 'Date Created'),
-  dateColumn('dateModified', 'Date Modified'),
-  dateColumn('datePublished', 'Date Published'),
+  dateColumn('dateCreated', HEADERS.dateCreated),
+  dateColumn('dateModified', HEADERS.dateModified),
+  dateColumn('datePublished', HEADERS.datePublished),
 ];
 
 const INITIAL_SORT: SortState = { columnId: 'name', direction: 'asc' };
@@ -137,14 +141,14 @@ const FilesTable: React.FC<FilesTableProps> = ({ loading, distribution }) => {
   if (!loading && !distribution?.length) {
     return (
       <Flex justifyContent='center'>
-        <Text py={2}>No results found.</Text>
+        <Text py={2}>{COPY.emptyState}</Text>
       </Flex>
     );
   }
 
   return (
     <DataTable
-      label='List of downloadable files'
+      label={COPY.table.label}
       data={distribution || []}
       columns={FILE_COLUMNS}
       getRowId={getFileRowId}

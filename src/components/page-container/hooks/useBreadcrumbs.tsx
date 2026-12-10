@@ -10,6 +10,9 @@ export interface BreadcrumbSegment {
   isCurrentPage: boolean;
 }
 
+// The only page a resource's Search crumb may link back to.
+const SEARCH_PATHNAME = '/search';
+
 export const useBreadcrumbs = (pageTitle?: string): BreadcrumbSegment[] => {
   const router = useRouter();
   const pathname = usePathname();
@@ -47,12 +50,13 @@ export const useBreadcrumbs = (pageTitle?: string): BreadcrumbSegment[] => {
     // controlled, so only accept a path to the search page.
     if (pathname.startsWith('/resources')) {
       const searchRoute =
-        getSafeInternalPath(router.query.referrerPath, ['/search']) ??
-        '/search';
+        getSafeInternalPath(router.query.referrerPath, [SEARCH_PATHNAME]) ??
+        SEARCH_PATHNAME;
 
       mapped = [
         {
-          name: getLabelFromRoute(searchRoute) || 'Search',
+          // Labels are keyed by pathname, and the referrer's carries a query.
+          name: getLabelFromRoute(SEARCH_PATHNAME),
           route: searchRoute,
         },
         ...mapped,

@@ -26,7 +26,7 @@ import {
   useBioSampleAggregation,
 } from '../../hooks/useBioSampleAggregation';
 import { useDiseaseData } from '../../hooks/useDiseaseData';
-import { useProgramInfoCollections } from '../../hooks/useProgramInfoCollections';
+import { useProgramCollectionCards } from '../../hooks/useProgramCollectionCards';
 import { useSearchQueryFromURL } from '../../hooks/useSearchQueryFromURL';
 import { useSearchResultsData } from '../../hooks/useSearchResultsData';
 import { TabType } from '../../types';
@@ -38,7 +38,7 @@ import { Count, sumCounts } from '../layout/count';
 import { SearchTabs } from '../layout/tabs';
 import { SearchResults } from '../results-list';
 import { DiseaseOverviewCard } from '../results-list/components/carousel-compact-card/disease-overview-card';
-import { ProgramInfoCard } from '../results-list/components/carousel-compact-card/program-info-card';
+import { ProgramCollectionCard } from '../results-list/components/carousel-compact-card/program-collection-card';
 import { ResourceCatalogCard } from '../results-list/components/carousel-compact-card/resource-catalog-card';
 import { EmptyState } from '../results-list/components/empty';
 import { getSectionFilters } from '../results-list/utils/resource-type-filter';
@@ -49,6 +49,7 @@ const CAROUSEL_RESULTS_FIELDS = [
   'id',
   'about',
   'alternateName',
+  'collectionType',
   'conditionsOfAccess',
   'creativeWorkStatus',
   'date',
@@ -406,27 +407,27 @@ export const SearchResultsController = ({
   const matchingDiseases =
     matchingDiseasesRaw.length === 0 ? EMPTY_DISEASES : matchingDiseasesRaw;
 
-  // Program collections without a resource catalog, shown as "Program Info"
-  // cards after the resource catalogs.
+  // sourceOrganizations without a resource catalog, shown as "Program
+  // Collection" cards alongside the resource catalogs.
   const {
     programCollections,
-    hasProgramInfo,
-    isLoading: programInfoIsLoading,
-  } = useProgramInfoCollections({
+    hasProgramCollections,
+    isLoading: programCollectionsIsLoading,
+  } = useProgramCollectionCards({
     q: queryParams.q,
     filters: queryParams.filters,
     enabled: router.isReady,
   });
   // `undefined` until the collections first load.
-  const programInfoCount = !SHOW_PROGRAM_RESOURCE_UI
+  const programCollectionCount = !SHOW_PROGRAM_RESOURCE_UI
     ? 0
-    : programInfoIsLoading
+    : programCollectionsIsLoading
     ? undefined
     : programCollections.length;
 
   const carouselItems = useMemo(() => {
     const items: Array<{
-      type: 'resource' | 'program-info' | 'disease';
+      type: 'resource' | 'program-collection' | 'disease';
       data: any;
     }> = [];
 
@@ -435,7 +436,7 @@ export const SearchResultsController = ({
     });
 
     programCollections.forEach(collection => {
-      items.push({ type: 'program-info', data: collection });
+      items.push({ type: 'program-collection', data: collection });
     });
 
     matchingDiseases.forEach(disease => {
@@ -453,7 +454,7 @@ export const SearchResultsController = ({
   }, [resourceCatalogData, programCollections, matchingDiseases]);
 
   const shouldShowCarousel =
-    hasResourceCatalogRecords || hasMatchingDiseases || hasProgramInfo;
+    hasResourceCatalogRecords || hasMatchingDiseases || hasProgramCollections;
 
   // Whether there are resource catalogs comes from the `@type` counts, so
   // until those are in for this search the carousel is loading, not empty.
@@ -556,7 +557,7 @@ export const SearchResultsController = ({
         onValueChange={e => handleTabChange(e.value)}
         colorPalette={colorPalette}
         tabs={tabsWithFacetCounts}
-        programInfoCount={programInfoCount}
+        programCollectionCount={programCollectionCount}
         renderTabPanels={() =>
           tabsWithFacetCounts.map(tab => {
             const sections = tab.types;
@@ -589,11 +590,11 @@ export const SearchResultsController = ({
                               type === 'ResourceCatalog' || type === 'Disease',
                           )
                           .map(({ count }) => count),
-                        programInfoCount,
+                        programCollectionCount,
                       );
                       return (
                         <AccordionContent
-                          key={section.label}
+                          key={section.type}
                           value={section.type}
                           title={
                             otherResourcesCount === undefined ? (
@@ -609,7 +610,7 @@ export const SearchResultsController = ({
                                   type,
                                   count: count ?? 0,
                                 })),
-                                programInfoCount,
+                                programCollectionCount,
                               )
                             )
                           }
@@ -637,8 +638,9 @@ export const SearchResultsController = ({
                                         loading={isCarouselLoading}
                                         referrerPath={router.asPath}
                                       />
-                                    ) : carouselItem.type === 'program-info' ? (
-                                      <ProgramInfoCard
+                                    ) : carouselItem.type ===
+                                      'program-collection' ? (
+                                      <ProgramCollectionCard
                                         data={carouselItem.data}
                                         loading={isCarouselLoading}
                                       />
@@ -665,7 +667,7 @@ export const SearchResultsController = ({
                     // Use accordionLabel if provided, otherwise fall back to label.
                     return (
                       <AccordionContent
-                        key={section.label}
+                        key={section.type}
                         value={section.type}
                         title={
                           <>

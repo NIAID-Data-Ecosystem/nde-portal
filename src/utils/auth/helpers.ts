@@ -1,5 +1,10 @@
+import { formatText } from 'src/components/rich-text';
+
+import AUTH_COPY from './auth-copy.json';
 import { KNOWN_PROVIDERS } from './config';
 import { AuthConfig, KnownProvider } from './types';
+
+const LOGIN_ERRORS = AUTH_COPY.loginErrors;
 
 /**
  * Builds the `login_error` code -> message map: generated `<id>_unavailable`
@@ -11,14 +16,8 @@ export const buildLoginErrorMessages = (
 ): Record<string, string> =>
   Object.fromEntries(
     Object.entries(providers).flatMap(([id, { label, errorMessages }]) => [
-      [
-        `${id}_unavailable`,
-        `${label} is temporarily unavailable. Please try again in a moment.`,
-      ],
-      [
-        `${id}_login_failed`,
-        `Signing in with ${label} could not be completed. Please try signing in again.`,
-      ],
+      [`${id}_unavailable`, formatText(LOGIN_ERRORS.unavailable, { label })],
+      [`${id}_login_failed`, formatText(LOGIN_ERRORS.loginFailed, { label })],
       ...Object.entries(errorMessages ?? {}),
     ]),
   );
@@ -107,7 +106,6 @@ export function getAuthConfig(): AuthConfig {
   const loginProviders = configuredProviders.map(providerId => ({
     id: providerId,
     label: getProviderLabel(providerId),
-    loginText: KNOWN_PROVIDERS[providerId]?.loginText,
     methodIcons: KNOWN_PROVIDERS[providerId]?.methodIcons,
   }));
 

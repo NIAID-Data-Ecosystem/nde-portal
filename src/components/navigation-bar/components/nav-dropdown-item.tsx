@@ -1,4 +1,4 @@
-import { Box, Flex, Icon, Link, Text } from '@chakra-ui/react';
+import { Box, Flex, Icon, Link, Text, VisuallyHidden } from '@chakra-ui/react';
 import React from 'react';
 import {
   FaAngleDown,
@@ -6,7 +6,10 @@ import {
   FaArrowUpRightFromSquare,
 } from 'react-icons/fa6';
 
+import NAVIGATION_BAR_COPY from '../navigation-bar-copy.json';
 import { TransformedNavigationDropdown } from '../types';
+
+const COPY = NAVIGATION_BAR_COPY.dropdown;
 
 /*
  * NavDropdownItem — A single item inside a dropdown or mobile accordion dropdown.
@@ -61,13 +64,18 @@ const DropdownItemContent = ({
         {label}
       </Text>
       {isExternal && (
-        <Icon
-          as={FaArrowUpRightFromSquare}
-          w={3}
-          h={3}
-          color='inherit'
-          aria-label='Opens in new tab'
-        />
+        <>
+          <Icon
+            as={FaArrowUpRightFromSquare}
+            w={3}
+            h={3}
+            color='inherit'
+            aria-hidden='true'
+          />
+          {/* Text, not an aria-label on the svg, so screen readers read it as
+              part of the link's name. */}
+          <VisuallyHidden> {COPY.externalHint}</VisuallyHidden>
+        </>
       )}
     </Flex>
     {description && (
@@ -131,7 +139,8 @@ export const NavDropdownItem = ({
     return (
       <Flex
         aria-expanded={isOpen}
-        aria-label={`${isOpen ? 'Close' : 'Open'} ${label} dropdown`}
+        // A stable name; aria-expanded says whether it's open.
+        aria-label={label}
         {...SHARED_DROPDOWN_ITEM_STYLES}
         color='gray.700'
         _hover={{ bg: 'niaid.50', color: 'gray.700' }}

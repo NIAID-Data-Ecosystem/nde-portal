@@ -1,6 +1,10 @@
+import RESOURCES_COPY from 'configs/content/resources.json';
 import { uniqueId } from 'lodash';
+import { formatText } from 'src/components/rich-text';
 import { Citation } from 'src/utils/api/types';
 import { formatAuthorsList2String } from 'src/utils/helpers/authors';
+
+const COPY = RESOURCES_COPY.overview.citations;
 
 export const extractJournalDetails = (citation: Citation) => {
   const name = citation.journalName || citation.journalNameAbbrev || '';
@@ -29,11 +33,13 @@ export const getCitationComponents = (citation: Citation) => {
   const year = citation.datePublished
     ? new Date(citation.datePublished).getUTCFullYear().toString()
     : '';
-  const pmid = citation.pmid ? `PubMed ID (PMID): ${citation.pmid}` : '';
-  const pmcid = citation.pmcid
-    ? `PubMed Central ID (PMCID): ${citation.pmcid}`
+  const pmid = citation.pmid
+    ? formatText(COPY.pmid, { pmid: citation.pmid })
     : '';
-  const doi = citation.doi ? `DOI: ${citation.doi}` : '';
+  const pmcid = citation.pmcid
+    ? formatText(COPY.pmcid, { pmcid: citation.pmcid })
+    : '';
+  const doi = citation.doi ? formatText(COPY.doi, { doi: citation.doi }) : '';
   return [
     authors,
     citation.name,

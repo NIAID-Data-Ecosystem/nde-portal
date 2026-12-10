@@ -7,12 +7,15 @@ import {
 import type { ParsedUrlQueryInput } from 'querystring';
 import React, { useMemo } from 'react';
 import { FaMagnifyingGlass } from 'react-icons/fa6';
+import { formatText } from 'src/components/rich-text';
 import {
   ScrollContainer,
   ScrollContainerProps,
 } from 'src/components/scroll-container';
 import type { TagWithUrlProps } from 'src/components/tag-with-url';
 import { TagWithUrl } from 'src/components/tag-with-url';
+
+import SEARCHABLE_ITEMS_COPY from './searchable-items-copy.json';
 
 export interface SearchableItem {
   /** Text shown on the tag. Items are sorted by it. */
@@ -41,7 +44,10 @@ export interface SearchableItemsProps
   /** Rendered inline before the tags, e.g. a field label. */
   heading?: React.ReactNode;
 
-  /** Plural noun for the default toggle label: "Show all {itemLabel} (4 more)". */
+  /**
+   * Plural noun for the default toggle label: "Show all {itemLabel} (4 more)".
+   * A list that can collapse needs it, or `generateButtonLabel`.
+   */
   itemLabel?: string;
   /**
    * Replaces the default toggle label. `limit` is the number of tags shown and
@@ -98,8 +104,11 @@ const getUniqueItems = (items: SearchableItem[] = []) => {
 const createButtonLabel =
   (itemLabel: string) => (limit: number, length: number) =>
     limit === length
-      ? `Show fewer ${itemLabel}`
-      : `Show all ${itemLabel} (${(length - limit).toLocaleString()} more)`;
+      ? formatText(SEARCHABLE_ITEMS_COPY.showFewer, { label: itemLabel })
+      : formatText(SEARCHABLE_ITEMS_COPY.showAll, {
+          label: itemLabel,
+          count: (length - limit).toLocaleString(),
+        });
 
 /**
  * A scrollable, wrapping list of tags, each linking to a /search for its item.
@@ -113,7 +122,7 @@ export const SearchableItems: React.FC<SearchableItemsProps> = ({
   size = 'sm',
   itemLimit = 3,
   heading,
-  itemLabel = 'items',
+  itemLabel,
   generateButtonLabel,
   colorPalette = 'primary',
   tagColor,
@@ -134,11 +143,16 @@ export const SearchableItems: React.FC<SearchableItemsProps> = ({
 
   if (!uniqueItems.length) return null;
 
-  const isCollapsible = uniqueItems.length > itemLimit;
-  const visibleItems = isExpanded
-    ? uniqueItems
-    : uniqueItems.slice(0, itemLimit);
-  const getButtonLabel = generateButtonLabel ?? createButtonLabel(itemLabel);
+  const getButtonLabel =
+    generateButtonLabel ??
+    (itemLabel ? createButtonLabel(itemLabel) : undefined);
+  // A list collapses only behind a toggle that can name its items, so one
+  // given neither `itemLabel` nor `generateButtonLabel` shows every item.
+  const isCollapsible = !!getButtonLabel && uniqueItems.length > itemLimit;
+  const visibleItems =
+    isExpanded || !isCollapsible
+      ? uniqueItems
+      : uniqueItems.slice(0, itemLimit);
 
   return (
     <ScrollContainer maxHeight='300px' {...scrollContainerProps}>
@@ -159,7 +173,7 @@ export const SearchableItems: React.FC<SearchableItemsProps> = ({
           </TagWithUrl>
         ))}
         {/* Show more/fewer toggle button */}
-        {isCollapsible && (
+        {isCollapsible && getButtonLabel && (
           <Button
             colorPalette={colorPalette}
             variant='unstyled'

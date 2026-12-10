@@ -1,4 +1,5 @@
 import { renderHook } from '@testing-library/react';
+import SITE_CONFIG from 'configs/site.config.json';
 import { usePathname } from 'next/navigation';
 import { useRouter } from 'next/router';
 
@@ -26,7 +27,10 @@ describe('useBreadcrumbs', () => {
   beforeEach(() => {
     jest.clearAllMocks();
 
-    (helpers.getLabelFromRoute as jest.Mock).mockReturnValue(undefined);
+    // Only the search page has a label, so the other segments use their slug.
+    (helpers.getLabelFromRoute as jest.Mock).mockImplementation(route =>
+      route === '/search' ? SITE_CONFIG.pages['/search'].nav.label : undefined,
+    );
     (helpers.formatSlug as jest.Mock).mockImplementation(slug => slug);
 
     Object.defineProperty(document, 'title', {

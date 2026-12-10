@@ -1,3 +1,5 @@
+import SEARCH_COPY from 'configs/content/search.json';
+
 import {
   linkListCell,
   resourceColumns,
@@ -28,34 +30,39 @@ export const COMPUTATIONAL_TOOL_COLUMNS: SearchColumnDef[] = [
   // String lists, one per line.
   resourceColumns.terms({
     id: 'applicationCategory',
-    header: 'Application Categories',
+    header:
+      SEARCH_COPY.resultsTable.computationalTools.columns.applicationCategory,
     size: { min: 200 },
   }),
   resourceColumns.terms({
     id: 'programmingLanguage',
-    header: 'Programming Languages',
+    header:
+      SEARCH_COPY.resultsTable.computationalTools.columns.programmingLanguage,
     size: { min: 220 },
   }),
-  resourceColumns.terms({ id: 'operatingSystem', header: 'Operating System' }),
+  resourceColumns.terms({
+    id: 'operatingSystem',
+    header: SEARCH_COPY.resultsTable.computationalTools.columns.operatingSystem,
+  }),
   // These terms can carry an array `name`; joined the way the card does.
   resourceColumns.terms({
     id: 'input',
-    header: 'Input',
+    header: SEARCH_COPY.resultsTable.computationalTools.columns.input,
     accessor: row => normalizeTermNames(row.input),
   }),
   resourceColumns.terms({
     id: 'featureList',
-    header: 'Feature List',
+    header: SEARCH_COPY.resultsTable.computationalTools.columns.featureList,
     accessor: row => normalizeTermNames(row.featureList),
   }),
   resourceColumns.terms({
     id: 'output',
-    header: 'Output',
+    header: SEARCH_COPY.resultsTable.computationalTools.columns.output,
     accessor: row => normalizeTermNames(row.output),
   }),
   searchColumn({
     id: 'softwareHelp',
-    header: 'Software Help',
+    header: SEARCH_COPY.resultsTable.computationalTools.columns.softwareHelp,
     type: 'link',
     // Each help resource linked by name.
     accessor: row => toSoftwareHelpEntries(row.softwareHelp),
@@ -64,14 +71,17 @@ export const COMPUTATIONAL_TOOL_COLUMNS: SearchColumnDef[] = [
   }),
   resourceColumns.funder(),
   resourceColumns.license(),
-  resourceColumns.terms({ id: 'softwareVersion', header: 'Software Version' }),
+  resourceColumns.terms({
+    id: 'softwareVersion',
+    header: SEARCH_COPY.resultsTable.computationalTools.columns.softwareVersion,
+  }),
   resourceColumns.topicCategory(),
 ];
 
 export const computationalToolsTable = createSearchTable({
   tableId: 'search-computational-tools',
-  label: 'Computational tool search results',
-  sheetName: 'Computational Tools',
+  label: SEARCH_COPY.resultsTable.computationalTools.label,
+  sheetName: SEARCH_COPY.resultsTable.computationalTools.sheetName,
   columns: COMPUTATIONAL_TOOL_COLUMNS,
   legacyKeys: {
     visible: 'search-visible-computational-tool-columns',

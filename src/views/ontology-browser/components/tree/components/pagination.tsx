@@ -1,5 +1,8 @@
 import { Button, Flex, Text } from '@chakra-ui/react';
+import GLOBAL_COPY from 'configs/content/global.json';
+import ONTOLOGY_BROWSER_COPY from 'configs/content/ontology-browser.json';
 import React from 'react';
+import { formatText, pluralForm, RichText } from 'src/components/rich-text';
 import { OntologyLineageItemWithCounts } from 'src/views/ontology-browser/types';
 
 interface PaginationProps {
@@ -37,17 +40,28 @@ export const Pagination = ({
       lineHeight='shorter'
     >
       <Text>
-        Displaying {numChildrenDisplayed} of {totalElements.toLocaleString()}{' '}
-        children for{' '}
-        <Text as='span' fontWeight='semibold'>
-          {node.label} (Taxon ID: {node.taxonId}).
-        </Text>
+        <RichText
+          text={pluralForm(
+            ONTOLOGY_BROWSER_COPY.tree.pagination.status,
+            totalElements,
+          )}
+          values={{
+            displayed: numChildrenDisplayed,
+            total: totalElements.toLocaleString(),
+            label: node.label,
+            taxonId: node.taxonId,
+          }}
+          components={{ nodeName: <Text as='span' fontWeight='semibold' /> }}
+        />
       </Text>
       {hasMore && (
         <Button
           // While loading, v3 hides the label with `visibility: hidden`, which
           // drops it from the accessible name (v2 only faded it).
-          aria-label='Show more'
+          aria-label={formatText(
+            ONTOLOGY_BROWSER_COPY.tree.pagination.showMoreAriaLabel,
+            { label: node.label },
+          )}
           disabled={disabled}
           loading={loading}
           size='sm'
@@ -57,7 +71,7 @@ export const Pagination = ({
           fontSize='inherit'
           mx={2}
         >
-          Show more
+          {GLOBAL_COPY.toggles.showMore}
         </Button>
       )}
     </Flex>

@@ -42,14 +42,16 @@ export type FilterQueryType = 'facet' | 'source' | 'histogram';
 export type ChartType = 'pie' | 'bar' | 'histogram';
 
 /**
- * Filter category types available for grouping filters in the UI
+ * Filter category ids, used to group filters in the UI and to route each
+ * filter to its scoped aggregation. Display names are in
+ * `filters-copy.json` → `categories`.
  */
 export type FilterCategory =
-  | 'Shared / Dataset'
-  | 'Dataset'
-  | 'Computational Tool'
-  | 'Sample'
-  | 'Data Collection';
+  | 'sharedDataset'
+  | 'dataset'
+  | 'computationalTool'
+  | 'sample'
+  | 'dataCollection';
 
 /**
  * Configuration for individual chart types (e.g., bar, pie)

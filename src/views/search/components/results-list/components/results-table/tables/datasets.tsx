@@ -1,3 +1,5 @@
+import SEARCH_COPY from 'configs/content/search.json';
+
 import {
   linkListCell,
   resourceColumns,
@@ -26,17 +28,26 @@ export const DATASET_COLUMNS: SearchColumnDef[] = [
   resourceColumns.author(),
   resourceColumns.conditionsOfAccess(),
   resourceColumns.description(),
-  resourceColumns.terms({ id: 'infectiousAgent', header: 'Pathogen' }),
-  resourceColumns.terms({ id: 'species', header: 'Species' }),
-  resourceColumns.terms({ id: 'healthCondition', header: 'Health Condition' }),
+  resourceColumns.terms({
+    id: 'infectiousAgent',
+    header: SEARCH_COPY.resultsTable.datasets.columns.infectiousAgent,
+  }),
+  resourceColumns.terms({
+    id: 'species',
+    header: SEARCH_COPY.resultsTable.datasets.columns.species,
+  }),
+  resourceColumns.terms({
+    id: 'healthCondition',
+    header: SEARCH_COPY.resultsTable.datasets.columns.healthCondition,
+  }),
   resourceColumns.measurementTechnique(),
   resourceColumns.terms({
     id: 'variableMeasured',
-    header: 'Variable Measured',
+    header: SEARCH_COPY.resultsTable.datasets.columns.variableMeasured,
   }),
   searchColumn({
     id: 'samples',
-    header: 'Samples',
+    header: SEARCH_COPY.resultsTable.datasets.columns.samples,
     accessor: row => toSampleEntry(row.sample),
     cell: ({ value }) => sampleText(value),
     exportEntries: value => exportText(sampleText(value)),
@@ -46,19 +57,22 @@ export const DATASET_COLUMNS: SearchColumnDef[] = [
   resourceColumns.license(),
   searchColumn({
     id: 'usageInfo',
-    header: 'Usage Info',
+    header: SEARCH_COPY.resultsTable.datasets.columns.usageInfo,
     type: 'link',
     accessor: row => toUsageInfoEntries(row.usageInfo),
     cell: linkListCell,
     exportEntries: exportLinks,
   }),
-  resourceColumns.terms({ id: 'topicCategory', header: 'Topic Category' }),
+  resourceColumns.terms({
+    id: 'topicCategory',
+    header: SEARCH_COPY.resultsTable.datasets.columns.topicCategory,
+  }),
 ];
 
 export const datasetsTable = createSearchTable({
   tableId: 'search-datasets',
-  label: 'Dataset search results',
-  sheetName: 'Datasets',
+  label: SEARCH_COPY.resultsTable.datasets.label,
+  sheetName: SEARCH_COPY.resultsTable.datasets.sheetName,
   columns: DATASET_COLUMNS,
   legacyKeys: {
     visible: 'search-visible-dataset-columns',

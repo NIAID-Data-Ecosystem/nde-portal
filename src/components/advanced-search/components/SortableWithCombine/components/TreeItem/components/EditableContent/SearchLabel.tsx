@@ -1,4 +1,5 @@
 import { NativeSelect, VisuallyHidden } from '@chakra-ui/react';
+import ADVANCED_SEARCH_COPY from 'configs/content/advanced-search.json';
 import { useCallback, useEffect, useId, useState } from 'react';
 import { useAdvancedSearchContext } from 'src/components/advanced-search/components/Search';
 import { SearchTypesConfigProps } from 'src/components/advanced-search/components/Search/search-types-config';
@@ -43,7 +44,9 @@ export const SearchLabel = ({
   return (
     <>
       <VisuallyHidden>
-        <label id={labelId}>Select search type</label>
+        <label id={labelId}>
+          {ADVANCED_SEARCH_COPY.queryBuilder.item.edit.searchTypeLabel}
+        </label>
       </VisuallyHidden>
       {/* The width goes on the root: it is `width: 100%` by default, which
       leaves the indicator at the far edge of the row, away from the field. */}

@@ -1,8 +1,11 @@
+import RESOURCES_COPY from 'configs/content/resources.json';
+
+const SECTION_TITLES = RESOURCES_COPY.sectionTitles;
+
 export const RESOURCE_SECTIONS = {
-  title: 'Sections',
   routes: [
     {
-      title: 'Overview',
+      title: SECTION_TITLES.overview,
       hash: 'overview',
       properties: [
         'about',
@@ -37,7 +40,7 @@ export const RESOURCE_SECTIONS = {
       },
     },
     {
-      title: 'Keywords',
+      title: SECTION_TITLES.keywords,
       hash: 'keywords',
       properties: ['keywords'],
       ui: {
@@ -45,7 +48,7 @@ export const RESOURCE_SECTIONS = {
       },
     },
     {
-      title: 'Application Categories',
+      title: SECTION_TITLES.applicationCategory,
       hash: 'applicationCategory',
       properties: ['applicationCategory'],
       ui: {
@@ -53,7 +56,7 @@ export const RESOURCE_SECTIONS = {
       },
     },
     {
-      title: 'Programming Languages',
+      title: SECTION_TITLES.programmingLanguage,
       hash: 'programmingLanguage',
       properties: ['programmingLanguage'],
       ui: {
@@ -62,7 +65,7 @@ export const RESOURCE_SECTIONS = {
     },
 
     {
-      title: 'Description',
+      title: SECTION_TITLES.description,
       hash: 'description',
       properties: ['description'],
       ui: {
@@ -70,7 +73,7 @@ export const RESOURCE_SECTIONS = {
       },
     },
     {
-      title: 'Samples',
+      title: SECTION_TITLES.samples,
       hash: 'samples',
       properties: ['sample', 'sample.numberOfItems', 'sample.sampleQuantity'],
       ui: {
@@ -79,7 +82,7 @@ export const RESOURCE_SECTIONS = {
       },
     },
     {
-      title: 'Provenance',
+      title: SECTION_TITLES.provenance,
       hash: 'provenance',
       properties: ['includedInDataCatalog', 'url', 'sdPublisher'],
       ui: {
@@ -88,7 +91,7 @@ export const RESOURCE_SECTIONS = {
       },
     },
     {
-      title: 'File Downloads',
+      title: SECTION_TITLES.downloads,
       hash: 'downloads',
       properties: ['distribution', 'downloadUrl'],
       ui: {
@@ -96,7 +99,7 @@ export const RESOURCE_SECTIONS = {
       },
     },
     {
-      title: 'Funding',
+      title: SECTION_TITLES.funding,
       hash: 'funding',
       properties: ['funding'],
       ui: {
@@ -105,7 +108,7 @@ export const RESOURCE_SECTIONS = {
       },
     },
     {
-      title: 'Based On',
+      title: SECTION_TITLES.isBasedOn,
       hash: 'isBasedOn',
       properties: ['isBasedOn'],
       ui: {
@@ -113,7 +116,7 @@ export const RESOURCE_SECTIONS = {
       },
     },
     {
-      title: 'Example of Work',
+      title: SECTION_TITLES.exampleOfWork,
       hash: 'exampleOfWork',
       properties: [
         'exampleOfWork.encodingFormat',
@@ -125,7 +128,7 @@ export const RESOURCE_SECTIONS = {
       },
     },
     {
-      title: 'Cited By',
+      title: SECTION_TITLES.citedBy,
       hash: 'citedBy',
       properties: ['citedBy'],
       ui: {
@@ -133,7 +136,7 @@ export const RESOURCE_SECTIONS = {
       },
     },
     {
-      title: 'Related Resources',
+      title: SECTION_TITLES.relatedResources,
       hash: 'relatedResources',
       properties: ['hasPart', 'isBasisFor', 'isRelatedTo', 'isPartOf'],
       ui: {
@@ -141,7 +144,7 @@ export const RESOURCE_SECTIONS = {
       },
     },
     {
-      title: 'Metadata',
+      title: SECTION_TITLES.metadata,
       hash: 'metadata',
       properties: ['rawData'],
       ui: {

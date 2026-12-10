@@ -14,6 +14,8 @@ import {
 import React, { useState } from 'react';
 import { FaMagnifyingGlass, FaXmark } from 'react-icons/fa6';
 
+import SEARCH_INPUT_COPY from './search-input-copy.json';
+
 type SizeOptions = 'xs' | 'sm' | 'md' | 'lg';
 
 export interface SearchInputProps extends Omit<InputProps, 'size'> {
@@ -80,14 +82,13 @@ export const SearchInput: React.FC<SearchInputProps> = ({
         <Button
           colorPalette={colorPalette}
           loading={loading}
-          aria-label='search'
           type='submit'
           display='flex'
           height='100%'
           // set padding top and bottom for safari, do not remove.
           py={0}
         >
-          Search
+          {SEARCH_INPUT_COPY.submit}
         </Button>
       )}
     </Flex>
@@ -135,7 +136,7 @@ export const SearchInput: React.FC<SearchInputProps> = ({
           top={0}
           right={0}
           ml={4}
-          aria-label='Open search input'
+          aria-label={SEARCH_INPUT_COPY.toggleAriaLabel}
           colorPalette={colorPalette}
           variant={buttonVariant || 'outline'}
           onClick={() => setShowInput(!showInput)}

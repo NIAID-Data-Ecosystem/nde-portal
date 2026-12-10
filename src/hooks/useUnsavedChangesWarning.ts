@@ -22,8 +22,9 @@
 import Router from 'next/router';
 import { useCallback, useEffect, useRef } from 'react';
 
-export const UNSAVED_CHANGES_MESSAGE =
-  'You have unsaved changes. Leave this page without saving them?';
+import HOOKS_COPY from './hooks-copy.json';
+
+export const UNSAVED_CHANGES_MESSAGE = HOOKS_COPY.unsavedChanges.confirm;
 
 // Thrown from `routeChangeStart` to cancel a navigation. Deliberately not an
 // Error: Next's dev overlay only reports Error rejections, and the

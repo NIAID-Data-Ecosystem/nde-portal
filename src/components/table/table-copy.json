@@ -1,0 +1,51 @@
+{
+  "values": {
+    "empty": "No data",
+    "yes": "Yes",
+    "no": "No"
+  },
+  "cells": {
+    "showCount": "Show {{count}} more"
+  },
+  "columnCustomizer": {
+    "pinFirstColumn": "Pin first column",
+    "reset": "Reset to defaults",
+    "button": "Customize Columns",
+    "header": "Customize Columns",
+    "description": {
+      "reorder": "Select and reorder columns to display.",
+      "select": "Select columns to display."
+    },
+    "searchPlaceholder": "Search columns",
+    "noItemsFound": "No columns found"
+  },
+  "header": {
+    "infoAriaLabel": "About {{header}}",
+    "sortAnnouncement": {
+      "asc": "Sorted by {{column}}, ascending",
+      "desc": "Sorted by {{column}}, descending"
+    }
+  },
+  "status": {
+    "error": {
+      "title": "Something went wrong",
+      "body": "This table could not be loaded. Please try again later."
+    },
+    "empty": "No results",
+    "loading": "Loading…"
+  },
+  "pagination": {
+    "rowsPerPage": "Rows per page:",
+    "rowsPerPageAriaLabel": "Select number of rows per page",
+    "page": "Page:",
+    "firstPageAriaLabel": "Go to first page.",
+    "previousPageAriaLabel": "Go to previous page.",
+    "nextPageAriaLabel": "Go to next page.",
+    "lastPageAriaLabel": "Go to last page.",
+    "pageOf": "Page {{page}} of {{total}}",
+    "itemCount": {
+      "one": "{{count}} item",
+      "other": "{{count}} items"
+    }
+  }
+}

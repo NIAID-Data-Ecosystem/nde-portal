@@ -1,6 +1,8 @@
 import { Flex, Input } from '@chakra-ui/react';
 import React from 'react';
 
+import SELECT_AND_ORDER_POPOVER_COPY from '../select-and-order-popover-copy.json';
+
 interface PopoverSearchInputProps {
   value: string;
   onChange: (value: string) => void;
@@ -13,7 +15,7 @@ interface PopoverSearchInputProps {
 export const PopoverSearchInput = ({
   value,
   onChange,
-  placeholder = 'Search',
+  placeholder = SELECT_AND_ORDER_POPOVER_COPY.searchPlaceholder,
 }: PopoverSearchInputProps) => (
   <Input
     size='sm'

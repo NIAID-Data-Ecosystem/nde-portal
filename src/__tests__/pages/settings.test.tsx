@@ -1,3 +1,4 @@
+import SETTINGS_COPY from 'configs/content/settings.json';
 import mockRouter from 'next-router-mock';
 import React from 'react';
 import {
@@ -13,6 +14,8 @@ import {
 } from 'src/hooks/useUnsavedChangesWarning';
 import { UserDataProvider } from 'src/hooks/useUserData';
 import SettingsPage from 'src/pages/settings';
+
+const TOGGLES = SETTINGS_COPY.toggles;
 
 const mockLogout = jest.fn();
 // The session user from `/user_info`.
@@ -102,7 +105,7 @@ const renderPage = async () => {
     </UserDataProvider>,
   );
   await waitFor(() =>
-    expect(toggle('Feedback and testing').checked).toBe(true),
+    expect(toggle(TOGGLES.feedbackTesting.label).checked).toBe(true),
   );
 };
 
@@ -154,14 +157,18 @@ describe('SettingsPage', () => {
     await renderPage();
 
     expect(
-      screen.getByRole('heading', { name: 'Communication preferences' }),
+      screen.getByRole('heading', {
+        name: SETTINGS_COPY.sections.communication.title,
+      }),
     ).toBeInTheDocument();
     expect(
-      screen.getByRole('heading', { name: 'Search preferences' }),
+      screen.getByRole('heading', {
+        name: SETTINGS_COPY.sections.search.title,
+      }),
     ).toBeInTheDocument();
 
-    await clickToggle('Email updates');
-    await clickToggle('AI-assisted search');
+    await clickToggle(TOGGLES.emailUpdates.label);
+    await clickToggle(TOGGLES.aiSearch.label);
     await flushRequests();
     expect(server.putBodies).toHaveLength(0);
 
@@ -194,7 +201,7 @@ describe('SettingsPage', () => {
     expect(confirmSpy).not.toHaveBeenCalled();
     await act(() => mockRouter.push('/settings'));
 
-    await clickToggle('Beta features');
+    await clickToggle(TOGGLES.betaFeatures.label);
     await act(async () => {
       await expect(mockRouter.push('/search')).rejects.toBe(
         ROUTE_CHANGE_CANCELLED,
@@ -202,7 +209,7 @@ describe('SettingsPage', () => {
     });
     expect(confirmSpy).toHaveBeenCalledWith(UNSAVED_CHANGES_MESSAGE);
     expect(mockRouter.asPath).toBe('/settings');
-    expect(toggle('Beta features').checked).toBe(true);
+    expect(toggle(TOGGLES.betaFeatures.label).checked).toBe(true);
 
     await act(async () => {
       fireEvent.click(screen.getByRole('button', { name: 'Save Settings' }));
@@ -228,7 +235,7 @@ describe('SettingsPage', () => {
     global.fetch = server.fetchMock as unknown as typeof fetch;
     await renderPage();
 
-    await clickToggle('Beta features');
+    await clickToggle(TOGGLES.betaFeatures.label);
 
     fireEvent.click(screen.getByRole('button', { name: 'Log Out' }));
     expect(confirmSpy).toHaveBeenCalledWith(UNSAVED_CHANGES_MESSAGE);
@@ -247,7 +254,7 @@ describe('SettingsPage', () => {
       const headings = screen
         .getAllByRole('heading', { level: 2 })
         .map(heading => heading.textContent);
-      expect(headings[0]).toBe('Account details');
+      expect(headings[0]).toBe(SETTINGS_COPY.accountDetails.heading);
       expect(accountDetails()).toEqual({
         Email: 'user@example.com',
         'Sign-in method': 'GitHub',

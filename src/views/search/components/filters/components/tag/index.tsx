@@ -1,6 +1,8 @@
 import { Box, Button, HStack, Tag, TagRootProps } from '@chakra-ui/react';
+import GLOBAL_COPY from 'configs/content/global.json';
 import { isEqual } from 'lodash';
 import React, { useMemo } from 'react';
+import { formatText } from 'src/components/rich-text';
 import {
   APPLY_DEFAULT_DATE_PARAM,
   defaultQuery,
@@ -8,6 +10,7 @@ import {
 import { usePaginationContext } from 'src/views/search/context/pagination-context';
 
 import { SearchResultsHeading } from '../../../search-results-header';
+import FILTERS_COPY from '../../filters-copy.json';
 import {
   FilterConfig,
   SelectedFilterType,
@@ -52,7 +55,12 @@ const FilterTag: React.FC<
       <Tag.Label>{label}</Tag.Label>
       {onRemove && (
         <Tag.EndElement>
-          <Tag.CloseTrigger aria-label='close' onClick={onRemove} />
+          <Tag.CloseTrigger
+            aria-label={formatText(FILTERS_COPY.tags.removeAriaLabel, {
+              label,
+            })}
+            onClick={onRemove}
+          />
         </Tag.EndElement>
       )}
     </Tag.Root>
@@ -133,7 +141,7 @@ export const FilterTags: React.FC<FilterTagsProps> = React.memo(
 
     return (
       <Box>
-        <SearchResultsHeading as='h2'>Filtered by: </SearchResultsHeading>
+        <SearchResultsHeading as='h2'>{`${FILTERS_COPY.tags.heading} `}</SearchResultsHeading>
         <HStack flexWrap='wrap' gap={1.5} py={1}>
           {/* Clear all filters button */}
 
@@ -147,7 +155,7 @@ export const FilterTags: React.FC<FilterTagsProps> = React.memo(
             colorPalette='secondary'
             variant='outline'
           >
-            Clear All
+            {GLOBAL_COPY.actions.clearAll}
           </Button>
 
           {/* Render each tag with close button */}

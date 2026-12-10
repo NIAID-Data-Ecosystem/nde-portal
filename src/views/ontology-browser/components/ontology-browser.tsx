@@ -8,6 +8,8 @@ import {
   VisuallyHidden,
 } from '@chakra-ui/react';
 import { useQuery } from '@tanstack/react-query';
+import GLOBAL_COPY from 'configs/content/global.json';
+import ONTOLOGY_BROWSER_COPY from 'configs/content/ontology-browser.json';
 import { useRouter } from 'next/router';
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { useLocalStorage } from 'usehooks-ts';
@@ -183,10 +185,9 @@ export const OntologyBrowser = ({
       <Alert.Root status='error' role='alert'>
         <Alert.Indicator />
         <Box>
-          <Alert.Title>{error.message}</Alert.Title>
+          <Alert.Title>{ONTOLOGY_BROWSER_COPY.tree.error.title}</Alert.Title>
           <Alert.Description>
-            There was a network issue communicating with the server. Please try
-            again in a few moments.{' '}
+            {ONTOLOGY_BROWSER_COPY.tree.error.description}{' '}
           </Alert.Description>
         </Box>
       </Alert.Root>
@@ -215,7 +216,7 @@ export const OntologyBrowser = ({
         >
           <OntologyBrowserHeader selectedNode={selectedOntologyNode} />
           <OntologyBrowserSettings
-            label='Configure View'
+            label={ONTOLOGY_BROWSER_COPY.viewSettings.label}
             buttonProps={{ size: 'sm' }}
           />
         </Flex>
@@ -231,7 +232,7 @@ export const OntologyBrowser = ({
           {loading || !router.isReady ? (
             // v3's Spinner has no `label`; v2 rendered this text visually hidden.
             <Spinner size='md' color='primary.500' m={4}>
-              <VisuallyHidden>Loading...</VisuallyHidden>
+              <VisuallyHidden>{GLOBAL_COPY.status.loading}</VisuallyHidden>
             </Spinner>
           ) : (
             lineage && (
@@ -245,7 +246,9 @@ export const OntologyBrowser = ({
                 )}
 
                 <OntologyTreeHeaders>
-                  <OntologyTreeHeaderItem label='Term name' />
+                  <OntologyTreeHeaderItem
+                    label={ONTOLOGY_BROWSER_COPY.tree.columns.term.label}
+                  />
                   <HStack
                     justifyContent='flex-end'
                     flex={1}
@@ -253,13 +256,16 @@ export const OntologyBrowser = ({
                     separator={<StackSeparator borderColor='gray.100' />}
                   >
                     <OntologyTreeHeaderItem
-                      label='Exact Matches'
+                      label={ONTOLOGY_BROWSER_COPY.tree.columns.termCount.label}
                       tooltipContent={getTooltipContentByCountType('termCount')}
                       w={COUNT_COLUMN_WIDTH}
                       maxW={{ md: 130 }}
                     />
                     <OntologyTreeHeaderItem
-                      label='Matches including sub-terms'
+                      label={
+                        ONTOLOGY_BROWSER_COPY.tree.columns.termAndChildrenCount
+                          .label
+                      }
                       w={COUNT_COLUMN_WIDTH}
                       maxW={{ md: 130 }}
                       tooltipContent={getTooltipContentByCountType(

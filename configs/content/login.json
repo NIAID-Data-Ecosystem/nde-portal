@@ -1,0 +1,41 @@
+{
+  "header": {
+    "heading": "Log In to Your Account"
+  },
+  "providers": {
+    "loading": "Checking authentication status...",
+    "loginButton": "Log In with {{provider}}",
+    "loginText": {
+      "okta": "Use Another Sign-In Method"
+    }
+  },
+  "about": {
+    "logo": {
+      "src": "/assets/logos/niaid-nde-desktop-color.svg",
+      "alt": "{{ecosystemName}}"
+    },
+    "intro": "The {{ecosystemName}} Discovery Portal is a project from the National Institute of Allergy and Infectious Diseases (NIAID) to help researchers find and access immune-mediated and infectious disease data, regardless of where the data is stored.",
+    "body": "The Discovery Portal provides a centralized interface to explore resources spanning genomics, proteomics, clinical research, and more.",
+    "benefits": {
+      "heading": "Why Create a User Account?",
+      "items": [
+        {
+          "id": "save",
+          "label": "Save and revisit searches and resources"
+        },
+        {
+          "id": "preferences",
+          "label": "Personalize your sitewide preferences"
+        },
+        {
+          "id": "experimental",
+          "label": "Opt in to experimental features"
+        }
+      ]
+    },
+    "cta": {
+      "label": "Learn more about the Discovery Portal",
+      "href": "/about"
+    }
+  }
+}

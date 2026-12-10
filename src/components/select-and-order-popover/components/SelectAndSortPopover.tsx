@@ -10,11 +10,13 @@ import {
   Separator,
   Text,
 } from '@chakra-ui/react';
+import GLOBAL_COPY from 'configs/content/global.json';
 import React, { useEffect, useMemo } from 'react';
 import { FaSliders } from 'react-icons/fa6';
 
 import { usePopoverSearch } from '../hooks/usePopoverSearch';
 import { useSelectableList } from '../hooks/useSelectableList';
+import SELECT_AND_ORDER_POPOVER_COPY from '../select-and-order-popover-copy.json';
 import type { PopoverItem } from '../types';
 import { PopoverSearchInput } from './PopoverSearchInput';
 import { PopoverSelectableList } from './PopoverSelectableList';
@@ -33,7 +35,7 @@ export interface SelectAndSortPopoverCopy {
   noItemsFound?: string;
   /** Select-all button label. Default: 'Select All'. */
   selectAll?: string;
-  /** Clear-all button label. Default: 'Clear All'. */
+  /** Clear-all button label. Default: 'Clear All' (global.json). */
   clearAll?: string;
 }
 
@@ -96,14 +98,16 @@ export interface SelectAndSortPopoverViewProps
   footer?: React.ReactNode;
 }
 
+// The feature's copy file, select-and-order-popover-copy.json, plus the
+// app-wide "Clear All" from global.json.
 const DEFAULT_COPY: Required<SelectAndSortPopoverCopy> = {
-  button: 'Customize',
-  header: 'Customize',
-  description: 'Select items to display.',
-  searchPlaceholder: 'Search',
-  noItemsFound: 'No items found',
-  selectAll: 'Select All',
-  clearAll: 'Clear All',
+  button: SELECT_AND_ORDER_POPOVER_COPY.button,
+  header: SELECT_AND_ORDER_POPOVER_COPY.header,
+  description: SELECT_AND_ORDER_POPOVER_COPY.description,
+  searchPlaceholder: SELECT_AND_ORDER_POPOVER_COPY.searchPlaceholder,
+  noItemsFound: SELECT_AND_ORDER_POPOVER_COPY.noItemsFound,
+  selectAll: SELECT_AND_ORDER_POPOVER_COPY.selectAll,
+  clearAll: GLOBAL_COPY.actions.clearAll,
 };
 
 /**

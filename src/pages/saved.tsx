@@ -3,9 +3,15 @@
  */
 
 import { Box, Flex, Heading, Separator, Text } from '@chakra-ui/react';
+import SAVED_COPY from 'configs/content/saved.json';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { withAuth } from 'src/components/auth/withAuth';
+import {
+  BookmarkInlineIcon,
+  SaveButtonLabel,
+} from 'src/components/bookmark-buttons/inline-icons';
 import { getPageSeoConfig, PageContainer } from 'src/components/page-container';
+import { RichText } from 'src/components/rich-text';
 import { useAuth } from 'src/hooks/useAuth';
 import { useUserData } from 'src/hooks/useUserData';
 import { SavedQuery } from 'src/hooks/useUserData/types';
@@ -21,16 +27,6 @@ import {
   SAVED_RESOURCE_INITIAL_SORT,
 } from 'src/views/saved/table-config';
 import { SavedResourceItem } from 'src/views/saved/types';
-
-const SAVED_PAGE_COPY = {
-  heading: 'Saved',
-  description: 'Manage saved queries and resources.',
-  devModeWarning: {
-    title: 'Using mock user data in development mode',
-    description:
-      'In development mode, the page uses mock data to simulate saved queries and resources. This allows you to see how the page will look and function without needing real user data. In production, you will see your actual saved queries and resources.',
-  },
-};
 
 // Module-level so their identities are stable: each table rebuilds all of its
 // rows whenever `getRowId` changes, which an inline function would do on every
@@ -88,10 +84,10 @@ const SavedPage = () => {
     <PageContainer meta={getPageSeoConfig('/saved')} px={0} py={0}>
       <Flex direction='column' gap={4} px={{ base: 4, lg: 40 }} py={8}>
         <Heading as='h1' size='lg'>
-          {SAVED_PAGE_COPY.heading}
+          {SAVED_COPY.header.heading}
         </Heading>
         <Text fontSize='md' lineHeight='moderate'>
-          {SAVED_PAGE_COPY.description}
+          {SAVED_COPY.header.description}
         </Text>
         {isDevMode && (
           <Box
@@ -104,10 +100,10 @@ const SavedPage = () => {
             mb={3}
           >
             <Text fontSize='sm' color='orange.800' fontWeight='semibold'>
-              {SAVED_PAGE_COPY.devModeWarning.title}
+              {SAVED_COPY.devModeWarning.title}
             </Text>
             <Text fontSize='sm' color='orange.800' lineHeight='moderate'>
-              {SAVED_PAGE_COPY.devModeWarning.description}
+              {SAVED_COPY.devModeWarning.description}
             </Text>
           </Box>
         )}
@@ -115,44 +111,44 @@ const SavedPage = () => {
       </Flex>
       <Separator />
       <SavedTableSection
-        title='Saved Queries'
-        description='A saved collection of frequently used queries.'
+        title={SAVED_COPY.savedQueries.title}
+        description={SAVED_COPY.savedQueries.description}
         columns={SAVED_QUERY_COLUMNS}
         initialSort={SAVED_QUERY_INITIAL_SORT}
         data={displayQueries}
         getRowId={getSavedQueryRowId}
-        unit={{ singular: 'item', plural: 'items' }}
-        searchPlaceholder='Search saved queries'
-        searchAriaLabel='Search saved queries'
-        label='Saved queries'
+        searchPlaceholder={SAVED_COPY.savedQueries.search.placeholder}
+        searchAriaLabel={SAVED_COPY.savedQueries.search.ariaLabel}
+        label={SAVED_COPY.savedQueries.table.label}
         noItemsState={
-          <SavedEmptyState title='Nothing saved yet'>
-            To save a search, run a search and select{' '}
-            <Text as='span' fontWeight='semibold'>
-              Save search
-            </Text>{' '}
-            .
+          <SavedEmptyState title={SAVED_COPY.common.noItems.title}>
+            <RichText
+              text={SAVED_COPY.savedQueries.noItems.body}
+              components={{ bookmark: <BookmarkInlineIcon /> }}
+            />
           </SavedEmptyState>
         }
       />
       <SavedTableSection
-        title='Saved Resources'
-        description='A saved collection of datasets, computational tools, and other records.'
+        title={SAVED_COPY.savedResources.title}
+        description={SAVED_COPY.savedResources.description}
         columns={SAVED_RESOURCE_COLUMNS}
         initialSort={SAVED_RESOURCE_INITIAL_SORT}
         data={enrichedDatasets}
         getRowId={getSavedResourceRowId}
-        unit={{ singular: 'item', plural: 'items' }}
-        searchPlaceholder='Search saved resources'
-        searchAriaLabel='Search saved resources'
-        label='Saved resources'
+        searchPlaceholder={SAVED_COPY.savedResources.search.placeholder}
+        searchAriaLabel={SAVED_COPY.savedResources.search.ariaLabel}
+        label={SAVED_COPY.savedResources.table.label}
         noItemsState={
-          <SavedEmptyState title='Nothing saved yet'>
-            To save a resource, select{' '}
-            <Text as='span' fontWeight='semibold'>
-              Save resource
-            </Text>{' '}
-            in the resource page.
+          <SavedEmptyState title={SAVED_COPY.common.noItems.title}>
+            <RichText
+              text={SAVED_COPY.savedResources.noItems.body}
+              components={{
+                saveButton: chunks => (
+                  <SaveButtonLabel>{chunks}</SaveButtonLabel>
+                ),
+              }}
+            />
           </SavedEmptyState>
         }
       />

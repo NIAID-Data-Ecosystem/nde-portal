@@ -1,7 +1,11 @@
 import { List, VStack } from '@chakra-ui/react';
+import SEARCH_COPY from 'configs/content/search.json';
+import SITE_CONFIG from 'configs/site.config.json';
 import { useRouter } from 'next/router';
 import React, { useCallback, useMemo } from 'react';
 import { Alert } from 'src/components/alert';
+import { Link } from 'src/components/link';
+import { RichText } from 'src/components/rich-text';
 import { FetchSearchResultsResponse } from 'src/utils/api/types';
 import {
   SHOW_DATA_COLLECTIONS_VIEW_MODES,
@@ -268,7 +272,7 @@ export const SearchResults = ({
             showViewMode ? (
               <ViewModeRadio
                 id={id}
-                label='View mode'
+                label={SEARCH_COPY.toolbar.viewMode.label}
                 value={viewMode}
                 onValueChange={({ value }) => {
                   value && setViewMode(value as SearchViewMode);
@@ -284,7 +288,7 @@ export const SearchResults = ({
         {/* Pagination controls */}
         <Pagination
           id='pagination-top'
-          ariaLabel='Paginate through resources.'
+          ariaLabel={SEARCH_COPY.pagination.topAriaLabel}
           selectedPage={from}
           selectedPerPage={size}
           handleSelectedPage={handlePageChange}
@@ -294,10 +298,27 @@ export const SearchResults = ({
 
         {/* Display banner on last page if results exceed amount allotted by API */}
         {from === Math.floor(MAX_RESULTS / size) && (
-          <Alert status='info' title='Results Limit Reached'>
-            Only the first {MAX_RESULTS.toLocaleString()} results are displayed,
-            please limit your query to get better results or use our API to
-            download all results.
+          <Alert status='info' title={SEARCH_COPY.resultsLimit.title}>
+            <RichText
+              text={SEARCH_COPY.resultsLimit.body}
+              values={{
+                maxResults: MAX_RESULTS.toLocaleString(),
+                apiHref: SITE_CONFIG.pages['/api'].nav.href,
+              }}
+              // Inherits the alert's text colour: link blue is ~4.1:1 on the
+              // info alert's background.
+              renderLink={(href, children) => (
+                <Link
+                  href={href}
+                  isExternal
+                  color='inherit'
+                  _hover={{ color: 'inherit' }}
+                  _visited={{ color: 'inherit' }}
+                >
+                  {children}
+                </Link>
+              )}
+            />
           </Alert>
         )}
 
@@ -351,7 +372,7 @@ export const SearchResults = ({
         {/* Pagination controls */}
         <Pagination
           id='pagination-bottom'
-          ariaLabel='Paginate through resources.'
+          ariaLabel={SEARCH_COPY.pagination.bottomAriaLabel}
           selectedPage={from}
           selectedPerPage={size}
           handleSelectedPage={handlePageChange}

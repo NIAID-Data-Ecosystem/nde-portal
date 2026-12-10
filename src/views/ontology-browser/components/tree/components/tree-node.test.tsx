@@ -8,7 +8,9 @@ import {
   waitFor,
   within,
 } from '@testing-library/react';
+import ONTOLOGY_BROWSER_COPY from 'configs/content/ontology-browser.json';
 import React from 'react';
+import { formatText } from 'src/components/rich-text';
 import { system } from 'src/theme';
 import { useLocalStorage } from 'usehooks-ts';
 
@@ -201,7 +203,10 @@ describe('TreeNode', () => {
     expect(toggleButton).toBeInTheDocument();
     expect(toggleButton).toHaveStyle('cursor: pointer');
     const toggleButtonIcon = document.querySelector(
-      '[aria-label="Show all children of homininae"]',
+      `[aria-label="${formatText(
+        ONTOLOGY_BROWSER_COPY.tree.node.expandAriaLabel,
+        { label: 'homininae' },
+      )}"]`,
     );
     expect(toggleButtonIcon).toHaveStyle('transform: rotate(90deg)');
     // simulate close.
@@ -242,7 +247,12 @@ describe('TreeNode', () => {
     const searchButton = within(parentElement as HTMLElement).getByRole(
       'button',
       {
-        name: /Search portal for resources related to/i,
+        name: formatText(
+          ONTOLOGY_BROWSER_COPY.tree.node.addToSearchListAriaLabel,
+          {
+            label: 'homininae',
+          },
+        ),
       },
     );
     expect(searchButton).toBeInTheDocument();
@@ -352,7 +362,11 @@ describe('TreeNode', () => {
     );
 
     fireEvent.click(
-      screen.getByRole('button', { name: /Show all children of taxon 10239/ }),
+      screen.getByRole('button', {
+        name: formatText(ONTOLOGY_BROWSER_COPY.tree.node.expandAriaLabel, {
+          label: 'taxon 10239',
+        }),
+      }),
     );
     const showMore = await screen.findByRole('button', { name: /Show more/ });
     expect(screen.getByText(/Displaying 18 of 40/)).toBeInTheDocument();

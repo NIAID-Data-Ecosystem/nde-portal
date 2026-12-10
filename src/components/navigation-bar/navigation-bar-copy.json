@@ -1,0 +1,12 @@
+{
+  "nav": {
+    "ariaLabel": "Main navigation"
+  },
+  "mobileToggle": {
+    "openAriaLabel": "Open navigation menu",
+    "closeAriaLabel": "Close navigation menu"
+  },
+  "dropdown": {
+    "externalHint": "(opens in new tab)"
+  }
+}

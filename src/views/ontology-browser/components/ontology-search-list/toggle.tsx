@@ -6,11 +6,11 @@ import Tooltip from 'src/components/tooltip';
 // ListToggle component for toggling the visibility of the search list
 // It provides a button that, when clicked, expands or collapses the search list sidebar.
 export const ListToggle = ({
-  label = 'Expand list of selected search terms',
+  label,
   isOpen,
   toggleOpen,
 }: {
-  label?: string;
+  label: string;
   isOpen: boolean;
   toggleOpen: () => void;
 }) => {
@@ -28,7 +28,7 @@ export const ListToggle = ({
             height={{ base: 'auto', lg: '100%' }}
           >
             <Text display={{ base: 'block', lg: 'none' }} mr={2}>
-              Toggle Search List
+              {label}
             </Text>
             <Box>
               <Icon as={FaMagnifyingGlass} />

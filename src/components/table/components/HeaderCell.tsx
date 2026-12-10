@@ -1,8 +1,10 @@
 import { Text } from '@chakra-ui/react';
 import React, { useEffect, useId, useRef, useState } from 'react';
 import { InfoIcon } from 'src/components/info-label';
+import { formatText } from 'src/components/rich-text';
 import Tooltip, { TooltipTrigger } from 'src/components/tooltip';
 
+import TABLE_COPY from '../table-copy.json';
 import type { ResolvedColumn, SortDirection } from '../types';
 
 /**
@@ -154,7 +156,7 @@ const DescribedTitle = ({
             ref={infoRef}
             type='button'
             className='nde-header-info'
-            aria-label={`About ${header}`}
+            aria-label={formatText(TABLE_COPY.header.infoAriaLabel, { header })}
             aria-describedby={descriptionId}
             onPointerDown={event => {
               byTouch.current = event.pointerType === 'touch';

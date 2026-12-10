@@ -13,6 +13,11 @@ import {
 } from 'src/theme/slot-recipes/alert.slot-recipe';
 import { useLocalStorage } from 'usehooks-ts';
 
+const READ_TOGGLE_LABELS = {
+  expanded: 'Read Less',
+  collapsed: 'Read More',
+};
+
 export interface AlertProps extends Omit<AlertRootProps, 'size'> {
   size?: AlertSize;
   /**
@@ -73,7 +78,9 @@ export const Alert = ({
           color='inherit'
           underline
         >
-          {isExpanded ? 'Read Less' : 'Read More'}
+          {isExpanded
+            ? READ_TOGGLE_LABELS.expanded
+            : READ_TOGGLE_LABELS.collapsed}
         </Button>
       )}
 

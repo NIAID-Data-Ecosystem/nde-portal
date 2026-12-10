@@ -8,9 +8,11 @@ import {
   Stack,
   TextProps,
 } from '@chakra-ui/react';
+import GLOBAL_COPY from 'configs/content/global.json';
 import SITE_CONFIG from 'configs/site.config.json';
 import React from 'react';
 import { Logo } from 'src/components/logos';
+import { formatText } from 'src/components/rich-text';
 import { useMetadata } from 'src/hooks/api/useMetadata';
 
 import { SiteConfig } from '../page-container/types';
@@ -99,11 +101,14 @@ export const Footer = () => {
   };
 
   const { data } = useMetadata();
+  const { dataHarvest } = siteConfig.footer;
   const lastDataHarvest = data?.build_date
     ? [
         {
-          label: `Data harvested: ${data?.build_date.split('T')[0]}`,
-          href: '/sources/',
+          label: formatText(dataHarvest.label, {
+            date: data.build_date.split('T')[0],
+          }),
+          href: dataHarvest.href,
         },
       ]
     : [];
@@ -189,7 +194,15 @@ export const Footer = () => {
             flex={1}
           >
             {siteConfig.footer.contact && (
-              <FooterSocialLinks routes={siteConfig.footer.contact.routes} />
+              <FooterSocialLinks
+                // Contact links write the address as `{{email}}`: it's global.json's.
+                routes={siteConfig.footer.contact.routes.map(route => ({
+                  ...route,
+                  href: formatText(route.href, {
+                    email: GLOBAL_COPY.contact.email,
+                  }),
+                }))}
+              />
             )}
           </Flex>
           <Flex
@@ -200,14 +213,8 @@ export const Footer = () => {
           >
             {siteConfig.footer.lastUpdate && (
               <FooterSocialLinks
-                routes={[
-                  ...siteConfig.footer.lastUpdate,
-                  {
-                    label:
-                      lastDataHarvest[0]?.label || 'Data harvested: 00-00-0000',
-                    href: lastDataHarvest[0]?.href || '#',
-                  },
-                ]}
+                // The harvest link appears once its date is known.
+                routes={[...siteConfig.footer.lastUpdate, ...lastDataHarvest]}
               />
             )}
           </Flex>

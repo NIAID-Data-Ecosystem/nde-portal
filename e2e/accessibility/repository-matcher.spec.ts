@@ -33,9 +33,10 @@ const ROUTE = '/repository-matcher';
 // query + metadata endpoints). Mock both so the page never hits the network.
 const API_GLOBS = ['**/query*', '**/metadata*'];
 
-// A ResourceCatalog hit (served from `**/query*`). It survives the route's
-// enrichment filter (`creativeWorkStatus === 'Accepting Data'`, not a
-// Data/Sample Repository) so it renders as a populated table row.
+// A ResourceCatalog hit (served from `**/query*`). Catalog records carry no
+// `_repoMatcherApproved`, so it survives the route's enrichment filter via the
+// `creativeWorkStatus === 'Accepting Data'` fallback (and is not a Data/Sample
+// Repository), so it renders as a populated table row.
 const RESOURCE_CATALOG_FIXTURE = {
   _id: 'catalog-accessibility-fixture',
   '@type': 'ResourceCatalog',
@@ -55,7 +56,7 @@ const RESOURCE_CATALOG_FIXTURE = {
   license: 'CC-BY-4.0',
 };
 
-// A repository source (served from `**/metadata*`). Also `Accepting Data` and
+// A repository source (served from `**/metadata*`). `_repoMatcherApproved` and
 // neither a Data nor Sample Repository, so it survives enrichment too.
 const METADATA_FIXTURE = {
   build_date: '2026-06-17T00:00:00Z',
@@ -67,6 +68,7 @@ const METADATA_FIXTURE = {
         description:
           'A deterministic repository fixture that exercises the metadata-enriched table state.',
         url: '/resources/fixture-repository',
+        _repoMatcherApproved: true,
         creativeWorkStatus: 'Accepting Data',
         collectionType: ['Resource Catalog'],
         genre: ['Generalist'],

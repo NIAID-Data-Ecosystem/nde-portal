@@ -44,6 +44,14 @@ export const globalCss = defineGlobalStyles({
   '*::selection': {
     bg: 'revert',
   },
+  /* Preflight's `* { font: inherit }` also resets `font-style`, and it puts
+     back only `b, strong { font-weight: bolder }`. Without this, every `<em>`
+     and `<i>` (RichText `_…_`, MDX and CMS markdown) renders upright. This
+     sits in `@layer base`, after preflight's `@layer reset`, so it wins there,
+     while recipes and style props still override it. */
+  'em, i': {
+    fontStyle: 'italic',
+  },
   // [chakra-todo] unsure if needed, but keeping for now to match v2's `styles.global`
   // strong: {
   //   lineHeight: 'inherit',

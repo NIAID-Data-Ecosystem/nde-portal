@@ -97,12 +97,12 @@ describe('helpers', () => {
       expect(formatNumericValue({ minValue: 5, maxValue: 5 })).toBe('5');
     });
 
-    it('formats >= when only min is provided', () => {
-      expect(formatNumericValue({ minValue: 7 })).toBe('>= 7');
+    it('formats ≥ when only min is provided', () => {
+      expect(formatNumericValue({ minValue: 7 })).toBe('≥ 7');
     });
 
-    it('formats <= when only max is provided', () => {
-      expect(formatNumericValue({ maxValue: 9 })).toBe('<= 9');
+    it('formats ≤ when only max is provided', () => {
+      expect(formatNumericValue({ maxValue: 9 })).toBe('≤ 9');
     });
 
     it('returns empty string when no values provided', () => {

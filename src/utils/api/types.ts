@@ -536,7 +536,7 @@ export interface FormattedResource {
   citedBy: CitedBy[] | null;
   codeRepository: string[] | string | null;
   collectionSize?: CollectionSize[];
-  collectionType?: CollectionType | null;
+  collectionType?: CollectionType | CollectionType[] | null;
   condition: string | null;
   conditionsOfAccess: AccessTypes | null;
   creativeWorkStatus?: CreativeWorkStatusDatasetType | string | null;

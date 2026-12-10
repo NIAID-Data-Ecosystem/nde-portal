@@ -1,0 +1,49 @@
+{
+  "accessibleForFree": {
+    "free": {
+      "label": "No Cost Access",
+      "tooltip": "The resource is accessible for free."
+    },
+    "paid": {
+      "label": "Paid Access",
+      "tooltip": "The resource is not accessible for free."
+    }
+  },
+  "hasApi": {
+    "available": {
+      "label": "API Available",
+      "tooltip": "The resource supports programmatic access to data."
+    },
+    "unavailable": {
+      "label": "API Not Available",
+      "tooltip": "The resource does not support programmatic access to data."
+    }
+  },
+  "creativeWorkStatus": {
+    "retired": {
+      "label": "Retired",
+      "tooltip": "The resource is no longer available."
+    }
+  },
+  "hasDownload": {
+    "allContent": {
+      "label": "Has Download: All content",
+      "tooltip": "The resource allows download of all content."
+    },
+    "partialContent": {
+      "label": "Has Download: Partial content",
+      "tooltip": "The resource allows download of part of the content."
+    },
+    "recordLevel": {
+      "label": "Has Download: Record-level",
+      "tooltip": "The resource allows download of individual records, or selections of records."
+    },
+    "noDownloads": {
+      "label": "Has Download: No downloads",
+      "tooltip": "Content is not downloadable."
+    },
+    "other": {
+      "label": "Has Download: {{value}}"
+    }
+  }
+}

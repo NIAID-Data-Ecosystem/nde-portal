@@ -12,6 +12,7 @@ import {
 } from '@chakra-ui/react';
 import { sendGTMEvent } from '@next/third-parties/google';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
+import GLOBAL_COPY from 'configs/content/global.json';
 import { useRouter } from 'next/router';
 import React, {
   useCallback,
@@ -22,14 +23,18 @@ import React, {
 } from 'react';
 import { FaCircleExclamation, FaDownload } from 'react-icons/fa6';
 import { FaXmark } from 'react-icons/fa6';
+import { formatText } from 'src/components/rich-text';
 import { fetchAllSearchResults, Params } from 'src/utils/api';
 import { formatAPIResource } from 'src/utils/api/helpers';
 import { FormattedResource } from 'src/utils/api/types';
 import { SHOW_XLSX_CUSTOM_VIEW_DOWNLOAD } from 'src/utils/feature-flags';
 
 import { Disclaimer } from './components/Disclaimer';
+import DOWNLOAD_METADATA_COPY from './download-metadata-copy.json';
 import { DownloadArgs, downloadAsCsv, downloadAsJson } from './helpers';
 import { downloadXlsxExport, prepareXlsxExport, XlsxColumnSpec } from './xlsx';
+
+const COPY = DOWNLOAD_METADATA_COPY;
 
 /*
  [COMPONENT INFO]: Download data button that gives JSON or CSV download options,
@@ -69,8 +74,8 @@ export interface DownloadOption {
  `downloadFormat` object too.
 */
 export const DOWNLOAD_OPTIONS: DownloadOption[] = [
-  { name: 'JSON Format', format: 'json', fn: downloadAsJson },
-  { name: 'CSV Format', format: 'csv', fn: downloadAsCsv },
+  { name: COPY.formats.json, format: 'json', fn: downloadAsJson },
+  { name: COPY.formats.csv, format: 'csv', fn: downloadAsCsv },
 ];
 
 /** How long the completed progress bar stays up before the UI resets. */
@@ -126,7 +131,7 @@ export const DownloadMetadata: React.FC<DownloadMetadataProps> = ({
   // stable identity across renders, like the hoisted `DOWNLOAD_OPTIONS`.
   const xlsxOption = useMemo<DownloadOption>(
     () => ({
-      name: 'XLSX Format (Custom Result View)',
+      name: COPY.formats.xlsx,
       format: 'xlsx',
       fn: async (data, exportFileName) => {
         const view = customViewExportRef.current;
@@ -146,8 +151,8 @@ export const DownloadMetadata: React.FC<DownloadMetadataProps> = ({
           onProgress: (fileNumber, fileCount) =>
             setBuildStatus(
               fileCount > 1
-                ? `Building file ${fileNumber} of ${fileCount}…`
-                : 'Building file…',
+                ? formatText(COPY.build.progress, { fileNumber, fileCount })
+                : COPY.build.single,
             ),
         });
       },
@@ -272,9 +277,7 @@ export const DownloadMetadata: React.FC<DownloadMetadataProps> = ({
       } catch (error) {
         console.error('Error in data fetching for download:', error);
         if (downloadFormat.format === 'xlsx') {
-          setBuildError(
-            'Something went wrong while building the XLSX file. Please try again, or download fewer results.',
-          );
+          setBuildError(COPY.errors.build);
         }
         // Don't leave the progress bar running if building the file failed.
         clearDownloadState();
@@ -298,7 +301,7 @@ export const DownloadMetadata: React.FC<DownloadMetadataProps> = ({
         <Collapsible.Content>
           <Text fontSize='xs' fontStyle='italic' color='error'>
             <Icon as={FaCircleExclamation} color='error' mr={1} />
-            Something went wrong with the metadata download. Please try again.
+            {COPY.errors.download}
           </Text>
         </Collapsible.Content>
       </Collapsible.Root>
@@ -367,7 +370,7 @@ export const DownloadMetadata: React.FC<DownloadMetadataProps> = ({
             {...buttonProps}
           >
             <FaXmark />
-            cancel
+            {GLOBAL_COPY.actions.cancel}
           </Button>
         ) : (
           <Menu.Root
@@ -417,11 +420,7 @@ export const DownloadMetadata: React.FC<DownloadMetadataProps> = ({
       </Box>
       {downloadFormat?.format === 'xlsx' ? (
         // Shown right away, and kept while the files are built after fetching.
-        <Disclaimer
-          isFetching
-          timeDelay={0}
-          message='Note: XLSX downloads may be split into multiple files.'
-        />
+        <Disclaimer isFetching timeDelay={0} message={COPY.notes.xlsxSplit} />
       ) : (
         <Disclaimer isFetching={isFetching} />
       )}

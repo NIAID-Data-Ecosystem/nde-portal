@@ -1,5 +1,6 @@
 import React from 'react';
 
+import TABLE_COPY from '../table-copy.json';
 import { muted, visuallyHidden } from './styles';
 
 /**
@@ -11,6 +12,6 @@ export const EmptyValue = () => (
     <span aria-hidden='true' style={muted}>
       —
     </span>
-    <span style={visuallyHidden}>No data</span>
+    <span style={visuallyHidden}>{TABLE_COPY.values.empty}</span>
   </>
 );

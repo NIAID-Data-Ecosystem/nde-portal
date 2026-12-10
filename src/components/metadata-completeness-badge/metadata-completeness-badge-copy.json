@@ -1,0 +1,14 @@
+{
+  "heading": "Metadata Compatibility",
+  "totalScore": "Total Score",
+  "fieldGroups": {
+    "required": "Fundamental fields",
+    "recommended": "Recommended fields"
+  },
+  "augmentedNote": "Indicates a field has been augmented and does not count towards the score.",
+  "docs": {
+    "label": "Metadata Compatibility",
+    "linkText": "See metadata compatibility documentation.",
+    "href": "/knowledge-center/metadata-compatibility-score"
+  }
+}

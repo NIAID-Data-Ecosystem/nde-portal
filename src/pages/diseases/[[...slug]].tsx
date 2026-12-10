@@ -1,11 +1,13 @@
 import { Flex, Text } from '@chakra-ui/react';
 import { useQuery } from '@tanstack/react-query';
+import GLOBAL_COPY from 'configs/content/global.json';
 import SITE_CONFIG from 'configs/site.config.json';
 import { GetStaticProps, NextPage } from 'next';
 import React from 'react';
 import { Error } from 'src/components/error';
 import { getPageSeoConfig, PageContainer } from 'src/components/page-container';
 import { SiteConfig } from 'src/components/page-container/types';
+import { formatText } from 'src/components/rich-text';
 import { fetchSearchResults } from 'src/utils/api';
 import { FetchSearchResultsResponse } from 'src/utils/api/types';
 import { DiseaseContent } from 'src/views/diseases/disease';
@@ -64,17 +66,20 @@ const DiseasePage: NextPage<{
     enabled: params.q !== undefined && hasSlug,
   });
 
-  const pageTitle =
-    data?.title || siteConfig.pages['/diseases'].nav?.label || 'Diseases';
+  // Without a title, the breadcrumbs fall back to the site config themselves.
+  const diseasesSeo = siteConfig.pages['/diseases'].seo;
+
+  const pageTitle = data?.title || siteConfig.pages['/diseases'].nav?.label;
 
   return (
     <PageContainer
       id='disease-page'
       meta={getPageSeoConfig('/diseases', {
         title: data?.title || siteConfig.pages['/diseases'].seo.title,
-        description: data?.topic
-          ? `Explore datasets and research resources for ${data.topic}, including clinical, molecular, and experimental data.`
-          : siteConfig.pages['/diseases'].seo.description,
+        description:
+          data?.topic && diseasesSeo.topicDescription
+            ? formatText(diseasesSeo.topicDescription, { topic: data.topic })
+            : diseasesSeo.description,
         // append topic to keywords if available
         keywords: siteConfig.pages['/diseases'].seo.keywords?.concat(
           topic ? [topic] : [],
@@ -89,9 +94,7 @@ const DiseasePage: NextPage<{
         <Error>
           <Flex flexDirection='column' justifyContent='center'>
             <Text fontWeight='light' color='gray.600' fontSize='lg'>
-              API Request:{' '}
-              {error?.message ||
-                'It’s possible that the server is experiencing some issues.'}{' '}
+              {GLOBAL_COPY.status.serverError}{' '}
             </Text>
           </Flex>
         </Error>
@@ -104,6 +107,7 @@ const DiseasePage: NextPage<{
               loading={isLoading}
               topic={topic}
               totalCount={totalQuery.data?.total || 0}
+              totalCountLoading={totalQuery.isLoading}
             />
           ) : (
             <TableOfContents />

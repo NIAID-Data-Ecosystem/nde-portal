@@ -15,6 +15,12 @@ export interface SchemaDefinition {
   abstract?: {
     [key in APIResourceType]?: string;
   };
+  alternateName?: {
+    [key in APIResourceType]?: string;
+  };
+  disambiguatingDescription?: {
+    [key in APIResourceType]?: string;
+  };
   isAdvancedSearchField?: boolean;
 }
 

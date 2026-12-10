@@ -66,8 +66,8 @@ describe('CollapsibleText', () => {
     });
 
     it('offers no toggle label', () => {
-      expect(screen.queryByText('Show More')).not.toBeInTheDocument();
-      expect(screen.queryByText('Show Less')).not.toBeInTheDocument();
+      expect(screen.queryByText('Show more')).not.toBeInTheDocument();
+      expect(screen.queryByText('Show less')).not.toBeInTheDocument();
     });
 
     it('renders no toggle button', () => {
@@ -82,7 +82,7 @@ describe('CollapsibleText', () => {
     });
 
     it('offers a toggle button that controls the text', () => {
-      const trigger = screen.getByRole('button', { name: 'Show More' });
+      const trigger = screen.getByRole('button', { name: 'Show more' });
 
       expect(trigger).toHaveAttribute('aria-expanded', 'false');
       expect(
@@ -95,11 +95,11 @@ describe('CollapsibleText', () => {
 
       await userEvent.click(trigger);
       expect(trigger).toHaveAttribute('aria-expanded', 'true');
-      expect(screen.getByText('Show Less')).toBeInTheDocument();
+      expect(screen.getByText('Show less')).toBeInTheDocument();
 
       await userEvent.click(trigger);
       expect(trigger).toHaveAttribute('aria-expanded', 'false');
-      expect(screen.getByText('Show More')).toBeInTheDocument();
+      expect(screen.getByText('Show more')).toBeInTheDocument();
     });
   });
 
@@ -127,7 +127,7 @@ describe('CollapsibleText', () => {
       await userEvent.click(link);
       expect(onClick).toHaveBeenCalledTimes(1);
       // Clicking the text no longer toggles it.
-      expect(screen.queryByText('Show Less')).not.toBeInTheDocument();
+      expect(screen.queryByText('Show less')).not.toBeInTheDocument();
     },
   );
 
@@ -207,14 +207,14 @@ describe('CollapsibleText', () => {
     const offsetHeight = mockTextHeight(40);
 
     renderWithChakra(<CollapsibleText>A description.</CollapsibleText>);
-    expect(screen.queryByText('Show More')).not.toBeInTheDocument();
+    expect(screen.queryByText('Show more')).not.toBeInTheDocument();
 
     // A narrower container reflows the same text into more lines.
     offsetHeight.mockReturnValue(300);
     resizeObserver.triggerResize();
 
     expect(
-      screen.getByRole('button', { name: 'Show More' }),
+      screen.getByRole('button', { name: 'Show more' }),
     ).toBeInTheDocument();
 
     resizeObserver.restore();

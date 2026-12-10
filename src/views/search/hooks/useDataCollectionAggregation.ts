@@ -27,7 +27,7 @@ export const DATA_COLLECTION_EXTRA_FILTER = '@type:DataCollection';
  * Uses size=0 so no result documents are fetched (only facet data and the
  * total count are returned), keeping the request lightweight.
  *
- * Only requests the "Data Collection" category's facet properties.
+ * Only requests the `dataCollection` category's facet properties.
  */
 export const useDataCollectionAggregation = (
   params: DataCollectionAggregationParams,
@@ -59,7 +59,7 @@ export const useDataCollectionAggregation = (
       fetchSearchResults({
         q: encodedQ,
         extra_filter: combinedFilter,
-        facets: getFacetPropertiesForCategory('Data Collection') || undefined,
+        facets: getFacetPropertiesForCategory('dataCollection') || undefined,
         size: 0,
         facet_size: 1000,
         use_ai_search,

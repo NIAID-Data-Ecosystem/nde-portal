@@ -141,9 +141,9 @@ async function runSharedChecks(page: Page, testInfo: TestInfo, state: string) {
   ).toBeVisible();
 
   // Forms: the predictive search bar is the page's primary form control. It is
-  // labelled "Search taxonomy browser" via an associated <label> + aria-label.
+  // labelled "Search ontology browser" via an associated <label> + aria-label.
   const search = page.getByRole('textbox', {
-    name: /search taxonomy browser/i,
+    name: /search ontology browser/i,
   });
   await expect(search).toBeVisible();
   await expect(search).toBeEditable();
@@ -248,7 +248,7 @@ test.describe('a11y: Ontology Browser — search suggestions', () => {
     // Typing fires the debounced BioThings search; the matching suggestion
     // proves the dropdown is open before scanning it.
     await page
-      .getByRole('textbox', { name: /search taxonomy browser/i })
+      .getByRole('textbox', { name: /search ontology browser/i })
       .fill('homo');
     await expect(page.getByText(SUGGESTION).first()).toBeVisible();
 
@@ -263,18 +263,18 @@ test.describe('a11y: Ontology Browser — search no results', () => {
     page,
   }, testInfo) => {
     // Lineage pending so only the search surface is scanned. BioThings search
-    // returns no hits → the "No Results Found" info alert.
+    // returns no hits → the "No results found" info alert.
     await page.route(TAXON_GLOB, () => new Promise<void>(() => {}));
     await page.route(QUERY_GLOB, routeQuery([]));
     await page.goto(ROUTE, { waitUntil: 'domcontentloaded' });
 
     await page
-      .getByRole('textbox', { name: /search taxonomy browser/i })
+      .getByRole('textbox', { name: /search ontology browser/i })
       .fill('zzzznotaxon');
     // The alert title; `exact` avoids matching the "No results found for…"
     // description that also contains the phrase.
     await expect(
-      page.getByText('No Results Found', { exact: true }),
+      page.getByText('No results found', { exact: true }),
     ).toBeVisible();
 
     await runAxeScans(page, testInfo, 'search-no-results');
@@ -312,7 +312,7 @@ test.describe('a11y: Ontology Browser — settings popover', () => {
 // so this scan necessarily renders the tree. It now passes because the tree's
 // `nested-interactive` violation is fixed (see the populated block); the scan
 // additionally covers the sidebar's radio group, remove buttons, and
-// "Search resources" link.
+// "Search Resources" link.
 
 test.describe('a11y: Ontology Browser — selected terms sidebar', () => {
   test('passes axe with the selected-terms sidebar open', async ({
@@ -325,11 +325,11 @@ test.describe('a11y: Ontology Browser — selected terms sidebar', () => {
     await expect(page.getByText(/cellular organisms/i)).toBeVisible();
 
     // Add a tree node to the search list; the sidebar (returns null when empty)
-    // mounts with its radio group, remove buttons, and "Search resources" link.
+    // mounts with its radio group, remove buttons, and "Search Resources" link.
     // dispatchEvent bypasses the dev overlay that can intercept real clicks.
     await page
       .getByRole('button', {
-        name: /search portal for resources related to/i,
+        name: /^add .+ to search list$/i,
       })
       .first()
       .dispatchEvent('click');

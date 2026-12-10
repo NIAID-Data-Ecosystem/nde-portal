@@ -26,7 +26,6 @@ import {
 const ROUTES = [
   '/',
   '/about',
-  '/faq',
   '/disclaimer',
   '/changelog',
   '/updates',

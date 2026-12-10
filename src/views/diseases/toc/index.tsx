@@ -1,8 +1,12 @@
-import { Flex, Image, Stack } from '@chakra-ui/react';
+import { Flex, Image, Stack, Text } from '@chakra-ui/react';
 import { useQuery } from '@tanstack/react-query';
+import DISEASES_COPY from 'configs/content/diseases.json';
+import GLOBAL_COPY from 'configs/content/global.json';
 import { useMemo, useState } from 'react';
+import { Error as ErrorContainer } from 'src/components/error';
 import { InternalLinkButton } from 'src/components/internal-link-button';
 import { PageContent } from 'src/components/page-container';
+import { formatText } from 'src/components/rich-text';
 import {
   StyledCard,
   StyledCardDescription,
@@ -70,8 +74,15 @@ export const TableOfContents = () => {
         flex={3}
       >
         <Flex flexDirection='column' flex={1} pb={32} width='100%' m='0 auto'>
-          <SectionHeader title='Diseases and Conditions' />
-          <div>Error loading diseases: {error.message}</div>
+          <SectionHeader title={DISEASES_COPY.index.header.heading} />
+          {/* The disease page's error block, on this page's background, below its heading. */}
+          <ErrorContainer bg='transparent' minH='unset' flex='none'>
+            <Flex flexDirection='column' justifyContent='center'>
+              <Text fontWeight='light' color='gray.600' fontSize='lg'>
+                {GLOBAL_COPY.status.serverError}
+              </Text>
+            </Flex>
+          </ErrorContainer>
         </Flex>
       </PageContent>
     );
@@ -79,7 +90,7 @@ export const TableOfContents = () => {
 
   return (
     <Flex>
-      <Sidebar aria-label='Navigation for list of disease pages.'>
+      <Sidebar aria-label={DISEASES_COPY.index.sidebar.ariaLabel}>
         {diseasePages.map(page => {
           return (
             <SidebarItem
@@ -102,15 +113,17 @@ export const TableOfContents = () => {
         flex={3}
       >
         <Flex flexDirection='column' flex={1} pb={32} width='100%' m='0 auto'>
-          <SectionHeader title='Diseases and Conditions'></SectionHeader>
+          <SectionHeader
+            title={DISEASES_COPY.index.header.heading}
+          ></SectionHeader>
 
           {/* Search bar */}
           <Flex>
             <SectionSearch
               data={diseasePages}
               size='sm'
-              ariaLabel='Search for a disease'
-              placeholder='Search for a disease'
+              ariaLabel={DISEASES_COPY.index.search.ariaLabel}
+              placeholder={DISEASES_COPY.index.search.placeholder}
               value={searchValue}
               handleChange={e => setSearchValue(e.currentTarget.value)}
             />
@@ -186,8 +199,10 @@ export const TableOfContents = () => {
                               pathname: `/diseases/${page.slug}`,
                             }}
                           >
-                            Learn about {label} resources in the NIAID Data
-                            Ecosystem
+                            {formatText(DISEASES_COPY.index.card.cta.label, {
+                              title: label,
+                              ecosystemName: GLOBAL_COPY.brand.ecosystemName,
+                            })}
                           </InternalLinkButton>
                         </Flex>
                       )}

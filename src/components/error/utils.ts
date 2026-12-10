@@ -1,5 +1,10 @@
 import { ErrorType, QueryStringError } from 'src/components/error/types';
 
+import ERROR_COPY from './error-copy.json';
+
+const COPY = ERROR_COPY.queryStatus;
+const DOCS_HREF = '/knowledge-center/advanced-searching';
+
 interface StatusError extends QueryStringError {
   relatedLinks?: {
     label: string;
@@ -17,12 +22,12 @@ export const getQueryStatusError = (error: {
       return {
         id: 'bad-request',
         type: 'error' as ErrorType,
-        title: 'Bad Request',
-        message: 'Check that your query is formatted properly.',
+        title: COPY.badRequest.title,
+        message: COPY.messages.checkQuery,
         relatedLinks: [
           {
-            label: 'For more information, see the documentation.',
-            href: '/knowledge-center/advanced-searching',
+            label: COPY.docsLinks.long,
+            href: DOCS_HREF,
             isExternal: true,
           },
         ],
@@ -33,12 +38,12 @@ export const getQueryStatusError = (error: {
       return {
         id: 'not-found',
         type: 'error' as ErrorType,
-        title: 'Not Found',
-        message: 'Check that your query is formatted properly.',
+        title: COPY.notFound.title,
+        message: COPY.messages.checkQuery,
         relatedLinks: [
           {
-            label: 'For more information, see the documentation.',
-            href: '/knowledge-center/advanced-searching',
+            label: COPY.docsLinks.long,
+            href: DOCS_HREF,
             isExternal: true,
           },
         ],
@@ -49,13 +54,12 @@ export const getQueryStatusError = (error: {
       return {
         id: 'too-many',
         type: 'error' as ErrorType,
-        title: 'Too many requests',
-        message:
-          "We're sorry, but you've exceeded the number of requests allowed. Please try again later.",
+        title: COPY.tooManyRequests.title,
+        message: COPY.tooManyRequests.message,
         relatedLinks: [
           {
-            label: 'See documentation',
-            href: '/knowledge-center/advanced-searching',
+            label: COPY.docsLinks.short,
+            href: DOCS_HREF,
             isExternal: true,
           },
         ],
@@ -66,9 +70,8 @@ export const getQueryStatusError = (error: {
       return {
         id: 'internal-server-error',
         type: 'error' as ErrorType,
-        title: 'Internal Server Error',
-        message:
-          'We are experiencing issues with our servers. Please try again later.',
+        title: COPY.internalServerError.title,
+        message: COPY.internalServerError.message,
       };
     }
 
@@ -76,13 +79,12 @@ export const getQueryStatusError = (error: {
       return {
         id: 'service-unavailable',
         type: 'error' as ErrorType,
-        title: 'Service Unavailable',
-        message:
-          'We are experiencing issues with your request. If you have many wildcards in your query, try removing them. If issues persist, please try again later.',
+        title: COPY.serviceUnavailable.title,
+        message: COPY.messages.wildcards,
         relatedLinks: [
           {
-            label: 'See documentation',
-            href: '/knowledge-center/advanced-searching',
+            label: COPY.docsLinks.short,
+            href: DOCS_HREF,
             isExternal: true,
           },
         ],
@@ -92,13 +94,12 @@ export const getQueryStatusError = (error: {
       return {
         id: 'gateway-timeout',
         type: 'error' as ErrorType,
-        title: 'Gateway Timeout',
-        message:
-          'We are experiencing issues with your request. If you have many wildcards in your query, try removing them. If issues persist, please try again later.',
+        title: COPY.gatewayTimeout.title,
+        message: COPY.messages.wildcards,
         relatedLinks: [
           {
-            label: 'See documentation',
-            href: '/knowledge-center/advanced-searching',
+            label: COPY.docsLinks.short,
+            href: DOCS_HREF,
             isExternal: true,
           },
         ],

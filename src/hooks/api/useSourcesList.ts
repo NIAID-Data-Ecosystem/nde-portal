@@ -1,5 +1,6 @@
 import { useQuery } from '@tanstack/react-query';
 import { useMemo } from 'react';
+import { PROGRAM_COLLECTION_TYPE } from 'src/components/type-banner/helpers';
 import { FormattedResource } from 'src/utils/api/types';
 import {
   SHOW_DATA_COLLECTIONS_TAB,
@@ -97,6 +98,23 @@ export type Source = Omit<MetadataSource['sourceInfo'], 'type'> & {
 const isHiddenSourceType = (source: Source): boolean =>
   (!SHOW_DATA_COLLECTIONS_TAB && source.type.includes('Data Repository')) ||
   (!SHOW_SAMPLES_TAB && source.type.includes('Sample Repository'));
+
+/**
+ * A source whose only `collectionType` is "Program Collection" is left out of
+ * the sources list. A source that is a Program Collection and also something
+ * else (e.g. a Dataset Repository) stays in. `collectionType` is the raw
+ * upstream value, not the filtered `type`, because "Program Collection" is not
+ * one of the `SOURCE_TYPES`.
+ */
+const isProgramCollectionOnly = (source: Source): boolean => {
+  const collectionTypes = Array.isArray(source.collectionType)
+    ? source.collectionType
+    : [source.collectionType];
+  return (
+    collectionTypes.length === 1 &&
+    collectionTypes[0] === PROGRAM_COLLECTION_TYPE
+  );
+};
 
 /**
  * The portal pathname that renders a single resource catalog record, e.g.
@@ -295,8 +313,10 @@ export function useSourcesList(
       .filter(catalog => catalog._id && !existingCatalogIds.has(catalog._id))
       .map(resourceCatalogToSource);
 
+    // Filter after merging so a catalog already represented by a dropped
+    // metadata source isn't re-added in its place.
     return [...sources, ...additions].filter(
-      source => !isHiddenSourceType(source),
+      source => !isHiddenSourceType(source) && !isProgramCollectionOnly(source),
     );
   }, [metadataQuery.data, resourceCatalogsQuery.data]);
 

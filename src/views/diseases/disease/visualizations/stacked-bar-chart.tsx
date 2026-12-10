@@ -10,8 +10,10 @@ import {
   useTooltip,
   useTooltipInPortal,
 } from '@visx/tooltip';
+import DISEASES_COPY from 'configs/content/diseases.json';
 import NextLink from 'next/link';
-import React, { useMemo } from 'react';
+import React, { useId, useMemo } from 'react';
+import { formatText, pluralForm } from 'src/components/rich-text';
 import {
   customTooltipStyles,
   TooltipSubtitle,
@@ -62,6 +64,8 @@ export const StackedBarChart = ({
   handleGATracking,
 }: StackedBarChartProps) => {
   const { height, margin } = defaultDimensions;
+  // Unique per chart: a fixed id collided with the Sources bar chart's.
+  const chartId = useId();
   const { parentRef, width } = useParentSize({
     debounceTime: 150,
     initialSize: { width: defaultDimensions.width, height },
@@ -146,8 +150,8 @@ export const StackedBarChart = ({
       >
         {/* Accessible title + description */}
         <VisuallyHidden>
-          <p id='coa-stacked-title'>{title}</p>
-          <p id='coa-stacked-desc'>{description}</p>
+          <p id={`${chartId}-title`}>{title}</p>
+          <p id={`${chartId}-desc`}>{description}</p>
         </VisuallyHidden>
         {/* role="group" (not "img"): the chart contains focusable <a> segments,
             and a role="img" must not nest interactive controls
@@ -156,8 +160,8 @@ export const StackedBarChart = ({
           role='group'
           width={svgWidth}
           height={svgHeight}
-          aria-labelledby='coa-stacked-title'
-          aria-describedby='coa-stacked-desc'
+          aria-labelledby={`${chartId}-title`}
+          aria-describedby={`${chartId}-desc`}
         >
           <Group top={margin.top} left={margin.left}>
             {processedData.map(bar => (
@@ -235,9 +239,13 @@ export const StackedBarChart = ({
             <TooltipWrapper showsSearchHint>
               <TooltipTitle>{tooltipData.label}</TooltipTitle>
               <TooltipSubtitle>
-                {`${tooltipData.count.toLocaleString()} result${
-                  tooltipData.count == 1 ? '' : 's'
-                }`}
+                {formatText(
+                  pluralForm(
+                    DISEASES_COPY.common.resultCount,
+                    tooltipData.count,
+                  ),
+                  { count: tooltipData.count.toLocaleString() },
+                )}
               </TooltipSubtitle>
             </TooltipWrapper>
           </TooltipWithBounds>
@@ -272,11 +280,13 @@ export const AnimatedRect = ({
       onClick={() => onClick({ label: bar.data.label, count: bar.data.count })}
       // The link wraps only an SVG <rect>, so it needs an explicit accessible
       // name (link-name) — the visible label/count sit in a separate annotation.
-      aria-label={`${
-        bar.data.label
-      }: ${bar.data.count.toLocaleString()} result${
-        bar.data.count === 1 ? '' : 's'
-      }`}
+      aria-label={formatText(
+        pluralForm(
+          DISEASES_COPY.charts.conditionsOfAccess.chart.segmentAriaLabel,
+          bar.data.count,
+        ),
+        { label: bar.data.label, count: bar.data.count.toLocaleString() },
+      )}
     >
       <animated.rect
         x={bar.x}

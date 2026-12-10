@@ -62,7 +62,8 @@ export const ParagraphSection = ({
           )}
           {description && (
             <ReactMarkdown
-              rehypePlugins={[rehypeRaw, remarkGfm]}
+              remarkPlugins={[remarkGfm]}
+              rehypePlugins={[rehypeRaw]}
               components={MDXComponents}
             >
               {description}
@@ -109,7 +110,8 @@ export const ListBlock = ({ children }: { children?: string }) => {
       <Box margin='0 auto' maxW='500px'>
         {children && (
           <ReactMarkdown
-            rehypePlugins={[rehypeRaw, remarkGfm]}
+            remarkPlugins={[remarkGfm]}
+            rehypePlugins={[rehypeRaw]}
             components={MDXComponents}
           >
             {children}

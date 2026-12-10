@@ -33,13 +33,13 @@ interface UseVisualizationDataParams {
  * visual summary charts always reflect the same scoped counts as the filters
  * panel:
  *
- *   - "Sample": bioSampleAggregationData
+ *   - `sample`: bioSampleAggregationData
  *       (@type:Sample AND additionalType:"BioSample")
- *   - "Computational Tool": computationalToolAggregationData
+ *   - `computationalTool`: computationalToolAggregationData
  *       (@type:ComputationalTool)
- *   - "Shared / Dataset": sharedDatasetAggregationData
+ *   - `sharedDataset`: sharedDatasetAggregationData
  *       (all types except non-BioSample Sample records)
- *   - "Data Collection": dataCollectionAggregationData
+ *   - `dataCollection`: dataCollectionAggregationData
  *       (@type:DataCollection)
  *
  * Every FilterConfig belongs to one of these four categories, so there is no
@@ -54,13 +54,13 @@ const selectAggregationForConfig = (
   dataCollectionData: FetchSearchResultsResponse | undefined,
 ): FetchSearchResultsResponse | undefined => {
   switch (config.category) {
-    case 'Sample':
+    case 'sample':
       return bioSampleData;
-    case 'Computational Tool':
+    case 'computationalTool':
       return computationalToolData;
-    case 'Data Collection':
+    case 'dataCollection':
       return dataCollectionData;
-    case 'Shared / Dataset':
+    case 'sharedDataset':
     default:
       return sharedDatasetData;
   }
@@ -173,13 +173,13 @@ export const useVisualizationData = ({
   // for this config, so the loading spinner reflects the right request.
   const activeScopedQuery = useMemo(() => {
     switch (config.category) {
-      case 'Sample':
+      case 'sample':
         return bioSampleAgg;
-      case 'Computational Tool':
+      case 'computationalTool':
         return computationalToolAgg;
-      case 'Data Collection':
+      case 'dataCollection':
         return dataCollectionAgg;
-      case 'Shared / Dataset':
+      case 'sharedDataset':
       default:
         return sharedDatasetAgg;
     }

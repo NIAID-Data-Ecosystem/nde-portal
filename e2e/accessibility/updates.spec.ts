@@ -30,7 +30,7 @@
  *   - ERROR is NOT deterministically reachable from the browser. On a refetch
  *     error, react-query keeps the last successful `data` (here the getStaticProps
  *     seed), so `response` stays truthy and the inline `<Error>` block — gated by
- *     `!response.news.length && error.message` — only renders when the SSR seed
+ *     `!response.news.length && error` — only renders when the SSR seed
  *     was ALSO empty. Whether the seed is empty depends on the live dev Strapi,
  *     which `page.route` cannot intercept, so the error UI cannot be exercised
  *     reliably across environments. It is documented here rather than dropped
@@ -129,9 +129,7 @@ const EMPTY_FIXTURE = { data: [] };
 
 async function runSharedChecks(page: Page, testInfo: TestInfo, state: string) {
   // Structural sanity — also proves the page rendered the intended chrome. The
-  // hero renders the visible page h1 ("Updates"); a second, VisuallyHidden h1
-  // ("Updates and Events") is also present, so match the hero exactly to avoid a
-  // strict-mode multiple-match.
+  // hero renders the page's only h1 ("Updates").
   await expect(page.getByRole('main')).toBeVisible();
   await expect(
     page.getByRole('heading', { level: 1, name: 'Updates', exact: true }),

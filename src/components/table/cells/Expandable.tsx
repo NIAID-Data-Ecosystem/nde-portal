@@ -5,12 +5,16 @@ import {
   TextProps,
   VisuallyHidden,
 } from '@chakra-ui/react';
+import GLOBAL_COPY from 'configs/content/global.json';
 import React, { useEffect, useId, useMemo, useRef, useState } from 'react';
 import { CollapsibleTextTrigger } from 'src/components/collapsible-text';
+import { formatText } from 'src/components/rich-text';
 import { useIsomorphicLayoutEffect } from 'usehooks-ts';
 
+import TABLE_COPY from '../table-copy.json';
+
 /**
- * Per-cell "Show More / Show Less" expansion, used by the DataTable's cells.
+ * Per-cell "Show more / Show less" expansion, used by the DataTable's cells.
  * The toggle is CollapsibleText's trigger, which carries aria-expanded; each
  * cell adds aria-controls.
  *
@@ -41,8 +45,8 @@ const observeResize = (element: Element, callback: () => void) => {
 
 /**
  * Visually hidden text appended to the toggle so a screen reader hears which
- * content it expands ("Show More Description", "Show 3 More Species") rather
- * than a column of identical "Show More" buttons.
+ * content it expands ("Show more Description", "Show 3 more Species") rather
+ * than a column of identical "Show more" buttons.
  */
 const ToggleContext = ({ children }: { children?: string }) =>
   children ? <VisuallyHidden> {children}</VisuallyHidden> : null;
@@ -62,7 +66,7 @@ export const ExpandableText = ({
   text: string;
   noOfLines?: number;
   loading?: boolean;
-  /** What the text is (e.g. the column header), read after "Show More". */
+  /** What the text is (e.g. the column header), read after "Show more". */
   toggleContext?: string;
 }) => {
   const [expanded, setExpanded] = useState(false);
@@ -111,7 +115,9 @@ export const ExpandableText = ({
           aria-controls={contentId}
           onClick={() => setExpanded(prev => !prev)}
         >
-          {expanded ? 'Show Less' : 'Show More'}
+          {expanded
+            ? GLOBAL_COPY.toggles.showLess
+            : GLOBAL_COPY.toggles.showMore}
           <ToggleContext>{toggleContext}</ToggleContext>
         </CollapsibleTextTrigger>
       )}
@@ -121,7 +127,7 @@ export const ExpandableText = ({
 
 /**
  * Multi-value stacked cell. Renders the first `maxVisible` already-built item
- * nodes and reveals the rest with a "Show N More" / "Show Less" toggle. Passing
+ * nodes and reveals the rest with a "Show N more" / "Show less" toggle. Passing
  * pre-rendered children keeps each field's existing rendering (links vs text).
  */
 export const ExpandableList = ({
@@ -134,7 +140,7 @@ export const ExpandableList = ({
   children: React.ReactNode;
   maxVisible?: number;
   gap?: FlexProps['gap'];
-  /** What the items are (e.g. the column header), read after "Show N More". */
+  /** What the items are (e.g. the column header), read after "Show N more". */
   toggleContext?: string;
 }) => {
   const [expanded, setExpanded] = useState(false);
@@ -160,7 +166,9 @@ export const ExpandableList = ({
           aria-controls={contentId}
           onClick={() => setExpanded(prev => !prev)}
         >
-          {expanded ? 'Show Less' : `Show ${hiddenCount} More`}
+          {expanded
+            ? GLOBAL_COPY.toggles.showLess
+            : formatText(TABLE_COPY.cells.showCount, { count: hiddenCount })}
           <ToggleContext>{toggleContext}</ToggleContext>
         </CollapsibleTextTrigger>
       )}

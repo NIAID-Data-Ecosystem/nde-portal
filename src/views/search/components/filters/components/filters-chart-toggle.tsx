@@ -1,5 +1,8 @@
 import { Icon, IconButton, Text } from '@chakra-ui/react';
 import { FaChartPie } from 'react-icons/fa6';
+import { formatText, RichText } from 'src/components/rich-text';
+
+import FILTERS_COPY from '../filters-copy.json';
 
 export const FiltersDisclaimer = () => {
   return (
@@ -7,13 +10,17 @@ export const FiltersDisclaimer = () => {
       fontSize='sm'
       lineHeight='moderate'
       textAlign='start'
-      _icon={{ verticalAlign: 'baseline', mx: 1.5 }}
+      // The copy puts a space either side of each icon, so the margins only
+      // top it up to the original gap.
+      _icon={{ verticalAlign: 'baseline', mx: 0.5 }}
     >
-      Click the icon
-      <Icon as={FaChartPie} color='gray.500' />
-      next to a filter to show or hide the display of its chart. A filled icon
-      <Icon as={FaChartPie} color='secondary.500' />
-      indicates the chart is visible.
+      <RichText
+        text={FILTERS_COPY.chartToggle.disclaimer}
+        components={{
+          inactiveIcon: <Icon as={FaChartPie} color='gray.500' />,
+          activeIcon: <Icon as={FaChartPie} color='secondary.500' />,
+        }}
+      />
     </Text>
   );
 };
@@ -29,11 +36,12 @@ export const FiltersChartToggle = ({
 }) => {
   return (
     <IconButton
-      aria-label={
+      aria-label={formatText(
         isActive
-          ? `Remove ${name} visualisation chart`
-          : `Add ${name} visualisation chart`
-      }
+          ? FILTERS_COPY.chartToggle.removeLabel
+          : FILTERS_COPY.chartToggle.addLabel,
+        { name },
+      )}
       variant='ghost'
       size='xs'
       onClick={onClick}

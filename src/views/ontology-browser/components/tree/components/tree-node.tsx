@@ -9,6 +9,7 @@ import {
   Text,
 } from '@chakra-ui/react';
 import { useQuery } from '@tanstack/react-query';
+import ONTOLOGY_BROWSER_COPY from 'configs/content/ontology-browser.json';
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import {
   FaAngleRight,
@@ -17,6 +18,7 @@ import {
   FaPlus,
 } from 'react-icons/fa6';
 import { Link } from 'src/components/link';
+import { formatText } from 'src/components/rich-text';
 import Tooltip from 'src/components/tooltip';
 import { useLocalStorage } from 'usehooks-ts';
 
@@ -225,8 +227,8 @@ export const TreeNode = (props: {
 
   if (error) {
     return (
-      <ErrorMessage title={error.message}>
-        Something went wrong, try refreshing the page.
+      <ErrorMessage title={ONTOLOGY_BROWSER_COPY.tree.node.error.title}>
+        {ONTOLOGY_BROWSER_COPY.tree.node.error.body}
       </ErrorMessage>
     );
   }
@@ -256,7 +258,10 @@ export const TreeNode = (props: {
             // included, in `as='button'`) avoids nesting the term <a> inside a
             // button — axe's serious `nested-interactive` violation.
             <IconButton
-              aria-label={`Show all children of ${node.label}`}
+              aria-label={formatText(
+                ONTOLOGY_BROWSER_COPY.tree.node.expandAriaLabel,
+                { label: node.label },
+              )}
               aria-expanded={isToggled}
               variant='ghost'
               colorPalette='gray'
@@ -349,11 +354,12 @@ export const TreeNode = (props: {
 
           <IconButton
             ml={2}
-            aria-label={
+            aria-label={formatText(
               isIncludedInSearch(node.taxonId)
-                ? `Remove ${node.label} from search list`
-                : `Search portal for resources related to ${node.label}`
-            }
+                ? ONTOLOGY_BROWSER_COPY.common.removeFromSearchListAriaLabel
+                : ONTOLOGY_BROWSER_COPY.tree.node.addToSearchListAriaLabel,
+              { label: node.label },
+            )}
             // v3's `2xs` is v2's `xs` (24px).
             size='2xs'
             variant='outline'

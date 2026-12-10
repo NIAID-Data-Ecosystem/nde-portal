@@ -1,9 +1,11 @@
 import { chakra, Flex, Icon, Stack, Text } from '@chakra-ui/react';
+import RESOURCES_COPY from 'configs/content/resources.json';
 import React from 'react';
 import { FaComputer, FaRegClock } from 'react-icons/fa6';
+import { formatText } from 'src/components/rich-text';
 import Tooltip from 'src/components/tooltip';
 import TypeBanner from 'src/components/type-banner';
-import { getProgramResourceVariant } from 'src/components/type-banner/helpers';
+import { isProgramCollectionResource } from 'src/components/type-banner/helpers';
 import { formatAPIResourceTypeForDisplay } from 'src/utils/formatting/formatResourceType';
 import { operatingSystemIcons } from 'src/utils/helpers/operating-system-icons';
 import { isSourceFundedByNiaid } from 'src/utils/helpers/sources';
@@ -34,7 +36,9 @@ const ResourceBanner: React.FC<ResourceBannerProps> = ({ data }) => {
   const dates = getBannerDates(data);
   const operatingSystems =
     (type === 'ComputationalTool' && data.operatingSystem) || [];
-  const osLabel = `Operating systems supported: ${operatingSystems.join(', ')}`;
+  const osLabel = formatText(RESOURCES_COPY.banner.operatingSystems, {
+    operatingSystems: operatingSystems.join(', '),
+  });
 
   return (
     <TypeBanner
@@ -43,7 +47,7 @@ const ResourceBanner: React.FC<ResourceBannerProps> = ({ data }) => {
       creativeWorkStatus={data.creativeWorkStatus}
       bg='info.subtle'
       isNiaidFunded={isSourceFundedByNiaid(data.includedInDataCatalog)}
-      programVariant={getProgramResourceVariant(data)}
+      isProgramCollection={isProgramCollectionResource(data)}
     >
       {(dates.length > 0 || operatingSystems.length > 0) && (
         // Drops below the labels when there's less than 250px beside them.
@@ -62,8 +66,8 @@ const ResourceBanner: React.FC<ResourceBannerProps> = ({ data }) => {
               flexWrap='wrap'
               justifyContent={{ base: 'flex-start', md: 'flex-end' }}
             >
-              {dates.map(({ label, value }) => (
-                <BannerTag key={label ?? 'date'}>
+              {dates.map(({ property, label, value }) => (
+                <BannerTag key={property}>
                   <Icon as={FaRegClock} />
                   <Text>
                     {label && <strong>{label} </strong>}

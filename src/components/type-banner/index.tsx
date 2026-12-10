@@ -1,13 +1,14 @@
 import { Flex, Span } from '@chakra-ui/react';
+import GLOBAL_COPY from 'configs/content/global.json';
 import React from 'react';
 import Tooltip from 'src/components/tooltip';
-import { SHOW_RETIRED_RESOURCE_CATALOG_UI } from 'src/utils/feature-flags';
-
 import {
-  getTypeColors,
-  getTypeDefinition,
-  PROGRAM_VARIANT_LABELS,
-} from './helpers';
+  SHOW_PROGRAM_RESOURCE_UI,
+  SHOW_RETIRED_RESOURCE_CATALOG_UI,
+} from 'src/utils/feature-flags';
+
+import { getTypeColors, getTypeDefinition } from './helpers';
+import TYPE_BANNER_COPY from './type-banner-copy.json';
 import { TypeBannerProps } from './types';
 
 // A skewed tab with a white outline. The shape is drawn on ::before so the
@@ -45,7 +46,7 @@ const TypeBanner: React.FC<TypeBannerProps> = ({
   type,
   isNiaidFunded,
   creativeWorkStatus,
-  programVariant,
+  isProgramCollection,
   pl,
   children,
   ...props
@@ -55,9 +56,12 @@ const TypeBanner: React.FC<TypeBannerProps> = ({
     SHOW_RETIRED_RESOURCE_CATALOG_UI &&
     type === 'ResourceCatalog' &&
     creativeWorkStatus === 'Retired';
+  // Gated behind SHOW_PROGRAM_RESOURCE_UI until approved for production.
+  const showProgramCollection =
+    SHOW_PROGRAM_RESOURCE_UI && !!isProgramCollection;
   const colors = getTypeColors(type, {
     isRetired,
-    isProgram: !!programVariant,
+    isProgramCollection: showProgramCollection,
   });
   const definition = getTypeDefinition(type);
 
@@ -70,9 +74,9 @@ const TypeBanner: React.FC<TypeBannerProps> = ({
             {/* Without a type (e.g. while a card loads), keep the label's
             footprint but hide its text. */}
             <Span visibility={type ? 'visible' : 'hidden'}>
-              {(programVariant && PROGRAM_VARIANT_LABELS[programVariant]) ||
-                label ||
-                'Unknown'}
+              {showProgramCollection
+                ? TYPE_BANNER_COPY.programCollection
+                : label || TYPE_BANNER_COPY.unknownType}
             </Span>
           </Tooltip>
         </Label>
@@ -86,7 +90,7 @@ const TypeBanner: React.FC<TypeBannerProps> = ({
                 : colors.banner
             }
           >
-            NIAID
+            {GLOBAL_COPY.niaidFunded.label}
           </Label>
         )}
       </Flex>

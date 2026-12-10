@@ -13,8 +13,7 @@
 /playwright-report/
 /blob-report/
 /playwright/.cache/
-/e2e/perf/.cache/
-/e2e/perf/results/
+/e2e/perf/
 
 # next.js
 /.next/
@@ -68,5 +67,7 @@ serve.json
 # claude
 .claude/settings.local.json
 CLAUDE.local.md
+# /extract-copy's temporary equivalence tests, one folder per run
+/src/__extract-copy-tmp__/
 
 src/pages/wip.tsx

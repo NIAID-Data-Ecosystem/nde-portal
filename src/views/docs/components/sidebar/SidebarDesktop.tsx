@@ -7,6 +7,7 @@ import {
   SkeletonText,
   Text,
 } from '@chakra-ui/react';
+import GLOBAL_COPY from 'configs/content/global.json';
 import { useEffect, useMemo, useState } from 'react';
 import { FaAngleDown, FaAngleRight } from 'react-icons/fa6';
 
@@ -29,11 +30,11 @@ export const SidebarDesktop = ({
       (loading
         ? [...Array(5)].map((_, i) => ({
             id: i,
-            name: 'Loading...',
+            name: GLOBAL_COPY.status.loading,
             items: [
               {
                 id: i,
-                name: 'Loading...',
+                name: GLOBAL_COPY.status.loading,
                 slug: 'loading',
                 href: { pathname: '/', query: { q: 'loading' } },
               },
@@ -89,7 +90,9 @@ export const SidebarDesktop = ({
                     mb={1}
                     // While loading the category name is hidden by the skeleton,
                     // so give the button an accessible name to satisfy button-name.
-                    aria-label={loading ? 'Loading' : undefined}
+                    aria-label={
+                      loading ? GLOBAL_COPY.status.loading : undefined
+                    }
                   >
                     <SkeletonText
                       loading={loading}

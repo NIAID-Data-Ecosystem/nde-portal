@@ -1,4 +1,5 @@
 import { Box } from '@chakra-ui/react';
+import ADVANCED_SEARCH_COPY from 'configs/content/advanced-search.json';
 import React, { useEffect } from 'react';
 import { QueryValue } from 'src/components/advanced-search/types';
 import { wildcardQueryString } from 'src/components/advanced-search/utils/query-helpers';
@@ -57,8 +58,8 @@ export const TextInput: React.FC<TextInputProps> = ({
     <Box width='100%'>
       {/* Input field with suggestions matching the search term. */}
       <PredictiveSearch
-        ariaLabel='Add'
-        placeholder='Search for resources'
+        ariaLabel={ADVANCED_SEARCH_COPY.addTerms.termInput.text.ariaLabel}
+        placeholder={ADVANCED_SEARCH_COPY.addTerms.termInput.text.placeholder}
         colorPalette={colorPalette}
         size={size}
         inputValue={stringInputValue}

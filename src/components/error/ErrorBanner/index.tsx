@@ -15,6 +15,8 @@ import {
 } from 'react-icons/fa6';
 import { QueryStringError } from 'src/components/error/types';
 
+import ERROR_BANNER_COPY from './error-banner-copy.json';
+
 interface EditableQueryTextProps {
   errors: QueryStringError[];
   setErrors: React.Dispatch<React.SetStateAction<QueryStringError[]>>;
@@ -48,10 +50,10 @@ export const MessageBlock = ({
 }) => {
   const heading =
     status === 'error'
-      ? 'Errors'
+      ? ERROR_BANNER_COPY.headings.error
       : status === 'info'
-      ? 'Information'
-      : 'Warnings';
+      ? ERROR_BANNER_COPY.headings.info
+      : ERROR_BANNER_COPY.headings.warning;
 
   return (
     <Flex
