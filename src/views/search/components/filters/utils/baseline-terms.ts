@@ -20,7 +20,7 @@ const PANEL_SELECTION_KEYS = [
  * The filters to use for the baseline query, which lists every term each
  * filter offers for the current search. Removes the selections made in the
  * filter panel and keeps the date range plus any filter that came from a link
- * (e.g. `_id` or `sourceOrganization.name`) and cannot be changed in the panel.
+ * (e.g. `_id`) and cannot be changed in the panel.
  *
  * On a fresh search the baseline filters serialize to the same `extra_filter`
  * as the selected filters. The two queries then share a query key, so the

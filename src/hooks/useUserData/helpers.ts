@@ -1,3 +1,5 @@
+import { normalizeFilterAliases } from 'src/views/search/config/filter-aliases';
+
 import { SavedQuery } from './types';
 
 // Filter value objects encode existence checks, e.g. { '-_exists_': ['date'] }.
@@ -104,7 +106,10 @@ export const parseSavedQueryFilters = (
     }
   });
 
-  return result;
+  // A search saved from a program collection link holds its filter under the
+  // link's key. Search reads that as the Program Collection filter's key, so
+  // the saved filters must too, or the search no longer shows as saved.
+  return normalizeFilterAliases(result);
 };
 
 /**

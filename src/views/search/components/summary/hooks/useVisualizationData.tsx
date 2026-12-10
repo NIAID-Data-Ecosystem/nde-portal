@@ -99,7 +99,9 @@ export const useVisualizationData = ({
       : config.chart.defaultOption;
   }, [preferredChartType, config.chart]);
 
-  const filterProperty = config.filterProperty || config.property;
+  // The chart selects with the filter's own property, like the filter panel,
+  // so a value selected in either shows as selected in both.
+  const filterProperty = config.property;
   const isHistogramChart =
     chartType === 'histogram' || config.queryType === 'histogram';
 
