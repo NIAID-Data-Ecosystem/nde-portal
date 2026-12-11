@@ -23,6 +23,10 @@
 /build
 /dist
 
+# dataset sitemaps: generated (scripts/generate-dataset-sitemaps.ts) and deployed
+# by the weekly generate_seo_artifacts workflow, never from the repo
+/public/sitemaps/
+
 # misc
 .DS_Store
 *.pem
