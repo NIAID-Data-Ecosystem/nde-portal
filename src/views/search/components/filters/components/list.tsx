@@ -1,5 +1,6 @@
-import { Box, CheckboxGroup, Text } from '@chakra-ui/react';
-import React, { useCallback, useMemo, useRef, useState } from 'react';
+import { Box, CheckboxGroup, Separator, Text } from '@chakra-ui/react';
+import { partition } from 'lodash';
+import React, { useCallback, useId, useMemo, useRef, useState } from 'react';
 import {
   areEqual,
   ListChildComponentProps,
@@ -7,12 +8,19 @@ import {
 } from 'react-window';
 import { formatText } from 'src/components/rich-text';
 import { SearchInput } from 'src/components/search-input';
-import { SHOW_FILTER_ANY_NO_EXCLUSIVITY } from 'src/utils/feature-flags';
+import {
+  SHOW_FILTER_ANY_NO_EXCLUSIVITY,
+  SHOW_FILTER_METADATA_AVAILABILITY,
+} from 'src/utils/feature-flags';
 import { useDebounceValue, useIsomorphicLayoutEffect } from 'usehooks-ts';
 
 import FILTERS_COPY from '../filters-copy.json';
 import { FilterConfig, FilterItem, FilterTermType } from '../types';
-import { Checkbox, transformCheckboxLabel } from './checkbox';
+import {
+  Checkbox,
+  FilterGroupHeading,
+  transformCheckboxLabel,
+} from './checkbox';
 
 // Rows are measured after they mount, so the list starts out assuming every row
 // is this tall.
@@ -289,8 +297,12 @@ export const FiltersList: React.FC<FiltersListProps> = React.memo(
 
       // Behind the SHOW_FILTER_ANY_NO_EXCLUSIVITY feature flag: until
       // approved for production, checking "Any"/"No" does not hide the
-      // other options for this filter.
-      if (!SHOW_FILTER_ANY_NO_EXCLUSIVITY) {
+      // other options for this filter. SHOW_FILTER_METADATA_AVAILABILITY
+      // keeps them listed too.
+      if (
+        !SHOW_FILTER_ANY_NO_EXCLUSIVITY ||
+        SHOW_FILTER_METADATA_AVAILABILITY
+      ) {
         return filteredTerms;
       }
 
@@ -315,9 +327,26 @@ export const FiltersList: React.FC<FiltersListProps> = React.memo(
     const handleSearchChange = (e: React.ChangeEvent<HTMLInputElement>): void =>
       setSearchTerm(e.target.value);
 
+    // Behind SHOW_FILTER_METADATA_AVAILABILITY: "Specified"/"Unspecified" say
+    // whether a record has a value at all, so they get their own section
+    // above the values, in a fixed order, and the search doesn't hide them.
+    const [availabilityTerms, valueTerms] = useMemo((): [
+      FilterItem[],
+      FilterTermType[],
+    ] => {
+      if (!SHOW_FILTER_METADATA_AVAILABILITY) {
+        return [[], terms];
+      }
+      const [exists, values] = partition(terms, ({ term }) =>
+        term.includes('_exists_'),
+      );
+      return [sortTerms(exists, []), values];
+    }, [terms]);
+    const availabilityHeadingId = useId();
+
     const groupedAndSorted = useMemo(
-      () => groupTerms(terms, selectedFilters, config?.groupBy),
-      [terms, config?.groupBy, selectedFilters],
+      () => groupTerms(valueTerms, selectedFilters, config?.groupBy),
+      [valueTerms, config?.groupBy, selectedFilters],
     );
     // Filter the terms based on the search term
     const searchedTerms: FilterItem[] = useMemo(() => {
@@ -380,6 +409,23 @@ export const FiltersList: React.FC<FiltersListProps> = React.memo(
           value={selectedFilters}
           onValueChange={handleSelectedFilters}
         >
+          {availabilityTerms.length > 0 && (
+            <Box role='group' aria-labelledby={availabilityHeadingId}>
+              <FilterGroupHeading
+                id={availabilityHeadingId}
+                color='gray.500'
+                fontWeight='medium'
+              >
+                {FILTERS_COPY.existsOptions.heading}
+              </FilterGroupHeading>
+              {availabilityTerms.map(term => (
+                <React.Fragment key={term.term}>
+                  {renderCheckbox(term)}
+                </React.Fragment>
+              ))}
+              <Separator mx={3} my={1} />
+            </Box>
+          )}
           <VirtualizedList items={searchedTerms}>
             {renderCheckbox}
           </VirtualizedList>

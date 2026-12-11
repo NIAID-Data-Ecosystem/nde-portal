@@ -2,6 +2,18 @@ jest.mock('src/utils/formatting/formatResourceType', () => ({
   formatResourceTypeForAPI: jest.fn((value: string) => `api-${value}`),
 }));
 
+let mockAnyNoExclusivity = true;
+let mockMetadataAvailability = true;
+jest.mock('src/utils/feature-flags', () => ({
+  ...jest.requireActual('src/utils/feature-flags'),
+  get SHOW_FILTER_ANY_NO_EXCLUSIVITY() {
+    return mockAnyNoExclusivity;
+  },
+  get SHOW_FILTER_METADATA_AVAILABILITY() {
+    return mockMetadataAvailability;
+  },
+}));
+
 import { SelectedFilterType } from '../../types';
 import {
   getFacetSelection,
@@ -10,6 +22,7 @@ import {
   OR_FILTER_KEY,
   queryFilterObject2String,
   queryFilterString2Object,
+  sanitizeExistsFilterValues,
   updateFacetSelection,
 } from '../../utils/query-string';
 
@@ -348,5 +361,128 @@ describe('`_or` group facet selection', () => {
       topic: ['alpha'],
       [NAME]: [],
     });
+  });
+});
+
+describe('sanitizeExistsFilterValues', () => {
+  const SPECIFIED = '_exists_';
+  const UNSPECIFIED = '-_exists_';
+
+  afterEach(() => {
+    mockAnyNoExclusivity = true;
+    mockMetadataAvailability = true;
+  });
+
+  describe('with SHOW_FILTER_METADATA_AVAILABILITY', () => {
+    it.each([
+      [
+        'Specified deselects everything else',
+        ['Enterovirus', UNSPECIFIED, SPECIFIED],
+        ['Enterovirus', UNSPECIFIED],
+        [SPECIFIED],
+      ],
+      [
+        'a value deselects Specified',
+        [SPECIFIED, 'Enterovirus'],
+        [SPECIFIED],
+        ['Enterovirus'],
+      ],
+      [
+        'Unspecified keeps the selected values',
+        ['Enterovirus', 'Zika virus', UNSPECIFIED],
+        ['Enterovirus', 'Zika virus'],
+        ['Enterovirus', 'Zika virus', UNSPECIFIED],
+      ],
+      [
+        'a value keeps Unspecified',
+        [UNSPECIFIED, 'Enterovirus'],
+        [UNSPECIFIED],
+        [UNSPECIFIED, 'Enterovirus'],
+      ],
+      [
+        'Unspecified replaces Specified',
+        [SPECIFIED, UNSPECIFIED],
+        [SPECIFIED],
+        [UNSPECIFIED],
+      ],
+      [
+        'values are still OR-ed together',
+        ['Enterovirus', 'Zika virus'],
+        ['Enterovirus'],
+        ['Enterovirus', 'Zika virus'],
+      ],
+      ['the last value can be deselected', [], [UNSPECIFIED], []],
+      [
+        'Unspecified can be deselected, keeping the values',
+        ['Enterovirus'],
+        ['Enterovirus', UNSPECIFIED],
+        ['Enterovirus'],
+      ],
+    ])('%s', (_, values, prevValues, expected) => {
+      expect(sanitizeExistsFilterValues(values, prevValues)).toEqual(expected);
+    });
+
+    it('applies the same rules to the object form used in the URL filters', () => {
+      const specified = { _exists_: ['pathogen'] };
+      const unspecified = { '-_exists_': ['pathogen'] };
+
+      // A Visual Summary chart click arrives with the facet's stored values.
+      expect(
+        sanitizeExistsFilterValues([unspecified, 'Enterovirus'], [unspecified]),
+      ).toEqual([unspecified, 'Enterovirus']);
+      expect(
+        sanitizeExistsFilterValues([specified, 'Enterovirus'], [specified]),
+      ).toEqual(['Enterovirus']);
+    });
+
+    it('keeps the date range when resources with no date are added', () => {
+      expect(
+        sanitizeExistsFilterValues(
+          ['2000-01-01', '2026-12-31', UNSPECIFIED],
+          ['2000-01-01', '2026-12-31'],
+        ),
+      ).toEqual(['2000-01-01', '2026-12-31', UNSPECIFIED]);
+    });
+  });
+
+  describe('without SHOW_FILTER_METADATA_AVAILABILITY', () => {
+    beforeEach(() => {
+      mockMetadataAvailability = false;
+    });
+
+    it('makes Unspecified exclusive too', () => {
+      expect(
+        sanitizeExistsFilterValues(
+          ['Enterovirus', UNSPECIFIED],
+          ['Enterovirus'],
+        ),
+      ).toEqual([UNSPECIFIED]);
+      expect(
+        sanitizeExistsFilterValues([UNSPECIFIED, 'Enterovirus'], [UNSPECIFIED]),
+      ).toEqual(['Enterovirus']);
+    });
+
+    it('changes nothing when SHOW_FILTER_ANY_NO_EXCLUSIVITY is off as well', () => {
+      mockAnyNoExclusivity = false;
+      const values = [SPECIFIED, 'Enterovirus', UNSPECIFIED];
+      expect(sanitizeExistsFilterValues(values, [SPECIFIED])).toBe(values);
+    });
+  });
+
+  it('round-trips Unspecified combined with values through the URL string', () => {
+    const facet = 'infectiousAgent.displayName.raw';
+    const filters = {
+      [facet]: ['Enterovirus', 'Zika virus', { '-_exists_': [facet] }],
+      'includedInDataCatalog.name': ['Zenodo'],
+    };
+    const filterString = queryFilterObject2String(filters);
+
+    // One OR group per facet, AND-ed with the other facets. The API returns
+    // the union for it (checked against the live API).
+    expect(filterString).toBe(
+      `(${facet}:("Enterovirus" OR "Zika virus") OR (-_exists_:("${facet}"))) AND ` +
+        '(includedInDataCatalog.name:("Zenodo"))',
+    );
+    expect(queryFilterString2Object(filterString!)).toEqual(filters);
   });
 });

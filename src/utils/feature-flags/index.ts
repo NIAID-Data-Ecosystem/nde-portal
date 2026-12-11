@@ -71,7 +71,18 @@ export const SHOW_PROGRAM_RESOURCE_UI = !isProd;
 // "Any"/"No" deselects any previously selected values for that filter, and
 // checking a normal value while "Any"/"No" is active drops "Any"/"No". To
 // enable in production, set this flag to `true`.
+// SHOW_FILTER_METADATA_AVAILABILITY replaces this behavior where enabled.
 export const SHOW_FILTER_ANY_NO_EXCLUSIVITY = true;
+
+// Show the "Specified" (_exists_) and "Unspecified" (-_exists_) filter options
+// as a "Metadata Availability" section, separate from the filter's values, in
+// non-production environments for testing/review. When enabled: the values
+// stay listed and selectable whichever option is checked, the filter search
+// matches values only, checking "Specified" deselects everything else in the
+// filter, and "Unspecified" can be combined with values (OR-ed). Replaces
+// SHOW_FILTER_ANY_NO_EXCLUSIVITY's behavior. To enable in production, set this
+// flag to `true`.
+export const SHOW_FILTER_METADATA_AVAILABILITY = !isProd;
 
 // Rename the "Any <filter>" (_exists_) and "No <filter>" (-_exists_) filter
 // options and their tags to "Specified" / "Unspecified" in the search filters

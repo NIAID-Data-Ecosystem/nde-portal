@@ -62,6 +62,7 @@
     "emptyState": "No results with {{name}} information."
   },
   "existsOptions": {
+    "heading": "Metadata Availability",
     "any": "Any {{name}}",
     "none": "No {{name}}",
     "specified": "Specified",
