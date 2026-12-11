@@ -50,6 +50,15 @@
     "sampleType": "Sample Type",
     "sex": "Sex"
   },
+  "section": {
+    "selectedCount": {
+      "other": "{{count}} selected"
+    },
+    "clear": {
+      "label": "Clear",
+      "ariaLabel": "Clear {{name}} Filters"
+    }
+  },
   "sourceGroups": {
     "label": "{{label}} Repositories"
   },

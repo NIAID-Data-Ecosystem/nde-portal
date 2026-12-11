@@ -328,6 +328,15 @@ export const Filters = React.memo(
                             key={id}
                             name={name}
                             description={description}
+                            colorPalette={colorPalette}
+                            // The date range is one selection, whatever its
+                            // stored values (start, end, no-date option).
+                            selectedCount={
+                              id === 'date'
+                                ? Math.min(selected.length, 1)
+                                : selected.length
+                            }
+                            onClear={() => handleSelectedFilters([], property)}
                             filterId={filterConfig.chart ? id : undefined}
                             isVizActive={
                               filterConfig.chart && isVizActive

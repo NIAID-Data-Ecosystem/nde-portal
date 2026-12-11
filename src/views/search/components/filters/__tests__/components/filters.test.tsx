@@ -54,6 +54,7 @@ jest.mock('src/views/search/context/search-results-fetched-context', () => ({
 
 jest.mock('src/views/search/config/defaultQuery', () => ({
   getDefaultDateRange: () => ['2020-01-01', '2021-12-31'],
+  APPLY_DEFAULT_DATE_PARAM: 'applyDefaultDate',
 }));
 
 // Mock the four scoped aggregation hooks so they don't call useQuery
@@ -94,9 +95,11 @@ jest.mock('../../components/container', () => ({
 }));
 
 jest.mock('../../components/section', () => ({
-  FiltersSection: ({ name, children }: any) => (
+  FiltersSection: ({ name, children, selectedCount, onClear }: any) => (
     <section>
       <h3>{name}</h3>
+      <span>{`${name} selected: ${selectedCount}`}</span>
+      <button onClick={onClear}>{`clear-${name}`}</button>
       {children}
     </section>
   ),
@@ -314,6 +317,85 @@ describe('filters/components/filters', () => {
         `(${SOURCE}:("Zenodo")) AND ` +
           `(${PATHOGEN}:(_exists_:("${PATHOGEN}")))`,
       );
+    });
+  });
+
+  describe('selection count and Clear', () => {
+    const SOURCE = 'includedInDataCatalog.name';
+    const PATHOGEN = 'infectiousAgent.displayName.raw';
+    const renderFilters = (selectedFilters: Record<string, any>) =>
+      render(
+        <Filters
+          selectedFilters={selectedFilters}
+          removeAllFilters={jest.fn()}
+        />,
+      );
+    const clearedFilters = () =>
+      decodeURIComponent(updateRoute.mock.lastCall[1].filters ?? '');
+
+    it('counts each selected option, Unspecified included', () => {
+      renderFilters({
+        [SOURCE]: ['Zenodo', 'Figshare', { '-_exists_': [SOURCE] }],
+      });
+
+      expect(screen.getByText('Sources selected: 3')).toBeInTheDocument();
+    });
+
+    it('counts values held in a source link `_or` group', () => {
+      renderFilters({
+        _or: [{ [SOURCE]: ['ImmuneSpace'] }, { [SOURCE]: ['DDE'], _id: ['x'] }],
+      });
+
+      expect(screen.getByText('Sources selected: 2')).toBeInTheDocument();
+    });
+
+    it('counts a date range as one selection', () => {
+      renderFilters({
+        date: ['2000-01-01', '2026-12-31', { '-_exists_': ['date'] }],
+      });
+
+      expect(screen.getByText('Date selected: 1')).toBeInTheDocument();
+      expect(screen.getByText('Sources selected: 0')).toBeInTheDocument();
+    });
+
+    it('clears one filter and keeps the others', () => {
+      renderFilters({
+        [SOURCE]: ['Zenodo', { _exists_: [SOURCE] }],
+        [PATHOGEN]: ['Enterovirus', { '-_exists_': [PATHOGEN] }],
+      });
+
+      fireEvent.click(screen.getByText('clear-Sources'));
+
+      expect(updateRoute).toHaveBeenLastCalledWith(
+        expect.anything(),
+        expect.objectContaining({ from: 1 }),
+      );
+      expect(clearedFilters()).toBe(
+        `(${PATHOGEN}:("Enterovirus") OR (-_exists_:("${PATHOGEN}")))`,
+      );
+    });
+
+    it('clears values held in an `_or` group the way unticking them does', () => {
+      renderFilters({
+        _or: [{ [SOURCE]: ['ImmuneSpace'] }, { [SOURCE]: ['DDE'], _id: ['x'] }],
+        [PATHOGEN]: ['Enterovirus'],
+      });
+
+      fireEvent.click(screen.getByText('clear-Sources'));
+
+      expect(clearedFilters()).toBe(`(${PATHOGEN}:("Enterovirus"))`);
+    });
+
+    it("clears the date range like the date filter's reset", () => {
+      renderFilters({ date: ['2000-01-01', '2026-12-31'] });
+
+      fireEvent.click(screen.getByText('clear-Date'));
+
+      expect(updateRoute).toHaveBeenLastCalledWith(
+        expect.anything(),
+        expect.objectContaining({ applyDefaultDate: 'false' }),
+      );
+      expect(clearedFilters()).toBe('');
     });
   });
 });

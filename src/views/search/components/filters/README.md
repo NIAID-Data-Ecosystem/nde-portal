@@ -38,6 +38,14 @@ A few more rules:
   Sources is counted the whole group is dropped, so Sources lists every source,
   not just the linked one.
 - Ticked values stay at the top of their group; the rest sort by count.
+- A filter with a selection shows its count in the header ("3 selected", each
+  ticked option counts; a date range counts as 1) and a **Clear** button. Clear
+  goes through the same handler as unticking every box, so it handles `_or`
+  groups and the date range the same way. It sits outside the header's toggle
+  button, so it never opens or closes the filter. The chevron moves to the far
+  right; clicking it focuses and clicks the toggle button (the accordion only
+  toggles on a click while its trigger has focus). Behind
+  `SHOW_FILTER_SELECTION_CONTROLS`, off in production.
 - While counts update, labels stay readable and clickable and only the count
   shimmers. The whole row is a skeleton only on first load.
 

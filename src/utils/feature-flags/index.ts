@@ -84,6 +84,13 @@ export const SHOW_FILTER_ANY_NO_EXCLUSIVITY = true;
 // flag to `true`.
 export const SHOW_FILTER_METADATA_AVAILABILITY = !isProd;
 
+// Show, in each search filter's header, the number of selected options
+// ("3 selected") and a "Clear" button that clears that filter, with the
+// open/close chevron moved to the far right of the header, in non-production
+// environments for testing/review. To enable in production, set this flag to
+// `true`.
+export const SHOW_FILTER_SELECTION_CONTROLS = !isProd;
+
 // Rename the "Any <filter>" (_exists_) and "No <filter>" (-_exists_) filter
 // options and their tags to "Specified" / "Unspecified" in the search filters
 // panel in non-production environments. To enable in
