@@ -381,39 +381,63 @@ export const FiltersList: React.FC<FiltersListProps> = React.memo(
       [loading, isUpdating, colorPalette, config.name],
     );
 
+    const isSettled = !loading && !isUpdating;
+    // Behind SHOW_FILTER_METADATA_AVAILABILITY: the filter lists
+    // Specified/Unspecified but no values, so there is nothing to search, and
+    // the empty state takes the values' place below them.
+    const hasNoValues =
+      isSettled && availabilityTerms.length > 0 && valueTerms.length === 0;
+    const emptyState = (
+      <Text
+        fontStyle='italic'
+        color='gray.600'
+        mt={1}
+        mb={2}
+        textAlign='center'
+        fontSize='sm'
+      >
+        {formatText(FILTERS_COPY.list.emptyState, {
+          name: config.name.toLocaleLowerCase(),
+        })}
+      </Text>
+    );
+
     return (
       <>
         {/* Search through filter terms */}
-        <Box p={2} pt={4}>
-          {!loading && !isUpdating && !terms?.length ? (
-            <Text fontStyle='italic' color='gray.600' mt={1} textAlign='center'>
-              {formatText(FILTERS_COPY.list.emptyState, {
-                name: config.name.toLocaleLowerCase(),
-              })}
-            </Text>
-          ) : (
-            <SearchInput
-              ariaLabel={searchPlaceholder}
-              placeholder={searchPlaceholder}
-              maxW='unset'
-              size='sm'
-              value={searchTerm}
-              handleChange={handleSearchChange}
-              colorPalette={colorPalette}
-              onClose={() => setSearchTerm('')}
-            />
-          )}
-        </Box>
+        {!hasNoValues && (
+          <Box p={2} pt={4}>
+            {isSettled && !terms?.length ? (
+              emptyState
+            ) : (
+              <SearchInput
+                ariaLabel={searchPlaceholder}
+                placeholder={searchPlaceholder}
+                maxW='unset'
+                size='sm'
+                value={searchTerm}
+                handleChange={handleSearchChange}
+                colorPalette={colorPalette}
+                onClose={() => setSearchTerm('')}
+              />
+            )}
+          </Box>
+        )}
         {/* List of filters available narrowed based on search and expansion toggle */}
         <CheckboxGroup
           value={selectedFilters}
           onValueChange={handleSelectedFilters}
         >
           {availabilityTerms.length > 0 && (
-            <Box role='group' aria-labelledby={availabilityHeadingId}>
+            <Box
+              role='group'
+              aria-labelledby={availabilityHeadingId}
+              // The search box above, which has this spacing, is hidden.
+              pt={hasNoValues ? 2 : undefined}
+            >
               <FilterGroupHeading
                 id={availabilityHeadingId}
-                color='gray.500'
+                color='gray.700'
                 fontWeight='medium'
               >
                 {FILTERS_COPY.existsOptions.heading}
@@ -426,9 +450,13 @@ export const FiltersList: React.FC<FiltersListProps> = React.memo(
               <Separator mx={3} my={1} />
             </Box>
           )}
-          <VirtualizedList items={searchedTerms}>
-            {renderCheckbox}
-          </VirtualizedList>
+          {hasNoValues ? (
+            <Box p={2}>{emptyState}</Box>
+          ) : (
+            <VirtualizedList items={searchedTerms}>
+              {renderCheckbox}
+            </VirtualizedList>
+          )}
         </CheckboxGroup>
       </>
     );

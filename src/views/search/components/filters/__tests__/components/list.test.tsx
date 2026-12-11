@@ -250,6 +250,28 @@ describe('filters/components/list', () => {
       ).toHaveLength(0);
     });
 
+    it('shows the empty state in place of the values when the filter has none', async () => {
+      await renderList({ terms: terms.slice(0, 2) });
+
+      expect(option(unspecified)).toBeInTheDocument();
+      expect(option(specified)).toBeInTheDocument();
+      expect(
+        screen.getByText(/no results with test filter information/i),
+      ).toBeInTheDocument();
+      // Nothing to search or list.
+      expect(screen.queryByTestId('search-input')).not.toBeInTheDocument();
+      expect(screen.queryByTestId('virtual-list')).not.toBeInTheDocument();
+    });
+
+    it('waits for the counts before showing that empty state', async () => {
+      await renderList({ terms: terms.slice(0, 2), isUpdating: true });
+
+      expect(
+        screen.queryByText(/no results with test filter information/i),
+      ).not.toBeInTheDocument();
+      expect(screen.getByTestId('search-input')).toBeInTheDocument();
+    });
+
     it('is left out for filters without them', async () => {
       await renderList({ terms: terms.slice(2) });
 
