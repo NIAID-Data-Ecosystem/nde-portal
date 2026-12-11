@@ -10,6 +10,15 @@ jest.mock('@next/third-parties/google', () => ({
   sendGTMEvent: (...args: any[]) => sendGTMEvent(...args),
 }));
 
+// v3's Skeleton leaves no loading marker in the DOM, and jsdom does not apply
+// the styles it hides its content with, so expose its `loading` prop.
+jest.mock('@chakra-ui/react', () => ({
+  ...jest.requireActual('@chakra-ui/react'),
+  Skeleton: ({ loading, children }: any) => (
+    <div data-skeleton-loading={String(loading)}>{children}</div>
+  ),
+}));
+
 jest.mock('src/components/tooltip', () => ({
   __esModule: true,
   default: ({ children, label }: any) => (
@@ -103,5 +112,48 @@ describe('filters/components/checkbox', () => {
     );
     await userEvent.click(screen.getByRole('checkbox'));
     expect(sendGTMEvent).toHaveBeenCalledTimes(1);
+  });
+
+  // While the counts update, the option stays readable and selectable; only
+  // its count, which may be out of date, is hidden.
+  describe('loading states', () => {
+    const renderOption = (state: { loading: boolean; isUpdating?: boolean }) =>
+      render(
+        <Checkbox
+          term='Zenodo'
+          label='Zenodo'
+          count={315}
+          filterName='Sources'
+          {...state}
+        />,
+      );
+
+    // Whether `text` is hidden by a loading skeleton around it.
+    const isHidden = (text: string) => {
+      let el: HTMLElement | null = screen.getByText(text);
+      while (el) {
+        if (el.getAttribute('data-skeleton-loading') === 'true') return true;
+        el = el.parentElement;
+      }
+      return false;
+    };
+
+    it('shows the label and count once loaded', () => {
+      renderOption({ loading: false, isUpdating: false });
+      expect(isHidden('Zenodo')).toBe(false);
+      expect(isHidden('315')).toBe(false);
+    });
+
+    it('hides only the count while the counts update', () => {
+      renderOption({ loading: false, isUpdating: true });
+      expect(isHidden('Zenodo')).toBe(false);
+      expect(isHidden('315')).toBe(true);
+    });
+
+    it('hides the label and count on first load', () => {
+      renderOption({ loading: true });
+      expect(isHidden('Zenodo')).toBe(true);
+      expect(isHidden('315')).toBe(true);
+    });
   });
 });

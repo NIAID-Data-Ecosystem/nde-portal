@@ -152,9 +152,6 @@ const SummaryGrid = (props: SummaryGridProps) => {
                         {props.configs
                           .filter(config => !!config.chart)
                           .map(config => {
-                            // Use filterProperty if provided, otherwise fall back to property
-                            const filterKey =
-                              config.filterProperty || config.property;
                             return (
                               <VisualizationCard
                                 key={config.id}
@@ -167,7 +164,7 @@ const SummaryGrid = (props: SummaryGridProps) => {
                                 onFilterUpdate={props.onFilterUpdate}
                                 selectedFilters={getFacetSelection(
                                   props.selectedFilters,
-                                  filterKey,
+                                  config.property,
                                 )}
                               />
                             );

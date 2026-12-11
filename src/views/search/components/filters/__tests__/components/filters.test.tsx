@@ -5,6 +5,7 @@ import { Filters } from '../../components/filters';
 
 const updateRoute = jest.fn();
 const useFilterQueries = jest.fn();
+const useOwnFacetAggregations = jest.fn();
 
 jest.mock('next/router', () => ({
   useRouter: () => ({ pathname: '/search' }),
@@ -12,6 +13,10 @@ jest.mock('next/router', () => ({
 
 jest.mock('../../hooks/useFilterQueries', () => ({
   useFilterQueries: (...args: any[]) => useFilterQueries(...args),
+}));
+
+jest.mock('../../hooks/useOwnFacetAggregations', () => ({
+  useOwnFacetAggregations: (...args: any[]) => useOwnFacetAggregations(...args),
 }));
 
 jest.mock('src/views/search/utils/update-route', () => ({
@@ -122,6 +127,7 @@ describe('filters/components/filters', () => {
   beforeEach(() => {
     jest.clearAllMocks();
     mockQueryFilters = { topic: ['alpha'] };
+    useOwnFacetAggregations.mockReturnValue({});
     useFilterQueries.mockReturnValue({
       results: {
         includedInDataCatalog: {
@@ -204,5 +210,40 @@ describe('filters/components/filters', () => {
 
     expect(screen.getByText('ImmuneSpace: 220')).toBeInTheDocument();
     expect(screen.getByText('Zenodo: 0')).toBeInTheDocument();
+  });
+
+  it("counts a selected filter's terms without its own selections", () => {
+    mockQueryFilters = { 'includedInDataCatalog.name': ['Zenodo'] };
+    const ownAggregations = { includedInDataCatalog: {} };
+    useOwnFacetAggregations.mockReturnValue(ownAggregations);
+
+    render(
+      <Filters
+        selectedFilters={mockQueryFilters}
+        removeAllFilters={jest.fn()}
+      />,
+    );
+
+    expect(useOwnFacetAggregations).toHaveBeenCalledWith(
+      expect.objectContaining({
+        filters: mockQueryFilters,
+        params: expect.objectContaining({ q: 'virus' }),
+      }),
+    );
+    // The main query gets them; the baseline must not, since it lists the
+    // terms the selections rule out.
+    const callsWith = (filter: string) =>
+      useFilterQueries.mock.calls
+        .map(([options]) => options)
+        .filter(options => options.params.extra_filter === filter);
+    expect(
+      callsWith('(includedInDataCatalog.name:("Zenodo"))').every(
+        options => options.facetAggregations === ownAggregations,
+      ),
+    ).toBe(true);
+    expect(
+      callsWith('').every(options => options.facetAggregations === undefined),
+    ).toBe(true);
+    expect(callsWith('')).not.toHaveLength(0);
   });
 });

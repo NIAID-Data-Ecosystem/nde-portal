@@ -1,4 +1,8 @@
-import { keepPreviousData, useQuery } from '@tanstack/react-query';
+import {
+  keepPreviousData,
+  queryOptions,
+  useQuery,
+} from '@tanstack/react-query';
 import { fetchSearchResults } from 'src/utils/api';
 import { FetchSearchResultsResponse } from 'src/utils/api/types';
 import { encodeString } from 'src/utils/querystring-helpers';
@@ -18,19 +22,11 @@ export interface ComputationalToolAggregationParams {
 export const COMPUTATIONAL_TOOL_EXTRA_FILTER = '@type:ComputationalTool';
 
 /**
- * Always-on aggregation hook scoped to @type:ComputationalTool.
- *
- * Used to drive Computational Tool filter facet counts so they reflect
- * only ComputationalTool records.
- *
- * Uses size=0 so no result documents are fetched (only facet data and the
- * total count are returned), keeping the request lightweight.
- *
- * Only requests the `computationalTool` category's facet properties.
+ * Query options for `useComputationalToolAggregation`, exported so `useQueries`
+ * can run any number of them under the hook's query key.
  */
-export const useComputationalToolAggregation = (
+export const getComputationalToolAggregationQueryOptions = (
   params: ComputationalToolAggregationParams,
-  options?: { enabled?: boolean },
 ) => {
   const {
     q,
@@ -46,7 +42,7 @@ export const useComputationalToolAggregation = (
     ? `${extra_filter} AND ${COMPUTATIONAL_TOOL_EXTRA_FILTER}`
     : COMPUTATIONAL_TOOL_EXTRA_FILTER;
 
-  return useQuery<FetchSearchResultsResponse | undefined>({
+  return queryOptions<FetchSearchResultsResponse | undefined>({
     queryKey: [
       'computational-tool-aggregation',
       encodedQ,
@@ -63,9 +59,28 @@ export const useComputationalToolAggregation = (
         facet_size: 1000,
         use_ai_search,
       }),
-    enabled: options?.enabled ?? true,
     staleTime: 1000 * 60 * 5,
     refetchOnWindowFocus: false,
     placeholderData: keepPreviousData,
   });
 };
+
+/**
+ * Always-on aggregation hook scoped to @type:ComputationalTool.
+ *
+ * Used to drive Computational Tool filter facet counts so they reflect
+ * only ComputationalTool records.
+ *
+ * Uses size=0 so no result documents are fetched (only facet data and the
+ * total count are returned), keeping the request lightweight.
+ *
+ * Only requests the `computationalTool` category's facet properties.
+ */
+export const useComputationalToolAggregation = (
+  params: ComputationalToolAggregationParams,
+  options?: { enabled?: boolean },
+) =>
+  useQuery({
+    ...getComputationalToolAggregationQueryOptions(params),
+    enabled: options?.enabled ?? true,
+  });

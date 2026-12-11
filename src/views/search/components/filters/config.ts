@@ -81,8 +81,9 @@ export const FILTER_CONFIGS: FilterConfig[] = [
   {
     id: 'sourceOrganization.name',
     name: FILTERS_COPY.names.sourceOrganization,
+    // Links into search filter on `sourceOrganization.name`, which search
+    // reads as this filter's selection (see FILTER_KEY_ALIASES).
     property: 'sourceOrganization.name.raw',
-    filterProperty: 'sourceOrganization.name',
     queryType: 'facet',
     showMissing: false,
     description: getMetadataDescription('sourceOrganization') || '',

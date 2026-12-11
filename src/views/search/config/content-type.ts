@@ -45,8 +45,6 @@ export interface MergedFilterField {
  *
  * `exampleOfWork` uses different fields for facets and filtering: `.raw` is
  * used to retrieve facet terms, while the analyzed field is used for queries.
- * This is the same pattern used by `FilterConfig.filterProperty` for
- * single-field filters.
  */
 export const MERGED_FILTER_FIELDS: Record<string, MergedFilterField[]> = {
   [CONTENT_TYPE_ABOUT_FIELD]: [

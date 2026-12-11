@@ -1,9 +1,24 @@
-import { useBioSampleAggregation } from 'src/views/search/hooks/useBioSampleAggregation';
-import { useComputationalToolAggregation } from 'src/views/search/hooks/useComputationalToolAggregation';
-import { useDataCollectionAggregation } from 'src/views/search/hooks/useDataCollectionAggregation';
-import { useSharedDatasetAggregation } from 'src/views/search/hooks/useSharedDatasetAggregation';
+import { UseQueryOptions } from '@tanstack/react-query';
+import { FetchSearchResultsResponse } from 'src/utils/api/types';
+import {
+  getBioSampleAggregationQueryOptions,
+  useBioSampleAggregation,
+} from 'src/views/search/hooks/useBioSampleAggregation';
+import {
+  getComputationalToolAggregationQueryOptions,
+  useComputationalToolAggregation,
+} from 'src/views/search/hooks/useComputationalToolAggregation';
+import {
+  getDataCollectionAggregationQueryOptions,
+  useDataCollectionAggregation,
+} from 'src/views/search/hooks/useDataCollectionAggregation';
+import {
+  getSharedDatasetAggregationQueryOptions,
+  useSharedDatasetAggregation,
+} from 'src/views/search/hooks/useSharedDatasetAggregation';
 
 import { getFacetPropertiesForCategory } from '../config';
+import { FilterCategory } from '../types';
 
 export interface ScopedAggregationParams {
   q: string;
@@ -49,4 +64,31 @@ export const useScopedAggregations = (
     sharedDatasetAggregation,
     dataCollectionAggregation,
   };
+};
+
+export type ScopedAggregationQueryOptions = UseQueryOptions<
+  FetchSearchResultsResponse | undefined
+>;
+
+/**
+ * The query options `useScopedAggregations` uses for `category`'s scoped
+ * aggregation, or `undefined` for a category without one (its filters read
+ * the unscoped aggregation in `useFilterQueries`).
+ */
+export const getScopedAggregationQueryOptions = (
+  category: FilterCategory,
+  params: ScopedAggregationParams,
+): ScopedAggregationQueryOptions | undefined => {
+  switch (category) {
+    case 'sample':
+      return getBioSampleAggregationQueryOptions(params);
+    case 'computationalTool':
+      return getComputationalToolAggregationQueryOptions(params);
+    case 'sharedDataset':
+      return getSharedDatasetAggregationQueryOptions(params);
+    case 'dataCollection':
+      return getDataCollectionAggregationQueryOptions(params);
+    default:
+      return undefined;
+  }
 };

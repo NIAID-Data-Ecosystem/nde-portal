@@ -1,4 +1,8 @@
-import { keepPreviousData, useQuery } from '@tanstack/react-query';
+import {
+  keepPreviousData,
+  queryOptions,
+  useQuery,
+} from '@tanstack/react-query';
 import { fetchSearchResults } from 'src/utils/api';
 import { FetchSearchResultsResponse } from 'src/utils/api/types';
 import { encodeString } from 'src/utils/querystring-helpers';
@@ -19,24 +23,11 @@ export const BIOSAMPLE_EXTRA_FILTER =
   '@type:Sample AND additionalType:"BioSample"';
 
 /**
- * Always-on aggregation hook scoped to @type:Sample AND additionalType:"BioSample".
- *
- * Runs in parallel with the main aggregation so that:
- *  - The Samples tab count is always visible.
- *  - Sample-category filter facet counts reflect only BioSample records.
- *
- * Accepts an optional `extra_filter` so that user-selected filters from the
- * filter panel are respected.
- *
- * Uses size=0 so no result documents are fetched (only facet data and the
- * total count are returned), keeping the request lightweight.
- *
- * Only requests the `sample` category's facet properties. The Samples tab
- * count reads `total`, which is unaffected by `facets`.
+ * Query options for `useBioSampleAggregation`, exported so `useQueries` can run
+ * any number of them under the hook's query key.
  */
-export const useBioSampleAggregation = (
+export const getBioSampleAggregationQueryOptions = (
   params: BioSampleAggregationParams,
-  options?: { enabled?: boolean },
 ) => {
   const {
     q,
@@ -52,7 +43,7 @@ export const useBioSampleAggregation = (
     ? `${extra_filter} AND ${BIOSAMPLE_EXTRA_FILTER}`
     : BIOSAMPLE_EXTRA_FILTER;
 
-  return useQuery<FetchSearchResultsResponse | undefined>({
+  return queryOptions<FetchSearchResultsResponse | undefined>({
     queryKey: [
       'biosample-aggregation',
       encodedQ,
@@ -71,9 +62,33 @@ export const useBioSampleAggregation = (
         facet_size: 1000,
         use_ai_search,
       }),
-    enabled: options?.enabled ?? true,
     staleTime: 1000 * 60 * 5,
     refetchOnWindowFocus: false,
     placeholderData: keepPreviousData,
   });
 };
+
+/**
+ * Always-on aggregation hook scoped to @type:Sample AND additionalType:"BioSample".
+ *
+ * Runs in parallel with the main aggregation so that:
+ *  - The Samples tab count is always visible.
+ *  - Sample-category filter facet counts reflect only BioSample records.
+ *
+ * Accepts an optional `extra_filter` so that user-selected filters from the
+ * filter panel are respected.
+ *
+ * Uses size=0 so no result documents are fetched (only facet data and the
+ * total count are returned), keeping the request lightweight.
+ *
+ * Only requests the `sample` category's facet properties. The Samples tab
+ * count reads `total`, which is unaffected by `facets`.
+ */
+export const useBioSampleAggregation = (
+  params: BioSampleAggregationParams,
+  options?: { enabled?: boolean },
+) =>
+  useQuery({
+    ...getBioSampleAggregationQueryOptions(params),
+    enabled: options?.enabled ?? true,
+  });

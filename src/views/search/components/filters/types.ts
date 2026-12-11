@@ -85,8 +85,6 @@ export interface FilterConfig {
   property: string;
   /** Property to categorize filters in the UI */
   category: FilterCategory;
-  /** Optional: The property to use for filtering, if different from property (e.g., 'sourceOrganization.name') */
-  filterProperty?: string;
   /** Tooltip description */
   description: string;
   /** Query type determines how the API query is built */

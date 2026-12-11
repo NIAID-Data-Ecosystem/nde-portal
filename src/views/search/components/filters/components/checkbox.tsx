@@ -196,10 +196,12 @@ export const Checkbox: React.FC<FilterCheckboxProps> = React.memo(
       >
         <ChakraCheckbox.HiddenInput />
         <ChakraCheckbox.Control />
-        {/* Loading skeleton only on load  */}
         <ChakraCheckbox.Label flex={1}>
+          {/* The label is hidden only on first load. While the counts update
+              it stays readable, so the option can still be read and
+              selected, and only the count is hidden (below). */}
           <LabelSkeleton
-            loading={!(!loading && !isUpdating)}
+            loading={!!loading}
             display='flex'
             alignItems='center'
             flex={1}
@@ -228,18 +230,25 @@ export const Checkbox: React.FC<FilterCheckboxProps> = React.memo(
               </Stack>
             </Tooltip>
 
-            {/* Display the count of the filter term */}
+            {/* Display the count of the filter term. Hidden while the counts
+                update, since the shown count may no longer be current. */}
             {typeof count === 'number' && (
-              <Tag.Root
-                as='span'
-                className='tag-count'
-                variant='subtle'
-                size='sm'
-                colorPalette={colorPalette}
+              <LabelSkeleton
+                loading={!!isUpdating}
                 rounded='full'
+                flexShrink={0}
               >
-                <Tag.Label>{count?.toLocaleString('en-US')}</Tag.Label>
-              </Tag.Root>
+                <Tag.Root
+                  as='span'
+                  className='tag-count'
+                  variant='subtle'
+                  size='sm'
+                  colorPalette={colorPalette}
+                  rounded='full'
+                >
+                  <Tag.Label>{count?.toLocaleString('en-US')}</Tag.Label>
+                </Tag.Root>
+              </LabelSkeleton>
             )}
           </LabelSkeleton>
         </ChakraCheckbox.Label>
