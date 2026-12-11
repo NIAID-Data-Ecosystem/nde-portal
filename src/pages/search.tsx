@@ -136,8 +136,8 @@ const Search: NextPage<{
 
       const prevValues = getFacetSelection(selectedFilters, facet);
 
-      // Checking "Any"/"No" clears everything else for this facet, and
-      // checking a normal value clears "Any"/"No" if it was active.
+      // "Specified"/"Unspecified" selection rules (see
+      // sanitizeExistsFilterValues).
       const sanitizedValues = sanitizeExistsFilterValues(values, prevValues);
 
       // Facets inside an `_or` group are updated within the group rather than

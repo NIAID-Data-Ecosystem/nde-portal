@@ -207,7 +207,8 @@ export const Filters = React.memo(
           value => (typeof value === 'object' ? Object.keys(value)[0] : value),
         );
 
-        // Checking "Any"/"No" clears everything else for this facet.
+        // "Specified"/"Unspecified" selection rules (see
+        // sanitizeExistsFilterValues).
         const sanitizedValues = sanitizeExistsFilterValues(values, prevValues);
 
         const updatedValues = sanitizedValues.map(value => {

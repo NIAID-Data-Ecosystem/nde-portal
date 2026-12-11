@@ -1,8 +1,24 @@
+import userEvent from '@testing-library/user-event';
 import React from 'react';
-import { fireEvent, render, screen, waitFor } from 'src/__tests__/utils/render';
+import {
+  act,
+  fireEvent,
+  render,
+  screen,
+  waitFor,
+  within,
+} from 'src/__tests__/utils/render';
 
 import { FiltersList, groupTerms, sortTerms } from '../../components/list';
 import FILTERS_COPY from '../../filters-copy.json';
+
+let mockMetadataAvailability = true;
+jest.mock('src/utils/feature-flags', () => ({
+  ...jest.requireActual('src/utils/feature-flags'),
+  get SHOW_FILTER_METADATA_AVAILABILITY() {
+    return mockMetadataAvailability;
+  },
+}));
 
 jest.mock('react-window', () => {
   const React = require('react');
@@ -39,6 +55,10 @@ jest.mock('src/components/search-input', () => ({
 }));
 
 describe('filters/components/list', () => {
+  afterEach(() => {
+    mockMetadataAvailability = true;
+  });
+
   const baseProps = {
     colorPalette: 'primary',
     terms: [
@@ -84,6 +104,8 @@ describe('filters/components/list', () => {
   });
 
   it('matches the Any/No options by the label they show, not their data label', async () => {
+    // Without SHOW_FILTER_METADATA_AVAILABILITY the search covers them too.
+    mockMetadataAvailability = false;
     render(<FiltersList {...baseProps} />);
     const search = screen.getByTestId('search-input');
 
@@ -121,6 +143,189 @@ describe('filters/components/list', () => {
 
     expect(row).toBeInTheDocument();
     expect(screen.getByText('Beta').closest('.virtualized-row')).toBe(row);
+  });
+
+  describe('Metadata Availability section', () => {
+    const { heading, specified, unspecified } = FILTERS_COPY.existsOptions;
+    const terms = [
+      { term: '_exists_', label: 'Any', count: 5 },
+      { term: '-_exists_', label: 'No', count: 2 },
+      { term: 'a', label: 'Alpha', count: 1 },
+      { term: 'b', label: 'Beta', count: 3 },
+    ];
+
+    const renderList = async (props: Record<string, any> = {}) => {
+      const result = render(
+        <FiltersList
+          {...baseProps}
+          terms={terms}
+          selectedFilters={[]}
+          config={{ ...baseProps.config, groupBy: undefined }}
+          {...props}
+        />,
+      );
+      await act(async () => {});
+      return result;
+    };
+    const availability = () => screen.getByRole('group', { name: heading });
+    const option = (name: string) =>
+      within(availability()).getByRole('checkbox', {
+        name: new RegExp(`^${name}`),
+      });
+    const value = (name: string) =>
+      within(screen.getByTestId('virtual-list')).getByRole('checkbox', {
+        name: new RegExp(`^${name}`),
+      });
+
+    it('lists Specified and Unspecified under their own heading, apart from the values', async () => {
+      await renderList();
+
+      expect(option(unspecified)).toBeInTheDocument();
+      expect(option(specified)).toBeInTheDocument();
+      expect(within(availability()).getByRole('separator')).toBeInTheDocument();
+      expect(
+        within(availability()).queryByText('Alpha'),
+      ).not.toBeInTheDocument();
+      expect(value('Alpha')).toBeInTheDocument();
+      expect(value('Beta')).toBeInTheDocument();
+    });
+
+    it.each([
+      ['Specified', '_exists_'],
+      ['Unspecified', '-_exists_'],
+    ])(
+      'keeps the values listed, enabled and unchecked when %s is selected',
+      async (_, selected) => {
+        await renderList({ selectedFilters: [selected] });
+
+        [value('Alpha'), value('Beta')].forEach(checkbox => {
+          expect(checkbox).toBeEnabled();
+          expect(checkbox).not.toBeChecked();
+        });
+      },
+    );
+
+    it('shows Unspecified and values restored from the URL as checked', async () => {
+      await renderList({ selectedFilters: ['-_exists_', 'a'] });
+
+      expect(option(unspecified)).toBeChecked();
+      expect(option(specified)).not.toBeChecked();
+      expect(value('Alpha')).toBeChecked();
+      expect(value('Beta')).not.toBeChecked();
+    });
+
+    it('emits the whole selection, so a value can be added to Unspecified', async () => {
+      const handleSelectedFilters = jest.fn();
+      await renderList({
+        selectedFilters: ['-_exists_'],
+        handleSelectedFilters,
+      });
+
+      await userEvent.click(value('Beta'));
+
+      expect(handleSelectedFilters).toHaveBeenCalledWith(['-_exists_', 'b']);
+    });
+
+    it('searches the values only', async () => {
+      await renderList();
+
+      fireEvent.change(screen.getByTestId('search-input'), {
+        target: { value: 'beta' },
+      });
+      await waitFor(() => {
+        expect(screen.queryByText('Alpha')).not.toBeInTheDocument();
+      });
+      expect(option(unspecified)).toBeInTheDocument();
+      expect(option(specified)).toBeInTheDocument();
+
+      // Their labels don't match a search either.
+      fireEvent.change(screen.getByTestId('search-input'), {
+        target: { value: unspecified },
+      });
+      expect(
+        await screen.findByText('No test filter filters match your search.'),
+      ).toBeInTheDocument();
+      expect(screen.queryByText('Beta')).not.toBeInTheDocument();
+    });
+
+    it('says so when the search matches no values, and keeps the options', async () => {
+      await renderList();
+
+      fireEvent.change(screen.getByTestId('search-input'), {
+        target: { value: 'zzz' },
+      });
+
+      expect(
+        await screen.findByText('No test filter filters match your search.'),
+      ).toBeInTheDocument();
+      expect(screen.queryByTestId('virtual-list')).not.toBeInTheDocument();
+      expect(option(unspecified)).toBeInTheDocument();
+      expect(option(specified)).toBeInTheDocument();
+
+      // Clearing the search brings the values back.
+      fireEvent.click(screen.getByText('clear'));
+      await waitFor(() => expect(value('Alpha')).toBeInTheDocument());
+    });
+
+    it('shows the empty state in place of the values when the filter has none', async () => {
+      await renderList({ terms: terms.slice(0, 2) });
+
+      expect(option(unspecified)).toBeInTheDocument();
+      expect(option(specified)).toBeInTheDocument();
+      expect(
+        screen.getByText(/no results with test filter information/i),
+      ).toBeInTheDocument();
+      expect(screen.queryByTestId('virtual-list')).not.toBeInTheDocument();
+      expect(screen.getByTestId('search-input')).toBeInTheDocument();
+    });
+
+    it('keeps the search box when the filter has nothing to list', async () => {
+      await renderList({ terms: [] });
+
+      expect(
+        screen.getByText(/no results with test filter information/i),
+      ).toBeInTheDocument();
+      expect(screen.getByTestId('search-input')).toBeInTheDocument();
+    });
+
+    it('waits for the counts before showing that empty state', async () => {
+      await renderList({ terms: terms.slice(0, 2), isUpdating: true });
+
+      expect(
+        screen.queryByText(/no results with test filter information/i),
+      ).not.toBeInTheDocument();
+      expect(screen.getByTestId('search-input')).toBeInTheDocument();
+    });
+
+    it('is left out for filters without them', async () => {
+      await renderList({ terms: terms.slice(2) });
+
+      expect(
+        screen.queryByRole('group', { name: heading }),
+      ).not.toBeInTheDocument();
+      expect(value('Alpha')).toBeInTheDocument();
+    });
+
+    it('replaces the search box with the empty state, without the flag', async () => {
+      mockMetadataAvailability = false;
+      await renderList({ terms: [] });
+
+      expect(
+        screen.getByText(/no results with test filter information/i),
+      ).toBeInTheDocument();
+      expect(screen.queryByTestId('search-input')).not.toBeInTheDocument();
+    });
+
+    it('hides the values when Specified is selected, without the flag', async () => {
+      mockMetadataAvailability = false;
+      await renderList({ selectedFilters: ['_exists_'] });
+
+      expect(
+        screen.queryByRole('group', { name: heading }),
+      ).not.toBeInTheDocument();
+      expect(screen.queryByText('Alpha')).not.toBeInTheDocument();
+      expect(screen.getByText(specified)).toBeInTheDocument();
+    });
   });
 
   it('sortTerms orders selected and exists terms first then by count', () => {

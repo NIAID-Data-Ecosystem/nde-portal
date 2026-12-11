@@ -37,6 +37,18 @@ describe('getFiltersExcludingFacet', () => {
     ).toEqual({ topic: ['x'] });
   });
 
+  it("drops Unspecified with the values it's combined with, and keeps other facets' Specified", () => {
+    expect(
+      getFiltersExcludingFacet(
+        {
+          [PATHOGEN]: ['Enterovirus', { '-_exists_': [PATHOGEN] }],
+          [SOURCE]: [{ _exists_: [SOURCE] }],
+        },
+        PATHOGEN,
+      ),
+    ).toEqual({ [SOURCE]: [{ _exists_: [SOURCE] }] });
+  });
+
   it('serializes to the same extra_filter when the facet has no selection', () => {
     const filters = { [PATHOGEN]: ['Enterovirus'], [SOURCE]: [] };
 

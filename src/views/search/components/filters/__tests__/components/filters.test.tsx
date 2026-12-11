@@ -7,6 +7,11 @@ const updateRoute = jest.fn();
 const useFilterQueries = jest.fn();
 const useOwnFacetAggregations = jest.fn();
 
+jest.mock('src/utils/feature-flags', () => ({
+  ...jest.requireActual('src/utils/feature-flags'),
+  SHOW_FILTER_METADATA_AVAILABILITY: true,
+}));
+
 jest.mock('next/router', () => ({
   useRouter: () => ({ pathname: '/search' }),
 }));
@@ -24,6 +29,8 @@ jest.mock('src/views/search/utils/update-route', () => ({
 }));
 
 let mockQueryFilters: Record<string, any> = { topic: ['alpha'] };
+// What the mocked list's checkbox group emits when "select-filter" is clicked.
+let mockListSelection: string[] = ['_exists_'];
 
 jest.mock('src/views/search/hooks/useSearchQueryFromURL', () => ({
   useSearchQueryFromURL: () => ({
@@ -98,7 +105,7 @@ jest.mock('../../components/section', () => ({
 jest.mock('../../components/list', () => ({
   FiltersList: ({ handleSelectedFilters, terms }: any) => (
     <>
-      <button onClick={() => handleSelectedFilters(['_exists_'])}>
+      <button onClick={() => handleSelectedFilters(mockListSelection)}>
         select-filter
       </button>
       <ul>
@@ -127,6 +134,7 @@ describe('filters/components/filters', () => {
   beforeEach(() => {
     jest.clearAllMocks();
     mockQueryFilters = { topic: ['alpha'] };
+    mockListSelection = ['_exists_'];
     useOwnFacetAggregations.mockReturnValue({});
     useFilterQueries.mockReturnValue({
       results: {
@@ -245,5 +253,67 @@ describe('filters/components/filters', () => {
       callsWith('').every(options => options.facetAggregations === undefined),
     ).toBe(true);
     expect(callsWith('')).not.toHaveLength(0);
+  });
+
+  describe('Specified and Unspecified', () => {
+    const SOURCE = 'includedInDataCatalog.name';
+    const PATHOGEN = 'infectiousAgent.displayName.raw';
+    // Only the Sources list renders here, so the selections are made in it.
+    const select = (
+      selectedFilters: Record<string, any>,
+      selection: string[],
+    ) => {
+      mockListSelection = selection;
+      render(
+        <Filters
+          selectedFilters={selectedFilters}
+          removeAllFilters={jest.fn()}
+        />,
+      );
+      fireEvent.click(screen.getByText('select-filter'));
+      return decodeURIComponent(updateRoute.mock.lastCall[1].filters);
+    };
+
+    it('ORs Unspecified with values and keeps the other facets', () => {
+      expect(
+        select({ [SOURCE]: ['Zenodo'], [PATHOGEN]: ['Enterovirus'] }, [
+          'Zenodo',
+          '-_exists_',
+        ]),
+      ).toBe(
+        `(${SOURCE}:("Zenodo") OR (-_exists_:("${SOURCE}"))) AND ` +
+          `(${PATHOGEN}:("Enterovirus"))`,
+      );
+    });
+
+    it('selecting Specified clears only its own facet', () => {
+      expect(
+        select(
+          {
+            [SOURCE]: ['Zenodo', { '-_exists_': [SOURCE] }],
+            [PATHOGEN]: ['Enterovirus'],
+          },
+          ['Zenodo', '-_exists_', '_exists_'],
+        ),
+      ).toBe(
+        `(${SOURCE}:(_exists_:("${SOURCE}"))) AND ` +
+          `(${PATHOGEN}:("Enterovirus"))`,
+      );
+    });
+
+    it("a value replaces Specified, and leaves another facet's Specified", () => {
+      expect(
+        select(
+          {
+            [SOURCE]: [{ _exists_: [SOURCE] }],
+            [PATHOGEN]: [{ _exists_: [PATHOGEN] }],
+          },
+          ['_exists_', 'Zenodo'],
+        ),
+      ).toBe(
+        `(${SOURCE}:("Zenodo")) AND ` +
+          `(${PATHOGEN}:(_exists_:("${PATHOGEN}")))`,
+      );
+    });
   });
 });

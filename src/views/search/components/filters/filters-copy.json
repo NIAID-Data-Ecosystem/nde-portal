@@ -59,9 +59,11 @@
     "disclaimer": "Click the icon <inactiveIcon/> next to a filter to show or hide the display of its chart. A filled icon <activeIcon/> indicates the chart is visible."
   },
   "list": {
-    "emptyState": "No results with {{name}} information."
+    "emptyState": "No results with {{name}} information.",
+    "searchEmptyState": "No {{name}} filters match your search."
   },
   "existsOptions": {
+    "heading": "Metadata Availability",
     "any": "Any {{name}}",
     "none": "No {{name}}",
     "specified": "Specified",

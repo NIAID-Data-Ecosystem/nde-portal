@@ -2,6 +2,7 @@ import React from 'react';
 import { fireEvent, render, screen } from 'src/__tests__/utils/render';
 
 import { FilterTags } from '../../../components/tag';
+import FILTERS_COPY from '../../../filters-copy.json';
 
 const resetPagination = jest.fn();
 
@@ -116,5 +117,55 @@ describe('filters/components/tag', () => {
       _id: [],
     });
     expect(handleRouteUpdate).toHaveBeenCalled();
+  });
+
+  describe('Specified and Unspecified', () => {
+    const { specified, unspecified } = FILTERS_COPY.existsOptions;
+
+    it('gives Specified one tag', () => {
+      render(
+        <FilterTags
+          filtersConfig={filtersConfig}
+          selectedFilters={{ topic: [{ _exists_: ['topic'] }] }}
+          handleRouteUpdate={jest.fn()}
+          removeAllFilters={jest.fn()}
+        />,
+      );
+
+      expect(
+        screen.getAllByRole('button', { name: /^Remove .+ filter$/ }),
+      ).toHaveLength(1);
+      expect(screen.getByText(`Topic: ${specified}`)).toBeInTheDocument();
+    });
+
+    it('removes Unspecified and the values combined with it one at a time', () => {
+      const handleRouteUpdate = jest.fn();
+      const unspecifiedValue = { '-_exists_': ['topic'] };
+      render(
+        <FilterTags
+          filtersConfig={filtersConfig}
+          selectedFilters={{ topic: ['alpha', unspecifiedValue] }}
+          handleRouteUpdate={handleRouteUpdate}
+          removeAllFilters={jest.fn()}
+        />,
+      );
+
+      fireEvent.click(
+        screen.getByRole('button', {
+          name: `Remove Topic: ${unspecified} filter`,
+        }),
+      );
+      expect(queryFilterObject2String).toHaveBeenLastCalledWith({
+        topic: ['alpha'],
+      });
+
+      fireEvent.click(
+        screen.getByRole('button', { name: 'Remove Topic: alpha filter' }),
+      );
+      expect(queryFilterObject2String).toHaveBeenLastCalledWith({
+        topic: [unspecifiedValue],
+      });
+      expect(handleRouteUpdate).toHaveBeenCalledTimes(2);
+    });
   });
 });
