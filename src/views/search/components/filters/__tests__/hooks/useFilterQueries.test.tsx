@@ -27,6 +27,14 @@ jest.mock('src/hooks/api/helpers', () => ({
   fetchMetadata: jest.fn(),
 }));
 
+let mockMetadataAvailability = true;
+jest.mock('src/utils/feature-flags', () => ({
+  ...jest.requireActual('src/utils/feature-flags'),
+  get SHOW_FILTER_METADATA_AVAILABILITY() {
+    return mockMetadataAvailability;
+  },
+}));
+
 const { fetchSearchResults } = jest.requireMock('src/utils/api');
 const { fetchAggregation } = jest.requireMock(
   'src/views/search/hooks/useAggregation',
@@ -47,6 +55,7 @@ describe('useFilterQueries', () => {
     jest.clearAllMocks();
     // Set router.isReady to true to enable queries
     router.isReady = true;
+    mockMetadataAvailability = true;
   });
 
   it('fetches standard facet query and includes exists/not-exists terms', async () => {
@@ -339,6 +348,52 @@ describe('useFilterQueries', () => {
     ]);
   });
 
+  it.each([
+    ['lists "No" at 0, like "Any" and the values', true, [0]],
+    ['leaves "No" out at 0 without the flag', false, []],
+  ])('%s', async (_, flag, noCounts) => {
+    mockMetadataAvailability = flag;
+    fetchSearchResults.mockResolvedValueOnce({
+      total: 10,
+      facets: {
+        'facet.field': {
+          _type: 'terms',
+          terms: [{ term: 't1', count: 10 }],
+          missing: 0,
+          other: 0,
+          total: 10,
+        },
+      },
+    });
+
+    const { result } = renderHook(
+      () =>
+        useFilterQueries({
+          configs: [
+            {
+              id: 'facet-id',
+              name: 'Facet',
+              property: 'facet.field',
+              description: '',
+              category: 'Shared',
+              queryType: 'facet',
+            },
+          ] as any,
+          params: { q: 'term' } as any,
+        }),
+      { wrapper: createWrapper() },
+    );
+
+    await waitFor(() =>
+      expect(result.current.results?.['facet-id']?.data.length).toBeTruthy(),
+    );
+    const data = result.current.results!['facet-id'].data;
+    expect(data.find(d => d.term === '_exists_')?.count).toBe(10);
+    expect(data.filter(d => d.term === '-_exists_').map(d => d.count)).toEqual(
+      noCounts,
+    );
+  });
+
   // The Content Type filter aggregates over about.name and
   // exampleOfWork.about.name.raw.
   it('merges the facets of a filter that spans several API fields', async () => {
@@ -476,6 +531,7 @@ describe('useFilterQueries', () => {
         ['_exists_', 100],
         ['a', 40],
         ['b', 30],
+        ['-_exists_', 0],
       ]);
     });
 
@@ -502,6 +558,7 @@ describe('useFilterQueries', () => {
       expect(termCounts(result.current)).toEqual([
         ['_exists_', 100],
         ['a', 40],
+        ['-_exists_', 0],
       ]);
       expect(result.current.results?.['facet-id'].loading).toBe(false);
       expect(result.current.results?.['facet-id'].isUpdating).toBe(true);

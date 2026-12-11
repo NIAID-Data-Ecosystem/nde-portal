@@ -4,6 +4,7 @@ import { useRouter } from 'next/router';
 import { useMemo, useRef } from 'react';
 import { fetchMetadata } from 'src/hooks/api/helpers';
 import { FetchSearchResultsResponse } from 'src/utils/api/types';
+import { SHOW_FILTER_METADATA_AVAILABILITY } from 'src/utils/feature-flags';
 import {
   AggregationQueryParams,
   useAggregation,
@@ -410,12 +411,18 @@ export const useFilterQueries = ({
               ...mappedTerms,
             ];
 
-            // Append "No" (-_exists_) using missing (only if missing > 0 AND config allows it)
-            if ((facetData.missing || 0) > 0 && config.showMissing !== false) {
+            // Append "No" (-_exists_) using missing, unless the config hides
+            // it. Behind SHOW_FILTER_METADATA_AVAILABILITY it's listed at 0
+            // like "Any" and the values; otherwise only when missing > 0.
+            const missing = facetData.missing || 0;
+            if (
+              config.showMissing !== false &&
+              (missing > 0 || SHOW_FILTER_METADATA_AVAILABILITY)
+            ) {
               terms.push({
                 term: '-_exists_',
                 label: 'No',
-                count: facetData.missing,
+                count: missing,
                 facet: config.property,
               });
             }

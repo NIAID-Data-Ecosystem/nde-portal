@@ -382,12 +382,20 @@ export const FiltersList: React.FC<FiltersListProps> = React.memo(
     );
 
     const isSettled = !loading && !isUpdating;
-    // Behind SHOW_FILTER_METADATA_AVAILABILITY: the filter lists
-    // Specified/Unspecified but no values, so there is nothing to search, and
-    // the empty state takes the values' place below them.
-    const hasNoValues =
-      isSettled && availabilityTerms.length > 0 && valueTerms.length === 0;
-    const emptyState = (
+    const isEmpty = isSettled && !terms?.length;
+    // Behind SHOW_FILTER_METADATA_AVAILABILITY, the message that takes the
+    // values' place when there are none to show: the filter has no values, or
+    // none match the search. The search box stays above it.
+    const listMessage = !SHOW_FILTER_METADATA_AVAILABILITY
+      ? undefined
+      : isSettled && valueTerms.length === 0
+      ? FILTERS_COPY.list.emptyState
+      : debouncedSearchTerm &&
+        valueTerms.length > 0 &&
+        !searchedTerms.some(({ isHeader }) => !isHeader)
+      ? FILTERS_COPY.list.searchEmptyState
+      : undefined;
+    const renderMessage = (text: string) => (
       <Text
         fontStyle='italic'
         color='gray.600'
@@ -396,45 +404,36 @@ export const FiltersList: React.FC<FiltersListProps> = React.memo(
         textAlign='center'
         fontSize='sm'
       >
-        {formatText(FILTERS_COPY.list.emptyState, {
-          name: config.name.toLocaleLowerCase(),
-        })}
+        {formatText(text, { name: config.name.toLocaleLowerCase() })}
       </Text>
     );
 
     return (
       <>
         {/* Search through filter terms */}
-        {!hasNoValues && (
-          <Box p={2} pt={4}>
-            {isSettled && !terms?.length ? (
-              emptyState
-            ) : (
-              <SearchInput
-                ariaLabel={searchPlaceholder}
-                placeholder={searchPlaceholder}
-                maxW='unset'
-                size='sm'
-                value={searchTerm}
-                handleChange={handleSearchChange}
-                colorPalette={colorPalette}
-                onClose={() => setSearchTerm('')}
-              />
-            )}
-          </Box>
-        )}
+        <Box p={2} pt={4}>
+          {isEmpty && !SHOW_FILTER_METADATA_AVAILABILITY ? (
+            renderMessage(FILTERS_COPY.list.emptyState)
+          ) : (
+            <SearchInput
+              ariaLabel={searchPlaceholder}
+              placeholder={searchPlaceholder}
+              maxW='unset'
+              size='sm'
+              value={searchTerm}
+              handleChange={handleSearchChange}
+              colorPalette={colorPalette}
+              onClose={() => setSearchTerm('')}
+            />
+          )}
+        </Box>
         {/* List of filters available narrowed based on search and expansion toggle */}
         <CheckboxGroup
           value={selectedFilters}
           onValueChange={handleSelectedFilters}
         >
           {availabilityTerms.length > 0 && (
-            <Box
-              role='group'
-              aria-labelledby={availabilityHeadingId}
-              // The search box above, which has this spacing, is hidden.
-              pt={hasNoValues ? 2 : undefined}
-            >
+            <Box role='group' aria-labelledby={availabilityHeadingId}>
               <FilterGroupHeading
                 id={availabilityHeadingId}
                 color='gray.700'
@@ -450,8 +449,8 @@ export const FiltersList: React.FC<FiltersListProps> = React.memo(
               <Separator mx={3} my={1} />
             </Box>
           )}
-          {hasNoValues ? (
-            <Box p={2}>{emptyState}</Box>
+          {listMessage ? (
+            <Box p={2}>{renderMessage(listMessage)}</Box>
           ) : (
             <VirtualizedList items={searchedTerms}>
               {renderCheckbox}

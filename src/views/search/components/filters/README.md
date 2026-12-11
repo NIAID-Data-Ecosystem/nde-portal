@@ -66,8 +66,10 @@ charts):
   one for the other.
 - Values stay listed and selectable whatever is ticked, and nothing is ticked
   automatically. Each ticked option gets one tag.
-- A filter with no values shows its empty state below the two options, and no
-  search box.
+- Both options are listed even at 0, like the values. Filters with
+  `showMissing: false` (Program Collection) have no Unspecified.
+- The search box always shows. When there are no values, or none match the
+  search, a message takes their place below the two options.
 
 The date filter's "include resources with no date" checkbox is its Unspecified
 option and follows the same rules.

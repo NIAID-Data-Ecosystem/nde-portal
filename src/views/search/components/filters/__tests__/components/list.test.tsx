@@ -242,12 +242,29 @@ describe('filters/components/list', () => {
       fireEvent.change(screen.getByTestId('search-input'), {
         target: { value: unspecified },
       });
-      await waitFor(() => {
-        expect(screen.queryByText('Beta')).not.toBeInTheDocument();
-      });
       expect(
-        within(screen.getByTestId('virtual-list')).queryAllByRole('checkbox'),
-      ).toHaveLength(0);
+        await screen.findByText('No test filter filters match your search.'),
+      ).toBeInTheDocument();
+      expect(screen.queryByText('Beta')).not.toBeInTheDocument();
+    });
+
+    it('says so when the search matches no values, and keeps the options', async () => {
+      await renderList();
+
+      fireEvent.change(screen.getByTestId('search-input'), {
+        target: { value: 'zzz' },
+      });
+
+      expect(
+        await screen.findByText('No test filter filters match your search.'),
+      ).toBeInTheDocument();
+      expect(screen.queryByTestId('virtual-list')).not.toBeInTheDocument();
+      expect(option(unspecified)).toBeInTheDocument();
+      expect(option(specified)).toBeInTheDocument();
+
+      // Clearing the search brings the values back.
+      fireEvent.click(screen.getByText('clear'));
+      await waitFor(() => expect(value('Alpha')).toBeInTheDocument());
     });
 
     it('shows the empty state in place of the values when the filter has none', async () => {
@@ -258,9 +275,17 @@ describe('filters/components/list', () => {
       expect(
         screen.getByText(/no results with test filter information/i),
       ).toBeInTheDocument();
-      // Nothing to search or list.
-      expect(screen.queryByTestId('search-input')).not.toBeInTheDocument();
       expect(screen.queryByTestId('virtual-list')).not.toBeInTheDocument();
+      expect(screen.getByTestId('search-input')).toBeInTheDocument();
+    });
+
+    it('keeps the search box when the filter has nothing to list', async () => {
+      await renderList({ terms: [] });
+
+      expect(
+        screen.getByText(/no results with test filter information/i),
+      ).toBeInTheDocument();
+      expect(screen.getByTestId('search-input')).toBeInTheDocument();
     });
 
     it('waits for the counts before showing that empty state', async () => {
@@ -279,6 +304,16 @@ describe('filters/components/list', () => {
         screen.queryByRole('group', { name: heading }),
       ).not.toBeInTheDocument();
       expect(value('Alpha')).toBeInTheDocument();
+    });
+
+    it('replaces the search box with the empty state, without the flag', async () => {
+      mockMetadataAvailability = false;
+      await renderList({ terms: [] });
+
+      expect(
+        screen.getByText(/no results with test filter information/i),
+      ).toBeInTheDocument();
+      expect(screen.queryByTestId('search-input')).not.toBeInTheDocument();
     });
 
     it('hides the values when Specified is selected, without the flag', async () => {
