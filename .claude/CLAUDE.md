@@ -25,7 +25,7 @@ yarn test:a11y:report                      # open last Playwright HTML report
 
 `yarn build` is **not** just `next build`. `build:core` first runs `generate-footer-content` and `generate-metadata-completeness-fields`, which fetch live data (GitHub branch info, API metadata) and write into `configs/`. A plain `next build` can produce stale/missing footer and metadata config.
 
-Other generators in `scripts/` are run manually, not as part of build: `generate-schema-definitions`, `generate-dataset-sitemaps`.
+Other generators in `scripts/` are run manually, not as part of build: `generate-schema-definitions`, `generate-dataset-sitemaps`. In production, `robots.txt`, `sitemap.xml` and `public/sitemaps/` are deployed only by the weekly `generate_seo_artifacts` workflow, which regenerates them; `deploy_prod` excludes them from its S3 sync, so committing those files never changes the live site.
 
 ## Environment
 
