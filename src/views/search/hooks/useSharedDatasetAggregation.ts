@@ -1,4 +1,8 @@
-import { keepPreviousData, useQuery } from '@tanstack/react-query';
+import {
+  keepPreviousData,
+  queryOptions,
+  useQuery,
+} from '@tanstack/react-query';
 import { fetchSearchResults } from 'src/utils/api';
 import { FetchSearchResultsResponse } from 'src/utils/api/types';
 import { encodeString } from 'src/utils/querystring-helpers';
@@ -28,21 +32,11 @@ export const SHARED_DATASET_EXTRA_FILTER =
   'NOT (@type:Sample AND NOT additionalType:"BioSample") AND NOT (@type:Inference)';
 
 /**
- * Always-on aggregation hook for Shared/Dataset filters.
- *
- * Includes all record types but excludes Sample records that do NOT have
- * additionalType="BioSample", so that BioSample records are counted alongside
- * Datasets, ResourceCatalogs, and ComputationalTools. Inference records are
- * excluded too.
- *
- * Uses size=0 so no result documents are fetched (only facet data and the
- * total count are returned), keeping the request lightweight.
- *
- * Only requests the `sharedDataset` category's facet properties.
+ * Query options for `useSharedDatasetAggregation`, exported so `useQueries` can
+ * run any number of them under the hook's query key.
  */
-export const useSharedDatasetAggregation = (
+export const getSharedDatasetAggregationQueryOptions = (
   params: SharedDatasetAggregationParams,
-  options?: { enabled?: boolean },
 ) => {
   const {
     q,
@@ -58,7 +52,7 @@ export const useSharedDatasetAggregation = (
     ? `${extra_filter} AND ${SHARED_DATASET_EXTRA_FILTER}`
     : SHARED_DATASET_EXTRA_FILTER;
 
-  return useQuery<FetchSearchResultsResponse | undefined>({
+  return queryOptions<FetchSearchResultsResponse | undefined>({
     queryKey: [
       'shared-dataset-aggregation',
       encodedQ,
@@ -76,9 +70,30 @@ export const useSharedDatasetAggregation = (
         facet_size: 1000,
         use_ai_search,
       }),
-    enabled: options?.enabled ?? true,
     staleTime: 1000 * 60 * 5,
     refetchOnWindowFocus: false,
     placeholderData: keepPreviousData,
   });
 };
+
+/**
+ * Always-on aggregation hook for Shared/Dataset filters.
+ *
+ * Includes all record types but excludes Sample records that do NOT have
+ * additionalType="BioSample", so that BioSample records are counted alongside
+ * Datasets, ResourceCatalogs, and ComputationalTools. Inference records are
+ * excluded too.
+ *
+ * Uses size=0 so no result documents are fetched (only facet data and the
+ * total count are returned), keeping the request lightweight.
+ *
+ * Only requests the `sharedDataset` category's facet properties.
+ */
+export const useSharedDatasetAggregation = (
+  params: SharedDatasetAggregationParams,
+  options?: { enabled?: boolean },
+) =>
+  useQuery({
+    ...getSharedDatasetAggregationQueryOptions(params),
+    enabled: options?.enabled ?? true,
+  });

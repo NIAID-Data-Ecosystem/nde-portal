@@ -1,4 +1,8 @@
-import { keepPreviousData, useQuery } from '@tanstack/react-query';
+import {
+  keepPreviousData,
+  queryOptions,
+  useQuery,
+} from '@tanstack/react-query';
 import { fetchSearchResults } from 'src/utils/api';
 import { FetchSearchResultsResponse } from 'src/utils/api/types';
 import { encodeString } from 'src/utils/querystring-helpers';
@@ -19,19 +23,11 @@ export interface DataCollectionAggregationParams {
 export const DATA_COLLECTION_EXTRA_FILTER = '@type:DataCollection';
 
 /**
- * Always-on aggregation hook scoped to @type:DataCollection.
- *
- * Used to drive Data Collection filter facet counts so they reflect only
- * DataCollection records.
- *
- * Uses size=0 so no result documents are fetched (only facet data and the
- * total count are returned), keeping the request lightweight.
- *
- * Only requests the `dataCollection` category's facet properties.
+ * Query options for `useDataCollectionAggregation`, exported so `useQueries`
+ * can run any number of them under the hook's query key.
  */
-export const useDataCollectionAggregation = (
+export const getDataCollectionAggregationQueryOptions = (
   params: DataCollectionAggregationParams,
-  options?: { enabled?: boolean },
 ) => {
   const {
     q,
@@ -47,7 +43,7 @@ export const useDataCollectionAggregation = (
     ? `${extra_filter} AND ${DATA_COLLECTION_EXTRA_FILTER}`
     : DATA_COLLECTION_EXTRA_FILTER;
 
-  return useQuery<FetchSearchResultsResponse | undefined>({
+  return queryOptions<FetchSearchResultsResponse | undefined>({
     queryKey: [
       'data-collection-aggregation',
       encodedQ,
@@ -64,9 +60,28 @@ export const useDataCollectionAggregation = (
         facet_size: 1000,
         use_ai_search,
       }),
-    enabled: options?.enabled ?? true,
     staleTime: 1000 * 60 * 5,
     refetchOnWindowFocus: false,
     placeholderData: keepPreviousData,
   });
 };
+
+/**
+ * Always-on aggregation hook scoped to @type:DataCollection.
+ *
+ * Used to drive Data Collection filter facet counts so they reflect only
+ * DataCollection records.
+ *
+ * Uses size=0 so no result documents are fetched (only facet data and the
+ * total count are returned), keeping the request lightweight.
+ *
+ * Only requests the `dataCollection` category's facet properties.
+ */
+export const useDataCollectionAggregation = (
+  params: DataCollectionAggregationParams,
+  options?: { enabled?: boolean },
+) =>
+  useQuery({
+    ...getDataCollectionAggregationQueryOptions(params),
+    enabled: options?.enabled ?? true,
+  });

@@ -10,6 +10,7 @@ import {
   defaultSelectedFilters,
   shouldApplyDefaultDate,
 } from '../config/defaultQuery';
+import { normalizeFilterAliases } from '../config/filter-aliases';
 
 const parseNumberQueryParam = (
   param: string | string[] | undefined,
@@ -30,7 +31,9 @@ export const useSearchQueryFromURL = (): DefaultSearchQueryParams => {
   }, []);
 
   const filters = useMemo(() => {
-    const raw = queryFilterString2Object(router.query.filters) ?? {};
+    const raw = normalizeFilterAliases(
+      queryFilterString2Object(router.query.filters) ?? {},
+    );
     // Seed the default date range only for a fresh query — not when the user
     // has explicitly opted out via `applyDefaultDate=false` or already has a
     // date filter applied.

@@ -53,9 +53,9 @@ describe('getBaselineFilters', () => {
     expect(
       getBaselineFilters({
         _id: ['dde_123'],
-        'sourceOrganization.name': ['x'],
+        '@type': ['Dataset'],
       }),
-    ).toEqual({ _id: ['dde_123'], 'sourceOrganization.name': ['x'] });
+    ).toEqual({ _id: ['dde_123'], '@type': ['Dataset'] });
   });
 
   it('serializes like the selected filters when only the date is set, so both share a query key', () => {
