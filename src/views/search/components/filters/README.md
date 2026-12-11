@@ -44,8 +44,11 @@ A few more rules:
   groups and the date range the same way. It sits outside the header's toggle
   button, so it never opens or closes the filter. The chevron moves to the far
   right; clicking it focuses and clicks the toggle button (the accordion only
-  toggles on a click while its trigger has focus). Behind
-  `SHOW_FILTER_SELECTION_CONTROLS`, off in production.
+  toggles on a click while its trigger has focus). The chart toggle moves out of
+  the filter into its own bordered button beside it, as tall as the closed
+  filter (`HEADER_HEIGHT` in `section.tsx`). When the name and count don't fit
+  on one line, the count wraps under the name, which keeps the row inside the
+  phone drawer. Behind `SHOW_FILTER_SELECTION_CONTROLS`, off in production.
 - While counts update, labels stay readable and clickable and only the count
   shimmers. The whole row is a skeleton only on first load.
 

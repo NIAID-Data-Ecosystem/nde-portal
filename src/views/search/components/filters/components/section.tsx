@@ -23,6 +23,20 @@ interface FiltersSectionProps {
   colorPalette?: string;
 }
 
+// The closed header's height (px): below md its padding gives it 45, and from
+// md the chart toggle inside it used to give it 40, which `minH` keeps. The
+// outside chart toggle is as tall as the closed filter: the header plus the
+// filter's 1px top and bottom borders.
+const HEADER_HEIGHT = { base: 40, md: 36 };
+const HEADER_MIN_HEIGHT = {
+  base: `${HEADER_HEIGHT.base}px`,
+  md: `${HEADER_HEIGHT.md}px`,
+};
+const OUTSIDE_CHART_TOGGLE_SIZE = {
+  base: `${HEADER_HEIGHT.base}px`,
+  md: `${HEADER_HEIGHT.md}px`,
+};
+
 /*
 [COMPONENT INFO]:
 Filter drawer corresponding to a filter facet.
@@ -44,11 +58,46 @@ export const FiltersSection: React.FC<FiltersSectionProps> = React.memo(
     // Behind SHOW_FILTER_SELECTION_CONTROLS: the count, Clear, and the
     // chevron at the far right of the header.
     const hasSelection = SHOW_FILTER_SELECTION_CONTROLS && selectedCount > 0;
+    // Also behind it: the chart toggle sits beside the filter, outside it, as
+    // its own bordered button on the header's line.
+    const isChartOutside = SHOW_FILTER_SELECTION_CONTROLS && !!filterId;
 
-    return (
+    const chartToggle = filterId && (
+      <Tooltip
+        content={formatText(
+          isVizActive
+            ? FILTERS_COPY.chartToggle.removeLabel
+            : FILTERS_COPY.chartToggle.addLabel,
+          { name },
+        )}
+      >
+        <Box flexShrink={0}>
+          <FiltersChartToggle
+            isActive={!!isVizActive}
+            name={name}
+            onClick={() => {
+              onToggleViz && onToggleViz(filterId);
+            }}
+            {...(isChartOutside && {
+              // Styled like the filter's box, and as tall as it is closed.
+              variant: 'surface',
+              // bg: '#fff',
+              // borderColor: 'blackAlpha.200',
+              // borderRadius: 'md',
+              h: OUTSIDE_CHART_TOGGLE_SIZE,
+              minW: OUTSIDE_CHART_TOGGLE_SIZE,
+            })}
+          />
+        </Box>
+      </Tooltip>
+    );
+
+    const item = (
       <Accordion.Item
         bg='#fff'
-        my={0.5}
+        my={isChartOutside ? 0 : 0.5}
+        flex={isChartOutside ? 1 : undefined}
+        minW={0}
         border='1px solid'
         borderRadius='md'
         borderColor='blackAlpha.200'
@@ -65,6 +114,9 @@ export const FiltersSection: React.FC<FiltersSectionProps> = React.memo(
                     borderBottom='0.5px solid'
                     borderRadius='sm'
                     pr={{ base: 4, md: 3 }}
+                    // Keeps the height the chart toggle used to give it, so
+                    // headers with and without Clear line up.
+                    minH={isChartOutside ? HEADER_MIN_HEIGHT : undefined}
                     bg={expanded ? 'secondary.50' : 'transparent'}
                     borderTopColor={expanded ? 'secondary.100' : 'gray.100'}
                     borderBottomColor={expanded ? 'transparent' : 'gray.100'}
@@ -82,6 +134,12 @@ export const FiltersSection: React.FC<FiltersSectionProps> = React.memo(
                       gap={2}
                       borderRadius='sm'
                       flexDirection='row'
+                      // When the name and the count don't fit on one line,
+                      // the count wraps under the name.
+                      flexWrap={
+                        SHOW_FILTER_SELECTION_CONTROLS ? 'wrap' : undefined
+                      }
+                      rowGap={1}
                       py={{
                         base: expanded ? 3 : 2.5,
                         md: expanded ? 1.5 : 1,
@@ -95,7 +153,9 @@ export const FiltersSection: React.FC<FiltersSectionProps> = React.memo(
                       >
                         <Text
                           as='span'
-                          flex={1}
+                          // Sized to the name first, so the count wraps under
+                          // it before the name itself wraps.
+                          flex={SHOW_FILTER_SELECTION_CONTROLS ? '1 1 auto' : 1}
                           textAlign='left'
                           fontSize='sm'
                           color='gray.600'
@@ -107,23 +167,15 @@ export const FiltersSection: React.FC<FiltersSectionProps> = React.memo(
                       </Tooltip>
                       {/* Inside the trigger, so it's read with the name. */}
                       {hasSelection && (
-                        <Tag.Root
-                          as='span'
-                          size='sm'
-                          variant='subtle'
-                          colorPalette={colorPalette}
-                          flexShrink={0}
-                        >
-                          <Tag.Label>
-                            {formatText(
-                              pluralForm(
-                                FILTERS_COPY.section.selectedCount,
-                                selectedCount,
-                              ),
-                              { count: selectedCount.toLocaleString() },
-                            )}
-                          </Tag.Label>
-                        </Tag.Root>
+                        <Text color='secondary.700' fontSize='xs'>
+                          {formatText(
+                            pluralForm(
+                              FILTERS_COPY.section.selectedCount,
+                              selectedCount,
+                            ),
+                            { count: selectedCount.toLocaleString() },
+                          )}
+                        </Text>
                       )}
                       {!SHOW_FILTER_SELECTION_CONTROLS && (
                         <Accordion.ItemIndicator />
@@ -136,9 +188,9 @@ export const FiltersSection: React.FC<FiltersSectionProps> = React.memo(
                         colorPalette={colorPalette}
                         variant='unstyled'
                         underline
-                        size='xs'
+                        size='2xs'
                         flexShrink={0}
-                        mr={filterId ? 2 : 0}
+                        mr={2}
                         aria-label={formatText(
                           FILTERS_COPY.section.clear.ariaLabel,
                           { name },
@@ -153,26 +205,7 @@ export const FiltersSection: React.FC<FiltersSectionProps> = React.memo(
                         {FILTERS_COPY.section.clear.label}
                       </Button>
                     )}
-                    {filterId && (
-                      <Tooltip
-                        content={formatText(
-                          isVizActive
-                            ? FILTERS_COPY.chartToggle.removeLabel
-                            : FILTERS_COPY.chartToggle.addLabel,
-                          { name },
-                        )}
-                      >
-                        <Box>
-                          <FiltersChartToggle
-                            isActive={!!isVizActive}
-                            name={name}
-                            onClick={() => {
-                              onToggleViz && onToggleViz(filterId);
-                            }}
-                          />
-                        </Box>
-                      </Tooltip>
-                    )}
+                    {!isChartOutside && chartToggle}
                     {SHOW_FILTER_SELECTION_CONTROLS && (
                       // Outside the trigger, after the other controls. The
                       // chevron is hidden from assistive tech, so clicking it
@@ -184,7 +217,6 @@ export const FiltersSection: React.FC<FiltersSectionProps> = React.memo(
                         as='span'
                         display='flex'
                         flexShrink={0}
-                        ml={filterId ? 2 : 0}
                         cursor='pointer'
                         aria-hidden
                         onClick={() => {
@@ -216,6 +248,15 @@ export const FiltersSection: React.FC<FiltersSectionProps> = React.memo(
           }}
         </Accordion.ItemContext>
       </Accordion.Item>
+    );
+
+    if (!isChartOutside) return item;
+
+    return (
+      <Flex alignItems='flex-start' gap={1} my={0.5}>
+        {item}
+        {chartToggle}
+      </Flex>
     );
   },
 );

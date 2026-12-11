@@ -49,8 +49,8 @@ const DrawerContentMemo: React.FC<{
         <Text>{title}</Text>
       </Drawer.Header>
 
-      <Drawer.Body>
-        <ScrollContainer pr={4}>{content}</ScrollContainer>
+      <Drawer.Body p={[0, 4]}>
+        <ScrollContainer>{content}</ScrollContainer>
       </Drawer.Body>
 
       <Drawer.Footer borderTopWidth='1px' py={3}>

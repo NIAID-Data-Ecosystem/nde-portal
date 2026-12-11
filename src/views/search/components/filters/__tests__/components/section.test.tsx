@@ -129,7 +129,7 @@ describe('filters/components/section', () => {
       const header = container.querySelector('h2')!;
       const chevron = header.querySelector('[data-part="item-indicator"]')!;
 
-      // After the chart toggle, and outside the trigger.
+      // Last in the header, and outside the trigger.
       expect(header.lastElementChild).toContainElement(chevron as HTMLElement);
       expect(trigger()).not.toContainElement(chevron as HTMLElement);
 
@@ -139,15 +139,37 @@ describe('filters/components/section', () => {
       expect(trigger()).toHaveAttribute('aria-expanded', 'false');
     });
 
+    const chartToggle = () =>
+      screen.getByRole('button', {
+        name: formatText(FILTERS_COPY.chartToggle.addLabel, { name: 'Topic' }),
+      });
+
+    it('puts the chart toggle beside the filter, outside it', async () => {
+      const { container } = await renderSection({
+        filterId: 'topic',
+        onToggleViz: jest.fn(),
+      });
+      const item = container.querySelector('[data-part="item"]')!;
+
+      expect(item).not.toContainElement(chartToggle());
+      expect(item.parentElement).toContainElement(chartToggle());
+    });
+
     it('keeps the original header without SHOW_FILTER_SELECTION_CONTROLS', async () => {
       mockSelectionControls = false;
-      await renderSection({ selectedCount: 3, onClear: jest.fn() });
+      const { container } = await renderSection({
+        selectedCount: 3,
+        onClear: jest.fn(),
+        filterId: 'topic',
+        onToggleViz: jest.fn(),
+      });
 
       expect(screen.queryByText(/selected/)).not.toBeInTheDocument();
       expect(clearButton()).not.toBeInTheDocument();
       expect(trigger()).toContainElement(
         document.querySelector('[data-part="item-indicator"]') as HTMLElement,
       );
+      expect(container.querySelector('h2')).toContainElement(chartToggle());
     });
 
     it('can be cleared from the keyboard, keeping focus in the filter', async () => {
