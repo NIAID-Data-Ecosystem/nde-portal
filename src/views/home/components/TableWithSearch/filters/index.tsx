@@ -1,8 +1,7 @@
 import HOME_COPY from 'configs/content/home.json';
-import { Fragment, useMemo } from 'react';
+import { useMemo } from 'react';
 import { CheckboxMenu } from 'src/components/checkbox-list';
-import { formatConditionsOfAccess } from 'src/utils/formatting/formatConditionsOfAccess';
-import FORMATTING_COPY from 'src/utils/formatting/formatting-copy.json';
+import { CONDITIONS_OF_ACCESS_DESCRIPTION } from 'src/components/conditions-of-access-description';
 import {
   getSchemaDefinition,
   getSchemaLabel,
@@ -16,26 +15,6 @@ const COPY = HOME_COPY.resources.table.filters;
 
 // The table lists repositories and resource catalogs.
 const SCHEMA_TYPE = 'ResourceCatalog';
-
-/*
-The Conditions of Access description lists each access type with the same
-definitions the column's badge tooltips show (formatting-copy.json), under the
-names the filter options show (formatConditionsOfAccess), so the menu, the
-options and the badges agree. Each name is bold (developer, 2026-12-10).
-*/
-const ACCESS_DESCRIPTION = (
-  <>
-    {COPY.accessDescriptionIntro}
-    {Object.entries(FORMATTING_COPY.conditionsOfAccess.descriptions).map(
-      ([access, description]) => (
-        <Fragment key={access}>
-          {' '}
-          <strong>{formatConditionsOfAccess(access)}:</strong> {description}
-        </Fragment>
-      ),
-    )}
-  </>
-);
 
 interface TableFiltersProps {
   data: TableData[];
@@ -150,7 +129,7 @@ export const Filters = ({ data, filters, setFilters }: TableFiltersProps) => {
             type: SCHEMA_TYPE,
             casing: 'title',
           })}
-          description={ACCESS_DESCRIPTION}
+          description={CONDITIONS_OF_ACCESS_DESCRIPTION}
           options={conditionsOfAccess.sort((a, b) =>
             a.name.localeCompare(b.name),
           )}

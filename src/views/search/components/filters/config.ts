@@ -1,5 +1,5 @@
 import GLOBAL_COPY from 'configs/content/global.json';
-import { getMetadataDescription } from 'src/components/metadata';
+import { CONDITIONS_OF_ACCESS_DESCRIPTION } from 'src/components/conditions-of-access-description';
 import { formatText } from 'src/components/rich-text';
 import {
   SHOW_CONTENT_TYPE_RESOURCE_TYPE_MATCHING,
@@ -10,16 +10,32 @@ import {
   formatConditionsOfAccess,
   transformConditionsOfAccessLabel,
 } from 'src/utils/formatting/formatConditionsOfAccess';
+import { APIResourceType } from 'src/utils/formatting/formatResourceType';
 import { formatTermLabel } from 'src/utils/formatting/formatTermLabel';
 import {
+  getSchemaDefinition,
+  getSchemaLabel,
+} from 'src/utils/schema-definitions';
+import {
   CONTENT_TYPE_ABOUT_FIELD,
-  CONTENT_TYPE_TOOLTIP,
   getFacetProperties,
   getRequestedFacetProperties,
 } from 'src/views/search/config/content-type';
 
 import FILTERS_COPY from './filters-copy.json';
 import { ChartConfig, FilterCategory, FilterConfig } from './types';
+
+/*
+A filter's name and hover description: the schema property's label
+(`alternateName`) and definition (`abstract`), for the resource type the
+filter belongs to. Shared / Dataset filters use Dataset, Computational Tool
+filters ComputationalTool and Sample filters Sample; Content Type uses `about`
+for ResourceCatalog (developer, 2026-12-11).
+*/
+const fromSchema = (property: string, type: APIResourceType) => ({
+  name: getSchemaLabel(property, { type, casing: 'title' }) ?? '',
+  description: getSchemaDefinition(property, { type }) ?? '',
+});
 
 /**
  * Default chart configuration for bar and pie visualizations
@@ -38,11 +54,10 @@ const DEFAULT_BAR_PIE_CHART: ChartConfig = {
 export const FILTER_CONFIGS: FilterConfig[] = [
   {
     id: 'date',
-    name: FILTERS_COPY.names.date,
+    ...fromSchema('date', 'Dataset'),
     property: 'date',
     queryType: 'histogram',
     isDefaultOpen: true,
-    description: '',
     chart: {
       availableOptions: ['histogram'],
       defaultOption: 'histogram',
@@ -52,10 +67,9 @@ export const FILTER_CONFIGS: FilterConfig[] = [
   },
   {
     id: 'includedInDataCatalog',
-    name: FILTERS_COPY.names.includedInDataCatalog,
+    ...fromSchema('includedInDataCatalog', 'Dataset'),
     property: 'includedInDataCatalog.name',
     queryType: 'source',
-    description: getMetadataDescription('includedInDataCatalog') || '',
     groupBy: [
       {
         property: 'IID',
@@ -80,62 +94,59 @@ export const FILTER_CONFIGS: FilterConfig[] = [
   },
   {
     id: 'sourceOrganization.name',
-    name: FILTERS_COPY.names.sourceOrganization,
+    ...fromSchema('sourceOrganization', 'Dataset'),
     property: 'sourceOrganization.name.raw',
     filterProperty: 'sourceOrganization.name',
     queryType: 'facet',
     showMissing: false,
-    description: getMetadataDescription('sourceOrganization') || '',
     chart: DEFAULT_BAR_PIE_CHART,
     category: 'sharedDataset',
     tabIds: ['d', 'ct'],
   },
   {
     id: 'healthCondition.name.raw',
-    name: FILTERS_COPY.names.healthCondition,
+    ...fromSchema('healthCondition', 'Dataset'),
     property: 'healthCondition.name.raw',
     queryType: 'facet',
-    description: getMetadataDescription('healthCondition') || '',
     chart: DEFAULT_BAR_PIE_CHART,
     category: 'sharedDataset',
     tabIds: ['d'],
   },
   {
     id: 'infectiousAgent.displayName.raw',
-    name: FILTERS_COPY.names.infectiousAgent,
+    ...fromSchema('infectiousAgent', 'Dataset'),
     property: 'infectiousAgent.displayName.raw',
     queryType: 'facet',
-    description: getMetadataDescription('infectiousAgent') || '',
     chart: DEFAULT_BAR_PIE_CHART,
     category: 'sharedDataset',
     tabIds: ['d'],
   },
   {
     id: 'species.displayName.raw',
-    name: FILTERS_COPY.names.species,
+    ...fromSchema('species', 'Dataset'),
     property: 'species.displayName.raw',
     queryType: 'facet',
-    description: getMetadataDescription('species') || '',
     chart: DEFAULT_BAR_PIE_CHART,
     category: 'sharedDataset',
     tabIds: ['d'],
   },
   {
     id: 'funding.funder.name.raw',
-    name: FILTERS_COPY.names.funding,
+    ...fromSchema('funding', 'Dataset'),
     property: 'funding.funder.name.raw',
     queryType: 'facet',
-    description: getMetadataDescription('funding') || '',
     chart: DEFAULT_BAR_PIE_CHART,
     category: 'sharedDataset',
     tabIds: ['d', 'ct'],
   },
   {
     id: 'conditionsOfAccess',
-    name: FILTERS_COPY.names.conditionsOfAccess,
+    ...fromSchema('conditionsOfAccess', 'Dataset'),
+    // Approved exception: the same description as home's Conditions of Access
+    // filter, not the schema abstract (developer, 2026-12-13).
+    description: CONDITIONS_OF_ACCESS_DESCRIPTION,
     property: 'conditionsOfAccess',
     queryType: 'facet',
-    description: getMetadataDescription('conditionsOfAccess') || '',
     chart: DEFAULT_BAR_PIE_CHART,
     transformData: (item: { count: number; term: string; label?: string }) => ({
       ...item,
@@ -149,30 +160,27 @@ export const FILTER_CONFIGS: FilterConfig[] = [
   },
   {
     id: 'variableMeasured.name.raw',
-    name: FILTERS_COPY.names.variableMeasured,
+    ...fromSchema('variableMeasured', 'Dataset'),
     property: 'variableMeasured.name.raw',
     queryType: 'facet',
-    description: getMetadataDescription('variableMeasured') || '',
     chart: DEFAULT_BAR_PIE_CHART,
     category: 'sharedDataset',
     tabIds: ['d'],
   },
   {
     id: 'measurementTechnique.name.raw',
-    name: FILTERS_COPY.names.measurementTechnique,
+    ...fromSchema('measurementTechnique', 'Dataset'),
     property: 'measurementTechnique.name.raw',
     queryType: 'facet',
-    description: getMetadataDescription('measurementTechnique') || '',
     chart: DEFAULT_BAR_PIE_CHART,
     category: 'sharedDataset',
     tabIds: ['d'],
   },
   {
     id: 'topicCategory.name.raw',
-    name: FILTERS_COPY.names.topicCategory,
+    ...fromSchema('topicCategory', 'Dataset'),
     property: 'topicCategory.name.raw',
     queryType: 'facet',
-    description: getMetadataDescription('topicCategory') || '',
     chart: DEFAULT_BAR_PIE_CHART,
     category: 'sharedDataset',
     tabIds: ['d', 'ct'],
@@ -185,14 +193,13 @@ export const FILTER_CONFIGS: FilterConfig[] = [
     // records, so their facet counts are already limited to those
     // record types.
     id: CONTENT_TYPE_ABOUT_FIELD,
-    name: FILTERS_COPY.names.contentType,
+    ...fromSchema('about', 'ResourceCatalog'),
     property: CONTENT_TYPE_ABOUT_FIELD,
     queryType: 'facet',
     // `missing` would count all records without either field, including
     // datasets that cannot have a Content Type. Hide it because
     // "No content type" is not a useful option for this filter.
     showMissing: false,
-    description: CONTENT_TYPE_TOOLTIP,
     chart: DEFAULT_BAR_PIE_CHART,
     // Facets contain the indexed `name` value (e.g., "MolecularSequence"),
     // while cards and tables display `about.displayName`. Format the
@@ -207,130 +214,117 @@ export const FILTER_CONFIGS: FilterConfig[] = [
   },
   {
     id: 'applicationCategory.raw',
-    name: FILTERS_COPY.names.applicationCategory,
+    ...fromSchema('applicationCategory', 'ComputationalTool'),
     property: 'applicationCategory.raw',
     queryType: 'facet',
-    description: getMetadataDescription('applicationCategory') || '',
     chart: DEFAULT_BAR_PIE_CHART,
     category: 'computationalTool',
     tabIds: ['ct'],
   },
   {
     id: 'operatingSystem.raw',
-    name: FILTERS_COPY.names.operatingSystem,
+    ...fromSchema('operatingSystem', 'ComputationalTool'),
     property: 'operatingSystem.raw',
     queryType: 'facet',
-    description: getMetadataDescription('operatingSystem') || '',
     chart: DEFAULT_BAR_PIE_CHART,
     category: 'computationalTool',
     tabIds: ['ct'],
   },
   {
     id: 'programmingLanguage.raw',
-    name: FILTERS_COPY.names.programmingLanguage,
+    ...fromSchema('programmingLanguage', 'ComputationalTool'),
     property: 'programmingLanguage.raw',
     queryType: 'facet',
-    description: getMetadataDescription('programmingLanguage') || '',
     chart: DEFAULT_BAR_PIE_CHART,
     category: 'computationalTool',
     tabIds: ['ct'],
   },
   {
     id: 'featureList.name.raw',
-    name: FILTERS_COPY.names.featureList,
+    ...fromSchema('featureList', 'ComputationalTool'),
     property: 'featureList.name.raw',
     queryType: 'facet',
-    description: getMetadataDescription('featureList') || '',
     chart: DEFAULT_BAR_PIE_CHART,
     category: 'computationalTool',
     tabIds: ['ct'],
   },
   {
     id: 'input.name.raw',
-    name: FILTERS_COPY.names.input,
+    ...fromSchema('input', 'ComputationalTool'),
     property: 'input.name.raw',
     queryType: 'facet',
-    description: getMetadataDescription('input') || '',
     chart: DEFAULT_BAR_PIE_CHART,
     category: 'computationalTool',
     tabIds: ['ct'],
   },
   {
     id: 'output.name.raw',
-    name: FILTERS_COPY.names.output,
+    ...fromSchema('output', 'ComputationalTool'),
     property: 'output.name.raw',
     queryType: 'facet',
-    description: getMetadataDescription('output') || '',
     chart: DEFAULT_BAR_PIE_CHART,
     category: 'computationalTool',
     tabIds: ['ct'],
   },
   {
     id: 'anatomicalSystem.name',
-    name: FILTERS_COPY.names.anatomicalSystem,
+    ...fromSchema('anatomicalSystem', 'Sample'),
     property: 'anatomicalSystem.name',
     queryType: 'facet',
-    description: getMetadataDescription('anatomicalSystem') || '',
     chart: DEFAULT_BAR_PIE_CHART,
     category: 'sample',
     tabIds: ['s'],
   },
   {
     id: 'associatedGenotype',
-    name: FILTERS_COPY.names.associatedGenotype,
+    ...fromSchema('associatedGenotype', 'Sample'),
     property: 'associatedGenotype',
     queryType: 'facet',
-    description: getMetadataDescription('associatedGenotype') || '',
     chart: DEFAULT_BAR_PIE_CHART,
     category: 'sample',
     tabIds: ['s'],
   },
   {
     id: 'associatedPhenotype.name',
-    name: FILTERS_COPY.names.associatedPhenotype,
+    ...fromSchema('associatedPhenotype', 'Sample'),
     property: 'associatedPhenotype.name',
     queryType: 'facet',
-    description: getMetadataDescription('associatedPhenotype') || '',
     chart: DEFAULT_BAR_PIE_CHART,
     category: 'sample',
     tabIds: ['s'],
   },
   {
     id: 'cellType.name',
-    name: FILTERS_COPY.names.cellType,
+    ...fromSchema('cellType', 'Sample'),
     property: 'cellType.name',
     queryType: 'facet',
-    description: getMetadataDescription('cellType') || '',
     chart: DEFAULT_BAR_PIE_CHART,
     category: 'sample',
     tabIds: ['s'],
   },
   {
     id: 'instrument.name',
-    name: FILTERS_COPY.names.instrument,
+    ...fromSchema('instrument', 'Sample'),
     property: 'instrument.name',
     queryType: 'facet',
-    description: getMetadataDescription('instrument') || '',
     chart: DEFAULT_BAR_PIE_CHART,
     category: 'sample',
     tabIds: ['s'],
   },
   {
     id: 'sampleType.name',
-    name: FILTERS_COPY.names.sampleType,
+    ...fromSchema('sampleType', 'Sample'),
     property: 'sampleType.name',
     queryType: 'facet',
-    description: getMetadataDescription('sampleType') || '',
     chart: DEFAULT_BAR_PIE_CHART,
     category: 'sample',
     tabIds: ['s'],
   },
   {
     id: 'sex',
-    name: FILTERS_COPY.names.sex,
+    ...fromSchema('sex', 'Sample'),
     property: 'sex',
     queryType: 'facet',
-    description: getMetadataDescription('sex') || '',
     chart: DEFAULT_BAR_PIE_CHART,
     category: 'sample',
     tabIds: ['s'],

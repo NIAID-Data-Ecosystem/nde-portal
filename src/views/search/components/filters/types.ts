@@ -1,3 +1,5 @@
+import type { ReactNode } from 'react';
+
 /**
  * Simplified filter term representing a single filterable value
  */
@@ -88,7 +90,7 @@ export interface FilterConfig {
   /** Optional: The property to use for filtering, if different from property (e.g., 'sourceOrganization.name') */
   filterProperty?: string;
   /** Tooltip description */
-  description: string;
+  description: ReactNode;
   /** Query type determines how the API query is built */
   queryType: FilterQueryType;
   /** Optional: Whether the filter is open by default */

@@ -73,18 +73,18 @@ describe('getSchemaDefinition', () => {
 describe('getEnumDefinitions', () => {
   it('parses definitions per type, keyed by the enum value', () => {
     expect(
-      getEnumDefinitions('conditionsOfAccess', { type: 'ResourceCatalog' }),
+      getEnumDefinitions('conditionsOfAccess', { type: 'Dataset' }),
     ).toEqual({
       Open: 'freely available',
       Restricted: 'limits on use',
       Closed: 'registration or approval required',
       Embargoed: 'not yet available',
-      Varied: 'differs by record',
-      Unknown: 'not found',
     });
+    // ResourceCatalog also defines Varied and Unknown, but the enum no longer
+    // lists them (a source inconsistency), so they're dropped.
     expect(
       Object.keys(
-        getEnumDefinitions('conditionsOfAccess', { type: 'Dataset' }),
+        getEnumDefinitions('conditionsOfAccess', { type: 'ResourceCatalog' }),
       ),
     ).toEqual(['Open', 'Restricted', 'Closed', 'Embargoed']);
   });
@@ -102,17 +102,22 @@ describe('getEnumDefinitions', () => {
   });
 
   it('drops parts that match no enum value and returns text as written', () => {
-    // Sample's creativeWorkStatus lists Bespoke/Available/Backordered, which
-    // aren't in the enum, and has stray ")" the file must fix at the source.
+    // creativeWorkStatus's enum holds only the Sample statuses, so
+    // ResourceCatalog's Draft/Active/… are dropped. The stray ")" is the
+    // file's, to be fixed at the source.
+    expect(
+      getEnumDefinitions('creativeWorkStatus', { type: 'ResourceCatalog' }),
+    ).toEqual({
+      Retired: 'No longer available).',
+    });
     expect(
       getEnumDefinitions('creativeWorkStatus', { type: 'Sample' }),
     ).toEqual({
+      Bespoke: 'Made-to-order)',
+      Available: 'Currently available)',
+      Backordered: 'Temporarily unavailable or out-of-stock',
       Retired: 'No longer available',
     });
-    expect(
-      getEnumDefinitions('creativeWorkStatus', { type: 'ResourceCatalog' })
-        .Retired,
-    ).toBe('No longer available).');
   });
 
   it('keeps keys as written for a property without enum', () => {

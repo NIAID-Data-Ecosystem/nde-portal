@@ -5,7 +5,7 @@
  * default), rendered by SummaryGrid → VisualizationCard. Three cards are active
  * by default (src/pages/search.tsx DEFAULT_ACTIVE_VIZ_IDS):
  *   - "Date"             — a histogram chart (reads facets.hist_dates)
- *   - "Sources"          — a pie/bar chart  (reads facets["includedInDataCatalog.name"])
+ *   - "Source"           — a pie/bar chart  (reads facets["includedInDataCatalog.name"])
  *   - "Health Condition" — a pie/bar chart  (reads facets["healthCondition.name.raw"])
  *
  * Each card's data comes from the scoped aggregation hooks
@@ -55,7 +55,7 @@ const termsFacet = (
 });
 
 // Facets that feed the three default-active cards. `hist_dates` (yearly buckets)
-// drives the "Date" histogram; "includedInDataCatalog.name" drives "Sources";
+// drives the "Date" histogram; "includedInDataCatalog.name" drives "Source";
 // "healthCondition.name.raw" drives "Health Condition". Values are a
 // representative subset of a real /query aggregation response.
 const POPULATED_VIZ_FACETS = {
@@ -147,10 +147,10 @@ const EMPTY_FIXTURE = {
 const METADATA_BODY = { build_date: '2026-06-17T00:00:00Z', src: {} };
 const DISEASES_BODY = { data: [] };
 
-// Card-level UI proof. The "Sources" card is a pie/bar chart, so it renders a
-// ChartTypePicker <select> labelled "Chart type for Sources" once it leaves
+// Card-level UI proof. The "Source" card is a pie/bar chart, so it renders a
+// ChartTypePicker <select> labelled "Chart type for Source" once it leaves
 // loading/empty/error — the clearest accessible signal that a card populated.
-const SOURCES_CHART_PICKER = /chart type for sources/i;
+const SOURCES_CHART_PICKER = /chart type for source\b/i;
 const EMPTY_CARD_TEXT = /no data available for the selected aggregation/i;
 const CARD_ERROR_TEXT = /failed to load chart data/i;
 
@@ -209,7 +209,7 @@ async function runSharedChecks(page: Page, testInfo: TestInfo, state: string) {
     page.getByRole('heading', { level: 2, name: /^date$/i }),
   ).toBeVisible();
   await expect(
-    page.getByRole('heading', { level: 2, name: /^sources$/i }),
+    page.getByRole('heading', { level: 2, name: /^source$/i }),
   ).toBeVisible();
 
   // Forms: the site-wide search bar is rendered on this route.
@@ -273,7 +273,7 @@ test.describe('a11y: Visualization cards — populated', () => {
     await mockAll(page, { queryFixture: POPULATED_FIXTURE });
     await page.goto(ROUTE, { waitUntil: 'domcontentloaded' });
 
-    // The Sources card's chart-type <select> only renders once that card leaves
+    // The Source card's chart-type <select> only renders once that card leaves
     // loading/empty/error, so it proves the cards are populated. No card should
     // show the empty message, and no spinner should remain.
     await expect(
@@ -358,7 +358,7 @@ test.describe('a11y: Visualization cards — bar chart', () => {
   }, testInfo) => {
     await gotoPopulated(page);
 
-    // Switch the Sources card from its default pie to the bar chart, which
+    // Switch the Source card from its default pie to the bar chart, which
     // renders a different visx component (the resting scans only see the pie).
     const picker = page.getByRole('combobox', { name: SOURCES_CHART_PICKER });
     await picker.selectOption('bar');

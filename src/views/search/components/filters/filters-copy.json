@@ -23,33 +23,6 @@
     "sample": "Sample",
     "dataCollection": "Data Collection"
   },
-  "names": {
-    "date": "Date",
-    "includedInDataCatalog": "Sources",
-    "sourceOrganization": "Program Collection",
-    "healthCondition": "Health Condition",
-    "infectiousAgent": "Pathogen Species",
-    "species": "Host Species",
-    "funding": "Funding",
-    "conditionsOfAccess": "Conditions of Access",
-    "variableMeasured": "Variable Measured",
-    "measurementTechnique": "Measurement Technique",
-    "topicCategory": "Topic Category",
-    "contentType": "Content Type",
-    "applicationCategory": "Application Category",
-    "operatingSystem": "Operating System",
-    "programmingLanguage": "Programming Language",
-    "featureList": "Feature List",
-    "input": "Input",
-    "output": "Output",
-    "anatomicalSystem": "Anatomical System",
-    "associatedGenotype": "Associated Genotype",
-    "associatedPhenotype": "Associated Phenotype",
-    "cellType": "Cell Type",
-    "instrument": "Instrument",
-    "sampleType": "Sample Type",
-    "sex": "Sex"
-  },
   "sourceGroups": {
     "label": "{{label}} Repositories"
   },

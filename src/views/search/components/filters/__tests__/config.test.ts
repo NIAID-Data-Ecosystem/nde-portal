@@ -1,7 +1,3 @@
-jest.mock('src/components/metadata', () => ({
-  getMetadataDescription: jest.fn((key: string) => `${key} description`),
-}));
-
 jest.mock('src/utils/formatting/formatConditionsOfAccess', () => ({
   formatConditionsOfAccess: jest.fn((value: string) => `formatted:${value}`),
   transformConditionsOfAccessLabel: jest.fn(

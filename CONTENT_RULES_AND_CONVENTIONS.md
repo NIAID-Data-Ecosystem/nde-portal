@@ -162,9 +162,12 @@ Each string goes in the narrowest scope that owns it.
   duplicate.
 - **Exceptions are rare and need explicit approval.** A page keeps its own
   wording for a metadata term only when the developer approves it for that item
-  (the home page's resources table, 2026-12-10). Each exception is recorded in
-  `follow-ups.md` with its reason and applies to that page only. Today's copy
-  reading better isn't a reason: flag the schema value as a source fix instead.
+  (the home page's resources table, 2026-12-10; the Conditions of Access filter
+  description on home and /search, shared in
+  `src/components/conditions-of-access-description`, 2026-12-13). Each exception
+  is recorded in `follow-ups.md` with its reason and applies only where it was
+  approved. Today's copy reading better isn't a reason: flag the schema value as
+  a source fix instead.
 - Read it through `src/utils/schema-definitions`, never field by field:
   - **Labels:** `alternateName` → `getSchemaLabel(property, { type, casing })`.
   - **Definitions:** `abstract` → `getSchemaDefinition(property, { type })`.
@@ -197,5 +200,5 @@ Each string goes in the narrowest scope that owns it.
 - Waiting for the search pass: `CONTENT_TYPE_TOOLTIP`
   (`src/views/search/config/content-type.ts`) stands in for the Content Type
   definition. `about` now has one (`alternateName` `Content Type`, and an
-  `abstract`). Filters and the result card read it, and its module must stay
-  import-free.
+  `abstract`), which the Content Type filter already uses. Only the result card
+  still reads it, and its module must stay import-free.

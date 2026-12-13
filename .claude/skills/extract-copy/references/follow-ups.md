@@ -30,12 +30,30 @@ Decisions from the filters pass (developer, 2026-12-03). Don't flag these again:
 
 - `existsOptions.anyTooltip` ("One or more {{name}} is specified…") stays as
   worded.
-- The checkbox's GTM events send the filter's display name. Kept, so renaming a
-  filter in `filters-copy.json` also renames it in analytics.
+- The checkbox's GTM events send the filter's display name. Kept, so a filter
+  name change in the schema also renames it in analytics (the schema pass
+  renamed Sources → Source, Application Category → Application Type, Feature
+  List → Features).
 - `useFilterQueries.ts` labels the exists terms `Any`/`No` (and the date's
   `Missing`) as data, never shown, so not copy: the checkbox picks its label by
   term, and the list's search matches the Any/No options by that label
   (developer, 2026-12-09).
+- Schema pass (developer, 2026-12-11): filter names and hover descriptions come
+  from the schema (`fromSchema` in `config.ts`), and `filters-copy.json` no
+  longer has `names`. Types: Shared / Dataset filters use Dataset, Content Type
+  uses `about` for ResourceCatalog, Computational Tool filters
+  ComputationalTool, Sample filters Sample. Descriptions are the `abstract`,
+  shown as written (no added capital or period), and Date has one now.
+- Exception (developer, 2026-12-13): the Conditions of Access description isn't
+  the schema abstract. It's home's description (the intro, then each access type
+  in bold with its `formatting-copy.json` definition), shared as
+  `CONDITIONS_OF_ACCESS_DESCRIPTION` in
+  `src/components/conditions-of-access-description`. A filter's `description` is
+  a React node for this.
+- The any/none options and tooltips (`checkbox.tsx`) and the list's search
+  placeholder (`list.tsx`) still lowercase or re-case the filter name in code,
+  kept at parity. Fix it with a lowercase mode in the casing helper for labels
+  inside sentences, not at the call sites.
 
 ## `advanced-search`
 
@@ -174,16 +192,17 @@ Decisions from the filters pass (developer, 2026-12-03). Don't flag these again:
     `Resource Type` and `Abstract`. The Description cells show each source's
     `abstract`.
   - The Type and Research Domain filter descriptions are the `collectionType`
-    and `genre` abstracts. The `genre` one shows the source typo ("WThe research
-    area…") until the data is fixed; the developer is requesting the fix.
+    and `genre` abstracts, so they follow the schema when it's regenerated.
   - The Conditions of Access filter's label comes from the schema, but its
-    description doesn't: it's `resources.table.filters.accessDescriptionIntro`
-    followed by each `formatting-copy.json` → `conditionsOfAccess.descriptions`
-    entry under its display name (Controlled and Registered, not Restricted and
-    Closed), so it matches the options and the column's badge tooltips. The
-    intro ends with a period and each name is bold (`Open:`), built as JSX in
-    `filters/index.tsx`; `CheckboxMenu`'s `description` accepts a React node for
-    this.
+    description doesn't: it's `formatting-copy.json` →
+    `conditionsOfAccess.descriptionIntro` followed by each
+    `conditionsOfAccess.descriptions` entry under its display name (Controlled
+    and Registered, not Restricted and Closed), so it matches the options and
+    the column's badge tooltips. The intro ends with a period and each name is
+    bold (`Open:`). Since 2026-12-13 the JSX is shared with the /search filter
+    as `CONDITIONS_OF_ACCESS_DESCRIPTION`
+    (`src/components/conditions-of-access-description`); `CheckboxMenu`'s
+    `description` accepts a React node for this.
 
 ## `ontology-browser`
 
@@ -224,15 +243,22 @@ these again:
   definitions keyed by display names (`controlled`, `registered`), and they
   differ from the schema's `disambiguatingDescription` (keyed `Restricted`,
   `Closed`). A `/schema-copy` run here must decide the mapping. Besides the
-  badge tooltips and the disease chart legend, home's Conditions of Access
-  filter description now reads them too (developer, 2026-12-10).
+  badge tooltips and the disease chart legend, the Conditions of Access filter
+  description on home and /search reads them too (developer, 2026-12-10,
+  2026-12-13).
 
 ## `search`
 
-- `CONTENT_TYPE_TOOLTIP` (`config/content-type.ts`) stays in code for the
-  schema-definitions pass (developer, 2026-12-03). It stands in for the missing
-  Content Type definition, `FILTER_CONFIGS` and the result card both read it,
-  and its module must stay import-free. Don't flag it again.
+- `CONTENT_TYPE_TOOLTIP` (`config/content-type.ts`) waits for this page's schema
+  pass (developer, 2026-12-03). Only the result card reads it now: the Content
+  Type filter shows `about`'s ResourceCatalog `abstract` since the filters pass,
+  so the two tooltips differ until then (accepted, 2026-12-11). Its module must
+  stay import-free. Don't flag it again.
+- Source fixes found in the filters pass (2026-12-11), for the schema data:
+  `conditionsOfAccess.enum` dropped Varied and Unknown, which ResourceCatalog's
+  `disambiguatingDescription` still defines; `creativeWorkStatus.enum` holds
+  only the Sample statuses; the ComputationalTool definition of the organization
+  name says "oorganization".
 - A data collection's card shows a bare number when its collection size has only
   a `maxValue` (`20`, not `≤ 20`). Kept (developer, 2026-12-09). Don't flag it
   again.

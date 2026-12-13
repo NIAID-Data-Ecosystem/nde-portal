@@ -109,8 +109,7 @@
       "searchPlaceholder": "Search table",
       "searchAriaLabel": "Search table",
       "filters": {
-        "type": "Type",
-        "accessDescriptionIntro": "How the resource can be accessed."
+        "type": "Type"
       },
       "resultCount": {
         "one": "{{count}} result",

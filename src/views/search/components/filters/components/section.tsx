@@ -9,7 +9,7 @@ import { FiltersChartToggle } from './filters-chart-toggle';
 interface FiltersSectionProps {
   id: string;
   name: string;
-  description: string;
+  description: React.ReactNode;
   children: React.ReactNode;
   // Optional visualization properties
   filterId?: string;
@@ -64,12 +64,8 @@ export const FiltersSection: React.FC<FiltersSectionProps> = React.memo(
                         md: expanded ? 1.5 : 1,
                       }}
                     >
-                      <Tooltip
-                        content={
-                          description.charAt(0).toUpperCase() +
-                          description.slice(1)
-                        }
-                      >
+                      {/* Schema definitions: shown as written, never re-cased. */}
+                      <Tooltip content={description}>
                         <Text
                           as='span'
                           flex={1}

@@ -1,6 +1,7 @@
 {
   "conditionsOfAccess": {
     "label": "{{value}} Access",
+    "descriptionIntro": "How the resource can be accessed.",
     "descriptions": {
       "open": "The resource is freely available without access restrictions.",
       "controlled": "The resource may have conditions that limit access.",
