@@ -2,9 +2,14 @@ import { Accordion, Box, Text } from '@chakra-ui/react';
 import { useRouter } from 'next/router';
 import React, { useCallback, useMemo, useState } from 'react';
 import { formatText } from 'src/components/rich-text';
+import {
+  SHOW_FILTER_SELECTION_CONTROLS,
+  SHOW_FILTER_SELECTION_TAG_OPTION,
+} from 'src/utils/feature-flags';
 import FILTERS_COPY from 'src/views/search/components/filters/filters-copy.json';
 import { APPLY_DEFAULT_DATE_PARAM } from 'src/views/search/config/defaultQuery';
 import { useSearchResultsFetchedContext } from 'src/views/search/context/search-results-fetched-context';
+import { useLocalStorage } from 'usehooks-ts';
 
 import { usePaginationContext } from '../../../context/pagination-context';
 import { useSearchQueryFromURL } from '../../../hooks/useSearchQueryFromURL';
@@ -13,7 +18,11 @@ import { FILTER_CONFIGS } from '../config';
 import { useFilterQueries } from '../hooks/useFilterQueries';
 import { useOwnFacetAggregations } from '../hooks/useOwnFacetAggregations';
 import { useScopedAggregations } from '../hooks/useScopedAggregations';
-import { FilterCategory, SelectedFilterType } from '../types';
+import {
+  FilterCategory,
+  FilterSelectionStyle,
+  SelectedFilterType,
+} from '../types';
 import { addBaselineTerms, getBaselineFilters } from '../utils/baseline-terms';
 import {
   getFacetSelection,
@@ -25,6 +34,7 @@ import { FiltersContainer } from './container';
 import { DateFilter } from './date-filter';
 import { FiltersList } from './list';
 import { FiltersSection } from './section';
+import { FiltersSelectionStyleSwitch } from './selection-style-switch';
 
 interface FiltersProps {
   colorPalette?: string;
@@ -51,6 +61,13 @@ export const Filters = React.memo(
     const [userSelectedFilters, setUserSelectedFilters] =
       useState<string[]>(filterIds);
     const { isFiltersFetchEnabled } = useSearchResultsFetchedContext();
+    const [selectionStyle, setSelectionStyle] =
+      useLocalStorage<FilterSelectionStyle>(
+        'search-filters-selection-style',
+        'text',
+        // Read after mount, so the prerendered HTML matches the first render.
+        { initializeWithValue: false },
+      );
 
     const visibleFiltersList = useMemo(
       () =>
@@ -207,7 +224,8 @@ export const Filters = React.memo(
           value => (typeof value === 'object' ? Object.keys(value)[0] : value),
         );
 
-        // Checking "Any"/"No" clears everything else for this facet.
+        // "Specified"/"Unspecified" selection rules (see
+        // sanitizeExistsFilterValues).
         const sanitizedValues = sanitizeExistsFilterValues(values, prevValues);
 
         const updatedValues = sanitizedValues.map(value => {
@@ -263,12 +281,26 @@ export const Filters = React.memo(
         filtersList={FILTER_CONFIGS}
         disabled={disabled}
         onVisibleFiltersChange={setUserSelectedFilters}
+        controls={
+          SHOW_FILTER_SELECTION_CONTROLS &&
+          SHOW_FILTER_SELECTION_TAG_OPTION && (
+            <FiltersSelectionStyleSwitch
+              value={selectionStyle}
+              onChange={setSelectionStyle}
+              colorPalette={colorPalette}
+            />
+          )
+        }
         removeAllFilters={() => {
           resetPagination();
           removeAllFilters();
         }}
       >
-        <Accordion.Root multiple defaultValue={categoryAccordionDefaultIndex}>
+        <Accordion.Root
+          multiple
+          defaultValue={categoryAccordionDefaultIndex}
+          background='white'
+        >
           {groupedCategories.map(([category, filtersInCategory], idx) => {
             return (
               <Accordion.Item
@@ -327,6 +359,16 @@ export const Filters = React.memo(
                             key={id}
                             name={name}
                             description={description}
+                            colorPalette={colorPalette}
+                            selectionStyle={selectionStyle}
+                            // The date range is one selection, whatever its
+                            // stored values (start, end, no-date option).
+                            selectedCount={
+                              id === 'date'
+                                ? Math.min(selected.length, 1)
+                                : selected.length
+                            }
+                            onClear={() => handleSelectedFilters([], property)}
                             filterId={filterConfig.chart ? id : undefined}
                             isVizActive={
                               filterConfig.chart && isVizActive

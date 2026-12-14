@@ -1,4 +1,11 @@
 /**
+ * How a filter shows its selection: "3 selected" text with a Clear Selection
+ * button in the open filter, or a closable "3 selected" tag in the header
+ * (SHOW_FILTER_SELECTION_TAG_OPTION).
+ */
+export type FilterSelectionStyle = 'text' | 'tag';
+
+/**
  * Simplified filter term representing a single filterable value
  */
 export interface FilterTermType {
