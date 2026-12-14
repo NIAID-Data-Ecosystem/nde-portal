@@ -27,7 +27,12 @@ jobs:
       - name: sync s3
         uses: jakejarvis/s3-sync-action@master
         with:
-          args: --acl public-read --follow-symlinks --delete
+          # robots.txt and the sitemaps are generated and deployed only by the
+          # weekly generate_seo_artifacts workflow. Excluded paths are neither
+          # uploaded nor deleted, so a release leaves that workflow's files live.
+          args:
+            --acl public-read --follow-symlinks --delete --exclude 'robots.txt'
+            --exclude 'sitemap.xml' --exclude 'sitemaps/*'
         env:
           AWS_S3_BUCKET: ${{ secrets.NDE_PORTAL_S3_BUCKET }}
           AWS_ACCESS_KEY_ID: ${{ secrets.AWS_ACCESS_KEY_ID }}
