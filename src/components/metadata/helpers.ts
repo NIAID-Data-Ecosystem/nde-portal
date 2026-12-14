@@ -12,12 +12,18 @@ import {
 } from 'src/utils/api/types';
 import { APIResourceType } from 'src/utils/formatting/formatResourceType';
 import { formatLicense } from 'src/utils/helpers';
+import { getSchemaLabel } from 'src/utils/schema-definitions';
 
 import { OntologyButtonProps, SearchButtonProps } from './components/buttons';
 import METADATA_COPY from './metadata-copy.json';
 
 const PROPERTIES = METADATA_COPY.properties;
 const ONTOLOGY_ARIA_LABELS = METADATA_COPY.ontologyAriaLabels;
+
+// A property's label, from the schema (CONTENT_RULES_AND_CONVENTIONS.md =>
+// "Schema definitions"). Every property used here has one.
+const getLabel = (property: string, type: APIResourceType) =>
+  getSchemaLabel(property, { type, casing: 'title' }) as string;
 
 // Sort [SORT_ORDER] based on: https://github.com/NIAID-Data-Ecosystem/nde-portal/issues/214
 export const SORT_ORDER = [
@@ -109,6 +115,9 @@ export const generateMetadataContent = (
     return [];
   }
   const id = data.id as FormattedResource['id'];
+  // Labels are looked up for Dataset. They're the same for the resource catalogs
+  // and data collections this also serves.
+  const type: APIResourceType = 'Dataset';
   // Define the structure for each metadata type
   const createContentForProperty = (
     id: FormattedResource['id'],
@@ -117,20 +126,34 @@ export const generateMetadataContent = (
   ): MetadataContentProps | undefined => {
     switch (property) {
       case 'funding':
-        return createFundingContent(id, property, data?.funding, showItems);
+        return createFundingContent(
+          id,
+          property,
+          type,
+          data?.funding,
+          showItems,
+        );
       case 'healthCondition':
         return createHealthConditionContent(
           id,
           property,
+          type,
           data?.healthCondition,
           showItems,
         );
       case 'license':
-        return createLicenseContent(id, property, data?.license, showItems);
+        return createLicenseContent(
+          id,
+          property,
+          type,
+          data?.license,
+          showItems,
+        );
       case 'measurementTechnique':
         return createMeasurementTechniqueContent(
           id,
           property,
+          type,
           data?.measurementTechnique,
           showItems,
         );
@@ -138,26 +161,41 @@ export const generateMetadataContent = (
         return createInfectiousAgentContent(
           id,
           property,
+          type,
           data?.infectiousAgent,
           showItems,
         );
       case 'sample':
-        return createSampleContent(id, property, data?.sample, showItems);
+        return createSampleContent(id, property, type, data?.sample, showItems);
       case 'species':
-        return createSpeciesContent(id, property, data?.species, showItems);
+        return createSpeciesContent(
+          id,
+          property,
+          type,
+          data?.species,
+          showItems,
+        );
       case 'topicCategory':
         return createTopicCategoryContent(
           id,
           property,
+          type,
           data?.topicCategory,
           showItems,
         );
       case 'usageInfo':
-        return createUsageInfoContent(id, property, data?.usageInfo, showItems);
+        return createUsageInfoContent(
+          id,
+          property,
+          type,
+          data?.usageInfo,
+          showItems,
+        );
       case 'variableMeasured':
         return createVariableMeasuredContent(
           id,
           property,
+          type,
           data?.variableMeasured,
           showItems,
         );
@@ -185,6 +223,7 @@ export const generateMetadataContentforCompToolCard = (
     return [];
   }
   const id = data.id as FormattedResource['id'];
+  const type: APIResourceType = 'ComputationalTool';
   // Define the structure for each metadata type
   const createContentForProperty = (
     id: FormattedResource['id'],
@@ -196,6 +235,7 @@ export const generateMetadataContentforCompToolCard = (
         return createAvailableOnDeviceContent(
           id,
           property,
+          type,
           data?.availableOnDevice,
           showItems,
         );
@@ -203,21 +243,35 @@ export const generateMetadataContentforCompToolCard = (
         return createFeatureListContent(
           id,
           property,
+          type,
           data?.featureList,
           showItems,
         );
       case 'funding':
-        return createFundingContent(id, property, data?.funding, showItems);
+        return createFundingContent(
+          id,
+          property,
+          type,
+          data?.funding,
+          showItems,
+        );
       case 'input':
-        return createInputContent(id, property, data?.input, showItems);
+        return createInputContent(id, property, type, data?.input, showItems);
       case 'license':
-        return createLicenseContent(id, property, data?.license, showItems);
+        return createLicenseContent(
+          id,
+          property,
+          type,
+          data?.license,
+          showItems,
+        );
       case 'output':
-        return createOutputContent(id, property, data?.output, showItems);
+        return createOutputContent(id, property, type, data?.output, showItems);
       case 'softwareHelp':
         return createSoftwareHelpContent(
           id,
           property,
+          type,
           data?.softwareHelp,
           showItems,
         );
@@ -225,6 +279,7 @@ export const generateMetadataContentforCompToolCard = (
         return createSoftwareRequirementsContent(
           id,
           property,
+          type,
           data?.softwareRequirements,
           showItems,
         );
@@ -232,6 +287,7 @@ export const generateMetadataContentforCompToolCard = (
         return createSoftwareVersionContent(
           id,
           property,
+          type,
           data?.softwareVersion,
           showItems,
         );
@@ -239,6 +295,7 @@ export const generateMetadataContentforCompToolCard = (
         return createTopicCategoryContent(
           id,
           property,
+          type,
           data?.topicCategory,
           showItems,
         );
@@ -261,12 +318,13 @@ export const generateMetadataContentforCompToolCard = (
 const createAvailableOnDeviceContent = (
   id: FormattedResource['id'],
   property: string,
+  type: APIResourceType,
   availableOnDevice?: FormattedResource['availableOnDevice'],
   showItems = true,
 ) => {
   return {
     id: `${property}-${id}`,
-    label: PROPERTIES.availableOnDevice.label,
+    label: getLabel('availableOnDevice', type),
     property,
     disabled: !availableOnDevice,
     items:
@@ -295,12 +353,13 @@ const createAvailableOnDeviceContent = (
 const createFeatureListContent = (
   id: FormattedResource['id'],
   property: string,
+  type: APIResourceType,
   featureList?: FormattedResource['featureList'],
   showItems = true,
 ) => {
   return {
     id: `${property}-${id}`,
-    label: PROPERTIES.featureList.label,
+    label: getLabel('featureList', type),
     property,
     disabled: !featureList || featureList.every(item => !item.name),
     items:
@@ -345,6 +404,7 @@ const createFeatureListContent = (
 const createFundingContent = (
   id: FormattedResource['id'],
   property: string,
+  type: APIResourceType,
   funding?: FormattedResource['funding'],
   showItems = true,
 ) => {
@@ -369,7 +429,7 @@ const createFundingContent = (
   const SHOW_MAX_FUNDER_NAMES = 5;
   return {
     id: `${property}-${id}`,
-    label: PROPERTIES.funding.label,
+    label: getLabel('funding', type),
     glyph: property,
     property,
     disabled: !fundingDetails || fundingDetails.length === 0,
@@ -402,7 +462,7 @@ const createFundingContent = (
               funding?.identifier || funding?.url
                 ? [
                     {
-                      label: PROPERTIES.funding.idTag.label,
+                      label: getLabel('funding.identifier', type),
                       value:
                         funding?.identifier ||
                         PROPERTIES.funding.idTag.fallback,
@@ -421,12 +481,13 @@ const createFundingContent = (
 const createHealthConditionContent = (
   id: FormattedResource['id'],
   property: string,
+  type: APIResourceType,
   healthCondition?: FormattedResource['healthCondition'],
   showItems = true,
 ) => {
   return {
     id: `${property}-${id}`,
-    label: PROPERTIES.healthCondition.label,
+    label: getLabel('healthCondition', type),
     property,
     glyph: property,
     disabled: !healthCondition || healthCondition.every(item => !item.name),
@@ -475,12 +536,13 @@ const createHealthConditionContent = (
 const createInputContent = (
   id: FormattedResource['id'],
   property: string,
+  type: APIResourceType,
   input?: FormattedResource['input'],
   showItems = true,
 ) => {
   return {
     id: `${property}-${id}`,
-    label: PROPERTIES.input.label,
+    label: getLabel('input', type),
     property,
     disabled: !input || input.every(item => !item.name),
     items:
@@ -524,6 +586,7 @@ const createInputContent = (
 const createLicenseContent = (
   id: FormattedResource['id'],
   property: string,
+  type: APIResourceType,
   licenseData?: FormattedResource['license'],
   showItems = true,
 ) => {
@@ -531,7 +594,7 @@ const createLicenseContent = (
 
   return {
     id: `${property}-${id}`,
-    label: PROPERTIES.license.label,
+    label: getLabel('license', type),
     property,
     glyph: property,
     disabled: !license,
@@ -555,12 +618,13 @@ const createLicenseContent = (
 const createMeasurementTechniqueContent = (
   id: FormattedResource['id'],
   property: string,
+  type: APIResourceType,
   measurementTechnique?: FormattedResource['measurementTechnique'],
   showItems = true,
 ) => {
   return {
     id: `${property}-${id}`,
-    label: PROPERTIES.measurementTechnique.label,
+    label: getLabel('measurementTechnique', type),
     property,
     glyph: property,
     disabled:
@@ -610,12 +674,13 @@ const createMeasurementTechniqueContent = (
 const createInfectiousAgentContent = (
   id: FormattedResource['id'],
   property: string,
+  type: APIResourceType,
   infectiousAgent?: FormattedResource['infectiousAgent'],
   showItems = true,
 ) => {
   return {
     id: `${property}-${id}`,
-    label: PROPERTIES.pathogen.label,
+    label: getLabel('infectiousAgent', type),
     property,
     glyph: property,
     disabled: !infectiousAgent || infectiousAgent.every(item => !item.name),
@@ -672,12 +737,13 @@ const createInfectiousAgentContent = (
 const createOutputContent = (
   id: FormattedResource['id'],
   property: string,
+  type: APIResourceType,
   output?: FormattedResource['output'],
   showItems = true,
 ) => {
   return {
     id: `${property}-${id}`,
-    label: PROPERTIES.output.label,
+    label: getLabel('output', type),
     property,
     disabled: !output || output.every(item => !item.name),
     items:
@@ -727,6 +793,7 @@ const createOutputContent = (
 const createSampleContent = (
   id: FormattedResource['id'],
   property: string,
+  type: APIResourceType,
   sample?: FormattedResource['sample'],
   showItems = true,
 ) => {
@@ -763,7 +830,7 @@ const createSampleContent = (
 
   return {
     id: `${property}-${id}`,
-    label: PROPERTIES.sample.label,
+    label: getLabel('sample', type),
     property,
     glyph: property,
     disabled: !sample,
@@ -784,12 +851,13 @@ const createSampleContent = (
 const createSoftwareHelpContent = (
   id: FormattedResource['id'],
   property: string,
+  type: APIResourceType,
   softwareHelp?: FormattedResource['softwareHelp'],
   showItems = true,
 ) => {
   return {
     id: `${property}-${id}`,
-    label: PROPERTIES.softwareHelp.label,
+    label: getLabel('softwareHelp', type),
     property,
     disabled: !softwareHelp,
     items:
@@ -815,12 +883,13 @@ const createSoftwareHelpContent = (
 const createSoftwareRequirementsContent = (
   id: FormattedResource['id'],
   property: string,
+  type: APIResourceType,
   softwareRequirements?: FormattedResource['softwareRequirements'],
   showItems = true,
 ) => {
   return {
     id: `${property}-${id}`,
-    label: PROPERTIES.softwareRequirements.label,
+    label: getLabel('softwareRequirements', type),
     property,
     disabled: !softwareRequirements,
     items:
@@ -849,12 +918,13 @@ const createSoftwareRequirementsContent = (
 const createSoftwareVersionContent = (
   id: FormattedResource['id'],
   property: string,
+  type: APIResourceType,
   softwareVersion?: FormattedResource['softwareVersion'],
   showItems = true,
 ) => {
   return {
     id: `${property}-${id}`,
-    label: PROPERTIES.softwareVersion.label,
+    label: getLabel('softwareVersion', type),
     property,
     disabled: !softwareVersion,
     items:
@@ -873,12 +943,13 @@ const createSoftwareVersionContent = (
 const createSpeciesContent = (
   id: FormattedResource['id'],
   property: string,
+  type: APIResourceType,
   species?: FormattedResource['species'],
   showItems = true,
 ) => {
   return {
     id: `${property}-${id}`,
-    label: PROPERTIES.species.label,
+    label: getLabel('species', type),
     property,
     glyph: property,
     disabled: !species || species.every(item => !item.name),
@@ -935,6 +1006,7 @@ const createSpeciesContent = (
 const createTopicCategoryContent = (
   id: FormattedResource['id'],
   property: string,
+  type: APIResourceType,
   topicCategory?: FormattedResource['topicCategory'],
   showItems = true,
 ) => {
@@ -945,7 +1017,7 @@ const createTopicCategoryContent = (
       .sort((a, b) => (a.name as string).localeCompare(b.name as string)) || [];
   return {
     id: `${property}-${id}`,
-    label: PROPERTIES.topicCategory.label,
+    label: getLabel('topicCategory', type),
     property,
     disabled:
       !filteredTopicCategories.length ||
@@ -990,12 +1062,13 @@ const createTopicCategoryContent = (
 const createUsageInfoContent = (
   id: FormattedResource['id'],
   property: string,
+  type: APIResourceType,
   usageInfo?: FormattedResource['usageInfo'],
   showItems = true,
 ) => {
   return {
     id: `${property}-${id}`,
-    label: PROPERTIES.usageInfo.label,
+    label: getLabel('usageInfo', type),
     property,
     glyph: property,
     disabled: !usageInfo,
@@ -1019,12 +1092,13 @@ const createUsageInfoContent = (
 const createVariableMeasuredContent = (
   id: FormattedResource['id'],
   property: string,
+  type: APIResourceType,
   variableMeasured?: FormattedResource['variableMeasured'],
   showItems = true,
 ) => {
   return {
     id: `${property}-${id}`,
-    label: PROPERTIES.variableMeasured.label,
+    label: getLabel('variableMeasured', type),
     property,
     glyph: property,
     disabled: !variableMeasured,

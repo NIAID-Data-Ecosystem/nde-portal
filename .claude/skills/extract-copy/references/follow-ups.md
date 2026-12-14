@@ -70,6 +70,28 @@ Decisions from the filters pass (developer, 2026-12-03). Don't flag these again:
   `common.queryErrors` and `queryBuilder.rawQuery.noResultsWarning`. Leave them
   there.
 
+## `src/components/metadata`
+
+Schema pass (developer, 2026-12-14). Don't flag these again:
+
+- The pill and block labels come from `getSchemaLabel` (title casing), and
+  `metadata-copy.json` no longer has `properties.*.label`. The generators fix
+  the type: `generateMetadataContent` uses Dataset (labels are identical for the
+  resource catalogs and data collections it also serves; pass the record's type
+  if they ever differ), `generateMetadataContentforCompToolCard` uses
+  ComputationalTool. Renamed: Pathogen → Pathogen Species, Species → Host
+  Species, Usage Info → Usage Information, Feature List → Features, Available on
+  Device → Supported Platforms, the funding tag ID → Identifier.
+- The `searchAriaLabel` templates still name the property in lowercase copy
+  (`…with health condition "{{name}}"`). They wait for the lowercase casing mode
+  (see the filters entry), not a per-call fix.
+- `availableOnDevice` and `softwareRequirements` have count 0 in the schema, yet
+  ComputationalTool cards and the Overview show them (always disabled, likely).
+  The data may be in `operatingSystem` (count 21,280). For the source or a
+  feature decision; not changed.
+- `sample` has no ResourceCatalog `alternateName`: resource catalog cards get
+  Sample through the any-type fallback (same text).
+
 ## `src/components/table-of-contents`
 
 - The sources page appends a markdown link (`Visit {{name}} website`) to each
@@ -143,6 +165,10 @@ Decisions from the filters pass (developer, 2026-12-03). Don't flag these again:
   copy doesn't rename them (developer, 2026-12-08). Event labels still send
   display text (`global.json` → `resourceTypes`, `formatConditionsOfAccess`):
   not decided.
+- `disease/components/property-treemap-lists.tsx`: the facet labels are in
+  `diseases.json` (`charts.treemapList.facets`) and the tooltips use
+  `getMetadataDescription`, both for the diseases schema pass. Since 2026-12-14
+  the search cards and the Overview say Pathogen Species, not Pathogen.
 
 ## `features`
 
@@ -259,6 +285,11 @@ these again:
   `disambiguatingDescription` still defines; `creativeWorkStatus.enum` holds
   only the Sample statuses; the ComputationalTool definition of the organization
   name says "oorganization".
+- The result card's metadata pills (`card/metadata-accordion`) read
+  `SCHEMA_DEFINITIONS` directly for their tooltip, `description` before
+  `abstract`, and lowercase the label in the no-data tooltip
+  (`label.toLocaleLowerCase()`, `No host species data.`). For this page's schema
+  pass: `getSchemaDefinition`, and the lowercase casing mode.
 - A data collection's card shows a bare number when its collection size has only
   a `maxValue` (`20`, not `≤ 20`). Kept (developer, 2026-12-09). Don't flag it
   again.

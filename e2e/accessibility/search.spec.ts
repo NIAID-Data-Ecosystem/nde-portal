@@ -6024,8 +6024,8 @@ test.describe('a11y: Search — show metadata accordion', () => {
     // Expanding renders the AccordionPanel's metadata grid (dynamically imported
     // MetadataBlock/MetadataContent) — markup that doesn't exist in the DOM until
     // open. Wait for a populated metadata value: every fixture record lists the
-    // "Homo sapiens" species, which the expanded panel renders as the Species
-    // block's value. The collapsed button only carries the short "Species" tag
+    // "Homo sapiens" species, which the expanded panel renders as the Host
+    // Species block's value. The collapsed button only carries the "Host Species" tag
     // label (no value), and the other cards' panels stay collapsed, so this
     // string proves THIS panel is genuinely open before we scan.
     // The trigger's name flips to "… hide metadata" once open, so `showMetadata`
