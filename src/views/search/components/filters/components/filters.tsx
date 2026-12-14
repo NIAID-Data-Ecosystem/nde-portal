@@ -269,7 +269,11 @@ export const Filters = React.memo(
           removeAllFilters();
         }}
       >
-        <Accordion.Root multiple defaultValue={categoryAccordionDefaultIndex}>
+        <Accordion.Root
+          multiple
+          defaultValue={categoryAccordionDefaultIndex}
+          background='white'
+        >
           {groupedCategories.map(([category, filtersInCategory], idx) => {
             return (
               <Accordion.Item

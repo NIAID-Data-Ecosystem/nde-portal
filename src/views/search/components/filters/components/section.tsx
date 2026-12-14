@@ -81,9 +81,6 @@ export const FiltersSection: React.FC<FiltersSectionProps> = React.memo(
             {...(isChartOutside && {
               // Styled like the filter's box, and as tall as it is closed.
               variant: 'surface',
-              // bg: '#fff',
-              // borderColor: 'blackAlpha.200',
-              // borderRadius: 'md',
               h: OUTSIDE_CHART_TOGGLE_SIZE,
               minW: OUTSIDE_CHART_TOGGLE_SIZE,
             })}
