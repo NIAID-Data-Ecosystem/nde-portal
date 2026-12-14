@@ -71,7 +71,7 @@ describe('filters/components/section', () => {
     expect(onToggleViz).toHaveBeenCalledWith('topic');
   });
 
-  describe('selection count and Clear', () => {
+  describe('selection count and Clear Selection', () => {
     const renderSection = async (props: Record<string, any> = {}) => {
       const result = render(
         <Accordion.Root multiple defaultValue={props.open ? ['topic'] : []}>
@@ -90,13 +90,22 @@ describe('filters/components/section', () => {
     };
     const trigger = () => screen.getByRole('button', { name: /^Topic/ });
     const clearButton = () =>
-      screen.queryByRole('button', { name: 'Clear Topic Filters' });
+      screen.queryByRole('button', { name: 'Clear Selection in Topic' });
+    const chartToggle = () =>
+      screen.getByRole('button', {
+        name: formatText(FILTERS_COPY.chartToggle.addLabel, { name: 'Topic' }),
+      });
 
-    it('shows nothing extra without a selection', async () => {
+    it('hides the count without a selection', async () => {
       await renderSection({ selectedCount: 0, onClear: jest.fn() });
 
       expect(screen.queryByText(/selected/)).not.toBeInTheDocument();
-      expect(clearButton()).not.toBeInTheDocument();
+    });
+
+    it('disables Clear Selection without a selection', async () => {
+      await renderSection({ selectedCount: 0, onClear: jest.fn(), open: true });
+
+      expect(clearButton()).toBeDisabled();
     });
 
     it('shows the count on the collapsed header, read with the filter name', async () => {
@@ -106,53 +115,37 @@ describe('filters/components/section', () => {
       expect(trigger()).toHaveAccessibleName('Topic 3 selected');
     });
 
-    it.each([
-      ['collapsed', false],
-      ['expanded', true],
-    ])('clears without toggling the filter when %s', async (_, open) => {
-      const onClear = jest.fn();
-      await renderSection({ selectedCount: 2, onClear, open });
-
-      await userEvent.click(clearButton()!);
-
-      expect(onClear).toHaveBeenCalledTimes(1);
-      expect(trigger()).toHaveAttribute('aria-expanded', String(open));
-    });
-
-    it('toggles the filter from the chevron at the end of the header', async () => {
+    it('puts Clear Selection in the filter body, not the header', async () => {
       const { container } = await renderSection({
-        selectedCount: 1,
+        selectedCount: 2,
         onClear: jest.fn(),
         filterId: 'topic',
         onToggleViz: jest.fn(),
       });
-      const header = container.querySelector('h2')!;
-      const chevron = header.querySelector('[data-part="item-indicator"]')!;
 
-      // Last in the header, and outside the trigger.
-      expect(header.lastElementChild).toContainElement(chevron as HTMLElement);
-      expect(trigger()).not.toContainElement(chevron as HTMLElement);
+      // The body only mounts while the filter is open.
+      expect(clearButton()).not.toBeInTheDocument();
 
-      await userEvent.click(chevron);
-      expect(trigger()).toHaveAttribute('aria-expanded', 'true');
-      await userEvent.click(chevron);
-      expect(trigger()).toHaveAttribute('aria-expanded', 'false');
+      await userEvent.click(trigger());
+      const button = await screen.findByRole('button', {
+        name: 'Clear Selection in Topic',
+      });
+
+      expect(button).toHaveTextContent('Clear Selection');
+      expect(
+        container.querySelector('[data-part="item-content"]'),
+      ).toContainElement(button);
+      expect(container.querySelector('h2')).not.toContainElement(button);
     });
 
-    const chartToggle = () =>
-      screen.getByRole('button', {
-        name: formatText(FILTERS_COPY.chartToggle.addLabel, { name: 'Topic' }),
-      });
+    it('clears without closing the filter', async () => {
+      const onClear = jest.fn();
+      await renderSection({ selectedCount: 2, onClear, open: true });
 
-    it('puts the chart toggle beside the filter, outside it', async () => {
-      const { container } = await renderSection({
-        filterId: 'topic',
-        onToggleViz: jest.fn(),
-      });
-      const item = container.querySelector('[data-part="item"]')!;
+      await userEvent.click(clearButton()!);
 
-      expect(item).not.toContainElement(chartToggle());
-      expect(item.parentElement).toContainElement(chartToggle());
+      expect(onClear).toHaveBeenCalledTimes(1);
+      expect(trigger()).toHaveAttribute('aria-expanded', 'true');
     });
 
     it('keeps the original header without SHOW_FILTER_SELECTION_CONTROLS', async () => {
@@ -162,6 +155,7 @@ describe('filters/components/section', () => {
         onClear: jest.fn(),
         filterId: 'topic',
         onToggleViz: jest.fn(),
+        open: true,
       });
 
       expect(screen.queryByText(/selected/)).not.toBeInTheDocument();
@@ -174,18 +168,18 @@ describe('filters/components/section', () => {
 
     it('can be cleared from the keyboard, keeping focus in the filter', async () => {
       const onClear = jest.fn();
-      await renderSection({ selectedCount: 1, onClear });
+      await renderSection({ selectedCount: 1, onClear, open: true });
 
       await userEvent.tab();
       expect(trigger()).toHaveFocus();
       await userEvent.tab();
       expect(clearButton()).toHaveFocus();
-      expect(clearButton()).toHaveTextContent('Clear');
 
       await userEvent.keyboard('{Enter}');
 
       expect(onClear).toHaveBeenCalledTimes(1);
-      // The button is removed once the selection is gone.
+      // The button is disabled once the selection is gone, so focus moves to
+      // the trigger.
       expect(trigger()).toHaveFocus();
     });
   });

@@ -85,11 +85,10 @@ export const SHOW_FILTER_ANY_NO_EXCLUSIVITY = true;
 export const SHOW_FILTER_METADATA_AVAILABILITY = !isProd;
 
 // Show, in each search filter's header, the number of selected options
-// ("3 selected") and a "Clear" button that clears that filter, with the
-// open/close chevron moved to the far right of the header and the chart toggle
-// moved out of the filter into its own bordered button beside it, in
-// non-production environments for testing/review. To enable in production,
-// set this flag to `true`.
+// ("3 selected") and a "Clear" button that clears that filter, between the
+// open/close chevron and the chart toggle, with a restyled header (no left
+// accent bar, tinted trigger when open), in non-production environments for
+// testing/review. To enable in production, set this flag to `true`.
 export const SHOW_FILTER_SELECTION_CONTROLS = !isProd;
 
 // Rename the "Any <filter>" (_exists_) and "No <filter>" (-_exists_) filter

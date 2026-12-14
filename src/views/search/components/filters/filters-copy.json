@@ -55,8 +55,8 @@
       "other": "{{count}} selected"
     },
     "clear": {
-      "label": "Clear",
-      "ariaLabel": "Clear {{name}} Filters"
+      "label": "Clear Selection",
+      "ariaLabel": "Clear Selection in {{name}}"
     }
   },
   "sourceGroups": {

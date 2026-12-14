@@ -411,7 +411,7 @@ export const FiltersList: React.FC<FiltersListProps> = React.memo(
     return (
       <>
         {/* Search through filter terms */}
-        <Box p={2} pt={4}>
+        <Box p={2}>
           {isEmpty && !SHOW_FILTER_METADATA_AVAILABILITY ? (
             renderMessage(FILTERS_COPY.list.emptyState)
           ) : (
