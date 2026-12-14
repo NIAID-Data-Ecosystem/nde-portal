@@ -60,7 +60,6 @@
     "andOtherResources": "and {{otherResources}}"
   },
   "resourceCatalogCard": {
-    "contentTypes": "Content Types",
     "showFewerTypes": "Show fewer types",
     "showMoreTypes": "Show all types ({{count}} more)",
     "seeDescription": "See description"
@@ -120,10 +119,8 @@
   "resultCard": {
     "nameFallback": "N/A",
     "authorsToggleAriaLabel": "Toggle authors list",
-    "dateTooltip": "Corresponds to the most recent of date modified, date published and date created.",
     "operatingSystemTooltip": "Operating system supported: {{os}}",
     "collectionSize": {
-      "tooltip": "What the data collection contains and its size",
       "suffix": "in this collection"
     },
     "metadata": {
@@ -138,19 +135,15 @@
     },
     "sections": {
       "topicCategory": {
-        "label": "Topic Categories",
         "itemLabel": "topics"
       },
       "contentType": {
-        "label": "Content Type",
         "itemLabel": "content types"
       },
       "applicationCategory": {
-        "label": "Application Categories",
         "itemLabel": "application categories"
       },
       "programmingLanguage": {
-        "label": "Programming Languages",
         "itemLabel": "languages"
       }
     },
@@ -159,84 +152,23 @@
   },
   "resultsTable": {
     "columns": {
-      "name": "Name",
-      "source": "Source",
-      "date": "Date",
-      "author": "Author",
-      "conditionsOfAccess": "Conditions of Access",
-      "description": "Description",
-      "measurementTechnique": "Measurement Technique",
-      "funder": "Funder",
-      "fundingId": "Funding ID",
-      "topicCategory": "Topic Category",
-      "license": "License"
+      "fundingId": "Funding Identifier"
     },
     "datasets": {
       "label": "Dataset search results",
-      "sheetName": "Datasets",
-      "columns": {
-        "infectiousAgent": "Pathogen",
-        "species": "Species",
-        "healthCondition": "Health Condition",
-        "variableMeasured": "Variable Measured",
-        "samples": "Samples",
-        "usageInfo": "Usage Info",
-        "topicCategory": "Topic Category"
-      }
+      "sheetName": "Datasets"
     },
     "computationalTools": {
       "label": "Computational tool search results",
-      "sheetName": "Computational Tools",
-      "columns": {
-        "applicationCategory": "Application Categories",
-        "programmingLanguage": "Programming Languages",
-        "operatingSystem": "Operating System",
-        "input": "Input",
-        "featureList": "Feature List",
-        "output": "Output",
-        "softwareHelp": "Software Help",
-        "softwareVersion": "Software Version"
-      }
+      "sheetName": "Computational Tools"
     },
     "dataCollections": {
       "label": "Data collection search results",
-      "sheetName": "Data Collections",
-      "columns": {
-        "contentType": "Content Type",
-        "healthCondition": "Health Condition",
-        "infectiousAgent": "Pathogen Species",
-        "species": "Host Species",
-        "isBasedOn": "Based On",
-        "collectionSize": "Collection Size"
-      }
+      "sheetName": "Data Collections"
     },
     "samples": {
       "label": "Sample search results",
-      "sheetName": "Samples",
-      "columns": {
-        "identifier": "Identifier",
-        "alternateIdentifier": "Alternate Identifier",
-        "name": "Name",
-        "includedInDataCatalog": "Source",
-        "healthCondition": "Health Condition",
-        "infectiousAgent": "Pathogen Species",
-        "species": "Host Species",
-        "creativeWorkStatus": "Status",
-        "variableMeasured": "Variable Measured",
-        "anatomicalStructure": "Anatomical Structure",
-        "anatomicalSystem": "Anatomical System",
-        "sampleType": "Sample Type",
-        "sampleAvailability": "Sample Availability",
-        "sampleQuantity": "Sample Quantity",
-        "instrument": "Instrument",
-        "sex": "Sex",
-        "developmentalStage": "Developmental Stage",
-        "associatedGenotype": "Associated Genotype",
-        "associatedPhenotype": "Associated Phenotype",
-        "cellType": "Cell Type",
-        "locationOfOrigin": "Location of Origin",
-        "itemLocation": "Item Location"
-      }
+      "sheetName": "Samples"
     }
   },
   "queryError": {

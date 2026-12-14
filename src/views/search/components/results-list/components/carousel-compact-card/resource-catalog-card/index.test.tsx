@@ -29,7 +29,7 @@ describe('ResourceCatalogCard', () => {
         />,
       );
 
-      expect(screen.getByText('Content Types')).toBeInTheDocument();
+      expect(screen.getByText('Content Type')).toBeInTheDocument();
       expect(screen.getByText('Genomic')).toBeInTheDocument();
       expect(screen.getByText('Clinical')).toBeInTheDocument();
     });
@@ -43,7 +43,7 @@ describe('ResourceCatalogCard', () => {
         />,
       );
 
-      expect(screen.getByText('Content Types')).toBeInTheDocument();
+      expect(screen.getByText('Content Type')).toBeInTheDocument();
       expect(screen.getByText('Genomic')).toBeInTheDocument();
     });
 
@@ -52,13 +52,13 @@ describe('ResourceCatalogCard', () => {
         <ResourceCatalogCard data={makeData({ about: null })} />,
       );
 
-      expect(screen.queryByText('Content Types')).not.toBeInTheDocument();
+      expect(screen.queryByText('Content Type')).not.toBeInTheDocument();
     });
 
     it('omits the content types block when about is an empty array', () => {
       renderWithChakra(<ResourceCatalogCard data={makeData({ about: [] })} />);
 
-      expect(screen.queryByText('Content Types')).not.toBeInTheDocument();
+      expect(screen.queryByText('Content Type')).not.toBeInTheDocument();
     });
   });
 

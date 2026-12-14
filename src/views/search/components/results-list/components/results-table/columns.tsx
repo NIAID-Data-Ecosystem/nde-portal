@@ -15,7 +15,9 @@ import {
   toText,
 } from 'src/components/table';
 import { FormattedResource } from 'src/utils/api/types';
+import { APIResourceType } from 'src/utils/formatting/formatResourceType';
 import { formatAuthorsList2String } from 'src/utils/helpers/authors';
+import { getSchemaLabel } from 'src/utils/schema-definitions';
 
 import {
   ExportEntries,
@@ -36,9 +38,9 @@ import {
 /*
 Column definitions shared by the Search tables (./tables/*). Each is a function
 returning a fresh definition, so a table can adjust one with overrides
-(`resourceColumns.terms({ id: 'infectiousAgent', header: 'Pathogen', size: … })`,
-or `{ ...resourceColumns.name(), size: … }`). Labels match the result cards'
-wording; accessors shape API records with ./shaping.ts, and cells are the
+(`resourceColumns.terms({ id: 'infectiousAgent', header: columnHeader('infectiousAgent'), size: … })`,
+or `{ ...resourceColumns.name(), size: … }`). Headers are the schema labels
+(`columnHeader`); accessors shape API records with ./shaping.ts, and cells are the
 shared DataTable cells, which show "No data" for missing values themselves.
 */
 
@@ -59,6 +61,16 @@ export type SearchColumnDef<TValue = any> = ColumnDef<
    */
   exportEntries?: ExportEntries<TValue>;
 };
+
+/**
+ * A column header: the property's schema label (CONTENT_RULES_AND_CONVENTIONS.md
+ * → "Schema definitions"). Shared columns use Dataset; their labels are the
+ * same for every type. A table's own columns pass the table's type.
+ */
+export const columnHeader = (
+  property: string,
+  type: APIResourceType = 'Dataset',
+) => getSchemaLabel(property, { type, casing: 'title' }) as string;
 
 /** Infers a column's value type from its `accessor`. */
 export const searchColumn = <TValue,>(
@@ -90,7 +102,7 @@ export const resourceColumns = {
   name: () =>
     searchColumn({
       id: 'name',
-      header: SEARCH_COPY.resultsTable.columns.name,
+      header: columnHeader('name'),
       apiSortField: 'name.raw',
       size: { min: 200, max: 320 },
       accessor: row => ({
@@ -107,7 +119,7 @@ export const resourceColumns = {
   source: () =>
     searchColumn({
       id: 'source',
-      header: SEARCH_COPY.resultsTable.columns.source,
+      header: columnHeader('includedInDataCatalog'),
       type: 'link',
       apiSortField: 'includedInDataCatalog.name',
       accessor: row => toCatalogEntry(row.includedInDataCatalog),
@@ -121,7 +133,7 @@ export const resourceColumns = {
   date: () =>
     searchColumn({
       id: 'date',
-      header: SEARCH_COPY.resultsTable.columns.date,
+      header: columnHeader('date'),
       type: 'date',
       apiSortField: 'date',
     }),
@@ -130,7 +142,7 @@ export const resourceColumns = {
   author: () =>
     searchColumn({
       id: 'author',
-      header: SEARCH_COPY.resultsTable.columns.author,
+      header: columnHeader('author'),
       size: { min: 180, max: 280 },
       accessor: row => formatAuthorsList2String(row.author, ',', 10),
       cell: ({ value, column }) =>
@@ -150,7 +162,7 @@ export const resourceColumns = {
   conditionsOfAccess: () =>
     searchColumn({
       id: 'conditionsOfAccess',
-      header: SEARCH_COPY.resultsTable.columns.conditionsOfAccess,
+      header: columnHeader('conditionsOfAccess'),
       apiSortField: 'conditionsOfAccess',
       accessor: row => row.conditionsOfAccess,
       cell: ({ value }) => <AccessBadgeCell value={value} />,
@@ -163,7 +175,7 @@ export const resourceColumns = {
   description: () =>
     searchColumn({
       id: 'description',
-      header: SEARCH_COPY.resultsTable.columns.description,
+      header: columnHeader('description'),
       type: 'longText',
     }),
 
@@ -196,7 +208,7 @@ export const resourceColumns = {
   measurementTechnique: (): SearchColumnDef<TermValue | TermValue[]> =>
     resourceColumns.terms({
       id: 'measurementTechnique',
-      header: SEARCH_COPY.resultsTable.columns.measurementTechnique,
+      header: columnHeader('measurementTechnique'),
       size: { min: 200 },
       accessor: row => normalizeTermNames(row.measurementTechnique),
     }),
@@ -205,7 +217,7 @@ export const resourceColumns = {
   funder: () =>
     searchColumn({
       id: 'funder',
-      header: SEARCH_COPY.resultsTable.columns.funder,
+      header: columnHeader('funding.funder'),
       type: 'list',
       accessor: row =>
         toFunderEntries(row.funding)?.map(({ name, identifier }) => ({
@@ -216,7 +228,11 @@ export const resourceColumns = {
       exportEntries: exportLinks,
     }),
 
-  /** Funding identifiers, each linked to its funding URL. */
+  /**
+   * Funding identifiers, each linked to its funding URL. The header stays copy
+   * ("Funding Identifier"), an approved exception: the schema label is a bare
+   * "Identifier", which the Samples table already has (follow-ups → `search`).
+   */
   fundingId: () =>
     searchColumn({
       id: 'fundingId',
@@ -238,7 +254,7 @@ export const resourceColumns = {
   topicCategory: () =>
     searchColumn({
       id: 'topicCategory',
-      header: SEARCH_COPY.resultsTable.columns.topicCategory,
+      header: columnHeader('topicCategory'),
       type: 'tags',
       accessor: row => toTopicCategoryNames(row.topicCategory),
       cell: ({ value, column }) => (
@@ -262,7 +278,7 @@ export const resourceColumns = {
   license: () =>
     searchColumn({
       id: 'license',
-      header: SEARCH_COPY.resultsTable.columns.license,
+      header: columnHeader('license'),
       type: 'link',
       accessor: row => toLicenseEntry(row.license),
       cell: ({ value }) => (

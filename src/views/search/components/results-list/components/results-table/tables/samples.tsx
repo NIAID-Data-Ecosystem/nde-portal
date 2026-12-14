@@ -2,7 +2,12 @@ import SEARCH_COPY from 'configs/content/search.json';
 import React from 'react';
 import { LinkCell, LinkListCell } from 'src/components/table';
 
-import { resourceColumns, searchColumn, SearchColumnDef } from '../columns';
+import {
+  columnHeader,
+  resourceColumns,
+  searchColumn,
+  SearchColumnDef,
+} from '../columns';
 import { createSearchTable } from '../create-search-table';
 import { exportLinks } from '../export';
 import { toCatalogEntries, toSampleIdentifier } from '../shaping';
@@ -36,7 +41,7 @@ const { terms } = resourceColumns;
 const COLUMNS: SearchColumnDef[] = [
   searchColumn({
     id: 'identifier',
-    header: SEARCH_COPY.resultsTable.samples.columns.identifier,
+    header: columnHeader('identifier', 'Sample'),
     type: 'identifier',
     hideable: false,
     accessor: row => ({ label: toSampleIdentifier(row), url: row.url }),
@@ -48,19 +53,19 @@ const COLUMNS: SearchColumnDef[] = [
   }),
   terms({
     id: 'alternateIdentifier',
-    header: SEARCH_COPY.resultsTable.samples.columns.alternateIdentifier,
+    header: columnHeader('alternateIdentifier', 'Sample'),
     size: { min: 200 },
   }),
   terms({
     id: 'name',
-    header: SEARCH_COPY.resultsTable.samples.columns.name,
+    header: columnHeader('name', 'Sample'),
     apiSortField: 'name.raw',
     size: { min: 200, max: 320 },
   }),
   resourceColumns.date(),
   searchColumn({
     id: 'includedInDataCatalog',
-    header: SEARCH_COPY.resultsTable.samples.columns.includedInDataCatalog,
+    header: columnHeader('includedInDataCatalog', 'Sample'),
     type: 'link',
     apiSortField: 'includedInDataCatalog.name',
     // Every catalog the sample is in, one per line.
@@ -77,85 +82,85 @@ const COLUMNS: SearchColumnDef[] = [
   resourceColumns.description(),
   terms({
     id: 'healthCondition',
-    header: SEARCH_COPY.resultsTable.samples.columns.healthCondition,
+    header: columnHeader('healthCondition', 'Sample'),
   }),
   terms({
     id: 'infectiousAgent',
-    header: SEARCH_COPY.resultsTable.samples.columns.infectiousAgent,
+    header: columnHeader('infectiousAgent', 'Sample'),
   }),
   terms({
     id: 'species',
-    header: SEARCH_COPY.resultsTable.samples.columns.species,
+    header: columnHeader('species', 'Sample'),
   }),
   resourceColumns.conditionsOfAccess(),
   terms({
     id: 'creativeWorkStatus',
-    header: SEARCH_COPY.resultsTable.samples.columns.creativeWorkStatus,
+    header: columnHeader('creativeWorkStatus', 'Sample'),
     apiSortField: 'creativeWorkStatus',
   }),
   terms({
     id: 'variableMeasured',
-    header: SEARCH_COPY.resultsTable.samples.columns.variableMeasured,
+    header: columnHeader('variableMeasured', 'Sample'),
   }),
   resourceColumns.measurementTechnique(),
   terms({
     id: 'anatomicalStructure',
-    header: SEARCH_COPY.resultsTable.samples.columns.anatomicalStructure,
+    header: columnHeader('anatomicalStructure', 'Sample'),
     size: { min: 200 },
   }),
   terms({
     id: 'anatomicalSystem',
-    header: SEARCH_COPY.resultsTable.samples.columns.anatomicalSystem,
+    header: columnHeader('anatomicalSystem', 'Sample'),
   }),
   terms({
     id: 'sampleType',
-    header: SEARCH_COPY.resultsTable.samples.columns.sampleType,
+    header: columnHeader('sampleType', 'Sample'),
   }),
   terms({
     id: 'sampleAvailability',
-    header: SEARCH_COPY.resultsTable.samples.columns.sampleAvailability,
+    header: columnHeader('sampleAvailability', 'Sample'),
     apiSortField: 'sampleAvailability',
     size: { min: 200 },
   }),
   terms({
     id: 'sampleQuantity',
-    header: SEARCH_COPY.resultsTable.samples.columns.sampleQuantity,
+    header: columnHeader('sampleQuantity', 'Sample'),
   }),
   terms({
     id: 'instrument',
-    header: SEARCH_COPY.resultsTable.samples.columns.instrument,
+    header: columnHeader('instrument', 'Sample'),
   }),
   terms({
     id: 'sex',
-    header: SEARCH_COPY.resultsTable.samples.columns.sex,
+    header: columnHeader('sex', 'Sample'),
     apiSortField: 'sex',
   }),
   terms({
     id: 'developmentalStage',
-    header: SEARCH_COPY.resultsTable.samples.columns.developmentalStage,
+    header: columnHeader('developmentalStage', 'Sample'),
     size: { min: 200 },
   }),
   terms({
     id: 'associatedGenotype',
-    header: SEARCH_COPY.resultsTable.samples.columns.associatedGenotype,
+    header: columnHeader('associatedGenotype', 'Sample'),
     size: { min: 200 },
   }),
   terms({
     id: 'associatedPhenotype',
-    header: SEARCH_COPY.resultsTable.samples.columns.associatedPhenotype,
+    header: columnHeader('associatedPhenotype', 'Sample'),
     size: { min: 200 },
   }),
   terms({
     id: 'cellType',
-    header: SEARCH_COPY.resultsTable.samples.columns.cellType,
+    header: columnHeader('cellType', 'Sample'),
   }),
   terms({
     id: 'locationOfOrigin',
-    header: SEARCH_COPY.resultsTable.samples.columns.locationOfOrigin,
+    header: columnHeader('locationOfOrigin', 'Sample'),
   }),
   terms({
     id: 'itemLocation',
-    header: SEARCH_COPY.resultsTable.samples.columns.itemLocation,
+    header: columnHeader('itemLocation', 'Sample'),
   }),
   resourceColumns.funder(),
   // Sample funding IDs run long ("75N93021C00045-0-9999-1"): at least the

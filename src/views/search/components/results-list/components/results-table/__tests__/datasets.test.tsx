@@ -114,20 +114,22 @@ describe('Datasets table', () => {
     expect(
       cell('Source').getByRole('link', { name: /ImmPort/ }),
     ).toHaveAttribute('href', 'https://www.immport.org');
-    expect(cell('Pathogen').getByText('Influenza A virus')).toBeInTheDocument();
     expect(
-      cell('Samples').getByText('1,200 (experimental)'),
+      cell('Pathogen Species').getByText('Influenza A virus'),
+    ).toBeInTheDocument();
+    expect(
+      cell('Sample').getByText('1,200 (experimental)'),
     ).toBeInTheDocument();
     expect(cell('Funder').getByRole('link', { name: /NIAID/ })).toHaveAttribute(
       'href',
       'https://ror.org/043z4tv69',
     );
     expect(
-      cell('Funding ID').getByRole('link', { name: /R01AI000001/ }),
+      cell('Funding Identifier').getByRole('link', { name: /R01AI000001/ }),
     ).toHaveAttribute('href', 'https://reporter.nih.gov/R01AI000001');
     // A usage entry with no name reads "Usage Agreement", as on the card.
     expect(
-      cell('Usage Info').getByRole('link', { name: /Usage Agreement/ }),
+      cell('Usage Information').getByRole('link', { name: /Usage Agreement/ }),
     ).toHaveAttribute('href', 'https://example.org/terms');
   });
 });

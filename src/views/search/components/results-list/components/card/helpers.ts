@@ -73,7 +73,7 @@ export const formatCollectionSize = (
 };
 
 /*
- * Builds the "Content Types" pills for a Resource Catalog card from `about`
+ * Builds the "Content Type" pills for a Resource Catalog card from `about`
  * alone, linking each pill to a search on `about.displayName`. When the
  * value is a known resource type and SHOW_CONTENT_TYPE_RESOURCE_TYPE_MATCHING
  * is enabled, the search also matches records of the corresponding `@type`.

@@ -14,11 +14,9 @@ import {
 } from '@chakra-ui/react';
 import { useInView } from '@react-spring/web';
 import SEARCH_COPY from 'configs/content/search.json';
-import SCHEMA_DEFINITIONS from 'configs/schema-definitions.json';
 import NextLink from 'next/link';
 import React, { useMemo } from 'react';
 import { FaAngleRight, FaCircleArrowRight, FaRegClock } from 'react-icons/fa6';
-import { SchemaDefinitions } from 'scripts/generate-schema-definitions/types';
 import { AccessibleForFree, ConditionsOfAccess } from 'src/components/badges';
 import { BookmarkButton } from 'src/components/bookmark-buttons/button';
 import { CollapsibleText } from 'src/components/collapsible-text';
@@ -44,7 +42,10 @@ import { ENABLE_AUTH } from 'src/utils/feature-flags';
 import { formatAPIResourceTypeForDisplay } from 'src/utils/formatting/formatResourceType';
 import { formatAuthorsList2String } from 'src/utils/helpers/authors';
 import { isSourceFundedByNiaid } from 'src/utils/helpers/sources';
-import { CONTENT_TYPE_TOOLTIP } from 'src/views/search/config/content-type';
+import {
+  getSchemaDefinition,
+  getSchemaLabel,
+} from 'src/utils/schema-definitions';
 
 import {
   filterWords,
@@ -59,8 +60,6 @@ interface SearchResultCardProps {
   referrerPath?: string;
   querystring: string;
 }
-
-const metadataFields = SCHEMA_DEFINITIONS as SchemaDefinitions;
 
 // Height of the description peek shown while the card's description is collapsed.
 const COLLAPSED_DESCRIPTION_HEIGHT = 100;
@@ -118,13 +117,18 @@ const SearchResultCard: React.FC<SearchResultCardProps> = ({
   const searchableSections = useMemo<SearchableSection[]>(() => {
     if (!data) return [];
 
-    const describe = (field: string) =>
-      metadataFields[field].description?.[data['@type']];
+    // Labels and tooltips from the schema, for the record's type. Content Type
+    // is `about`, read for ResourceCatalog as the Content Type filter does.
+    const type = data['@type'];
+    const label = (field: string, fieldType = type) =>
+      getSchemaLabel(field, { type: fieldType, casing: 'title' }) as string;
+    const describe = (field: string, fieldType = type) =>
+      getSchemaDefinition(field, { type: fieldType });
 
     const sections: SearchableSection[] = [
       {
         id: 'topicCategory',
-        label: SEARCH_COPY.resultCard.sections.topicCategory.label,
+        label: label('topicCategory'),
         itemLabel: SEARCH_COPY.resultCard.sections.topicCategory.itemLabel,
         tooltip: describe('topicCategory'),
         items: (data.topicCategory ?? []).flatMap(({ name }) =>
@@ -133,14 +137,14 @@ const SearchResultCard: React.FC<SearchResultCardProps> = ({
       },
       {
         id: 'contentType',
-        label: SEARCH_COPY.resultCard.sections.contentType.label,
+        label: label('about', 'ResourceCatalog'),
         itemLabel: SEARCH_COPY.resultCard.sections.contentType.itemLabel,
-        tooltip: CONTENT_TYPE_TOOLTIP,
+        tooltip: describe('about', 'ResourceCatalog'),
         items: contentTypeItems,
       },
       {
         id: 'applicationCategory',
-        label: SEARCH_COPY.resultCard.sections.applicationCategory.label,
+        label: label('applicationCategory'),
         itemLabel:
           SEARCH_COPY.resultCard.sections.applicationCategory.itemLabel,
         tooltip: describe('applicationCategory'),
@@ -152,7 +156,7 @@ const SearchResultCard: React.FC<SearchResultCardProps> = ({
       },
       {
         id: 'programmingLanguage',
-        label: SEARCH_COPY.resultCard.sections.programmingLanguage.label,
+        label: label('programmingLanguage'),
         itemLabel:
           SEARCH_COPY.resultCard.sections.programmingLanguage.itemLabel,
         tooltip: describe('programmingLanguage'),
@@ -349,7 +353,11 @@ const SearchResultCard: React.FC<SearchResultCardProps> = ({
                   flex={1}
                 >
                   {date && (
-                    <Tooltip content={SEARCH_COPY.resultCard.dateTooltip}>
+                    <Tooltip
+                      content={getSchemaDefinition('date', {
+                        type: data?.['@type'],
+                      })}
+                    >
                       {/* An element, not a Fragment: the tooltip trigger is
                       `asChild`, and a Fragment has no node to attach to. */}
                       <HStack gap={2}>
@@ -372,7 +380,9 @@ const SearchResultCard: React.FC<SearchResultCardProps> = ({
                 {data && data['@type'] === 'DataCollection'
                   ? collectionSize && (
                       <Tooltip
-                        content={SEARCH_COPY.resultCard.collectionSize.tooltip}
+                        content={getSchemaDefinition('collectionSize', {
+                          type: 'DataCollection',
+                        })}
                       >
                         <Flex
                           flexDirection='column'

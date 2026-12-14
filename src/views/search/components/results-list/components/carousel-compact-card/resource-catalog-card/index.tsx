@@ -13,6 +13,10 @@ import { FormattedResource } from 'src/utils/api/types';
 import { SHOW_RETIRED_RESOURCE_CATALOG_UI } from 'src/utils/feature-flags';
 import { formatAPIResourceTypeForDisplay } from 'src/utils/formatting/formatResourceType';
 import { isSourceFundedByNiaid } from 'src/utils/helpers/sources';
+import {
+  getSchemaDefinition,
+  getSchemaLabel,
+} from 'src/utils/schema-definitions';
 import { getResourceCatalogContentTypeItems } from 'src/views/search/components/results-list/components/card/helpers';
 
 import Tooltip from '../../../../../../../components/tooltip';
@@ -105,7 +109,11 @@ export const ResourceCatalogCard = ({
         <Skeleton loading={loading}>
           {date && (
             <Flex whiteSpace='nowrap' alignItems='flex-start' gap={1}>
-              <Tooltip content={SEARCH_COPY.resultCard.dateTooltip}>
+              <Tooltip
+                content={getSchemaDefinition('date', {
+                  type: 'ResourceCatalog',
+                })}
+              >
                 <Text fontSize='xs' fontWeight='medium'>
                   {date}
                 </Text>
@@ -158,7 +166,10 @@ export const ResourceCatalogCard = ({
                 textTransform='uppercase'
                 color='inherit'
               >
-                {SEARCH_COPY.resourceCatalogCard.contentTypes}
+                {getSchemaLabel('about', {
+                  type: 'ResourceCatalog',
+                  casing: 'title',
+                })}
               </Text>
               <SearchableItems
                 size='xs'

@@ -69,18 +69,18 @@ describe('buildCustomViewExport', () => {
       'Conditions of Access': [{ text: 'Open Access' }],
       Description: [{ text: 'A study.' }],
       // Capitalized, as TermsCell shows it.
-      Pathogen: [{ text: 'Influenza A virus' }],
-      Species: [],
+      'Pathogen Species': [{ text: 'Influenza A virus' }],
+      'Host Species': [],
       'Health Condition': [],
       'Measurement Technique': [],
       'Variable Measured': [],
-      Samples: [{ text: '1,200 (experimental)' }],
+      Sample: [{ text: '1,200 (experimental)' }],
       Funder: [{ text: 'NIAID', url: 'https://ror.org/043z4tv69' }],
-      'Funding ID': [
+      'Funding Identifier': [
         { text: 'R01AI000001', url: 'https://reporter.nih.gov/R01AI000001' },
       ],
       License: [],
-      'Usage Info': [
+      'Usage Information': [
         { text: 'Usage Agreement', url: 'https://example.org/terms' },
       ],
       'Topic Category': [],

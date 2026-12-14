@@ -1,11 +1,9 @@
 import { Flex, SimpleGrid, Stack, Tag, Text } from '@chakra-ui/react';
 import SEARCH_COPY from 'configs/content/search.json';
-import SCHEMA_DEFINITIONS from 'configs/schema-definitions.json';
 import dynamic from 'next/dynamic';
 import NextLink from 'next/link';
 import { useRouter } from 'next/router';
 import React from 'react';
-import { SchemaDefinitions } from 'scripts/generate-schema-definitions/types';
 import { DetailsAccordion } from 'src/components/details-accordion';
 import { Link } from 'src/components/link';
 import {
@@ -20,6 +18,7 @@ import { formatText, pluralForm } from 'src/components/rich-text';
 import Tooltip from 'src/components/tooltip';
 import { FormattedResource } from 'src/utils/api/types';
 import { SHOW_SAMPLE_UI_PILL } from 'src/utils/feature-flags';
+import { getSchemaDefinition } from 'src/utils/schema-definitions';
 
 const MetadataBlock = dynamic(
   () => import('src/components/metadata').then(mod => mod.MetadataBlock),
@@ -96,7 +95,6 @@ const MetadataAccordion: React.FC<MetadataAccordionProps> = ({ data }) => {
       ? sortMetadataArray(content, SORT_ORDER_COMPTOOL)
       : sortMetadataArray(content, SORT_ORDER);
 
-  const schema = SCHEMA_DEFINITIONS as SchemaDefinitions;
   const router = useRouter();
   const referrerPath = router.query.referrerPath || '/search';
 
@@ -107,13 +105,8 @@ const MetadataAccordion: React.FC<MetadataAccordionProps> = ({ data }) => {
         const colorPalette = disabled
           ? 'gray'
           : getMetadataColorPalette(property);
-        const schemaProperty = schema[property];
-        // Get the description for the specific type, if available. Otherwise, use the abstract. If neither, use the dataset description.
-        const description =
-          schemaProperty?.description?.[type] ||
-          schemaProperty?.abstract?.[type] ||
-          schemaProperty?.description?.['Dataset'] ||
-          '';
+        // The property's definition for the record's type (its `abstract`).
+        const description = getSchemaDefinition(property, { type }) || '';
         return (
           <Tooltip
             key={`tag-${id}-${label}`}

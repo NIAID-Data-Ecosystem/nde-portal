@@ -75,7 +75,7 @@ describe('Samples table', () => {
       'Conditions of Access',
       'Sex',
       'Funder',
-      'Funding ID',
+      'Funding Identifier',
     ]);
     // The rest are offered in Customize Columns.
     expect(SAMPLE_COLUMNS).toHaveLength(28);

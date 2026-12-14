@@ -24,11 +24,6 @@ export const CONTENT_TYPE_EXAMPLE_OF_WORK_FIELD = 'exampleOfWork.about.name';
 export const CONTENT_TYPE_EXAMPLE_OF_WORK_FACET =
   'exampleOfWork.about.name.raw';
 
-// Content Type is not defined in schema-definitions.json and combines two
-// properties, so its description is defined here.
-export const CONTENT_TYPE_TOOLTIP =
-  'The types of data included in the collection.';
-
 // Defines the facet and filter fields for one part of a merged filter.
 export interface MergedFilterField {
   /** Field used to retrieve facet terms. */

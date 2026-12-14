@@ -107,7 +107,9 @@ describe('collection size rectangle', () => {
     await user.hover(screen.getByText('42'));
 
     expect(
-      await screen.findByText('What the data collection contains and its size'),
+      await screen.findByText(
+        'The number of items in the collection or resource',
+      ),
     ).toBeInTheDocument();
   });
 

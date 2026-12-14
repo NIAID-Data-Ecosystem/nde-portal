@@ -250,6 +250,9 @@ these again:
 
 ## `resources`
 
+- `resources.json` → `about.contentTypes` ("Content Types", the About section)
+  labels `about` + `exampleOfWork.about`. For the resources schema pass; /search
+  now says "Content Type" (2026-12-14).
 - Kept with only the first word capitalized, for now (developer, 2026-12-01).
   Don't flag again: `resources.json` → `provenance.sourceInformation` and
   `collectionInformation.label`, `exampleOfWork` labels,
@@ -275,21 +278,45 @@ these again:
 
 ## `search`
 
-- `CONTENT_TYPE_TOOLTIP` (`config/content-type.ts`) waits for this page's schema
-  pass (developer, 2026-12-03). Only the result card reads it now: the Content
-  Type filter shows `about`'s ResourceCatalog `abstract` since the filters pass,
-  so the two tooltips differ until then (accepted, 2026-12-11). Its module must
-  stay import-free. Don't flag it again.
+- Schema pass (developer, 2026-12-14). Don't flag these again:
+  - Results-table headers come from `getSchemaLabel` (`columnHeader` in
+    `results-table/columns.tsx`). Shared columns use Dataset; a table's own
+    columns use its type (Dataset, ComputationalTool, DataCollection, Sample),
+    and Content Type is `about` for ResourceCatalog. Renamed: Pathogen →
+    Pathogen Species, Species → Host Species, Usage Info → Usage Information,
+    Samples → Sample, Application Categories → Application Type, Programming
+    Languages → Programming Language, Feature List → Features. The headers are
+    also the XLSX export's header row.
+  - Exception (/search only): the Funding ID column is "Funding Identifier"
+    (`resultsTable.columns.fundingId`), not the schema's "Identifier", which the
+    Samples table already has as the sample's own identifier. "Funding
+    Identifier" is the property's `name`, which the helpers only read as a
+    fallback. Source fix: give `funding.identifier` that `alternateName`, then
+    switch the column to `columnHeader`.
+  - The result card's section labels are the schema's, singular (Topic Category,
+    Content Type, Application Type, Programming Language), and its tooltips are
+    the `abstract`s for the record's type: sections, metadata pills, the date
+    (also on the resource-catalog card) and the collection size. Content Type
+    reads `about` for ResourceCatalog, like the filter. `CONTENT_TYPE_TOOLTIP`
+    is gone; `config/content-type.ts` stays import-free.
+  - The sections' `itemLabel`s (`topics`, `application categories`, …) stay
+    copy, plural and lowercase inside sentences, for the lowercase casing mode.
+    `application categories` no longer matches the "Application Type" label.
+  - The resource-catalog card's Content Types label is the schema's "Content
+    Type" (`about`, ResourceCatalog), as on the result card (developer,
+    2026-12-14).
+- Source fixes found in the search pass (2026-12-14): Sample has no
+  `alternateName` for `alternateIdentifier`, `locationOfOrigin` and
+  `itemLocation` (the headers come from `name`); the `programmingLanguage` and
+  `topicCategory` abstracts have no final period.
 - Source fixes found in the filters pass (2026-12-11), for the schema data:
   `conditionsOfAccess.enum` dropped Varied and Unknown, which ResourceCatalog's
   `disambiguatingDescription` still defines; `creativeWorkStatus.enum` holds
   only the Sample statuses; the ComputationalTool definition of the organization
   name says "oorganization".
-- The result card's metadata pills (`card/metadata-accordion`) read
-  `SCHEMA_DEFINITIONS` directly for their tooltip, `description` before
-  `abstract`, and lowercase the label in the no-data tooltip
-  (`label.toLocaleLowerCase()`, `No host species data.`). For this page's schema
-  pass: `getSchemaDefinition`, and the lowercase casing mode.
+- The metadata pills' no-data tooltip lowercases the label in code
+  (`label.toLocaleLowerCase()`, `No host species data.`), kept for the lowercase
+  casing mode.
 - A data collection's card shows a bare number when its collection size has only
   a `maxValue` (`20`, not `≤ 20`). Kept (developer, 2026-12-09). Don't flag it
   again.

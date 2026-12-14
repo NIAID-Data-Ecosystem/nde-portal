@@ -1,6 +1,7 @@
 import SEARCH_COPY from 'configs/content/search.json';
 
 import {
+  columnHeader,
   linkListCell,
   resourceColumns,
   searchColumn,
@@ -30,39 +31,37 @@ export const COMPUTATIONAL_TOOL_COLUMNS: SearchColumnDef[] = [
   // String lists, one per line.
   resourceColumns.terms({
     id: 'applicationCategory',
-    header:
-      SEARCH_COPY.resultsTable.computationalTools.columns.applicationCategory,
+    header: columnHeader('applicationCategory', 'ComputationalTool'),
     size: { min: 200 },
   }),
   resourceColumns.terms({
     id: 'programmingLanguage',
-    header:
-      SEARCH_COPY.resultsTable.computationalTools.columns.programmingLanguage,
+    header: columnHeader('programmingLanguage', 'ComputationalTool'),
     size: { min: 220 },
   }),
   resourceColumns.terms({
     id: 'operatingSystem',
-    header: SEARCH_COPY.resultsTable.computationalTools.columns.operatingSystem,
+    header: columnHeader('operatingSystem', 'ComputationalTool'),
   }),
   // These terms can carry an array `name`; joined the way the card does.
   resourceColumns.terms({
     id: 'input',
-    header: SEARCH_COPY.resultsTable.computationalTools.columns.input,
+    header: columnHeader('input', 'ComputationalTool'),
     accessor: row => normalizeTermNames(row.input),
   }),
   resourceColumns.terms({
     id: 'featureList',
-    header: SEARCH_COPY.resultsTable.computationalTools.columns.featureList,
+    header: columnHeader('featureList', 'ComputationalTool'),
     accessor: row => normalizeTermNames(row.featureList),
   }),
   resourceColumns.terms({
     id: 'output',
-    header: SEARCH_COPY.resultsTable.computationalTools.columns.output,
+    header: columnHeader('output', 'ComputationalTool'),
     accessor: row => normalizeTermNames(row.output),
   }),
   searchColumn({
     id: 'softwareHelp',
-    header: SEARCH_COPY.resultsTable.computationalTools.columns.softwareHelp,
+    header: columnHeader('softwareHelp', 'ComputationalTool'),
     type: 'link',
     // Each help resource linked by name.
     accessor: row => toSoftwareHelpEntries(row.softwareHelp),
@@ -73,7 +72,7 @@ export const COMPUTATIONAL_TOOL_COLUMNS: SearchColumnDef[] = [
   resourceColumns.license(),
   resourceColumns.terms({
     id: 'softwareVersion',
-    header: SEARCH_COPY.resultsTable.computationalTools.columns.softwareVersion,
+    header: columnHeader('softwareVersion', 'ComputationalTool'),
   }),
   resourceColumns.topicCategory(),
 ];

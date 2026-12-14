@@ -99,13 +99,11 @@ describe('Computational Tools table', () => {
   it('lists string values one per line, capitalized as the card does', async () => {
     await setup();
     expect(
-      cell('Application Categories').getByText('Command-line tool'),
+      cell('Application Type').getByText('Command-line tool'),
     ).toBeInTheDocument();
+    expect(cell('Application Type').getByText('Library')).toBeInTheDocument();
     expect(
-      cell('Application Categories').getByText('Library'),
-    ).toBeInTheDocument();
-    expect(
-      cell('Programming Languages').getByText('Python'),
+      cell('Programming Language').getByText('Python'),
     ).toBeInTheDocument();
     expect(cell('Operating System').getByText('Mac')).toBeInTheDocument();
     expect(cell('Software Version').getByText('3.306')).toBeInTheDocument();
@@ -116,7 +114,7 @@ describe('Computational Tools table', () => {
     expect(
       cell('Input').getByRole('link', { name: /FASTA, FASTQ/ }),
     ).toHaveAttribute('href', 'https://edamontology.org/x');
-    expect(cell('Feature List').getByText('Alignment')).toBeInTheDocument();
+    expect(cell('Features').getByText('Alignment')).toBeInTheDocument();
   });
 
   it('links software help by name, falling back to the url, and drops entries without one', async () => {

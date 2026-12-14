@@ -6,7 +6,12 @@ import {
   getContentTypeLabel,
   getContentTypeTerms,
 } from '../../../utils/content-type';
-import { resourceColumns, searchColumn, SearchColumnDef } from '../columns';
+import {
+  columnHeader,
+  resourceColumns,
+  searchColumn,
+  SearchColumnDef,
+} from '../columns';
 import { createSearchTable } from '../create-search-table';
 import { exportLinks, exportText } from '../export';
 import { toBasedOnActionNames, toCollectionSizes } from '../shaping';
@@ -26,7 +31,7 @@ export const DATA_COLLECTION_COLUMNS: SearchColumnDef[] = [
   { ...resourceColumns.source(), hideable: false },
   searchColumn({
     id: 'contentType',
-    header: SEARCH_COPY.resultsTable.dataCollections.columns.contentType,
+    header: columnHeader('about', 'ResourceCatalog'),
     type: 'list',
     // `about` and `exampleOfWork.about` together, sorted, each linked to its
     // ontology entry when it has one.
@@ -48,20 +53,20 @@ export const DATA_COLLECTION_COLUMNS: SearchColumnDef[] = [
   resourceColumns.description(),
   resourceColumns.terms({
     id: 'healthCondition',
-    header: SEARCH_COPY.resultsTable.dataCollections.columns.healthCondition,
+    header: columnHeader('healthCondition', 'DataCollection'),
   }),
   resourceColumns.terms({
     id: 'infectiousAgent',
-    header: SEARCH_COPY.resultsTable.dataCollections.columns.infectiousAgent,
+    header: columnHeader('infectiousAgent', 'DataCollection'),
   }),
   resourceColumns.terms({
     id: 'species',
-    header: SEARCH_COPY.resultsTable.dataCollections.columns.species,
+    header: columnHeader('species', 'DataCollection'),
   }),
   resourceColumns.topicCategory(),
   searchColumn({
     id: 'isBasedOn',
-    header: SEARCH_COPY.resultsTable.dataCollections.columns.isBasedOn,
+    header: columnHeader('isBasedOn', 'DataCollection'),
     type: 'list',
     // The names of the Actions it's based on, as plain text.
     accessor: row => toBasedOnActionNames(row.isBasedOn),
@@ -76,7 +81,7 @@ export const DATA_COLLECTION_COLUMNS: SearchColumnDef[] = [
   }),
   searchColumn({
     id: 'collectionSize',
-    header: SEARCH_COPY.resultsTable.dataCollections.columns.collectionSize,
+    header: columnHeader('collectionSize', 'DataCollection'),
     type: 'list',
     // "≥ 1,000 samples", one per entry.
     accessor: row => toCollectionSizes(row.collectionSize),

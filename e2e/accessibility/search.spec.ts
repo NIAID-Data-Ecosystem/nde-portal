@@ -6331,7 +6331,7 @@ test.describe('a11y: Search — resource catalog content types', () => {
       'Immune Epitope Database',
     );
 
-    // Each compact card caps its "Content Types" (the `about` terms) at two and
+    // Each compact card caps its "Content Type" terms (`about`) at two and
     // exposes a "Show all types" toggle (SearchableItems). The first card with
     // >2 types (ITN TrialShare) gets toggled; expanding reveals the remaining
     // terms and swaps the description for a "See description" button — markup

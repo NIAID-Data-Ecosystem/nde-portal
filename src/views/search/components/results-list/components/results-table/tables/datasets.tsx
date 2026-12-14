@@ -1,6 +1,7 @@
 import SEARCH_COPY from 'configs/content/search.json';
 
 import {
+  columnHeader,
   linkListCell,
   resourceColumns,
   searchColumn,
@@ -30,24 +31,24 @@ export const DATASET_COLUMNS: SearchColumnDef[] = [
   resourceColumns.description(),
   resourceColumns.terms({
     id: 'infectiousAgent',
-    header: SEARCH_COPY.resultsTable.datasets.columns.infectiousAgent,
+    header: columnHeader('infectiousAgent', 'Dataset'),
   }),
   resourceColumns.terms({
     id: 'species',
-    header: SEARCH_COPY.resultsTable.datasets.columns.species,
+    header: columnHeader('species', 'Dataset'),
   }),
   resourceColumns.terms({
     id: 'healthCondition',
-    header: SEARCH_COPY.resultsTable.datasets.columns.healthCondition,
+    header: columnHeader('healthCondition', 'Dataset'),
   }),
   resourceColumns.measurementTechnique(),
   resourceColumns.terms({
     id: 'variableMeasured',
-    header: SEARCH_COPY.resultsTable.datasets.columns.variableMeasured,
+    header: columnHeader('variableMeasured', 'Dataset'),
   }),
   searchColumn({
     id: 'samples',
-    header: SEARCH_COPY.resultsTable.datasets.columns.samples,
+    header: columnHeader('sample', 'Dataset'),
     accessor: row => toSampleEntry(row.sample),
     cell: ({ value }) => sampleText(value),
     exportEntries: value => exportText(sampleText(value)),
@@ -57,7 +58,7 @@ export const DATASET_COLUMNS: SearchColumnDef[] = [
   resourceColumns.license(),
   searchColumn({
     id: 'usageInfo',
-    header: SEARCH_COPY.resultsTable.datasets.columns.usageInfo,
+    header: columnHeader('usageInfo', 'Dataset'),
     type: 'link',
     accessor: row => toUsageInfoEntries(row.usageInfo),
     cell: linkListCell,
@@ -65,7 +66,7 @@ export const DATASET_COLUMNS: SearchColumnDef[] = [
   }),
   resourceColumns.terms({
     id: 'topicCategory',
-    header: SEARCH_COPY.resultsTable.datasets.columns.topicCategory,
+    header: columnHeader('topicCategory', 'Dataset'),
   }),
 ];
 
