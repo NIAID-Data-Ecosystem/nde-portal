@@ -41,6 +41,19 @@ describe('filters/components/container', () => {
     expect(props.removeAllFilters).toHaveBeenCalled();
   });
 
+  it('renders extra controls before Clear All', () => {
+    useBreakpointValue.mockReturnValue('desktop');
+    render(
+      <FiltersContainer {...props} controls={<button>extra-control</button>} />,
+    );
+
+    const control = screen.getByRole('button', { name: 'extra-control' });
+    const clearAll = screen.getByRole('button', { name: /clear all/i });
+    expect(control.compareDocumentPosition(clearAll)).toBe(
+      Node.DOCUMENT_POSITION_FOLLOWING,
+    );
+  });
+
   it('renders error state', () => {
     useBreakpointValue.mockReturnValue('desktop');
     render(<FiltersContainer {...props} error={new Error('x')} />);

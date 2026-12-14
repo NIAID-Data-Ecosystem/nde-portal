@@ -7,16 +7,28 @@ import { formatText } from 'src/components/rich-text';
 import { FiltersSection } from '../../components/section';
 import FILTERS_COPY from '../../filters-copy.json';
 
+// Puts a text tooltip's content on its trigger, as `data-tooltip`.
 jest.mock('src/components/tooltip', () => ({
   __esModule: true,
-  default: ({ children }: any) => <>{children}</>,
+  default: ({ children, content }: any) =>
+    React.isValidElement(children) && typeof content === 'string' ? (
+      React.cloneElement(children as React.ReactElement<any>, {
+        'data-tooltip': content,
+      })
+    ) : (
+      <>{children}</>
+    ),
 }));
 
 let mockSelectionControls = true;
+let mockTagOption = true;
 jest.mock('src/utils/feature-flags', () => ({
   ...jest.requireActual('src/utils/feature-flags'),
   get SHOW_FILTER_SELECTION_CONTROLS() {
     return mockSelectionControls;
+  },
+  get SHOW_FILTER_SELECTION_TAG_OPTION() {
+    return mockTagOption;
   },
 }));
 
@@ -28,6 +40,7 @@ describe('filters/components/section', () => {
   beforeEach(() => {
     jest.clearAllMocks();
     mockSelectionControls = true;
+    mockTagOption = true;
   });
 
   it('renders and expands panel content', async () => {
@@ -181,6 +194,99 @@ describe('filters/components/section', () => {
       // The button is disabled once the selection is gone, so focus moves to
       // the trigger.
       expect(trigger()).toHaveFocus();
+    });
+
+    describe('tag style', () => {
+      const follows = (a: Node, b: Node) =>
+        !!(a.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING);
+
+      it('shows the count as a closable tag between the name and the chevron, in place of Clear Selection', async () => {
+        const { container } = await renderSection({
+          selectedCount: 3,
+          onClear: jest.fn(),
+          selectionStyle: 'tag',
+          filterId: 'topic',
+          onToggleViz: jest.fn(),
+          open: true,
+        });
+        const header = container.querySelector('h2')!;
+        const chevron = header.querySelector('[data-part="item-indicator"]')!;
+        const tag = screen.getByText('3 selected');
+
+        // Beside the trigger, not in it: its close button is a button.
+        expect(trigger()).not.toContainElement(tag);
+        expect(trigger()).not.toContainElement(chevron as HTMLElement);
+        expect(trigger()).toHaveAccessibleName('Topic');
+        expect(trigger()).toHaveAccessibleDescription('3 selected');
+        expect(follows(screen.getByText('Topic'), tag)).toBe(true);
+        expect(follows(tag, chevron)).toBe(true);
+        expect(follows(chevron, chartToggle())).toBe(true);
+        // The tag's close button is the only Clear, and it's in the header.
+        expect(
+          screen.getAllByRole('button', { name: 'Clear Selection in Topic' }),
+        ).toHaveLength(1);
+        expect(header).toContainElement(clearButton());
+        expect(clearButton()).toHaveAttribute(
+          'data-tooltip',
+          'Clear Selection',
+        );
+      });
+
+      it('toggles the filter from the tag and the chevron, as from the trigger', async () => {
+        const { container } = await renderSection({
+          selectedCount: 2,
+          onClear: jest.fn(),
+          selectionStyle: 'tag',
+        });
+        const chevron = container.querySelector(
+          'h2 [data-part="item-indicator"]',
+        )!;
+
+        await userEvent.click(screen.getByText('2 selected'));
+        expect(trigger()).toHaveAttribute('aria-expanded', 'true');
+        await userEvent.click(chevron);
+        expect(trigger()).toHaveAttribute('aria-expanded', 'false');
+      });
+
+      it('clears from the tag without toggling the filter, keeping focus in it', async () => {
+        const onClear = jest.fn();
+        await renderSection({
+          selectedCount: 2,
+          onClear,
+          selectionStyle: 'tag',
+        });
+
+        await userEvent.click(clearButton()!);
+
+        expect(onClear).toHaveBeenCalledTimes(1);
+        expect(trigger()).toHaveAttribute('aria-expanded', 'false');
+        expect(trigger()).toHaveFocus();
+      });
+
+      it('shows no tag and no Clear without a selection', async () => {
+        await renderSection({
+          selectedCount: 0,
+          onClear: jest.fn(),
+          selectionStyle: 'tag',
+          open: true,
+        });
+
+        expect(screen.queryByText(/selected/)).not.toBeInTheDocument();
+        expect(clearButton()).not.toBeInTheDocument();
+      });
+
+      it('is ignored without SHOW_FILTER_SELECTION_TAG_OPTION', async () => {
+        mockTagOption = false;
+        await renderSection({
+          selectedCount: 3,
+          onClear: jest.fn(),
+          selectionStyle: 'tag',
+          open: true,
+        });
+
+        expect(trigger()).toHaveAccessibleName('Topic 3 selected');
+        expect(clearButton()).toHaveTextContent('Clear Selection');
+      });
     });
   });
 });

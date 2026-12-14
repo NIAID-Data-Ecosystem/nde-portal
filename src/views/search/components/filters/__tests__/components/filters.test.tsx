@@ -1,5 +1,11 @@
 import React from 'react';
-import { fireEvent, render, screen } from 'src/__tests__/utils/render';
+import {
+  act,
+  fireEvent,
+  render,
+  screen,
+  waitFor,
+} from 'src/__tests__/utils/render';
 
 import { Filters } from '../../components/filters';
 
@@ -7,9 +13,14 @@ const updateRoute = jest.fn();
 const useFilterQueries = jest.fn();
 const useOwnFacetAggregations = jest.fn();
 
+let mockTagOption = true;
 jest.mock('src/utils/feature-flags', () => ({
   ...jest.requireActual('src/utils/feature-flags'),
   SHOW_FILTER_METADATA_AVAILABILITY: true,
+  SHOW_FILTER_SELECTION_CONTROLS: true,
+  get SHOW_FILTER_SELECTION_TAG_OPTION() {
+    return mockTagOption;
+  },
 }));
 
 jest.mock('next/router', () => ({
@@ -80,6 +91,7 @@ jest.mock('../../components/container', () => ({
     children,
     removeAllFilters,
     onVisibleFiltersChange,
+    controls,
   }: any) => {
     React.useEffect(
       () => onVisibleFiltersChange?.(['date', 'includedInDataCatalog']),
@@ -88,6 +100,7 @@ jest.mock('../../components/container', () => ({
     return (
       <div>
         <button onClick={removeAllFilters}>clear-all</button>
+        {controls}
         {children}
       </div>
     );
@@ -95,10 +108,17 @@ jest.mock('../../components/container', () => ({
 }));
 
 jest.mock('../../components/section', () => ({
-  FiltersSection: ({ name, children, selectedCount, onClear }: any) => (
+  FiltersSection: ({
+    name,
+    children,
+    selectedCount,
+    onClear,
+    selectionStyle,
+  }: any) => (
     <section>
       <h3>{name}</h3>
       <span>{`${name} selected: ${selectedCount}`}</span>
+      <span>{`${name} style: ${selectionStyle}`}</span>
       <button onClick={onClear}>{`clear-${name}`}</button>
       {children}
     </section>
@@ -136,6 +156,8 @@ jest.mock('../../components/date-filter', () => ({
 describe('filters/components/filters', () => {
   beforeEach(() => {
     jest.clearAllMocks();
+    window.localStorage.clear();
+    mockTagOption = true;
     mockQueryFilters = { topic: ['alpha'] };
     mockListSelection = ['_exists_'];
     useOwnFacetAggregations.mockReturnValue({});
@@ -168,6 +190,33 @@ describe('filters/components/filters', () => {
       expect.anything(),
       expect.objectContaining({ from: 1 }),
     );
+  });
+
+  it('switches every filter to the tag style, and remembers it', async () => {
+    render(<Filters selectedFilters={{}} removeAllFilters={jest.fn()} />);
+    await act(async () => {});
+    expect(screen.queryAllByText(/style: tag/)).toHaveLength(0);
+
+    await act(async () => {
+      fireEvent.click(screen.getByLabelText('Show selection count as tag'));
+    });
+
+    await waitFor(() =>
+      expect(screen.queryAllByText(/style: text/)).toHaveLength(0),
+    );
+    expect(screen.getAllByText(/style: tag/).length).toBeGreaterThan(0);
+    expect(window.localStorage.getItem('search-filters-selection-style')).toBe(
+      '"tag"',
+    );
+  });
+
+  it('hides the style switch without SHOW_FILTER_SELECTION_TAG_OPTION', () => {
+    mockTagOption = false;
+    render(<Filters selectedFilters={{}} removeAllFilters={jest.fn()} />);
+
+    expect(
+      screen.queryByLabelText('Show selection count as tag'),
+    ).not.toBeInTheDocument();
   });
 
   it('routes date selection and clear-all action', () => {

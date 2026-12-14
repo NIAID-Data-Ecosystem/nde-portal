@@ -85,11 +85,19 @@ export const SHOW_FILTER_ANY_NO_EXCLUSIVITY = true;
 export const SHOW_FILTER_METADATA_AVAILABILITY = !isProd;
 
 // Show, in each search filter's header, the number of selected options
-// ("3 selected") and a "Clear" button that clears that filter, between the
-// open/close chevron and the chart toggle, with a restyled header (no left
-// accent bar, tinted trigger when open), in non-production environments for
-// testing/review. To enable in production, set this flag to `true`.
+// ("3 selected") beside its name, and a "Clear Selection" button at the top of
+// the open filter, with a restyled header (no left accent bar, tinted trigger
+// when open), in non-production environments for testing/review. To enable in
+// production, set this flag to `true`.
 export const SHOW_FILTER_SELECTION_CONTROLS = !isProd;
+
+// Show a switch in the search filters sidebar that swaps each filter's
+// selection count and "Clear Selection" button for a closable count tag in its
+// header ("3 selected ×", whose × clears the filter), so the team can compare
+// the two designs. The choice is kept in localStorage. Needs
+// SHOW_FILTER_SELECTION_CONTROLS. Non-production environments only, for
+// testing/review. To enable in production, set this flag to `true`.
+export const SHOW_FILTER_SELECTION_TAG_OPTION = !isProd;
 
 // Rename the "Any <filter>" (_exists_) and "No <filter>" (-_exists_) filter
 // options and their tags to "Specified" / "Unspecified" in the search filters

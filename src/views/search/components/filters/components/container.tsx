@@ -29,6 +29,8 @@ export interface FiltersContainerProps {
   error: Error | null;
   filtersList: FilterConfig[];
   onVisibleFiltersChange?: (visibleFilterIds: string[]) => void;
+  /** Extra controls shown at the start of the Clear All row. */
+  controls?: React.ReactNode;
   children: React.ReactNode;
 }
 
@@ -79,6 +81,7 @@ export const FiltersContainer: React.FC<FiltersContainerProps> = ({
   disabled = false,
   removeAllFilters,
   onVisibleFiltersChange,
+  controls,
 }) => {
   const { open, onClose, onToggle } = useDisclosure();
   const screenSize = useBreakpointValue(
@@ -113,7 +116,12 @@ export const FiltersContainer: React.FC<FiltersContainerProps> = ({
             onVisibleFiltersChange={onVisibleFiltersChange}
           />
         </Flex>
-        <Flex justifyContent='flex-end'>
+        <Flex
+          justifyContent={controls ? 'space-between' : 'flex-end'}
+          alignItems='center'
+          gap={2}
+        >
+          {controls}
           <Button
             colorPalette={colorPalette}
             variant='unstyled'
