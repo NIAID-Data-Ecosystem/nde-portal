@@ -1,11 +1,27 @@
 import React from 'react';
-import { fireEvent, render, screen } from 'src/__tests__/utils/render';
+import {
+  act,
+  fireEvent,
+  render,
+  screen,
+  waitFor,
+} from 'src/__tests__/utils/render';
 
 import { Filters } from '../../components/filters';
 
 const updateRoute = jest.fn();
 const useFilterQueries = jest.fn();
 const useOwnFacetAggregations = jest.fn();
+
+let mockTagOption = true;
+jest.mock('src/utils/feature-flags', () => ({
+  ...jest.requireActual('src/utils/feature-flags'),
+  SHOW_FILTER_METADATA_AVAILABILITY: true,
+  SHOW_FILTER_SELECTION_CONTROLS: true,
+  get SHOW_FILTER_SELECTION_TAG_OPTION() {
+    return mockTagOption;
+  },
+}));
 
 jest.mock('next/router', () => ({
   useRouter: () => ({ pathname: '/search' }),
@@ -24,6 +40,8 @@ jest.mock('src/views/search/utils/update-route', () => ({
 }));
 
 let mockQueryFilters: Record<string, any> = { topic: ['alpha'] };
+// What the mocked list's checkbox group emits when "select-filter" is clicked.
+let mockListSelection: string[] = ['_exists_'];
 
 jest.mock('src/views/search/hooks/useSearchQueryFromURL', () => ({
   useSearchQueryFromURL: () => ({
@@ -47,6 +65,7 @@ jest.mock('src/views/search/context/search-results-fetched-context', () => ({
 
 jest.mock('src/views/search/config/defaultQuery', () => ({
   getDefaultDateRange: () => ['2020-01-01', '2021-12-31'],
+  APPLY_DEFAULT_DATE_PARAM: 'applyDefaultDate',
 }));
 
 // Mock the four scoped aggregation hooks so they don't call useQuery
@@ -72,6 +91,7 @@ jest.mock('../../components/container', () => ({
     children,
     removeAllFilters,
     onVisibleFiltersChange,
+    controls,
   }: any) => {
     React.useEffect(
       () => onVisibleFiltersChange?.(['date', 'includedInDataCatalog']),
@@ -80,6 +100,7 @@ jest.mock('../../components/container', () => ({
     return (
       <div>
         <button onClick={removeAllFilters}>clear-all</button>
+        {controls}
         {children}
       </div>
     );
@@ -87,9 +108,18 @@ jest.mock('../../components/container', () => ({
 }));
 
 jest.mock('../../components/section', () => ({
-  FiltersSection: ({ name, children }: any) => (
+  FiltersSection: ({
+    name,
+    children,
+    selectedCount,
+    onClear,
+    selectionStyle,
+  }: any) => (
     <section>
       <h3>{name}</h3>
+      <span>{`${name} selected: ${selectedCount}`}</span>
+      <span>{`${name} style: ${selectionStyle}`}</span>
+      <button onClick={onClear}>{`clear-${name}`}</button>
       {children}
     </section>
   ),
@@ -98,7 +128,7 @@ jest.mock('../../components/section', () => ({
 jest.mock('../../components/list', () => ({
   FiltersList: ({ handleSelectedFilters, terms }: any) => (
     <>
-      <button onClick={() => handleSelectedFilters(['_exists_'])}>
+      <button onClick={() => handleSelectedFilters(mockListSelection)}>
         select-filter
       </button>
       <ul>
@@ -126,7 +156,10 @@ jest.mock('../../components/date-filter', () => ({
 describe('filters/components/filters', () => {
   beforeEach(() => {
     jest.clearAllMocks();
+    window.localStorage.clear();
+    mockTagOption = true;
     mockQueryFilters = { topic: ['alpha'] };
+    mockListSelection = ['_exists_'];
     useOwnFacetAggregations.mockReturnValue({});
     useFilterQueries.mockReturnValue({
       results: {
@@ -157,6 +190,15 @@ describe('filters/components/filters', () => {
       expect.anything(),
       expect.objectContaining({ from: 1 }),
     );
+  });
+
+  it('hides the style switch without SHOW_FILTER_SELECTION_TAG_OPTION', () => {
+    mockTagOption = false;
+    render(<Filters selectedFilters={{}} removeAllFilters={jest.fn()} />);
+
+    expect(
+      screen.queryByLabelText('Show selection count as tag (dev-only)'),
+    ).not.toBeInTheDocument();
   });
 
   it('routes date selection and clear-all action', () => {
@@ -245,5 +287,146 @@ describe('filters/components/filters', () => {
       callsWith('').every(options => options.facetAggregations === undefined),
     ).toBe(true);
     expect(callsWith('')).not.toHaveLength(0);
+  });
+
+  describe('Specified and Unspecified', () => {
+    const SOURCE = 'includedInDataCatalog.name';
+    const PATHOGEN = 'infectiousAgent.displayName.raw';
+    // Only the Sources list renders here, so the selections are made in it.
+    const select = (
+      selectedFilters: Record<string, any>,
+      selection: string[],
+    ) => {
+      mockListSelection = selection;
+      render(
+        <Filters
+          selectedFilters={selectedFilters}
+          removeAllFilters={jest.fn()}
+        />,
+      );
+      fireEvent.click(screen.getByText('select-filter'));
+      return decodeURIComponent(updateRoute.mock.lastCall[1].filters);
+    };
+
+    it('ORs Unspecified with values and keeps the other facets', () => {
+      expect(
+        select({ [SOURCE]: ['Zenodo'], [PATHOGEN]: ['Enterovirus'] }, [
+          'Zenodo',
+          '-_exists_',
+        ]),
+      ).toBe(
+        `(${SOURCE}:("Zenodo") OR (-_exists_:("${SOURCE}"))) AND ` +
+          `(${PATHOGEN}:("Enterovirus"))`,
+      );
+    });
+
+    it('selecting Specified clears only its own facet', () => {
+      expect(
+        select(
+          {
+            [SOURCE]: ['Zenodo', { '-_exists_': [SOURCE] }],
+            [PATHOGEN]: ['Enterovirus'],
+          },
+          ['Zenodo', '-_exists_', '_exists_'],
+        ),
+      ).toBe(
+        `(${SOURCE}:(_exists_:("${SOURCE}"))) AND ` +
+          `(${PATHOGEN}:("Enterovirus"))`,
+      );
+    });
+
+    it("a value replaces Specified, and leaves another facet's Specified", () => {
+      expect(
+        select(
+          {
+            [SOURCE]: [{ _exists_: [SOURCE] }],
+            [PATHOGEN]: [{ _exists_: [PATHOGEN] }],
+          },
+          ['_exists_', 'Zenodo'],
+        ),
+      ).toBe(
+        `(${SOURCE}:("Zenodo")) AND ` +
+          `(${PATHOGEN}:(_exists_:("${PATHOGEN}")))`,
+      );
+    });
+  });
+
+  describe('selection count and Clear', () => {
+    const SOURCE = 'includedInDataCatalog.name';
+    const PATHOGEN = 'infectiousAgent.displayName.raw';
+    const renderFilters = (selectedFilters: Record<string, any>) =>
+      render(
+        <Filters
+          selectedFilters={selectedFilters}
+          removeAllFilters={jest.fn()}
+        />,
+      );
+    const clearedFilters = () =>
+      decodeURIComponent(updateRoute.mock.lastCall[1].filters ?? '');
+
+    it('counts each selected option, Unspecified included', () => {
+      renderFilters({
+        [SOURCE]: ['Zenodo', 'Figshare', { '-_exists_': [SOURCE] }],
+      });
+
+      expect(screen.getByText('Sources selected: 3')).toBeInTheDocument();
+    });
+
+    it('counts values held in a source link `_or` group', () => {
+      renderFilters({
+        _or: [{ [SOURCE]: ['ImmuneSpace'] }, { [SOURCE]: ['DDE'], _id: ['x'] }],
+      });
+
+      expect(screen.getByText('Sources selected: 2')).toBeInTheDocument();
+    });
+
+    it('counts a date range as one selection', () => {
+      renderFilters({
+        date: ['2000-01-01', '2026-12-31', { '-_exists_': ['date'] }],
+      });
+
+      expect(screen.getByText('Date selected: 1')).toBeInTheDocument();
+      expect(screen.getByText('Sources selected: 0')).toBeInTheDocument();
+    });
+
+    it('clears one filter and keeps the others', () => {
+      renderFilters({
+        [SOURCE]: ['Zenodo', { _exists_: [SOURCE] }],
+        [PATHOGEN]: ['Enterovirus', { '-_exists_': [PATHOGEN] }],
+      });
+
+      fireEvent.click(screen.getByText('clear-Sources'));
+
+      expect(updateRoute).toHaveBeenLastCalledWith(
+        expect.anything(),
+        expect.objectContaining({ from: 1 }),
+      );
+      expect(clearedFilters()).toBe(
+        `(${PATHOGEN}:("Enterovirus") OR (-_exists_:("${PATHOGEN}")))`,
+      );
+    });
+
+    it('clears values held in an `_or` group the way unticking them does', () => {
+      renderFilters({
+        _or: [{ [SOURCE]: ['ImmuneSpace'] }, { [SOURCE]: ['DDE'], _id: ['x'] }],
+        [PATHOGEN]: ['Enterovirus'],
+      });
+
+      fireEvent.click(screen.getByText('clear-Sources'));
+
+      expect(clearedFilters()).toBe(`(${PATHOGEN}:("Enterovirus"))`);
+    });
+
+    it("clears the date range like the date filter's reset", () => {
+      renderFilters({ date: ['2000-01-01', '2026-12-31'] });
+
+      fireEvent.click(screen.getByText('clear-Date'));
+
+      expect(updateRoute).toHaveBeenLastCalledWith(
+        expect.anything(),
+        expect.objectContaining({ applyDefaultDate: 'false' }),
+      );
+      expect(clearedFilters()).toBe('');
+    });
   });
 });

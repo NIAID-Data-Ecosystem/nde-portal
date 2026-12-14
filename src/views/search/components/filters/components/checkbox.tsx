@@ -5,6 +5,7 @@ import {
   Stack,
   Tag,
   Text,
+  TextProps,
 } from '@chakra-ui/react';
 import { sendGTMEvent } from '@next/third-parties/google';
 import React, { useCallback, useRef } from 'react';
@@ -59,6 +60,19 @@ const LabelSkeleton = ({ loading, ...props }: SkeletonProps) => {
     />
   );
 };
+
+// The heading of a group of options in a filter list.
+export const FilterGroupHeading = (props: TextProps) => (
+  <Text
+    px={3}
+    fontSize='sm'
+    fontWeight='semibold'
+    lineHeight='shorter'
+    pt={2}
+    pb={1}
+    {...props}
+  />
+);
 
 // Capitalize the first letter of a string, but only if it is not empty
 const capitalize = (str: string) =>
@@ -148,18 +162,7 @@ export const Checkbox: React.FC<FilterCheckboxProps> = React.memo(
 
     // Display the header label for the group
     if (isHeader) {
-      return (
-        <Text
-          px={3}
-          fontSize='sm'
-          fontWeight='semibold'
-          lineHeight='shorter'
-          pt={2}
-          pb={1}
-        >
-          {label}
-        </Text>
-      );
+      return <FilterGroupHeading>{label}</FilterGroupHeading>;
     }
 
     return (

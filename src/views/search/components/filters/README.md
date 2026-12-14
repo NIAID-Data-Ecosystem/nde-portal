@@ -38,10 +38,56 @@ A few more rules:
   Sources is counted the whole group is dropped, so Sources lists every source,
   not just the linked one.
 - Ticked values stay at the top of their group; the rest sort by count.
-- Ticking "Any" or "No" clears the filter's other values
-  (`sanitizeExistsFilterValues`).
+- A filter with a selection shows its count in the header ("3 selected", each
+  ticked option counts; a date range counts as 1) and a **Clear** button. Clear
+  goes through the same handler as unticking every box, so it handles `_or`
+  groups and the date range the same way. It sits outside the header's toggle
+  button, so it never opens or closes the filter. The chevron moves to the far
+  right; clicking it focuses and clicks the toggle button (the accordion only
+  toggles on a click while its trigger has focus). The chart toggle moves out of
+  the filter into its own bordered button beside it, as tall as the closed
+  filter (`HEADER_HEIGHT` in `section.tsx`). When the name and count don't fit
+  on one line, the count wraps under the name, which keeps the row inside the
+  phone drawer. Behind `SHOW_FILTER_SELECTION_CONTROLS`, off in production.
 - While counts update, labels stay readable and clickable and only the count
   shimmers. The whole row is a skeleton only on first load.
+
+## Specified and Unspecified
+
+Most filters also offer **Specified** (`_exists_`: the record has a value for
+this field) and **Unspecified** (`-_exists_`: it has none). They say whether the
+metadata is there, not what it is, so they sit under their own "Metadata
+Availability" heading above the values, and the filter's search doesn't apply to
+them.
+
+| Ticked in Pathogen Species | Finds records                         |
+| -------------------------- | ------------------------------------- |
+| Specified                  | With any pathogen                     |
+| Unspecified                | With no pathogen                      |
+| Unspecified + Enterovirus  | With no pathogen, or with Enterovirus |
+| Enterovirus + Zika virus   | With either                           |
+
+Selection rules, in `sanitizeExistsFilterValues` (shared by the panel and the
+charts):
+
+- Specified can't be combined with anything else in its filter: ticking it
+  clears the rest, and ticking anything else clears it. It already matches every
+  record with a value, so adding values would change nothing.
+- Unspecified combines with values. Ticking it while Specified is ticked swaps
+  one for the other.
+- Values stay listed and selectable whatever is ticked, and nothing is ticked
+  automatically. Each ticked option gets one tag.
+- Both options are listed even at 0, like the values. Filters with
+  `showMissing: false` (Program Collection) have no Unspecified.
+- The search box always shows. When there are no values, or none match the
+  search, a message takes their place below the two options.
+
+The date filter's "include resources with no date" checkbox is its Unspecified
+option and follows the same rules.
+
+This is behind `SHOW_FILTER_METADATA_AVAILABILITY`, off in production. With it
+off, both options are exclusive and ticking either hides the filter's values
+(`SHOW_FILTER_ANY_NO_EXCLUSIVITY`).
 
 ## Requests
 
@@ -88,7 +134,7 @@ cost down:
 | [`utils/baseline-terms.ts`](utils/baseline-terms.ts)                                     | `getBaselineFilters`, and `addBaselineTerms`, which adds ruled-out values at 0.                                     |
 | [`utils/merge-facets.ts`](utils/merge-facets.ts)                                         | Any and No counts, and filters that span several API fields (e.g. Content Type).                                    |
 | [`utils/query-string.ts`](utils/query-string.ts)                                         | Converts between the filters object and the `extra_filter` string. `getFacetSelection`, `updateFacetSelection`.     |
-| [`components/list.tsx`](components/list.tsx), `checkbox.tsx`                             | The searchable, grouped value list and its rows.                                                                    |
+| [`components/list.tsx`](components/list.tsx), `checkbox.tsx`                             | The value list (search, groups, Metadata Availability section) and its rows.                                        |
 | [`components/date-filter/`](components/date-filter/)                                     | Date histogram and range controls.                                                                                  |
 | [`components/tag/`](components/tag/)                                                     | The selected-filter tags above the results.                                                                         |
 | [`../summary/hooks/useVisualizationData.tsx`](../summary/hooks/useVisualizationData.tsx) | Data for the visual summary charts. Applies the same counting rule as the panel.                                    |
