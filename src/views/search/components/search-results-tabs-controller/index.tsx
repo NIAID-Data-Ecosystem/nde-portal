@@ -1,4 +1,4 @@
-import { Tabs } from '@chakra-ui/react';
+import { Box, Tabs } from '@chakra-ui/react';
 import { keepPreviousData, useQueryClient } from '@tanstack/react-query';
 import { useRouter } from 'next/router';
 import React, { useEffect, useMemo, useRef } from 'react';
@@ -68,16 +68,16 @@ const EMPTY_DISEASES: never[] = [];
 
 // Result types whose accordion section is expanded by default, regardless of
 // how many results it has.
-const ALWAYS_EXPANDED_TYPES = new Set([
-  'Dataset',
-  'ComputationalTool',
-  'Sample',
-  'DataCollection',
-]);
+const ALWAYS_EXPANDED_TYPES = new Set(['Dataset']);
 
-// Sections that never get their own accordion item: Disease is folded into the
-// ResourceCatalog "Other Resources" item, and Sample/DataCollection are gated
-// behind feature flags.
+// A tab's section with its result count, `undefined` until it first loads.
+type SectionWithCount = TabType['types'][number] & {
+  count: number | undefined;
+};
+
+// Sections that are never rendered on their own: Disease is folded into the
+// ResourceCatalog "Other Resources" section, and Sample/DataCollection are
+// gated behind feature flags.
 const isRenderedSection = (section: TabType['types'][number]) => {
   if (section.type === 'Disease') return false;
   if (section.type === 'Sample') return SHOW_SAMPLES_TAB;
@@ -493,7 +493,7 @@ export const SearchResultsController = ({
                 (type !== 'Sample' || SHOW_SAMPLES_TAB) &&
                 (type !== 'DataCollection' || SHOW_DATA_COLLECTIONS_TAB),
             )
-            .map(({ label, accordionLabel, type }) => {
+            .map(({ label, type }) => {
               // `undefined` until the counts first load. A later search shows
               // the previous counts until its own arrive.
               const terms = facetData?.facets?.['@type']?.terms ?? [];
@@ -514,7 +514,7 @@ export const SearchResultsController = ({
                 count = bioSampleAgg.isPending ? undefined : bioSampleTotal;
               }
 
-              return { label, accordionLabel, type, count };
+              return { label, type, count };
             });
 
           return {
@@ -533,13 +533,12 @@ export const SearchResultsController = ({
 
   // Types of the sections that should start expanded — these match the `value`
   // given to each accordion item. Types rather than labels: zag builds element
-  // ids from the value, and a label's space splits `aria-controls` in two. Primary result types stay open even with no
-  // results so their empty state is visible; every other type only opens when
-  // it has results (ResourceCatalog also opens when there are matching diseases
-  // to show in its carousel).
-  const getAccordionDefaultValues = (
-    sections: (TabType['types'][number] & { count: number | undefined })[],
-  ) =>
+  // ids from the value, and a label's space splits `aria-controls` in two.
+  // Primary result types stay open even with no results so their empty state
+  // is visible; every other type only opens when it has results
+  // (ResourceCatalog also opens when there are matching diseases to show in
+  // its carousel).
+  const getAccordionDefaultValues = (sections: SectionWithCount[]) =>
     sections
       .filter(
         section =>
@@ -549,6 +548,102 @@ export const SearchResultsController = ({
             (section.type === 'ResourceCatalog' && hasMatchingDiseases)),
       )
       .map(section => section.type);
+
+  // A section's accordion title: its label and count, the same count as the
+  // tab label (the BioSample-scoped total for Sample). ResourceCatalog is
+  // titled "Other Resources", counting the Disease Overviews and Program
+  // Collections shown with it.
+  const getSectionTitle = (
+    section: SectionWithCount,
+    sections: SectionWithCount[],
+  ) => {
+    if (section.type !== 'ResourceCatalog') {
+      return (
+        <>
+          {section.label} (<Count count={section.count} />)
+        </>
+      );
+    }
+
+    const otherResourcesCount = sumCounts(
+      ...sections
+        .filter(({ type }) => type === 'ResourceCatalog' || type === 'Disease')
+        .map(({ count }) => count),
+      programCollectionCount,
+    );
+    return otherResourcesCount === undefined ? (
+      // Which parts the title breaks down depends on the counts, so it waits
+      // for all of them.
+      <>
+        {TAB_LABELS.OTHER_RESOURCES} (<Count count={undefined} />)
+      </>
+    ) : (
+      generateOtherResourcesTitle(
+        sections.map(({ type, count }) => ({ type, count: count ?? 0 })),
+        programCollectionCount,
+      )
+    );
+  };
+
+  // A section's results: the "Other Resources" carousel for ResourceCatalog,
+  // and the search results for Dataset, ComputationalTool, Sample and
+  // DataCollection.
+  const renderSectionBody = (
+    section: SectionWithCount,
+    tabId: TabType['id'],
+  ) => {
+    if (section.type !== 'ResourceCatalog') {
+      return (
+        <SearchResults
+          id={tabId}
+          tabs={tabs}
+          types={[section.type]}
+          tabCountsPending={tabCountsPending}
+        />
+      );
+    }
+
+    if (!isCarouselLoading && !shouldShowCarousel) {
+      return <EmptyState />;
+    }
+
+    return (
+      <CarouselWrapper>
+        <Carousel gap={8} loading={isCarouselLoading}>
+          {(isCarouselLoading
+            ? Array(3).fill({ type: 'resource', data: null })
+            : carouselItems
+          ).map((carouselItem, idx) => (
+            <div
+              key={
+                carouselItem?.data?.id
+                  ? `${carouselItem.type}-${carouselItem.data.id}`
+                  : `loading-${idx}`
+              }
+            >
+              {carouselItem.type === 'resource' ? (
+                <ResourceCatalogCard
+                  data={carouselItem.data}
+                  loading={isCarouselLoading}
+                  referrerPath={router.asPath}
+                />
+              ) : carouselItem.type === 'program-collection' ? (
+                <ProgramCollectionCard
+                  data={carouselItem.data}
+                  loading={isCarouselLoading}
+                />
+              ) : (
+                <DiseaseOverviewCard
+                  data={carouselItem.data}
+                  loading={isCarouselLoading}
+                />
+              )}
+            </div>
+          ))}
+        </Carousel>
+      </CarouselWrapper>
+    );
+  };
 
   return (
     <>
@@ -561,7 +656,7 @@ export const SearchResultsController = ({
         renderTabPanels={() =>
           tabsWithFacetCounts.map(tab => {
             const sections = tab.types;
-            const defaultValues = getAccordionDefaultValues(sections);
+            const renderedSections = sections.filter(isRenderedSection);
 
             return (
               <Tabs.Content
@@ -576,116 +671,44 @@ export const SearchResultsController = ({
                 // same render instead.
                 hidden={tab.id !== selectedTab.id}
               >
-                <AccordionWrapper
-                  defaultValue={defaultValues}
-                  holdDefaultValue={holdAccordionDefaults}
-                >
-                  {sections.filter(isRenderedSection).map(section => {
-                    // For ResourceCatalog, render "Other Resources" with carousel
-                    if (section.type === 'ResourceCatalog') {
-                      const otherResourcesCount = sumCounts(
-                        ...sections
-                          .filter(
-                            ({ type }) =>
-                              type === 'ResourceCatalog' || type === 'Disease',
-                          )
-                          .map(({ count }) => count),
-                        programCollectionCount,
-                      );
-                      return (
-                        <AccordionContent
-                          key={section.type}
-                          value={section.type}
-                          title={
-                            otherResourcesCount === undefined ? (
-                              // Which parts the title breaks down depends on
-                              // the counts, so it waits for all of them.
-                              <>
-                                {TAB_LABELS.OTHER_RESOURCES} (
-                                <Count count={undefined} />)
-                              </>
-                            ) : (
-                              generateOtherResourcesTitle(
-                                sections.map(({ type, count }) => ({
-                                  type,
-                                  count: count ?? 0,
-                                })),
-                                programCollectionCount,
-                              )
-                            )
-                          }
-                        >
-                          {isCarouselLoading || shouldShowCarousel ? (
-                            <CarouselWrapper>
-                              <Carousel gap={8} loading={isCarouselLoading}>
-                                {(isCarouselLoading
-                                  ? Array(3).fill({
-                                      type: 'resource',
-                                      data: null,
-                                    })
-                                  : carouselItems
-                                ).map((carouselItem, idx) => (
-                                  <div
-                                    key={
-                                      carouselItem?.data?.id
-                                        ? `${carouselItem.type}-${carouselItem.data.id}`
-                                        : `loading-${idx}`
-                                    }
-                                  >
-                                    {carouselItem.type === 'resource' ? (
-                                      <ResourceCatalogCard
-                                        data={carouselItem.data}
-                                        loading={isCarouselLoading}
-                                        referrerPath={router.asPath}
-                                      />
-                                    ) : carouselItem.type ===
-                                      'program-collection' ? (
-                                      <ProgramCollectionCard
-                                        data={carouselItem.data}
-                                        loading={isCarouselLoading}
-                                      />
-                                    ) : (
-                                      <DiseaseOverviewCard
-                                        data={carouselItem.data}
-                                        loading={isCarouselLoading}
-                                      />
-                                    )}
-                                  </div>
-                                ))}
-                              </Carousel>
-                            </CarouselWrapper>
-                          ) : (
-                            <EmptyState />
-                          )}
-                        </AccordionContent>
-                      );
-                    }
-
-                    // For Dataset, ComputationalTool, Sample, and DataCollection
-                    // render normal search results, titled with the same count
-                    // as the tab label (the BioSample-scoped total for Sample).
-                    // Use accordionLabel if provided, otherwise fall back to label.
-                    return (
+                {renderedSections.length > 1 ? (
+                  // A tab with several sections (Datasets and Other
+                  // Resources) shows each as a collapsible accordion item.
+                  <AccordionWrapper
+                    defaultValue={getAccordionDefaultValues(sections)}
+                    holdDefaultValue={holdAccordionDefaults}
+                  >
+                    {renderedSections.map(section => (
                       <AccordionContent
                         key={section.type}
                         value={section.type}
-                        title={
-                          <>
-                            {section.accordionLabel ?? section.label} (
-                            <Count count={section.count} />)
-                          </>
-                        }
+                        title={getSectionTitle(section, sections)}
                       >
-                        <SearchResults
-                          id={tab.id}
-                          tabs={tabs}
-                          types={[section.type]}
-                          tabCountsPending={tabCountsPending}
-                        />
+                        {renderSectionBody(section, tab.id)}
                       </AccordionContent>
-                    );
-                  })}
-                </AccordionWrapper>
+                    ))}
+                  </AccordionWrapper>
+                ) : (
+                  // A tab with one section shows it without an accordion
+                  // item: the tab label already names it and gives its
+                  // count. It keeps the items' surface (the accordion's
+                  // `enclosed` variant at size `lg`), so every tab's results
+                  // sit on the same white panel.
+                  <Box
+                    bg='white'
+                    borderWidth='1px'
+                    rounded='l2'
+                    px='4.5'
+                    pt='2.5'
+                    pb='5'
+                  >
+                    {renderedSections.map(section => (
+                      <React.Fragment key={section.type}>
+                        {renderSectionBody(section, tab.id)}
+                      </React.Fragment>
+                    ))}
+                  </Box>
+                )}
               </Tabs.Content>
             );
           })
