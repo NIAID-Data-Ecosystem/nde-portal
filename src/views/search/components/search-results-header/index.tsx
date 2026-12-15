@@ -1,8 +1,7 @@
 import {
+  chakra,
   Flex,
   FlexProps,
-  HStack,
-  Stack,
   Text,
   TextProps,
   VStack,
@@ -67,6 +66,7 @@ export const SearchResultsHeader = ({
       query: querystring,
       filters: selectedFilters,
     }) !== -1;
+  const isAllResults = querystring === '__all__';
   return (
     <VStack alignItems='flex-start' gap={1} fontSize='sm' flex={1}>
       {showAIBanner && (
@@ -89,65 +89,78 @@ export const SearchResultsHeader = ({
           </Text>
         </AIBanner>
       )}
-      {/* Heading: Showing results for... */}
-      <Stack
-        // Use row layout for "All Results" and column layout for other queries
-        flexDirection={querystring === '__all__' ? 'row' : 'column'}
-        alignItems={querystring === '__all__' ? 'center' : 'flex-start'}
-        gap={1}
-      >
+      {/*
+        Heading: "Showing Results For:" over the search term, or "Showing All
+        Results". The term is part of the h1, so the heading names the search.
+        The bookmark button stays outside the h1 (inside, its label would join
+        the heading's name), so the h1 is inline: the button then follows its
+        last line, right after the term.
+      */}
+      <chakra.div>
         <SearchResultsHeading
           as='h1'
-          fontSize='md'
-          whiteSpace='nowrap'
-          textAlign='start'
+          display='inline'
+          // An inline h1's own size sets the height of every line it spans,
+          // so it takes the term's size (a wrapping term keeps its line
+          // spacing) and the label sets its own.
+          fontSize='sm'
           color='text.heading'
         >
-          {querystring === '__all__'
-            ? SEARCH_COPY.resultsHeader.showingAllResults
-            : `${SEARCH_COPY.resultsHeader.showingResultsFor} `}
-        </SearchResultsHeading>
-        {/* Query string */}
-        <HStack gap={1} width='100%' alignItems='center'>
-          {querystring !== '__all__' && (
-            <Text color='text.heading' fontSize='inherit' fontWeight='medium'>
+          {/* Inline-block so its bottom margin spaces the two lines. */}
+          <chakra.span
+            display='inline-block'
+            fontSize='md'
+            whiteSpace='nowrap'
+            mb={isAllResults ? undefined : 1}
+          >
+            {isAllResults
+              ? SEARCH_COPY.resultsHeader.showingAllResults
+              : `${SEARCH_COPY.resultsHeader.showingResultsFor} `}
+          </chakra.span>
+          {!isAllResults && (
+            <>
+              <br />
               {querystring.replaceAll('\\', '')}
-            </Text>
+            </>
           )}
-
-          {ENABLE_AUTH && (
-            <BookmarkIconButton
-              size='xs'
-              aria-label={
-                isFavorited
-                  ? SEARCH_COPY.resultsHeader.removeSavedSearchAriaLabel
-                  : SEARCH_COPY.resultsHeader.saveSearchAriaLabel
+        </SearchResultsHeading>
+        {ENABLE_AUTH && (
+          <BookmarkIconButton
+            ml={1}
+            // `middle` centres on the 14px parent's x-height, about 1.5px
+            // below the centre of the heading's text; the offset makes up
+            // the difference without changing the line's height.
+            verticalAlign='middle'
+            position='relative'
+            top='-1.5px'
+            size='xs'
+            aria-label={
+              isFavorited
+                ? SEARCH_COPY.resultsHeader.removeSavedSearchAriaLabel
+                : SEARCH_COPY.resultsHeader.saveSearchAriaLabel
+            }
+            isFavorited={isFavorited}
+            onClick={() => {
+              if (!user) {
+                login();
+                return;
               }
-              isFavorited={isFavorited}
-              onClick={() => {
-                if (!user) {
-                  login();
-                  return;
-                }
-                return isFavorited
-                  ? removeSavedQuery({
-                      query: querystring,
-                      filters: selectedFilters,
-                    })
-                  : addSavedQuery({
-                      query: querystring,
-                      name: `${
-                        querystring === '__all__'
-                          ? SEARCH_COPY.resultsHeader.allResultsSearchName
-                          : querystring
-                      }`,
-                      filters: selectedFilters,
-                    });
-              }}
-            />
-          )}
-        </HStack>
-      </Stack>
+              return isFavorited
+                ? removeSavedQuery({
+                    query: querystring,
+                    filters: selectedFilters,
+                  })
+                : addSavedQuery({
+                    query: querystring,
+                    name: isAllResults
+                      ? SEARCH_COPY.resultsHeader.allResultsSearchName
+                      : querystring,
+                    filters: selectedFilters,
+                  });
+            }}
+          />
+        )}
+      </chakra.div>
     </VStack>
   );
 };
