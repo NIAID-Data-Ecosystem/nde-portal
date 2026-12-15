@@ -236,7 +236,7 @@ export const SearchResults = ({
   }
 
   if (!isLoading && (!data?.results || data.results.length === 0)) {
-    return <EmptyState />;
+    return <EmptyState alignItems='flex-start' height='100vh' p={6} />;
   }
 
   // Shared pagination handler used by both top and bottom pagination controls.
