@@ -29,11 +29,11 @@
       "DataCollection"
     ],
     "description": {
-      "Dataset": "Datasets contained in the NIAID Data Ecosystem. A dataset is a collection of data of a particular experimental type. The NIAID Data Ecosystem is an environment to find and access and infectious and immune-mediated disease data and computational tools to speed the development of diagnostics, therapeutics, and vaccines. The NIAID Data Ecosystem Discovery Portal harvests metadata from dataset repository and harmonizes them to this schema to enable easy cross-platform dataset searching and filtering.",
+      "Dataset": "Datasets contained in the NIAID Data Ecosystem. A dataset is a collection of data of a particular experimental type. The NIAID Data Ecosystem is an environment to find and access infectious and immune-mediated disease data and computational tools to speed the development of diagnostics, therapeutics, and vaccines. The NIAID Data Ecosystem Discovery Portal harvests metadata from dataset repository and harmonizes them to this schema to enable easy cross-platform dataset searching and filtering.",
       "ComputationalTool": "ComputationalTools (software, workflows, computational tools, code) contained in the NIAID Data Ecosystem. The NIAID Data Ecosystem is a secure environment to find, access and analyze immune-mediated and infectious disease data and computational tools to speed the development of diagnostics, therapeutics, and vaccines. The NIAID Data Ecosystem Discovery Portal harvests metadata from dataset repository and harmonizes them to this schema to enable easy cross-platform dataset searching and filtering.",
-      "ResourceCatalog": "ResourceCatalogs (collections of scientific information or research outputs) contained in the NIAID Data Ecosystem. Resource catalogs include databases, repositories, knowledge bases, citation indices, software indices, browser-based data portals (web portals), etc. The NIAID Data Ecosystem is an environment to find and access and infectious and immune-mediated disease data, resources and computational tools to speed the development of diagnostics, therapeutics, and vaccines. The NIAID Data Ecosystem Discovery Portal harvests metadata from dataset repository and harmonizes them to this schema to enable easy cross-platform dataset searching and filtering.",
+      "ResourceCatalog": "ResourceCatalogs (collections of scientific information or research outputs) contained in the NIAID Data Ecosystem. Resource catalogs include databases, repositories, knowledge bases, citation indices, software indices, browser-based data portals (web portals), etc. The NIAID Data Ecosystem is an environment to find and access infectious and immune-mediated disease data, resources and computational tools to speed the development of diagnostics, therapeutics, and vaccines. The NIAID Data Ecosystem Discovery Portal harvests metadata from dataset repository and harmonizes them to this schema to enable easy cross-platform dataset searching and filtering.",
       "Sample": "Samples contained in the NIAID Data Ecosystem. A Sample is a material entity taken from a larger source, system, or environment, collected for the purpose of analysis, testing, identification, or demonstration. The NIAID Data Ecosystem Discovery Portal harvests metadata from repositories and harmonizes them to this schema to enable easy cross-platform sample searching and filtering.",
-      "DataCollection": "Data collections contained in the NIAID Data Ecosystem. A data collection is a collection of data records from other sources that have been grouped by common search fields. The NIAID Data Ecosystem is an environment to find and access and infectious and immune-mediated disease data and resources to speed the development of diagnostics, therapeutics, and vaccines. The NIAID Data Ecosystem Discovery Portal aggregates metadata from repository of various data types and harmonizes them to this schema to enable easy cross-platform resource searching and filtering. Data collections are essentially artificial datasets that exist in the NIAID Data Ecosystem to extend the discovery of resources beyond the current scope of the data classes included in the Discovery Portal."
+      "DataCollection": "Data collections contained in the NIAID Data Ecosystem. A data collection is a collection of data records from other sources that have been grouped by common search fields. The NIAID Data Ecosystem is an environment to find and access infectious and immune-mediated disease data and resources to speed the development of diagnostics, therapeutics, and vaccines. The NIAID Data Ecosystem Discovery Portal aggregates metadata from repository of various data types and harmonizes them to this schema to enable easy cross-platform resource searching and filtering. Data collections are essentially artificial datasets that exist in the NIAID Data Ecosystem to extend the discovery of resources beyond the current scope of the data classes included in the Discovery Portal."
     },
     "abstract": {
       "Dataset": "Datasets contained in the NIAID Data Ecosystem. A dataset is a collection of data of a particular experimental type.",
@@ -227,8 +227,8 @@
     "count": 11859,
     "type": "object",
     "description": {
-      "ResourceCatalog": "The entity type or class encapsulated by the records in this resource. For example, if a repository has a record on CDK2, and metadata about the genetic sequence, epigentic annotation, gene locus, etc-- the entity type would be Gene, and the resource contains data 'about' Genes. These should be formatted as DefinedTerm objects (mapped to ontology terms) for easier standardization.",
-      "DataCollection": "The entity type or class encapsulated by the records in this data collection. For example, if the records in this collection contain metadata about the genetic sequence, epigentic annotation, gene locus, etc.-- the entity type would be Gene, and the collection contains records 'about' Genes. These should be formatted as DefinedTerm objects (mapped to ontology terms) for easier standardization."
+      "ResourceCatalog": "The entity type or class encapsulated by the records in this resource. For example, if a repository has a record on CDK2, and metadata about the genetic sequence, epigenetic annotation, gene locus, etc.-- the entity type would be Gene, and the resource contains data 'about' Genes. These should be formatted as DefinedTerm objects (mapped to ontology terms) for easier standardization.",
+      "DataCollection": "The entity type or class encapsulated by the records in this data collection. For example, if the records in this collection contain metadata about the genetic sequence, epigenetic annotation, gene locus, etc.-- the entity type would be Gene, and the collection contains records 'about' Genes. These should be formatted as DefinedTerm objects (mapped to ontology terms) for easier standardization."
     },
     "abstract": {
       "ResourceCatalog": "The (schema.org) types or classes of records included in the resource",
@@ -261,7 +261,7 @@
     },
     "abstract": {
       "ResourceCatalog": "An overview of the item",
-      "DataCollection": "An overview of the iteme"
+      "DataCollection": "An overview of the item"
     },
     "alternateName": {
       "ResourceCatalog": "Description",
@@ -336,7 +336,7 @@
     },
     "alternateName": {
       "Dataset": "Abstract",
-      "ResourceCatalog": "Abstract"
+      "ResourceCatalog": "Description"
     },
     "isAdvancedSearchField": false
   },
@@ -442,6 +442,9 @@
     },
     "abstract": {
       "Sample": "More classifications for the sample"
+    },
+    "alternateName": {
+      "Sample": "Also Classified As"
     },
     "disambiguatingDescription": {
       "Sample": "ExperimentalRunSample: samples intended for sequencing and other experimental run repositories; BioSample: samples intended for biospecimen, biobank, or other biological reagent repositories"
@@ -884,7 +887,7 @@
       "ComputationalTool": "A subcategory of the computational tool, like gene regulation."
     },
     "abstract": {
-      "ComputationalTool": "More narrow software categoryy"
+      "ComputationalTool": "More narrow software category"
     },
     "alternateName": {
       "ComputationalTool": "Application Subtype"
@@ -1038,7 +1041,7 @@
     "type": "double",
     "schemaType": "number",
     "description": {
-      "Sample": "An estimated maximum numberic value if the actual value is not known. Ignore if actual numeric value is known."
+      "Sample": "An estimated maximum numeric value if the actual value is not known. Ignore if actual numeric value is known."
     },
     "abstract": {
       "Sample": "Highest value in a range"
@@ -1056,7 +1059,7 @@
     "type": "double",
     "schemaType": "number",
     "description": {
-      "Sample": "An estimated minumum numeric value if the actual value is not known. Ignore if actual numeric value is known."
+      "Sample": "An estimated minimum numeric value if the actual value is not known. Ignore if actual numeric value is known."
     },
     "abstract": {
       "Sample": "Lowest value in a range"
@@ -1221,7 +1224,7 @@
     },
     "abstract": {
       "Dataset": "The full official name of the organization",
-      "ComputationalTool": "The full official name of the oorganization",
+      "ComputationalTool": "The full official name of the organization",
       "ResourceCatalog": "The full official name of the organization",
       "Sample": "The full official name of the organization",
       "DataCollection": "The full official name of the organization"
@@ -1379,7 +1382,7 @@
     },
     "abstract": {
       "Dataset": "The full official name of the organization",
-      "ComputationalTool": "The full official name of the oorganization",
+      "ComputationalTool": "The full official name of the organization",
       "ResourceCatalog": "The full official name of the organization",
       "Sample": "The full official name of the organization",
       "DataCollection": "The full official name of the organization"
@@ -1736,7 +1739,7 @@
     },
     "abstract": {
       "Dataset": "The full official name of the organization",
-      "ComputationalTool": "The full official name of the oorganization",
+      "ComputationalTool": "The full official name of the organization",
       "ResourceCatalog": "The full official name of the organization",
       "Sample": "The full official name of the organization",
       "DataCollection": "The full official name of the organization"
@@ -2328,7 +2331,7 @@
     },
     "abstract": {
       "Dataset": "The full official name of the organization",
-      "ComputationalTool": "The full official name of the oorganization",
+      "ComputationalTool": "The full official name of the organization",
       "ResourceCatalog": "The full official name of the organization",
       "Sample": "The full official name of the organization",
       "DataCollection": "The full official name of the organization"
@@ -2810,8 +2813,8 @@
     "type": "double",
     "schemaType": "number",
     "description": {
-      "ResourceCatalog": "An estimated maximum numberic value if the actual value is not known. Ignore if actual numeric value is known.",
-      "DataCollection": "An estimated maximum numberic value if the actual value is not known. Ignore if actual numeric value is known."
+      "ResourceCatalog": "An estimated maximum numeric value if the actual value is not known. Ignore if actual numeric value is known.",
+      "DataCollection": "An estimated maximum numeric value if the actual value is not known. Ignore if actual numeric value is known."
     },
     "abstract": {
       "ResourceCatalog": "Highest value in a range",
@@ -2831,8 +2834,8 @@
     "type": "double",
     "schemaType": "number",
     "description": {
-      "ResourceCatalog": "An estimated minumum numeric value if the actual value is not known. Ignore if actual numeric value is known.",
-      "DataCollection": "An estimated minumum numeric value if the actual value is not known. Ignore if actual numeric value is known."
+      "ResourceCatalog": "An estimated minimum numeric value if the actual value is not known. Ignore if actual numeric value is known.",
+      "DataCollection": "An estimated minimum numeric value if the actual value is not known. Ignore if actual numeric value is known."
     },
     "abstract": {
       "ResourceCatalog": "Lowest value in a range",
@@ -3059,7 +3062,7 @@
     "count": 19746,
     "type": "object",
     "description": {
-      "ComputationalTool": "A secondary contributor to the developement or maintenance of the computational tool.",
+      "ComputationalTool": "A secondary contributor to the development or maintenance of the computational tool.",
       "Sample": "Person or organization that contributes to the work."
     },
     "abstract": {
@@ -3179,7 +3182,7 @@
       "Sample": "Name of the organization"
     },
     "abstract": {
-      "ComputationalTool": "The full official name of the oorganization",
+      "ComputationalTool": "The full official name of the organization",
       "Sample": "The full official name of the organization"
     },
     "alternateName": {
@@ -3204,7 +3207,7 @@
     "description": {
       "Dataset": "The status of the Dataset. Expected to be one of the following values: Draft (The dataset is not yet ready), Active (The dataset is available), Retired (The dataset is no longer available).",
       "ComputationalTool": "The status of the ComputationalTool. Expected to be one of the following values: Draft (The tool is under development), Active (The tool is currently working and available), Maintenance (The tool is temporarily unavailable for maintenance), Accepting Data (The tool is Active AND Accepting submissions), Not Accepting Data (The tool is Active but is NOT Accepting submissions), Retired (The tool is no longer being maintained).",
-      "ResourceCatalog": "The status of the ResourceCatalog. Expected to be one of the following values: Draft (The resources is under development), Active (The resource is currently working and available), Maintenance (The resource is temporarily unavailable for maintenance), Accepting Data (The resource is Active AND Accepting submissions), Not Accepting Data (The resource is Active but is NOT Accepting submissions), Retired (The resource is no longer available).",
+      "ResourceCatalog": "The status of the ResourceCatalog. Expected to be one of the following values: Draft (The resource is under development), Active (The resource is currently working and available), Maintenance (The resource is temporarily unavailable for maintenance), Accepting Data (The resource is Active AND Accepting submissions), Not Accepting Data (The resource is Active but is NOT Accepting submissions), Retired (The resource is no longer available).",
       "Sample": "The status of the Sample. Expected to be one of the following values: Bespoke (The sample is made-to-order), Available (The sample is currently available), Backordered (The sample is temporarily unavailable or out-of-stock), Retired (The sample is no longer available)."
     },
     "abstract": {
@@ -3222,8 +3225,8 @@
     "disambiguatingDescription": {
       "Dataset": "Draft: Not yet ready; Active: Available; Retired: No longer available",
       "ComputationalTool": "Draft: Under development; Active: Currently working and available; Maintenance: Temporarily unavailable for maintenance; Accepting Data: Active AND Accepting submissions; Not Accepting Data: Active but NOT Accepting submissions; Retired: No longer being maintained",
-      "ResourceCatalog": "Draft: Under development; Active: Currently working and available; Maintenance: Temporarily unavailable for maintenance; Accepting Data: Active AND Accepting submissions; Not Accepting Data: Active but is NOT Accepting submissions; Retired: No longer available).",
-      "Sample": "Bespoke: Made-to-order); Available: Currently available); Backordered: Temporarily unavailable or out-of-stock; Retired: No longer available"
+      "ResourceCatalog": "Draft: Under development; Active: Currently working and available; Maintenance: Temporarily unavailable for maintenance; Accepting Data: Active AND Accepting submissions; Not Accepting Data: Active but is NOT Accepting submissions; Retired: No longer available.",
+      "Sample": "Bespoke: Made-to-order; Available: Currently available; Backordered: Temporarily unavailable or out-of-stock; Retired: No longer available"
     },
     "isAdvancedSearchField": false
   },
@@ -3304,7 +3307,7 @@
     },
     "abstract": {
       "Dataset": "The full official name of the organization",
-      "ComputationalTool": "The full official name of the oorganization",
+      "ComputationalTool": "The full official name of the organization",
       "ResourceCatalog": "The full official name of the organization",
       "DataCollection": "The full official name of the organization"
     },
@@ -3447,7 +3450,7 @@
     },
     "abstract": {
       "Dataset": "The full official name of the organization",
-      "ComputationalTool": "The full official name of the oorganization",
+      "ComputationalTool": "The full official name of the organization",
       "ResourceCatalog": "The full official name of the organization",
       "DataCollection": "The full official name of the organization"
     },
@@ -3809,7 +3812,7 @@
     "type": "double",
     "schemaType": "number",
     "description": {
-      "Sample": "An estimated maximum numberic value if the actual value is not known. Ignore if actual numeric value is known."
+      "Sample": "An estimated maximum numeric value if the actual value is not known. Ignore if actual numeric value is known."
     },
     "abstract": {
       "Sample": "Highest value in a range"
@@ -3827,7 +3830,7 @@
     "type": "double",
     "schemaType": "number",
     "description": {
-      "Sample": "An estimated minumum numeric value if the actual value is not known. Ignore if actual numeric value is known."
+      "Sample": "An estimated minimum numeric value if the actual value is not known. Ignore if actual numeric value is known."
     },
     "abstract": {
       "Sample": "Lowest value in a range"
@@ -4270,7 +4273,7 @@
       "DataCollection": "A description of the item."
     },
     "abstract": {
-      "DataCollection": "An overview of the iteme"
+      "DataCollection": "An overview of the item"
     },
     "alternateName": {
       "DataCollection": "Description"
@@ -5315,6 +5318,13 @@
       "Sample": "More classifications for the resource or reference",
       "DataCollection": "More classifications for the resource or reference"
     },
+    "alternateName": {
+      "Dataset": "Also Classified As",
+      "ComputationalTool": "Also Classified As",
+      "ResourceCatalog": "Also Classified As",
+      "Sample": "Also Classified As",
+      "DataCollection": "Also Classified As"
+    },
     "isAdvancedSearchField": false
   },
   "hasPart.additionalType.@id": {
@@ -5528,7 +5538,7 @@
     },
     "abstract": {
       "Dataset": "The full official name of the organization",
-      "ComputationalTool": "The full official name of the oorganization",
+      "ComputationalTool": "The full official name of the organization",
       "ResourceCatalog": "The full official name of the organization",
       "Sample": "The full official name of the organization",
       "DataCollection": "The full official name of the organization"
@@ -6179,7 +6189,7 @@
     "description": {
       "Dataset": "Dataset identifier or accession number, such as a digital object identifier (DOI), sequence read archive (SRA) or GenBank accession number, etc.",
       "ComputationalTool": "Identifier for the computational tool.",
-      "ResourceCatalog": "Resource catalog identifier or accession number, such as a digital object identifier (DOI),  etc.",
+      "ResourceCatalog": "Resource catalog identifier or accession number, such as a digital object identifier (DOI), etc.",
       "Sample": "Sample identifier or accession number, such as a digital object identifier (DOI), sequence read archive (SRA) or GenBank accession number, etc.",
       "DataCollection": "identifiers for records within the data collection."
     },
@@ -7083,7 +7093,7 @@
     "description": {
       "Dataset": "The Action representing the type of interaction. For up votes, +1s, etc. use LikeAction. For down votes use DislikeAction. Otherwise, use the most specific Action.",
       "ComputationalTool": "The Action representing the type of interaction. For up votes, +1s, etc. use LikeAction. For down votes use DislikeAction. Otherwise, use the most specific Action.",
-      "ResourceCatalog": "The Action representing the type of interaction. For up votes, +1s, etc. use LikeAction. For down votes use   DislikeAction. Otherwise, use the most specific Action.",
+      "ResourceCatalog": "The Action representing the type of interaction. For up votes, +1s, etc. use LikeAction. For down votes use DislikeAction. Otherwise, use the most specific Action.",
       "Sample": "The Action representing the type of interaction. For up votes, +1s, etc. use LikeAction. For down votes use DislikeAction. Otherwise, use the most specific Action.",
       "DataCollection": "The Action representing the type of interaction. For up votes, +1s, etc. use LikeAction. For down votes use DislikeAction. Otherwise, use the most specific Action."
     },
@@ -7291,6 +7301,13 @@
       "ResourceCatalog": "More classifications for the resource or reference",
       "Sample": "More classifications for the resource or reference",
       "DataCollection": "More classifications for the resource or reference"
+    },
+    "alternateName": {
+      "Dataset": "Also Classified As",
+      "ComputationalTool": "Also Classified As",
+      "ResourceCatalog": "Also Classified As",
+      "Sample": "Also Classified As",
+      "DataCollection": "Also Classified As"
     },
     "isAdvancedSearchField": false
   },
@@ -7505,7 +7522,7 @@
     },
     "abstract": {
       "Dataset": "The full official name of the organization",
-      "ComputationalTool": "The full official name of the oorganization",
+      "ComputationalTool": "The full official name of the organization",
       "ResourceCatalog": "The full official name of the organization",
       "Sample": "The full official name of the organization",
       "DataCollection": "The full official name of the organization"
@@ -8082,7 +8099,7 @@
     },
     "abstract": {
       "Dataset": "The full official name of the organization",
-      "ComputationalTool": "The full official name of the oorganization",
+      "ComputationalTool": "The full official name of the organization",
       "ResourceCatalog": "The full official name of the organization",
       "Sample": "The full official name of the organization",
       "DataCollection": "The full official name of the organization"
@@ -8458,7 +8475,7 @@
     },
     "abstract": {
       "Dataset": "The full official name of the organization",
-      "ComputationalTool": "The full official name of the oorganization",
+      "ComputationalTool": "The full official name of the organization",
       "ResourceCatalog": "The full official name of the organization",
       "Sample": "The full official name of the organization",
       "DataCollection": "The full official name of the organization"
@@ -10047,10 +10064,10 @@
     "count": 8471067,
     "type": "object",
     "description": {
-      "Dataset": "A technique or technology used in a  dataset corresponding to the method used for measuring the corresponding variable(s) (described using variableMeasured). For example, if variableMeasured is molecule concentration, measurementTechnique could be: \"mass spectrometry\" or \"nmr spectroscopy\" or \"colorimetry\" or \"immunofluorescence\".",
+      "Dataset": "A technique or technology used in a dataset corresponding to the method used for measuring the corresponding variable(s) (described using variableMeasured). For example, if variableMeasured is molecule concentration, measurementTechnique could be: \"mass spectrometry\" or \"nmr spectroscopy\" or \"colorimetry\" or \"immunofluorescence\".",
       "ComputationalTool": "A technique, method or technology used in an Observation, StatisticalVariable or Dataset (or DataDownload, DataCatalog), corresponding to the method used for measuring the corresponding variable(s) (for datasets, described using variableMeasured; for Observation, a StatisticalVariable). For example, if variableMeasured is: molecule concentration, measurementTechnique could be: \"mass spectrometry\" or \"nmr spectroscopy\" or \"colorimetry\" or \"immunofluorescence\". If the variableMeasured is \"depression rating\", the measurementTechnique could be \"Zung Scale\" or \"HAM-D\" or \"Beck Depression Inventory\".",
-      "ResourceCatalog": "A technique or technology used in a  dataset corresponding to the method used for measuring the corresponding variable(s) (described using variableMeasured). For example, if variableMeasured is molecule concentration, measurementTechnique could be: \"mass spectrometry\" or \"nmr spectroscopy\" or \"colorimetry\" or \"immunofluorescence\".",
-      "Sample": "A technique or technology used in the collection or processing of the sample corresponding to the method used for measuring the corresponding variable(s) (described using variableMeasured). For example, if variableMeasured is cell density or cell counts, measurementTechnique could be:  \"centrifugation\" or \"flow cytometry\".",
+      "ResourceCatalog": "A technique or technology used in a dataset corresponding to the method used for measuring the corresponding variable(s) (described using variableMeasured). For example, if variableMeasured is molecule concentration, measurementTechnique could be: \"mass spectrometry\" or \"nmr spectroscopy\" or \"colorimetry\" or \"immunofluorescence\".",
+      "Sample": "A technique or technology used in the collection or processing of the sample corresponding to the method used for measuring the corresponding variable(s) (described using variableMeasured). For example, if variableMeasured is cell density or cell counts, measurementTechnique could be: \"centrifugation\" or \"flow cytometry\".",
       "DataCollection": "A technique, method or technology used in the source data for the data collection corresponding to the method used for measuring the corresponding variable(s) (for the records in the data collection, described using variableMeasured; for Observation, a StatisticalVariable). For example, if variableMeasured is: molecule concentration, measurementTechnique could be: \"mass spectrometry\" or \"nmr spectroscopy\" or \"colorimetry\" or \"immunofluorescence\". If the variableMeasured is \"depression rating\", the measurementTechnique could be \"Zung Scale\" or \"HAM-D\" or \"Beck Depression Inventory\"."
     },
     "abstract": {
@@ -10092,7 +10109,7 @@
       "Dataset": "An overview of the item",
       "ResourceCatalog": "An overview of the item",
       "Sample": "An overview of the item",
-      "DataCollection": "An overview of the iteme"
+      "DataCollection": "An overview of the item"
     },
     "alternateName": {
       "Dataset": "Description",
@@ -11487,8 +11504,8 @@
     "type": "double",
     "schemaType": "number",
     "description": {
-      "Dataset": "An estimated maximum numberic value if the actual value is not known. Ignore if actual numeric value is known.",
-      "DataCollection": "An estimated maximum numberic value if the actual value is not known. Ignore if actual numeric value is known."
+      "Dataset": "An estimated maximum numeric value if the actual value is not known. Ignore if actual numeric value is known.",
+      "DataCollection": "An estimated maximum numeric value if the actual value is not known. Ignore if actual numeric value is known."
     },
     "abstract": {
       "Dataset": "Highest value in a range",
@@ -11508,8 +11525,8 @@
     "type": "double",
     "schemaType": "number",
     "description": {
-      "Dataset": "An estimated minumum numeric value if the actual value is not known. Ignore if actual numeric value is known.",
-      "DataCollection": "An estimated minumum numeric value if the actual value is not known. Ignore if actual numeric value is known."
+      "Dataset": "An estimated minimum numeric value if the actual value is not known. Ignore if actual numeric value is known.",
+      "DataCollection": "An estimated minimum numeric value if the actual value is not known. Ignore if actual numeric value is known."
     },
     "abstract": {
       "Dataset": "Lowest value in a range",
@@ -11710,8 +11727,8 @@
     "type": "double",
     "schemaType": "number",
     "description": {
-      "Dataset": "An estimated maximum numberic value if the actual value is not known. Ignore if actual numeric value is known.",
-      "DataCollection": "An estimated maximum numberic value if the actual value is not known. Ignore if actual numeric value is known."
+      "Dataset": "An estimated maximum numeric value if the actual value is not known. Ignore if actual numeric value is known.",
+      "DataCollection": "An estimated maximum numeric value if the actual value is not known. Ignore if actual numeric value is known."
     },
     "abstract": {
       "Dataset": "Highest value in a range",
@@ -11731,8 +11748,8 @@
     "type": "double",
     "schemaType": "number",
     "description": {
-      "Dataset": "An estimated minumum numeric value if the actual value is not known. Ignore if actual numeric value is known.",
-      "DataCollection": "An estimated minumum numeric value if the actual value is not known. Ignore if actual numeric value is known."
+      "Dataset": "An estimated minimum numeric value if the actual value is not known. Ignore if actual numeric value is known.",
+      "DataCollection": "An estimated minimum numeric value if the actual value is not known. Ignore if actual numeric value is known."
     },
     "abstract": {
       "Dataset": "Lowest value in a range",
@@ -12437,8 +12454,8 @@
     "type": "double",
     "schemaType": "number",
     "description": {
-      "Dataset": "An estimated maximum numberic value if the actual value is not known. Ignore if actual numeric value is known.",
-      "DataCollection": "An estimated maximum numberic value if the actual value is not known. Ignore if actual numeric value is known."
+      "Dataset": "An estimated maximum numeric value if the actual value is not known. Ignore if actual numeric value is known.",
+      "DataCollection": "An estimated maximum numeric value if the actual value is not known. Ignore if actual numeric value is known."
     },
     "abstract": {
       "Dataset": "Highest value in a range",
@@ -12458,8 +12475,8 @@
     "type": "double",
     "schemaType": "number",
     "description": {
-      "Dataset": "An estimated minumum numeric value if the actual value is not known. Ignore if actual numeric value is known.",
-      "DataCollection": "An estimated minumum numeric value if the actual value is not known. Ignore if actual numeric value is known."
+      "Dataset": "An estimated minimum numeric value if the actual value is not known. Ignore if actual numeric value is known.",
+      "DataCollection": "An estimated minimum numeric value if the actual value is not known. Ignore if actual numeric value is known."
     },
     "abstract": {
       "Dataset": "Lowest value in a range",
@@ -12709,8 +12726,8 @@
     "type": "double",
     "schemaType": "number",
     "description": {
-      "Dataset": "An estimated maximum numberic value if the actual value is not known. Ignore if actual numeric value is known.",
-      "DataCollection": "An estimated maximum numberic value if the actual value is not known. Ignore if actual numeric value is known."
+      "Dataset": "An estimated maximum numeric value if the actual value is not known. Ignore if actual numeric value is known.",
+      "DataCollection": "An estimated maximum numeric value if the actual value is not known. Ignore if actual numeric value is known."
     },
     "abstract": {
       "Dataset": "Highest value in a range",
@@ -12730,8 +12747,8 @@
     "type": "double",
     "schemaType": "number",
     "description": {
-      "Dataset": "An estimated minumum numeric value if the actual value is not known. Ignore if actual numeric value is known.",
-      "DataCollection": "An estimated minumum numeric value if the actual value is not known. Ignore if actual numeric value is known."
+      "Dataset": "An estimated minimum numeric value if the actual value is not known. Ignore if actual numeric value is known.",
+      "DataCollection": "An estimated minimum numeric value if the actual value is not known. Ignore if actual numeric value is known."
     },
     "abstract": {
       "Dataset": "Lowest value in a range",
@@ -12842,8 +12859,8 @@
     "type": "double",
     "schemaType": "number",
     "description": {
-      "Dataset": "An estimated maximum numberic value if the actual value is not known. Ignore if actual numeric value is known.",
-      "DataCollection": "An estimated maximum numberic value if the actual value is not known. Ignore if actual numeric value is known."
+      "Dataset": "An estimated maximum numeric value if the actual value is not known. Ignore if actual numeric value is known.",
+      "DataCollection": "An estimated maximum numeric value if the actual value is not known. Ignore if actual numeric value is known."
     },
     "abstract": {
       "Dataset": "Highest value in a range",
@@ -12863,8 +12880,8 @@
     "type": "double",
     "schemaType": "number",
     "description": {
-      "Dataset": "An estimated minumum numeric value if the actual value is not known. Ignore if actual numeric value is known.",
-      "DataCollection": "An estimated minumum numeric value if the actual value is not known. Ignore if actual numeric value is known."
+      "Dataset": "An estimated minimum numeric value if the actual value is not known. Ignore if actual numeric value is known.",
+      "DataCollection": "An estimated minimum numeric value if the actual value is not known. Ignore if actual numeric value is known."
     },
     "abstract": {
       "Dataset": "Lowest value in a range",
@@ -13161,7 +13178,7 @@
     "type": "double",
     "schemaType": "number",
     "description": {
-      "Sample": "An estimated maximum numberic value if the actual value is not known. Ignore if actual numeric value is known."
+      "Sample": "An estimated maximum numeric value if the actual value is not known. Ignore if actual numeric value is known."
     },
     "abstract": {
       "Sample": "Highest value in a range"
@@ -13179,7 +13196,7 @@
     "type": "double",
     "schemaType": "number",
     "description": {
-      "Sample": "An estimated minumum numeric value if the actual value is not known. Ignore if actual numeric value is known."
+      "Sample": "An estimated minimum numeric value if the actual value is not known. Ignore if actual numeric value is known."
     },
     "abstract": {
       "Sample": "Lowest value in a range"
@@ -13283,7 +13300,7 @@
     "type": "double",
     "schemaType": "number",
     "description": {
-      "Sample": "An estimated maximum numberic value if the actual value is not known. Ignore if actual numeric value is known."
+      "Sample": "An estimated maximum numeric value if the actual value is not known. Ignore if actual numeric value is known."
     },
     "abstract": {
       "Sample": "Highest value in a range"
@@ -13301,7 +13318,7 @@
     "type": "double",
     "schemaType": "number",
     "description": {
-      "Sample": "An estimated minumum numeric value if the actual value is not known. Ignore if actual numeric value is known."
+      "Sample": "An estimated minimum numeric value if the actual value is not known. Ignore if actual numeric value is known."
     },
     "abstract": {
       "Sample": "Lowest value in a range"
@@ -14588,7 +14605,7 @@
     },
     "abstract": {
       "Dataset": "The full official name of the organization",
-      "ComputationalTool": "The full official name of the oorganization",
+      "ComputationalTool": "The full official name of the organization",
       "ResourceCatalog": "The full official name of the organization",
       "Sample": "The full official name of the organization",
       "DataCollection": "The full official name of the organization"
@@ -14741,10 +14758,10 @@
       "DataCollection": "Administrative Type"
     },
     "disambiguatingDescription": {
-      "Dataset": "Province: a large administrative division of a country, often with its own regional government; District: a subdivision of a province, state, or region used for local administration; Chiefdom: a territory ruled by a traditional chief, common in parts of West Africa; Village: a small rural community, usually smaller than a town; City: a large, densely populated urban area with its own local government; Country: a sovereign nation with its own government and defined borders; Prefecture: an administrative division headed by a prefect, used in places like Japan, France, and Guinea; Sub-prefecture: a smaller administrative unit within a prefecture; Clan: a group of families who share a common ancestor or heritage; Federal Capital Territory: a special area, such as Abuja in Nigeria, that serves as the national capital and isn’t part of any state; State: a self-governing region within a federal country, such as Nigeria or the United States; Local Government Area: the third tier of government in Nigeria, similar to a county or municipality; Ward: the smallest electoral or administrative unit within a local government area or city; Region: a broad area defined by geography, culture, or administration, often larger than a district; Continent: one of Earth’s seven major landmasses, such as Africa or Asia; Military installation: a facility or base used by armed forces for operations, training, or housing; Other: any location type that doesn’t fit the categories listed above.",
-      "ResourceCatalog": "Province: a large administrative division of a country, often with its own regional government; District: a subdivision of a province, state, or region used for local administration; Chiefdom: a territory ruled by a traditional chief, common in parts of West Africa; Village: a small rural community, usually smaller than a town; City: a large, densely populated urban area with its own local government; Country: a sovereign nation with its own government and defined borders; Prefecture: an administrative division headed by a prefect, used in places like Japan, France, and Guinea; Sub-prefecture: a smaller administrative unit within a prefecture; Clan: a group of families who share a common ancestor or heritage; Federal Capital Territory: a special area, such as Abuja in Nigeria, that serves as the national capital and isn’t part of any state; State: a self-governing region within a federal country, such as Nigeria or the United States; Local Government Area: the third tier of government in Nigeria, similar to a county or municipality; Ward: the smallest electoral or administrative unit within a local government area or city; Region: a broad area defined by geography, culture, or administration, often larger than a district; Continent: one of Earth’s seven major landmasses, such as Africa or Asia; Military installation: a facility or base used by armed forces for operations, training, or housing; Other: any location type that doesn’t fit the categories listed above.",
-      "Sample": "Province: a large administrative division of a country, often with its own regional government; District: a subdivision of a province, state, or region used for local administration; Chiefdom: a territory ruled by a traditional chief, common in parts of West Africa; Village: a small rural community, usually smaller than a town; City: a large, densely populated urban area with its own local government; Country: a sovereign nation with its own government and defined borders; Prefecture: an administrative division headed by a prefect, used in places like Japan, France, and Guinea; Sub-prefecture: a smaller administrative unit within a prefecture; Clan: a group of families who share a common ancestor or heritage; Federal Capital Territory: a special area, such as Abuja in Nigeria, that serves as the national capital and isn’t part of any state; State: a self-governing region within a federal country, such as Nigeria or the United States; Local Government Area: the third tier of government in Nigeria, similar to a county or municipality; Ward: the smallest electoral or administrative unit within a local government area or city; Region: a broad area defined by geography, culture, or administration, often larger than a district; Continent: one of Earth’s seven major landmasses, such as Africa or Asia; Military installation: a facility or base used by armed forces for operations, training, or housing; Other: any location type that doesn’t fit the categories listed above.",
-      "DataCollection": "Province: a large administrative division of a country, often with its own regional government; District: a subdivision of a province, state, or region used for local administration; Chiefdom: a territory ruled by a traditional chief, common in parts of West Africa; Village: a small rural community, usually smaller than a town; City: a large, densely populated urban area with its own local government; Country: a sovereign nation with its own government and defined borders; Prefecture: an administrative division headed by a prefect, used in places like Japan, France, and Guinea; Sub-prefecture: a smaller administrative unit within a prefecture; Clan: a group of families who share a common ancestor or heritage; Federal Capital Territory: a special area, such as Abuja in Nigeria, that serves as the national capital and isn’t part of any state; State: a self-governing region within a federal country, such as Nigeria or the United States; Local Government Area: the third tier of government in Nigeria, similar to a county or municipality; Ward: the smallest electoral or administrative unit within a local government area or city; Region: a broad area defined by geography, culture, or administration, often larger than a district; Continent: one of Earth’s seven major landmasses, such as Africa or Asia; Military installation: a facility or base used by armed forces for operations, training, or housing; Other: any location type that doesn’t fit the categories listed above."
+      "Dataset": "Province: a large administrative division of a country, often with its own regional government; District: a subdivision of a province, state, or region used for local administration; Chiefdom: a territory ruled by a traditional chief, common in parts of West Africa; Village: a small rural community, usually smaller than a town; City: a large, densely populated urban area with its own local government; Country: a sovereign nation with its own government and defined borders; Prefecture: an administrative division headed by a prefect, used in places like Japan, France, and Guinea; Sub-prefecture: a smaller administrative unit within a prefecture; Clan: a group of families who share a common ancestor or heritage; Federal Capital Territory: a special area, such as Abuja in Nigeria, that serves as the national capital and isn't part of any state; State: a self-governing region within a federal country, such as Nigeria or the United States; Local Government Area: the third tier of government in Nigeria, similar to a county or municipality; Ward: the smallest electoral or administrative unit within a local government area or city; Region: a broad area defined by geography, culture, or administration, often larger than a district; Continent: one of Earth's seven major landmasses, such as Africa or Asia; Military installation: a facility or base used by armed forces for operations, training, or housing; Other: any location type that doesn't fit the categories listed above.",
+      "ResourceCatalog": "Province: a large administrative division of a country, often with its own regional government; District: a subdivision of a province, state, or region used for local administration; Chiefdom: a territory ruled by a traditional chief, common in parts of West Africa; Village: a small rural community, usually smaller than a town; City: a large, densely populated urban area with its own local government; Country: a sovereign nation with its own government and defined borders; Prefecture: an administrative division headed by a prefect, used in places like Japan, France, and Guinea; Sub-prefecture: a smaller administrative unit within a prefecture; Clan: a group of families who share a common ancestor or heritage; Federal Capital Territory: a special area, such as Abuja in Nigeria, that serves as the national capital and isn't part of any state; State: a self-governing region within a federal country, such as Nigeria or the United States; Local Government Area: the third tier of government in Nigeria, similar to a county or municipality; Ward: the smallest electoral or administrative unit within a local government area or city; Region: a broad area defined by geography, culture, or administration, often larger than a district; Continent: one of Earth's seven major landmasses, such as Africa or Asia; Military installation: a facility or base used by armed forces for operations, training, or housing; Other: any location type that doesn't fit the categories listed above.",
+      "Sample": "Province: a large administrative division of a country, often with its own regional government; District: a subdivision of a province, state, or region used for local administration; Chiefdom: a territory ruled by a traditional chief, common in parts of West Africa; Village: a small rural community, usually smaller than a town; City: a large, densely populated urban area with its own local government; Country: a sovereign nation with its own government and defined borders; Prefecture: an administrative division headed by a prefect, used in places like Japan, France, and Guinea; Sub-prefecture: a smaller administrative unit within a prefecture; Clan: a group of families who share a common ancestor or heritage; Federal Capital Territory: a special area, such as Abuja in Nigeria, that serves as the national capital and isn't part of any state; State: a self-governing region within a federal country, such as Nigeria or the United States; Local Government Area: the third tier of government in Nigeria, similar to a county or municipality; Ward: the smallest electoral or administrative unit within a local government area or city; Region: a broad area defined by geography, culture, or administration, often larger than a district; Continent: one of Earth's seven major landmasses, such as Africa or Asia; Military installation: a facility or base used by armed forces for operations, training, or housing; Other: any location type that doesn't fit the categories listed above.",
+      "DataCollection": "Province: a large administrative division of a country, often with its own regional government; District: a subdivision of a province, state, or region used for local administration; Chiefdom: a territory ruled by a traditional chief, common in parts of West Africa; Village: a small rural community, usually smaller than a town; City: a large, densely populated urban area with its own local government; Country: a sovereign nation with its own government and defined borders; Prefecture: an administrative division headed by a prefect, used in places like Japan, France, and Guinea; Sub-prefecture: a smaller administrative unit within a prefecture; Clan: a group of families who share a common ancestor or heritage; Federal Capital Territory: a special area, such as Abuja in Nigeria, that serves as the national capital and isn't part of any state; State: a self-governing region within a federal country, such as Nigeria or the United States; Local Government Area: the third tier of government in Nigeria, similar to a county or municipality; Ward: the smallest electoral or administrative unit within a local government area or city; Region: a broad area defined by geography, culture, or administration, often larger than a district; Continent: one of Earth's seven major landmasses, such as Africa or Asia; Military installation: a facility or base used by armed forces for operations, training, or housing; Other: any location type that doesn't fit the categories listed above."
     },
     "isAdvancedSearchField": false
   },
@@ -15623,10 +15640,10 @@
       "DataCollection": "Time Period Type"
     },
     "disambiguatingDescription": {
-      "Dataset": "Exposure: time period in which the subject was exposed to a disease-causing agent; Collection: time period in which the data or samples were collected; screening: time period in which subjects were screened; Treatment: time period in which subjects were treated; Study date: timer period in which the study was active; Other: time period in which some known other activity took place; Unknown: time period provided without context",
-      "ResourceCatalog": "Exposure: time period in which the subject was exposed to a disease-causing agent; Collection: time period in which the data or samples were collected; screening: time period in which subjects were screened; Treatment: time period in which subjects were treated; Study date: timer period in which the study was active; Other: time period in which some known other activity took place; Unknown: time period provided without context",
-      "Sample": "Exposure: time period in which the subject was exposed to a disease-causing agent; Collection: time period in which the data or samples were collected; screening: time period in which subjects were screened; Treatment: time period in which subjects were treated; Study date: timer period in which the study was active; Other: time period in which some known other activity took place; Unknown: time period provided without context",
-      "DataCollection": "Exposure: time period in which the subject was exposed to a disease-causing agent; Collection: time period in which the data or samples were collected; screening: time period in which subjects were screened; Treatment: time period in which subjects were treated; Study date: timer period in which the study was active; Other: time period in which some known other activity took place; Unknown: time period provided without context"
+      "Dataset": "Exposure: time period in which the subject was exposed to a disease-causing agent; Collection: time period in which the data or samples were collected; screening: time period in which subjects were screened; Treatment: time period in which subjects were treated; Study date: time period in which the study was active; Other: time period in which some known other activity took place; Unknown: time period provided without context",
+      "ResourceCatalog": "Exposure: time period in which the subject was exposed to a disease-causing agent; Collection: time period in which the data or samples were collected; screening: time period in which subjects were screened; Treatment: time period in which subjects were treated; Study date: time period in which the study was active; Other: time period in which some known other activity took place; Unknown: time period provided without context",
+      "Sample": "Exposure: time period in which the subject was exposed to a disease-causing agent; Collection: time period in which the data or samples were collected; screening: time period in which subjects were screened; Treatment: time period in which subjects were treated; Study date: time period in which the study was active; Other: time period in which some known other activity took place; Unknown: time period provided without context",
+      "DataCollection": "Exposure: time period in which the subject was exposed to a disease-causing agent; Collection: time period in which the data or samples were collected; screening: time period in which subjects were screened; Treatment: time period in which subjects were treated; Study date: time period in which the study was active; Other: time period in which some known other activity took place; Unknown: time period provided without context"
     },
     "isAdvancedSearchField": false
   },
@@ -15823,7 +15840,7 @@
       "ComputationalTool": "An overview of the item",
       "ResourceCatalog": "An overview of the item",
       "Sample": "An overview of the item",
-      "DataCollection": "An overview of the iteme"
+      "DataCollection": "An overview of the item"
     },
     "alternateName": {
       "Dataset": "Description",
@@ -16410,7 +16427,7 @@
       "Dataset": "An overview of the item",
       "ResourceCatalog": "An overview of the item",
       "Sample": "An overview of the item",
-      "DataCollection": "An overview of the iteme"
+      "DataCollection": "An overview of the item"
     },
     "alternateName": {
       "Dataset": "Description",
