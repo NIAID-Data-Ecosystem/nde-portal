@@ -694,14 +694,7 @@ export const SearchResultsController = ({
                   // count. It keeps the items' surface (the accordion's
                   // `enclosed` variant at size `lg`), so every tab's results
                   // sit on the same white panel.
-                  <Box
-                    bg='white'
-                    borderWidth='1px'
-                    rounded='l2'
-                    px='4.5'
-                    pt='2.5'
-                    pb='5'
-                  >
+                  <Box bg='white' p={4}>
                     {renderedSections.map(section => (
                       <React.Fragment key={section.type}>
                         {renderSectionBody(section, tab.id)}
