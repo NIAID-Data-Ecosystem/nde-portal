@@ -99,6 +99,15 @@ export const SHOW_FILTER_SELECTION_CONTROLS = !isProd;
 // testing/review. To enable in production, set this flag to `true`.
 export const SHOW_FILTER_SELECTION_TAG_OPTION = !isProd;
 
+// Group the active filter tags above the search results by filter: the filter
+// name shows once per group with a Clear button, the tags show only their
+// values, and Clear All moves beside the "Active Filters" heading. With two or
+// more selections, a collapsed "How are my filters combined?" section below
+// the tags spells out the query in plain language. Non-production
+// environments only, for testing/review. To enable in production, set this
+// flag to `true`.
+export const SHOW_GROUPED_FILTER_TAGS = !isProd;
+
 // Rename the "Any <filter>" (_exists_) and "No <filter>" (-_exists_) filter
 // options and their tags to "Specified" / "Unspecified" in the search filters
 // panel in non-production environments. To enable in

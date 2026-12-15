@@ -1,8 +1,18 @@
-import { Box, Button, HStack, Tag, TagRootProps } from '@chakra-ui/react';
+import {
+  Box,
+  Button,
+  Flex,
+  Heading,
+  HStack,
+  Tag,
+  TagRootProps,
+  Text,
+} from '@chakra-ui/react';
 import GLOBAL_COPY from 'configs/content/global.json';
 import { isEqual } from 'lodash';
-import React, { useMemo } from 'react';
-import { formatText } from 'src/components/rich-text';
+import React, { useEffect, useMemo, useRef } from 'react';
+import { formatText, RichText } from 'src/components/rich-text';
+import { SHOW_GROUPED_FILTER_TAGS } from 'src/utils/feature-flags';
 import {
   APPLY_DEFAULT_DATE_PARAM,
   defaultQuery,
@@ -22,7 +32,10 @@ import {
   queryFilterObject2String,
   updateFacetSelection,
 } from '../../utils/query-string';
-import { generateTags } from './utils';
+import { getFilterCriteria } from './criteria';
+import { FilterLogicExplanation } from './filter-logic-explanation';
+import { FilterTagGroup, REMOVE_BUTTON_ATTRIBUTE } from './filter-tag-group';
+import { generateTags, groupTags } from './utils';
 
 interface FilterTagsProps {
   filtersConfig: FilterConfig[];
@@ -56,6 +69,7 @@ const FilterTag: React.FC<
       {onRemove && (
         <Tag.EndElement>
           <Tag.CloseTrigger
+            {...{ [REMOVE_BUTTON_ATTRIBUTE]: '' }}
             aria-label={formatText(FILTERS_COPY.tags.removeAriaLabel, {
               label,
             })}
@@ -69,6 +83,10 @@ const FilterTag: React.FC<
 export const FilterTags: React.FC<FilterTagsProps> = React.memo(
   ({ filtersConfig, selectedFilters, handleRouteUpdate, removeAllFilters }) => {
     const { resetPagination } = usePaginationContext();
+    const containerRef = useRef<HTMLDivElement>(null);
+    // Position of the remove button to focus once a removal re-renders the
+    // tags (see the effect below).
+    const pendingFocusIndex = useRef<number | null>(null);
 
     // Convert filter config list to map for quick access
     const configMap = useMemo(() => {
@@ -81,10 +99,62 @@ export const FilterTags: React.FC<FilterTagsProps> = React.memo(
       [selectedFilters, configMap],
     );
 
+    const groups = useMemo(() => groupTags(tags), [tags]);
+
+    const criteria = useMemo(
+      () => getFilterCriteria(selectedFilters, configMap),
+      [selectedFilters, configMap],
+    );
+
+    // A removed tag's button leaves the page while focused. Once the tags
+    // re-render, move focus to the remove button now in its place (the next
+    // tag's, or the last one's), so keyboard users can keep removing. Only
+    // when focus was lost or is still in the tags, so it never pulls focus
+    // from elsewhere.
+    useEffect(() => {
+      const index = pendingFocusIndex.current;
+      pendingFocusIndex.current = null;
+      const container = containerRef.current;
+      if (index === null || !container) return;
+
+      const active = document.activeElement;
+      if (active && active !== document.body && !container.contains(active)) {
+        return;
+      }
+      const buttons = container.querySelectorAll<HTMLElement>(
+        `[${REMOVE_BUTTON_ATTRIBUTE}]`,
+      );
+      buttons[Math.min(index, buttons.length - 1)]?.focus();
+    }, [tags]);
+
+    const updateFilters = (
+      filterKey: string,
+      updatedFilters: SelectedFilterType,
+      focusIndex: number,
+    ) => {
+      pendingFocusIndex.current = focusIndex;
+      resetPagination();
+      handleRouteUpdate({
+        from: defaultQuery.from,
+        filters: queryFilterObject2String(updatedFilters),
+        // Removing a date value: opt out of the default range only when the date
+        // filter is now empty; drop the param when other date values remain (the
+        // value itself already suppresses the default).
+        ...(filterKey === 'date'
+          ? {
+              [APPLY_DEFAULT_DATE_PARAM]:
+                (updatedFilters.date?.length ?? 0) > 0 ? undefined : 'false',
+            }
+          : {}),
+      });
+    };
+
     // Removes a single filter value from selectedFilters and updates the route.
+    // `focusIndex` is the position of the tag's remove button among all of them.
     const removeSelectedFilter = (
       filterKey: string,
       filterValue: SelectedFilterValueType | SelectedFilterValueType[],
+      focusIndex: number,
     ) => {
       let updatedFilters: SelectedFilterType;
 
@@ -120,27 +190,98 @@ export const FilterTags: React.FC<FilterTagsProps> = React.memo(
         );
       }
 
+      updateFilters(filterKey, updatedFilters, focusIndex);
+    };
+
+    // Clears every selection in a filter the way the filter's Clear in the
+    // panel does: an empty selection through `updateFacetSelection`, which
+    // also drops the filter's values from an `_or` group.
+    const clearFilter = (filterKey: string, focusIndex: number) => {
+      updateFilters(
+        filterKey,
+        updateFacetSelection(selectedFilters, filterKey, []),
+        focusIndex,
+      );
+    };
+
+    const clearAllFilters = () => {
       resetPagination();
-      handleRouteUpdate({
-        from: defaultQuery.from,
-        filters: queryFilterObject2String(updatedFilters),
-        // Removing a date value: opt out of the default range only when the date
-        // filter is now empty; drop the param when other date values remain (the
-        // value itself already suppresses the default).
-        ...(filterKey === 'date'
-          ? {
-              [APPLY_DEFAULT_DATE_PARAM]:
-                (updatedFilters.date?.length ?? 0) > 0 ? undefined : 'false',
-            }
-          : {}),
-      });
+      removeAllFilters();
     };
 
     // Don't render anything if no filters are selected
     if (!tags.length) return null;
 
+    if (SHOW_GROUPED_FILTER_TAGS) {
+      // Position of each group's first tag among all the tags.
+      const groupStartIndices = groups.map((_, index) =>
+        groups
+          .slice(0, index)
+          .reduce((count, group) => count + group.tags.length, 0),
+      );
+
+      return (
+        <Box ref={containerRef} w='100%'>
+          <Flex
+            alignItems='center'
+            justifyContent='space-between'
+            gap={2}
+            mb={2}
+          >
+            <Heading as='h2' fontSize='md' fontWeight='semibold'>
+              <RichText
+                text={FILTERS_COPY.tags.groupedHeading}
+                values={{ count: tags.length.toLocaleString() }}
+                components={{
+                  count: chunks => (
+                    <Text as='span' fontWeight='normal' color='gray.600'>
+                      {chunks}
+                    </Text>
+                  ),
+                }}
+              />
+            </Heading>
+            <Button
+              variant='ghost'
+              size='xs'
+              colorPalette='gray'
+              fontWeight='semibold'
+              flexShrink={0}
+              onClick={clearAllFilters}
+            >
+              {GLOBAL_COPY.actions.clearAll}
+            </Button>
+          </Flex>
+
+          <Flex flexWrap='wrap' gap={2}>
+            {groups.map((group, groupIndex) => (
+              <FilterTagGroup
+                key={group.filterKey}
+                group={group}
+                onRemove={(tag, index) =>
+                  removeSelectedFilter(
+                    tag.filterKey,
+                    tag.value,
+                    groupStartIndices[groupIndex] + index,
+                  )
+                }
+                onClear={() =>
+                  clearFilter(group.filterKey, groupStartIndices[groupIndex])
+                }
+              />
+            ))}
+          </Flex>
+
+          {/* Only once there is a combination to explain. */}
+          {tags.length >= 2 && (
+            <FilterLogicExplanation criteria={criteria} mt={3} />
+          )}
+        </Box>
+      );
+    }
+
     return (
-      <Box>
+      <Box ref={containerRef}>
         <SearchResultsHeading as='h2'>{`${FILTERS_COPY.tags.heading} `}</SearchResultsHeading>
         <HStack flexWrap='wrap' gap={1.5} py={1}>
           {/* Clear all filters button */}
@@ -148,10 +289,7 @@ export const FilterTags: React.FC<FilterTagsProps> = React.memo(
           <Button
             size='2xs'
             fontSize='14px'
-            onClick={() => {
-              resetPagination();
-              removeAllFilters();
-            }}
+            onClick={clearAllFilters}
             colorPalette='secondary'
             variant='outline'
           >
@@ -159,11 +297,14 @@ export const FilterTags: React.FC<FilterTagsProps> = React.memo(
           </Button>
 
           {/* Render each tag with close button */}
-          {tags.map(({ key, name, value, displayValue, filterKey }) => (
+          {tags.map(({ key, name, value, displayValue, filterKey }, index) => (
             <FilterTag
               key={key}
-              label={`${name}: ${displayValue}`}
-              onRemove={() => removeSelectedFilter(filterKey, value)}
+              label={formatText(FILTERS_COPY.tags.valueLabel, {
+                name,
+                value: displayValue,
+              })}
+              onRemove={() => removeSelectedFilter(filterKey, value, index)}
             />
           ))}
         </HStack>
