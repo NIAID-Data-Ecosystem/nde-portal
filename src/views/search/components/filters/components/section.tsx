@@ -258,6 +258,11 @@ export const FiltersSection: React.FC<FiltersSectionProps> = React.memo(
                             onClick={() => {
                               onToggleViz && onToggleViz(filterId);
                             }}
+                            variant={
+                              SHOW_FILTER_SELECTION_CONTROLS
+                                ? 'surface'
+                                : 'ghost'
+                            }
                           />
                         </Box>
                       </Tooltip>

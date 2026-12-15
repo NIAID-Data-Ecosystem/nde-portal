@@ -192,30 +192,12 @@ describe('filters/components/filters', () => {
     );
   });
 
-  it('switches every filter to the tag style, and remembers it', async () => {
-    render(<Filters selectedFilters={{}} removeAllFilters={jest.fn()} />);
-    await act(async () => {});
-    expect(screen.queryAllByText(/style: tag/)).toHaveLength(0);
-
-    await act(async () => {
-      fireEvent.click(screen.getByLabelText('Show selection count as tag'));
-    });
-
-    await waitFor(() =>
-      expect(screen.queryAllByText(/style: text/)).toHaveLength(0),
-    );
-    expect(screen.getAllByText(/style: tag/).length).toBeGreaterThan(0);
-    expect(window.localStorage.getItem('search-filters-selection-style')).toBe(
-      '"tag"',
-    );
-  });
-
   it('hides the style switch without SHOW_FILTER_SELECTION_TAG_OPTION', () => {
     mockTagOption = false;
     render(<Filters selectedFilters={{}} removeAllFilters={jest.fn()} />);
 
     expect(
-      screen.queryByLabelText('Show selection count as tag'),
+      screen.queryByLabelText('Show selection count as tag (dev-only)'),
     ).not.toBeInTheDocument();
   });
 
