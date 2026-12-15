@@ -1,21 +1,20 @@
-import RESOURCES_COPY from 'configs/content/resources.json';
 import { FormattedResource } from 'src/utils/api/types';
+import { getSchemaLabel } from 'src/utils/schema-definitions';
 
 import { BannerDate } from './types';
 
-const DATE_LABELS = RESOURCES_COPY.banner.dates;
-
-const DATE_FIELDS = [
-  { property: 'datePublished', label: DATE_LABELS.datePublished },
-  { property: 'dateCreated', label: DATE_LABELS.dateCreated },
-  { property: 'dateModified', label: DATE_LABELS.dateModified },
-] as const;
+const DATE_FIELDS = ['datePublished', 'dateCreated', 'dateModified'] as const;
 
 // A resource's labelled dates, led by its unlabelled `date` unless that only
 // repeats one of them.
 export const getBannerDates = (data: FormattedResource): BannerDate[] => {
-  const dates = DATE_FIELDS.flatMap(({ property, label }) => {
+  // Each date is labelled with its schema label, for the record's type.
+  const dates = DATE_FIELDS.flatMap(property => {
     const value = data[property];
+    const label = getSchemaLabel(property, {
+      type: data['@type'],
+      casing: 'title',
+    });
     return value ? [{ property, label, value }] : [];
   });
   const { date } = data;

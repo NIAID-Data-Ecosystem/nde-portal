@@ -32,7 +32,7 @@ describe('ResourceBanner', () => {
     expect(screen.getByText('Dataset')).toBeInTheDocument();
     expect(screen.getByText('2024-05-01')).toHaveTextContent(/^2024-05-01$/);
     expect(screen.getByText('2024-01-01')).toHaveTextContent(
-      'Published 2024-01-01',
+      'Date Published 2024-01-01',
     );
   });
 

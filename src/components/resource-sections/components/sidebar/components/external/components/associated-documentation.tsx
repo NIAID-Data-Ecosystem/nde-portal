@@ -1,13 +1,15 @@
 import { Box, Flex, Icon, List, Stack, Text } from '@chakra-ui/react';
 import RESOURCES_COPY from 'configs/content/resources.json';
-import SCHEMA_DEFINITIONS from 'configs/schema-definitions.json';
 import React from 'react';
 import { FaBitbucket, FaGithub } from 'react-icons/fa6';
-import { SchemaDefinitions } from 'scripts/generate-schema-definitions/types';
 import { InfoLabel } from 'src/components/info-label';
 import { Link } from 'src/components/link';
 import { formatText } from 'src/components/rich-text';
 import { FormattedResource } from 'src/utils/api/types';
+import {
+  getSchemaDefinition,
+  getSchemaLabel,
+} from 'src/utils/schema-definitions';
 
 interface AssociatedDocumentation {
   loading: boolean;
@@ -15,8 +17,6 @@ interface AssociatedDocumentation {
   mainEntityOfPage?: FormattedResource['mainEntityOfPage'];
   codeRepository?: FormattedResource['codeRepository'];
 }
-
-const schema = SCHEMA_DEFINITIONS as SchemaDefinitions;
 
 // The repository's host name, from a URL (with or without a scheme) or an SSH
 // remote (`git@github.com:org/repo`).
@@ -49,13 +49,15 @@ export const AssociatedDocumentation: React.FC<AssociatedDocumentation> = ({
       {mainEntityOfPage && (
         <Stack gap={1}>
           <InfoLabel
-            label={RESOURCES_COPY.sidebar.resourceAccess.websiteLabel}
+            label={
+              getSchemaLabel('mainEntityOfPage', {
+                type,
+                casing: 'title',
+              }) as string
+            }
             fontWeight='medium'
             tooltipProps={{
-              content:
-                schema?.['mainEntityOfPage']?.description?.[
-                  type || 'Dataset'
-                ] ?? '',
+              content: getSchemaDefinition('mainEntityOfPage', { type }) ?? '',
             }}
           />
           {mainEntityOfPage &&
@@ -90,11 +92,14 @@ export const AssociatedDocumentation: React.FC<AssociatedDocumentation> = ({
           flex={1}
         >
           <InfoLabel
-            label={RESOURCES_COPY.sidebar.resourceAccess.codeRepositoryLabel}
+            label={
+              getSchemaLabel('codeRepository', {
+                type,
+                casing: 'title',
+              }) as string
+            }
             tooltipProps={{
-              content:
-                schema?.['codeRepository']?.description?.[type || 'Dataset'] ??
-                '',
+              content: getSchemaDefinition('codeRepository', { type }) ?? '',
             }}
           />
           <List.Root as='ul' alignItems='center' pl={0}>

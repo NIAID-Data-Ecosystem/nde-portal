@@ -4,6 +4,7 @@ import { FaMagnifyingGlass } from 'react-icons/fa6';
 import { SearchableItems } from 'src/components/searchable-items';
 import { TagWithUrl } from 'src/components/tag-with-url';
 import { FormattedResource } from 'src/utils/api/types';
+import { getSchemaLabel } from 'src/utils/schema-definitions';
 import {
   getContentTypeItems,
   getResourceCatalogContentTypeItems,
@@ -14,7 +15,7 @@ import { OverviewSectionWrapper } from '../overview-section-wrapper';
 
 const COPY = RESOURCES_COPY.overview.about;
 
-// Note: `about` and `exampleOfWork.about` are displayed under the umbrella term "Content Types" since they both generally describe the type of content associated with the resource. `genre` is displayed separately as "Research Domain" since it typically describes the broader domain or field of research that the resource is associated with, which is a different aspect than the specific content types described by `about` and `exampleOfWork.about`.
+// Note: `about` and `exampleOfWork.about` are displayed under the umbrella term "Content Type" since they both generally describe the type of content associated with the resource. `genre` is displayed separately as "Research Domain" since it typically describes the broader domain or field of research that the resource is associated with, which is a different aspect than the specific content types described by `about` and `exampleOfWork.about`.
 
 export const AboutResource = ({
   about,
@@ -85,12 +86,12 @@ export const AboutResource = ({
       mt={4}
       w='100%'
     >
-      {/* Col 1: Genre & Content Types */}
+      {/* Col 1: Genre & Content Type */}
       <VStack gap={3}>
         {genre && (
           <OverviewSectionWrapper
             loading={loading}
-            label={COPY.researchDomain}
+            label={getSchemaLabel('genre', { type, casing: 'title' }) as string}
             scrollContainerProps={{
               border: 'none',
               py: 0,
@@ -116,11 +117,11 @@ export const AboutResource = ({
             )}
           </OverviewSectionWrapper>
         )}
-        {/* `about` and `exampleOfWork.about` are displayed under the umbrella term "Content Types" */}
+        {/* `about` and `exampleOfWork.about` are displayed under the umbrella term "Content Type" */}
         {searchableContentTypeItems.length > 0 && (
           <OverviewSectionWrapper
             loading={loading}
-            label={COPY.contentTypes}
+            label={getSchemaLabel('about', { type, casing: 'title' }) as string}
             scrollContainerProps={{
               border: 'none',
               py: 0,
@@ -140,7 +141,7 @@ export const AboutResource = ({
         {contentTypes.length > 0 && (
           <OverviewSectionWrapper
             loading={loading}
-            label={COPY.contentTypes}
+            label={getSchemaLabel('about', { type, casing: 'title' }) as string}
             scrollContainerProps={{
               border: 'none',
               py: 0,
@@ -168,7 +169,12 @@ export const AboutResource = ({
       {collectionSize && (
         <OverviewSectionWrapper
           loading={loading}
-          label={COPY.collectionSizeDetails}
+          label={
+            getSchemaLabel('collectionSize', {
+              type,
+              casing: 'title',
+            }) as string
+          }
           maxWidth={{ base: 'unset', xl: '500px' }}
           hasScroll={false}
         >

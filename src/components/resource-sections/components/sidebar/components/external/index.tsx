@@ -16,8 +16,11 @@ import {
   HasDownload,
 } from 'src/components/badges';
 import { Link, LinkProps } from 'src/components/link';
-import { getMetadataDescription } from 'src/components/metadata/helpers';
 import { FormattedResource } from 'src/utils/api/types';
+import {
+  getSchemaDefinition,
+  getSchemaLabel,
+} from 'src/utils/schema-definitions';
 
 import { AssociatedDocumentation } from './components/associated-documentation';
 import { CreditText } from './components/credit-text';
@@ -121,12 +124,16 @@ export const UsageInfo = ({
                 license={data?.license}
               />
               <CreditText
-                label={RESOURCES_COPY.sidebar.usage.creditText.label}
+                label={
+                  getSchemaLabel('creditText', {
+                    type: data?.['@type'],
+                    casing: 'title',
+                  }) as string
+                }
                 data={data}
-                tooltipLabel={getMetadataDescription(
-                  'creditText',
-                  data?.['@type'],
-                )}
+                tooltipLabel={getSchemaDefinition('creditText', {
+                  type: data?.['@type'],
+                })}
               />
               {/* Reference documents and code repositories */}
               {(data?.mainEntityOfPage || data?.codeRepository) && (

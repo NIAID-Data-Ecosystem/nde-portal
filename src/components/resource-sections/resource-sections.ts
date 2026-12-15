@@ -1,6 +1,13 @@
 import RESOURCES_COPY from 'configs/content/resources.json';
+import { APIResourceType } from 'src/utils/formatting/formatResourceType';
+import { getSchemaLabel } from 'src/utils/schema-definitions';
 
 const SECTION_TITLES = RESOURCES_COPY.sectionTitles;
+
+// A section named after one property takes its schema label (labels are the
+// same for every type that has the property; this is a type that does).
+const schemaTitle = (property: string, type: APIResourceType = 'Dataset') =>
+  getSchemaLabel(property, { type, casing: 'title' }) as string;
 
 export const RESOURCE_SECTIONS = {
   routes: [
@@ -40,7 +47,7 @@ export const RESOURCE_SECTIONS = {
       },
     },
     {
-      title: SECTION_TITLES.keywords,
+      title: schemaTitle('keywords'),
       hash: 'keywords',
       properties: ['keywords'],
       ui: {
@@ -48,7 +55,7 @@ export const RESOURCE_SECTIONS = {
       },
     },
     {
-      title: SECTION_TITLES.applicationCategory,
+      title: schemaTitle('applicationCategory', 'ComputationalTool'),
       hash: 'applicationCategory',
       properties: ['applicationCategory'],
       ui: {
@@ -56,7 +63,7 @@ export const RESOURCE_SECTIONS = {
       },
     },
     {
-      title: SECTION_TITLES.programmingLanguage,
+      title: schemaTitle('programmingLanguage', 'ComputationalTool'),
       hash: 'programmingLanguage',
       properties: ['programmingLanguage'],
       ui: {
@@ -65,7 +72,7 @@ export const RESOURCE_SECTIONS = {
     },
 
     {
-      title: SECTION_TITLES.description,
+      title: schemaTitle('description'),
       hash: 'description',
       properties: ['description'],
       ui: {
@@ -99,7 +106,7 @@ export const RESOURCE_SECTIONS = {
       },
     },
     {
-      title: SECTION_TITLES.funding,
+      title: schemaTitle('funding'),
       hash: 'funding',
       properties: ['funding'],
       ui: {
@@ -108,7 +115,7 @@ export const RESOURCE_SECTIONS = {
       },
     },
     {
-      title: SECTION_TITLES.isBasedOn,
+      title: schemaTitle('isBasedOn'),
       hash: 'isBasedOn',
       properties: ['isBasedOn'],
       ui: {
@@ -116,7 +123,7 @@ export const RESOURCE_SECTIONS = {
       },
     },
     {
-      title: SECTION_TITLES.exampleOfWork,
+      title: schemaTitle('exampleOfWork', 'DataCollection'),
       hash: 'exampleOfWork',
       properties: [
         'exampleOfWork.encodingFormat',
@@ -128,7 +135,7 @@ export const RESOURCE_SECTIONS = {
       },
     },
     {
-      title: SECTION_TITLES.citedBy,
+      title: schemaTitle('citedBy'),
       hash: 'citedBy',
       properties: ['citedBy'],
       ui: {

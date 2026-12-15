@@ -16,7 +16,6 @@ import React from 'react';
 import { FaArrowRight, FaMagnifyingGlass } from 'react-icons/fa6';
 import { InfoLabel } from 'src/components/info-label';
 import { Link } from 'src/components/link';
-import { getMetadataDescription } from 'src/components/metadata';
 import { formatText } from 'src/components/rich-text';
 import { SourceLogo } from 'src/components/source-logo';
 import { getSourceLogoLinkOut } from 'src/components/source-logo/helpers';
@@ -24,6 +23,10 @@ import Tooltip from 'src/components/tooltip';
 import { formatDate } from 'src/utils/api/helpers';
 import { FormattedResource } from 'src/utils/api/types';
 import { SHOW_PROGRAM_RESOURCE_UI } from 'src/utils/feature-flags';
+import {
+  getSchemaDefinition,
+  getSchemaLabel,
+} from 'src/utils/schema-definitions';
 import { queryFilterObject2String } from 'src/views/search/components/filters';
 
 const COPY = RESOURCES_COPY.provenance;
@@ -187,6 +190,10 @@ const Provenance: React.FC<Provenance> = ({
 
   const { viewCollection, viewProgramSite } = COPY.collectionInformation;
 
+  // Headings and field labels from the schema.
+  const label = (property: string) =>
+    getSchemaLabel(property, { type, casing: 'title' }) as string;
+
   return (
     <Skeleton loading={!!loading}>
       {/* Without sources or publishers there is nothing to show under the
@@ -196,9 +203,9 @@ const Provenance: React.FC<Provenance> = ({
           {sources.map(source => (
             <ProvenanceCard
               key={source.name}
-              label={COPY.providedBy}
+              label={label('includedInDataCatalog')}
               labelAs='h4'
-              tooltip={getMetadataDescription('includedInDataCatalog', type)}
+              tooltip={getSchemaDefinition('includedInDataCatalog', { type })}
             >
               <Flex minW='100px' mt={2} bg='#fff'>
                 <SourceLogo.Component
@@ -214,8 +221,10 @@ const Provenance: React.FC<Provenance> = ({
                 />
               </Flex>
               <dl>
-                <Field label={COPY.fields.name}>{source.name}</Field>
-                <Field label={COPY.fields.versionDate}>
+                <Field label={label('includedInDataCatalog.name')}>
+                  {source.name}
+                </Field>
+                <Field label={label('includedInDataCatalog.versionDate')}>
                   {source.versionDate
                     ? formatDate(source.versionDate)
                     : undefined}
@@ -226,12 +235,12 @@ const Provenance: React.FC<Provenance> = ({
 
           {publishers.length > 0 && (
             <ProvenanceCard
-              label={COPY.originalSource}
+              label={label('sdPublisher')}
               labelAs='h4'
-              tooltip={getMetadataDescription('sdPublisher', type)}
+              tooltip={getSchemaDefinition('sdPublisher', { type })}
             >
               <dl>
-                <Field label={COPY.fields.name}>
+                <Field label={label('sdPublisher.name')}>
                   {/* Only bullet (and indent for) multiple publishers, so a
                     single one sits flush like the other cards' values. */}
                   <List.Root
@@ -275,8 +284,8 @@ const Provenance: React.FC<Provenance> = ({
 
       {sourceOrganization && (
         <ProvenanceSection
-          label={COPY.collectionInformation.label}
-          tooltip={getMetadataDescription('sourceOrganization', type)}
+          label={label('sourceOrganization')}
+          tooltip={getSchemaDefinition('sourceOrganization', { type })}
         >
           {sourceOrganization.map(organization => {
             // Anchor slug linking this organization's name to its
@@ -352,7 +361,7 @@ const Provenance: React.FC<Provenance> = ({
                 }
               >
                 <dl>
-                  <Field label={COPY.fields.parentOrganization}>
+                  <Field label={label('sourceOrganization.parentOrganization')}>
                     {organization.parentOrganization}
                   </Field>
                   {organization.description && (

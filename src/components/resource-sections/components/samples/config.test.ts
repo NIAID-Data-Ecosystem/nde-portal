@@ -1,7 +1,11 @@
 import { SAMPLE_COLLECTION_TABLE_CONFIG, SAMPLE_TABLE_CONFIG } from './config';
 
 jest.mock('src/utils/formatting/formatSample', () => ({
-  formatSampleLabelFromProperty: jest.fn(() => 'CAPTION(itemListElement)'),
+  formatSampleLabelFromProperty: jest.fn((property: string) =>
+    property === 'itemListElement'
+      ? 'CAPTION(itemListElement)'
+      : `LABEL(${property})`,
+  ),
 }));
 
 jest.mock('./helpers', () => ({
@@ -43,7 +47,7 @@ describe('samples config', () => {
     const cols = SAMPLE_COLLECTION_TABLE_CONFIG.getColumns(sampleCollection);
     expect(cols[0]).toEqual(
       expect.objectContaining({
-        title: 'Sample ID',
+        title: 'LABEL(identifier)',
         property: 'identifier',
         isSortable: true,
       }),

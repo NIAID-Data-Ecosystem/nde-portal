@@ -36,21 +36,13 @@
   },
   "identifiers": {
     "resourceId": "Resource ID",
-    "nctid": "NCTID",
-    "doi": "DOI",
     "copyLabel": "Copy {{label}}",
     "copiedLabel": "{{label}} Copied!"
   },
   "banner": {
-    "dates": {
-      "datePublished": "Published",
-      "dateCreated": "Created",
-      "dateModified": "Modified"
-    },
     "operatingSystems": "Operating systems supported: {{operatingSystems}}"
   },
   "dataCollection": {
-    "descriptionLabel": "Description",
     "actionProcess": {
       "noDetails": "No details provided.",
       "nameFallback": "Generation process"
@@ -58,48 +50,27 @@
   },
   "sectionTitles": {
     "overview": "Overview",
-    "keywords": "Keywords",
-    "applicationCategory": "Application Categories",
-    "programmingLanguage": "Programming Languages",
-    "description": "Description",
     "samples": "Samples",
     "provenance": "Provenance",
     "downloads": "File Downloads",
-    "funding": "Funding",
-    "isBasedOn": "Based On",
-    "exampleOfWork": "Example of Work",
-    "citedBy": "Cited By",
     "relatedResources": "Related Resources",
     "metadata": "Metadata"
   },
   "overview": {
     "spatiotemporalCoverage": {
       "label": "Spatiotemporal Coverage",
-      "tooltip": {
-        "spatialCoverage": "Spatial Coverage: {{description}}",
-        "temporalCoverage": "Temporal Coverage: {{description}}",
-        "language": "Language: {{description}}"
-      },
-      "spatialCoverage": "Spatial Coverage",
-      "temporalCoverage": "Temporal Coverage",
-      "startDate": "Start Date:",
-      "endDate": "End Date:",
-      "duration": "Duration:",
-      "language": "Language"
+      "tooltipLine": "{{label}}: {{description}}",
+      "fieldLabel": "{{label}}:"
     },
     "about": {
-      "researchDomain": "Research Domain",
-      "contentTypes": "Content Types",
-      "unnamedContentType": "N/A",
-      "collectionSizeDetails": "Collection Size Details"
+      "unnamedContentType": "N/A"
     },
     "collectionSize": {
       "unknownValue": "Unknown",
       "minValue": "≥ {{value}}",
       "maxValue": "≤ {{value}}",
       "columns": {
-        "quantity": "Quantity",
-        "type": "Type"
+        "quantity": "Quantity"
       }
     },
     "citations": {
@@ -107,11 +78,9 @@
         "one": "Citation ({{count}})",
         "other": "Citations ({{count}})"
       },
-      "pmid": "PubMed ID (PMID): {{pmid}}",
+      "fieldValue": "{{label}}: {{value}}",
+      "fieldLabel": "{{label}}:",
       "pmcid": "PubMed Central ID (PMCID): {{pmcid}}",
-      "doi": "DOI: {{doi}}",
-      "abstract": "Abstract:",
-      "description": "Description:",
       "availableFrom": "Available from:"
     }
   },
@@ -139,44 +108,16 @@
       "label": {
         "one": "{{count}} sample in this collection",
         "other": "{{count}} samples in this collection"
-      },
-      "sampleIdColumn": "Sample ID"
-    },
-    "propertyLabels": {
-      "alternateIdentifier": "Alternate Identifier",
-      "anatomicalStructure": "Anatomical Structure",
-      "anatomicalSystem": "Anatomical System",
-      "associatedGenotype": "Associated Genotype",
-      "associatedPhenotype": "Associated Phenotype",
-      "cellType": "Cell Type",
-      "developmentalStage": "Developmental Stage",
-      "environmentalSystem": "Environmental System",
-      "healthCondition": "Health Condition",
-      "identifier": "Sample ID",
-      "infectiousAgent": "Infectious Agent",
-      "itemListElement": "Sample collection list",
-      "numberOfItems": "Number of Samples",
-      "sampleAvailability": "Sample Availability",
-      "sampleQuantity": "Sample Quantity",
-      "sampleState": "Sample State",
-      "sampleType": "Sample Type",
-      "sex": "Sex",
-      "species": "Species"
+      }
     }
   },
   "provenance": {
     "noData": "No data",
     "sourceInformation": "Source information",
-    "providedBy": "Provided By",
-    "originalSource": "Original Source",
     "fields": {
-      "name": "Name",
-      "versionDate": "Version Date",
-      "parentOrganization": "Parent Organization",
       "about": "About"
     },
     "collectionInformation": {
-      "label": "Collection information",
       "viewCollection": {
         "label": "View Collection",
         "ariaLabel": "View Collection for {{name}}",
@@ -307,8 +248,6 @@
         "label": "Submit Data",
         "ariaLabel": "Submit Data to {{source}}"
       },
-      "websiteLabel": "Associated Website",
-      "codeRepositoryLabel": "Code Repository",
       "githubLink": {
         "label": "View code on GitHub",
         "ariaLabel": "View code on GitHub for {{repo}}"
@@ -316,10 +255,7 @@
     },
     "usage": {
       "heading": "Usage and Licensing",
-      "license": "License",
-      "usageLabel": "Usage Information",
       "creditText": {
-        "label": "Credit Text",
         "fallback": "Please <accessLink>access the resource</accessLink> for complete citation guidance."
       }
     },

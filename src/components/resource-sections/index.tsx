@@ -8,19 +8,20 @@ import {
   VStack,
 } from '@chakra-ui/react';
 import RESOURCES_COPY from 'configs/content/resources.json';
-import SCHEMA_DEFINITIONS from 'configs/schema-definitions.json';
 import React from 'react';
-import { SchemaDefinitions } from 'scripts/generate-schema-definitions/types';
 import { Link } from 'src/components/link';
 import { CompletenessBadgeCircle } from 'src/components/metadata-completeness-badge/Circular';
 import { formatText, pluralForm } from 'src/components/rich-text';
 import { SearchableItems } from 'src/components/searchable-items';
 import { FormattedResource } from 'src/utils/api/types';
 import { SHOULD_HIDE_SAMPLES } from 'src/utils/feature-flags';
+import {
+  getSchemaDefinition,
+  getSchemaLabel,
+} from 'src/utils/schema-definitions';
 
 import { DownloadMetadata } from '../download-metadata';
 import { JsonViewer } from '../json-viewer';
-import { getMetadataDescription } from '../metadata';
 import {
   ResourceAuthors,
   ResourceBanner,
@@ -46,8 +47,6 @@ import {
   UsageInfo,
 } from './components/sidebar/components/external';
 import { Route } from './helpers';
-
-const schema = SCHEMA_DEFINITIONS as SchemaDefinitions;
 
 // use config file to show content in sections.
 const Sections = ({
@@ -99,7 +98,7 @@ const Sections = ({
               lineHeight='moderate'
               fontSize='sm'
             >
-              {RESOURCES_COPY.dataCollection.descriptionLabel}
+              {getSchemaLabel('description', { type, casing: 'title' })}
             </Text>
             <DescriptionSection
               description={data?.description}
@@ -210,10 +209,7 @@ const Sections = ({
                       ),
                       { count: data.citation.length },
                     )}
-                    tooltipLabel={getMetadataDescription(
-                      'citation',
-                      data?.['@type'],
-                    )}
+                    tooltipLabel={getSchemaDefinition('citation', { type })}
                     my={4}
                   >
                     <ResourceCitations citations={data?.citation} />
@@ -329,7 +325,7 @@ const Sections = ({
             {section.hash === 'isBasedOn' && isBasedOn && (
               <BasedOnTable
                 title={section.title}
-                subtitle={schema['isBasedOn']['description']?.[type]}
+                subtitle={getSchemaDefinition('isBasedOn', { type })}
                 loading={loading}
                 items={isBasedOn}
               />
@@ -339,7 +335,7 @@ const Sections = ({
               <CitedByTable
                 loading={loading}
                 data={data?.citedBy || []}
-                subtitle={schema['citedBy']['description']?.[type]}
+                subtitle={getSchemaDefinition('citedBy', { type })}
               />
             )}
             {/* Show related resources */}

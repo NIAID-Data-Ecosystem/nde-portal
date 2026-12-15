@@ -99,14 +99,14 @@ export const SAMPLE_TABLE_CONFIG = {
 };
 
 export const SAMPLE_COLLECTION_TABLE_CONFIG = {
-  label: formatSampleLabelFromProperty('itemListElement'),
+  label: formatSampleLabelFromProperty('itemListElement', 'sentence'),
   getColumns: (sampleCollection: SampleCollection): SampleColumn[] => {
     const aggregatePropertiesForDisplay = sampleCollection.aggregateElement
       ? getAvailableSamplePropertyColumns(sampleCollection.aggregateElement)
       : [];
     return [
       {
-        title: RESOURCES_COPY.samples.collectionTable.sampleIdColumn,
+        title: formatSampleLabelFromProperty('identifier'),
         property: 'identifier',
         isSortable: true,
       },

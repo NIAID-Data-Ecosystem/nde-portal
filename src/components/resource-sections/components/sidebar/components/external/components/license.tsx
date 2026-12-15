@@ -1,11 +1,14 @@
 import { Image, Text, VStack } from '@chakra-ui/react';
 import RESOURCES_COPY from 'configs/content/resources.json';
-import SCHEMA_DEFINITIONS from 'configs/schema-definitions.json';
 import React from 'react';
 import { InfoLabel } from 'src/components/info-label';
 import { Link } from 'src/components/link';
 import { FormattedResource } from 'src/utils/api/types';
 import { formatLicense } from 'src/utils/helpers';
+import {
+  getSchemaDefinition,
+  getSchemaLabel,
+} from 'src/utils/schema-definitions';
 
 interface LicenseProps {
   loading: boolean;
@@ -22,14 +25,9 @@ export const License: React.FC<LicenseProps> = ({ loading, license, type }) => {
   return (
     <VStack align='start' gap={0.5}>
       <InfoLabel
-        label={RESOURCES_COPY.sidebar.usage.license}
+        label={getSchemaLabel('license', { type, casing: 'title' }) as string}
         tooltipProps={{
-          content: `${
-            SCHEMA_DEFINITIONS['license']?.description?.[
-              (type ??
-                'Dataset') as keyof (typeof SCHEMA_DEFINITIONS)['license']['description']
-            ] ?? ''
-          }`,
+          content: getSchemaDefinition('license', { type }) ?? '',
         }}
         fontWeight='medium'
       />

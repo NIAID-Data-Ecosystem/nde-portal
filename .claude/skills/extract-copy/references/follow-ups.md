@@ -250,13 +250,46 @@ these again:
 
 ## `resources`
 
-- `resources.json` → `about.contentTypes` ("Content Types", the About section)
-  labels `about` + `exampleOfWork.about`. For the resources schema pass; /search
-  now says "Content Type" (2026-12-14).
+- Schema pass, part 1 (developer, 2026-12-14). Don't flag these again:
+  - Labels come from `getSchemaLabel`: the section titles named after one
+    property (`resource-sections.ts`; Application Type, Programming Language,
+    Example from Source), identifiers (ClinicalTrials.gov ID), spatiotemporal
+    (Geographic Coverage, Time Period Covered), the About block (Content Type,
+    Collection Size, the size table's Unit column), the sample property labels
+    (`formatSampleLabelFromProperty`, Sample: Identifier, Pathogen Species, Host
+    Species; the collection table is "Included samples"), provenance (Source,
+    Metadata Publisher, Program Collection) and the sidebar (How to Credit,
+    Associated Webpage). Sample columns sort by title, so the renamed ones
+    moved.
+  - Inline "Label:" items place the schema label with copy templates
+    (`overview.spatiotemporalCoverage.tooltipLine` / `fieldLabel`,
+    `overview.citations.fieldValue` / `fieldLabel`); the citation's PMID line
+    says "PubMed ID". `citations.pmcid` wasn't part of the pass: still copy.
+  - Every definition (overview blocks, spatiotemporal, citations, provenance,
+    sidebar, section and related-resource subtitles) is the `abstract` for the
+    record's type, through `getSchemaDefinition`.
+  - The banner dates use the schema labels (Date Published, Date Created, Date
+    Modified), for the record's type (developer, 2026-12-14).
+  - Stay copy: group titles (Overview, Samples, Provenance, File Downloads,
+    Related Resources, Metadata, Spatiotemporal Coverage, Source information),
+    the Samples headings, `funding.heading`, `common.identifierTags`, the
+    authors' contact tooltips. `provenance.fields.about` labels
+    `sourceOrganization.about`, which isn't in the schema (source fix).
+- Waiting for part 2 (its own dry run): the nested tables and blocks: downloads
+  (`distribution.*`), funding and funder details (`funding.*`), based-on,
+  cited-by, example-of-work, the related-resource headings (`isRelatedTo` →
+  "Related Resources" would repeat the section title, `hasPart` → "Component")
+  and block labels, and `description.abstractLabel` (the record's own
+  `abstract`). Many nested properties have no `alternateName`, so the helper
+  would show their `name` ("File Name", "Funding Start Date");
+  `distribution.dateCreated` and `funding.funder.role` / `class` have count 0.
+- Source fixes (2026-12-14): Sample has no own `alternateName` for
+  `alternateIdentifier`, `sample.itemListElement` and `sample.numberOfItems`;
+  ComputationalTool has no `abstract` for `measurementTechnique` and
+  `variableMeasured` (tooltips fall back to `description`).
 - Kept with only the first word capitalized, for now (developer, 2026-12-01).
-  Don't flag again: `resources.json` → `provenance.sourceInformation` and
-  `collectionInformation.label`, `exampleOfWork` labels,
-  `dataCollection.actionProcess.nameFallback`.
+  Don't flag again: `resources.json` → `provenance.sourceInformation`,
+  `exampleOfWork` labels, `dataCollection.actionProcess.nameFallback`.
 - The About section's Research Domain shows each `genre` as the API sends it,
   not the `global.json` → `researchDomains` labels (developer, 2026-12-08).
   Don't flag it again.

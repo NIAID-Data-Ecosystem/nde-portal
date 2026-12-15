@@ -16,7 +16,6 @@ import {
 } from 'src/components/metadata';
 import {
   generateMetadataContent,
-  getMetadataDescription,
   MetadataBlock,
   MetadataContent,
   MetadataList,
@@ -26,6 +25,10 @@ import {
 import { formatText } from 'src/components/rich-text';
 import { ScrollContainer } from 'src/components/scroll-container';
 import { FormattedResource } from 'src/utils/api/types';
+import {
+  getSchemaDefinition,
+  getSchemaLabel,
+} from 'src/utils/schema-definitions';
 
 const COPY = RESOURCES_COPY.overview.spatiotemporalCoverage;
 
@@ -144,10 +147,9 @@ const Overview: React.FC<OverviewProps> = ({
             >
               <MetadataBlock
                 tooltipProps={{
-                  content: getMetadataDescription(
-                    props.property,
-                    data['@type'],
-                  ),
+                  content: getSchemaDefinition(props.property, {
+                    type: data['@type'],
+                  }),
                 }}
                 {...props}
               >
@@ -204,6 +206,17 @@ const SpatiotemporalCoverage: React.FC<SpatiotemporalCoverageProps> = ({
     return language.charAt(0).toUpperCase() + language.slice(1);
   };
 
+  // Labels and definitions from the schema, placed by the copy templates.
+  const label = (property: string) =>
+    getSchemaLabel(property, { type, casing: 'title' }) as string;
+  const tooltipLine = (property: string) =>
+    formatText(COPY.tooltipLine, {
+      label: label(property),
+      description: getSchemaDefinition(property, { type }) ?? '',
+    });
+  const fieldLabel = (property: string) =>
+    formatText(COPY.fieldLabel, { label: label(property) });
+
   const spatialInformation = spatialCoverage
     ?.filter(s => s.name)
     .map(s => s.name);
@@ -218,23 +231,9 @@ const SpatiotemporalCoverage: React.FC<SpatiotemporalCoverageProps> = ({
         tooltipProps={{
           content: (
             <>
-              <Box>
-                {formatText(COPY.tooltip.spatialCoverage, {
-                  description:
-                    getMetadataDescription('spatialCoverage', type) ?? '',
-                })}
-              </Box>
-              <Box>
-                {formatText(COPY.tooltip.temporalCoverage, {
-                  description:
-                    getMetadataDescription('temporalCoverage', type) ?? '',
-                })}
-              </Box>
-              <Box>
-                {formatText(COPY.tooltip.language, {
-                  description: getMetadataDescription('inLanguage', type) ?? '',
-                })}
-              </Box>
+              <Box>{tooltipLine('spatialCoverage')}</Box>
+              <Box>{tooltipLine('temporalCoverage')}</Box>
+              <Box>{tooltipLine('inLanguage')}</Box>
             </>
           ),
         }}
@@ -244,7 +243,7 @@ const SpatiotemporalCoverage: React.FC<SpatiotemporalCoverageProps> = ({
           {spatialInformation && (
             <>
               <Text fontWeight='medium' color='gray.600'>
-                {COPY.spatialCoverage}
+                {label('spatialCoverage')}
               </Text>
               <MetadataContent name={spatialInformation.join(', ')} />
             </>
@@ -258,7 +257,7 @@ const SpatiotemporalCoverage: React.FC<SpatiotemporalCoverageProps> = ({
               return (
                 <React.Fragment key={'temporal' + idx}>
                   <Text fontWeight='medium' color='gray.600'>
-                    {COPY.temporalCoverage}
+                    {label('temporalCoverage')}
                   </Text>
                   {/* Start */}
                   {coverage?.name && (
@@ -267,7 +266,7 @@ const SpatiotemporalCoverage: React.FC<SpatiotemporalCoverageProps> = ({
                   {coverage?.startDate && (
                     <Text>
                       <Text as='span' fontWeight='medium'>
-                        {COPY.startDate}
+                        {fieldLabel('temporalCoverage.startDate')}
                       </Text>{' '}
                       {coverage.startDate}
                     </Text>
@@ -276,7 +275,7 @@ const SpatiotemporalCoverage: React.FC<SpatiotemporalCoverageProps> = ({
                   {coverage?.endDate && (
                     <Text>
                       <Text as='span' fontWeight='medium'>
-                        {COPY.endDate}
+                        {fieldLabel('temporalCoverage.endDate')}
                       </Text>{' '}
                       {coverage.endDate}
                     </Text>
@@ -285,7 +284,7 @@ const SpatiotemporalCoverage: React.FC<SpatiotemporalCoverageProps> = ({
                   {coverage.duration && (
                     <Text>
                       <Text as='span' fontWeight='medium'>
-                        {COPY.duration}
+                        {fieldLabel('temporalCoverage.duration')}
                       </Text>{' '}
                       {coverage.duration}
                     </Text>
@@ -297,7 +296,7 @@ const SpatiotemporalCoverage: React.FC<SpatiotemporalCoverageProps> = ({
           {inLanguage?.name && (
             <>
               <Text fontWeight='medium' color='gray.600'>
-                {COPY.language}
+                {label('inLanguage')}
               </Text>
               <MetadataContent name={getLanguageDisplayName(inLanguage.name)} />
             </>

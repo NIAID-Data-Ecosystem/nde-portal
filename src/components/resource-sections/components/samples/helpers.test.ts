@@ -459,7 +459,7 @@ describe('helpers', () => {
       const cols = getSampleCollectionItemsColumns(samples);
 
       expect(cols[0]).toEqual({
-        title: 'Sample ID',
+        title: 'LABEL(identifier)',
         property: '_identifierSort',
         valueProperty: 'identifier',
         isSortable: true,

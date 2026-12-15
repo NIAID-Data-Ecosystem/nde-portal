@@ -112,7 +112,7 @@ describe('SampleCollectionItemsTable', () => {
       'shows its items, each with the aggregate properties, sorted by Sample ID (%s)',
       async (_, data) => {
         await renderTable({ data, isLoading: false }, FALLBACK);
-        expect(getBodyRows('Sample collection list')).toEqual([
+        expect(getBodyRows('Included samples')).toEqual([
           ['SAMN1', 'ImmuneWater'],
           ['SAMN2', 'ImmuneWater'],
         ]);
@@ -132,7 +132,7 @@ describe('SampleCollectionItemsTable', () => {
         within(screen.getByRole('table', { name: label }))
           .getAllByRole('columnheader')
           .map(header => header.textContent),
-      ).toEqual(['Sample ID', 'Sex']);
+      ).toEqual(['Identifier', 'Sex']);
       expect(getBodyRows(label)).toEqual([
         ['GSM1', 'Female'],
         ['GSM2', 'Male'],

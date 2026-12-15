@@ -1,15 +1,13 @@
 import { Grid, GridItem, VStack } from '@chakra-ui/react';
 import RESOURCES_COPY from 'configs/content/resources.json';
-import SCHEMA_DEFINITIONS from 'configs/schema-definitions.json';
 import React from 'react';
-import { SchemaDefinitions } from 'scripts/generate-schema-definitions/types';
 import type { FormattedResource } from 'src/utils/api/types';
+import { getSchemaDefinition } from 'src/utils/schema-definitions';
 
 import { ContentHeader } from '../section';
 import { RelatedResourceBlock } from './components/block';
 import { RelatedResourceSectionWrapper } from './components/section';
 
-const schema = SCHEMA_DEFINITIONS as SchemaDefinitions;
 const HEADINGS = RESOURCES_COPY.relatedResources.headings;
 
 // Adding trailing comma explicitly tells TypeScript that this is not JSX but rather a generic declaration
@@ -78,7 +76,7 @@ export const RelatedResources = ({
               <GridItem colSpan={1}>
                 <ContentHeader
                   title={HEADINGS.isBasisFor}
-                  subtitle={schema['isBasisFor']['description']?.[type]}
+                  subtitle={getSchemaDefinition('isBasisFor', { type })}
                 />
               </GridItem>
               <GridItem colSpan={1}>
@@ -104,7 +102,7 @@ export const RelatedResources = ({
               <GridItem colSpan={1}>
                 <ContentHeader
                   title={HEADINGS.isRelatedTo}
-                  subtitle={schema['isRelatedTo']['description']?.[type]}
+                  subtitle={getSchemaDefinition('isRelatedTo', { type })}
                 />
               </GridItem>
               <GridItem colSpan={1}>
@@ -145,7 +143,7 @@ export const RelatedResources = ({
               <GridItem colSpan={1} width='100%'>
                 <ContentHeader
                   title={HEADINGS.isPartOf}
-                  subtitle={schema['isPartOf']['description']?.[type]}
+                  subtitle={getSchemaDefinition('isPartOf', { type })}
                 />
               </GridItem>
               <GridItem colSpan={1}>
@@ -169,7 +167,7 @@ export const RelatedResources = ({
               <GridItem colSpan={1}>
                 <ContentHeader
                   title={HEADINGS.hasPart}
-                  subtitle={schema['hasPart']['description']?.[type]}
+                  subtitle={getSchemaDefinition('hasPart', { type })}
                 />
               </GridItem>
               <GridItem colSpan={1}>

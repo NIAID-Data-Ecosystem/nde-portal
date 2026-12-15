@@ -14,10 +14,10 @@
  *     `@type` is `Action`. Its detail panel is an accordion that is
  *     COLLAPSED by default, so its markup does not exist at rest — see the
  *     interaction state at the bottom of this file.
- *   - the "Research Domain" / "Content Types" / "Collection Size Details"
+ *   - the "Research Domain" / "Content Type" / "Collection Size"
  *     overview blocks (`components/about`), which merge `about` with
  *     `exampleOfWork.about` and render above the main overview for this type
- *   - the "Example of Work" section (`components/example-of-work`): schema
+ *   - the "Example from Source" section (`components/example-of-work`): schema
  *     version, encoding formats and the schema-properties table
  *   - the sidebar "On This Page" nav, now filtered to `ui.showInNavigation`
  *     sections in `src/pages/resources.tsx`
@@ -444,16 +444,17 @@ test.describe('a11y: DataCollection resource — populated', () => {
 
     // `AboutResource` blocks above the overview.
     await expect(page.getByText(/research domain/i).first()).toBeVisible();
-    await expect(page.getByText(/content types/i).first()).toBeVisible();
-    await expect(
-      page.getByText(/collection size details/i).first(),
-    ).toBeVisible();
+    await expect(page.getByText(/content type/i).first()).toBeVisible();
+    await expect(page.getByText(/collection size/i).first()).toBeVisible();
 
-    // "Example of Work" section — a collapsible Section, so its accessible
+    // "Example from Source" section — a collapsible Section, so its accessible
     // surface is the accordion trigger. It is open by default: the trigger is
     // named from its title plus the "Hide" control shown only while expanded.
     await expect(
-      page.getByRole('button', { name: 'Example of Work Hide', exact: true }),
+      page.getByRole('button', {
+        name: 'Example from Source Hide',
+        exact: true,
+      }),
     ).toHaveAttribute('aria-expanded', 'true');
     await expect(page.getByText('Schema version').first()).toBeVisible();
     await expect(page.getByText('Encoding format').first()).toBeVisible();
@@ -463,7 +464,7 @@ test.describe('a11y: DataCollection resource — populated', () => {
     // the `ui.showInNavigation` filter added in src/pages/resources.tsx still
     // lists it.
     await expect(
-      page.getByRole('link', { name: 'Example of Work', exact: true }),
+      page.getByRole('link', { name: 'Example from Source', exact: true }),
     ).toBeVisible();
 
     await runSharedChecks(page, testInfo, 'populated — DataCollection');
@@ -479,7 +480,7 @@ test.describe('a11y: DataCollection resource — populated', () => {
 // first paint. That markup is scanned below.
 //
 // The collapsible `Section` accordions (Overview, Description, Based On,
-// Example of Work, …) are NOT scanned as interaction states: they are always
+// Example from Source, …) are NOT scanned as interaction states: they are always
 // open by default, so their expanded panels are already covered by the resting
 // scan, and toggling them only removes markup.
 

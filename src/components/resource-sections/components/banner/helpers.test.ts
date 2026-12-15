@@ -15,9 +15,13 @@ describe('getBannerDates', () => {
         datePublished: '2024-01-01',
       }),
     ).toEqual([
-      { property: 'datePublished', label: 'Published', value: '2024-01-01' },
-      { property: 'dateCreated', label: 'Created', value: '2024-02-01' },
-      { property: 'dateModified', label: 'Modified', value: '2024-03-01' },
+      {
+        property: 'datePublished',
+        label: 'Date Published',
+        value: '2024-01-01',
+      },
+      { property: 'dateCreated', label: 'Date Created', value: '2024-02-01' },
+      { property: 'dateModified', label: 'Date Modified', value: '2024-03-01' },
     ]);
   });
 
@@ -26,7 +30,11 @@ describe('getBannerDates', () => {
       datesOf({ date: '2024-05-01', datePublished: '2024-01-01' }),
     ).toEqual([
       { property: 'date', value: '2024-05-01' },
-      { property: 'datePublished', label: 'Published', value: '2024-01-01' },
+      {
+        property: 'datePublished',
+        label: 'Date Published',
+        value: '2024-01-01',
+      },
     ]);
   });
 
@@ -38,8 +46,12 @@ describe('getBannerDates', () => {
         dateModified: '2024-03-01',
       }),
     ).toEqual([
-      { property: 'datePublished', label: 'Published', value: '2024-01-01' },
-      { property: 'dateModified', label: 'Modified', value: '2024-03-01' },
+      {
+        property: 'datePublished',
+        label: 'Date Published',
+        value: '2024-01-01',
+      },
+      { property: 'dateModified', label: 'Date Modified', value: '2024-03-01' },
     ]);
   });
 

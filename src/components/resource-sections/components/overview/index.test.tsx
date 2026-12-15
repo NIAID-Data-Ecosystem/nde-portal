@@ -16,8 +16,8 @@ const renderCoverageStack = (temporalCoverage: unknown[]) => {
       spatialCoverage={[{ name: 'Mali' }] as any}
     />,
   );
-  const count =
-    screen.getByText('Spatial Coverage').parentElement!.children.length;
+  const count = screen.getByText('Geographic Coverage').parentElement!.children
+    .length;
   view.unmount();
   return count;
 };

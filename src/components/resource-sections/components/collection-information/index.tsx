@@ -2,6 +2,7 @@ import { Table } from '@chakra-ui/react';
 import RESOURCES_COPY from 'configs/content/resources.json';
 import { formatText } from 'src/components/rich-text';
 import { FormattedResource } from 'src/utils/api/types';
+import { getSchemaLabel } from 'src/utils/schema-definitions';
 
 const COPY = RESOURCES_COPY.overview.collectionSize;
 
@@ -54,7 +55,10 @@ export const ResourceCatalogCollection = ({
               {COPY.columns.quantity}
             </Table.ColumnHeader>
             <Table.ColumnHeader textTransform='none'>
-              {COPY.columns.type}
+              {getSchemaLabel('collectionSize.unitText', {
+                type: 'ResourceCatalog',
+                casing: 'title',
+              })}
             </Table.ColumnHeader>
           </Table.Row>
         </Table.Header>

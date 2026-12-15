@@ -3,8 +3,17 @@ import { uniqueId } from 'lodash';
 import { formatText } from 'src/components/rich-text';
 import { Citation } from 'src/utils/api/types';
 import { formatAuthorsList2String } from 'src/utils/helpers/authors';
+import { getSchemaLabel } from 'src/utils/schema-definitions';
 
 const COPY = RESOURCES_COPY.overview.citations;
+
+// A citation property's schema label (`citation.<property>`; the same for
+// every type).
+export const getCitationLabel = (property: string) =>
+  getSchemaLabel(`citation.${property}`, {
+    type: 'Dataset',
+    casing: 'title',
+  }) as string;
 
 export const extractJournalDetails = (citation: Citation) => {
   const name = citation.journalName || citation.journalNameAbbrev || '';
@@ -34,12 +43,20 @@ export const getCitationComponents = (citation: Citation) => {
     ? new Date(citation.datePublished).getUTCFullYear().toString()
     : '';
   const pmid = citation.pmid
-    ? formatText(COPY.pmid, { pmid: citation.pmid })
+    ? formatText(COPY.fieldValue, {
+        label: getCitationLabel('pmid'),
+        value: citation.pmid,
+      })
     : '';
   const pmcid = citation.pmcid
     ? formatText(COPY.pmcid, { pmcid: citation.pmcid })
     : '';
-  const doi = citation.doi ? formatText(COPY.doi, { doi: citation.doi }) : '';
+  const doi = citation.doi
+    ? formatText(COPY.fieldValue, {
+        label: getCitationLabel('doi'),
+        value: citation.doi,
+      })
+    : '';
   return [
     authors,
     citation.name,

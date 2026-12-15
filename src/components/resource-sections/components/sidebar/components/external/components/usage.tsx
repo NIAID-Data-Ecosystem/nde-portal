@@ -1,11 +1,14 @@
 import { Text, VStack } from '@chakra-ui/react';
 import RESOURCES_COPY from 'configs/content/resources.json';
-import SCHEMA_DEFINITIONS from 'configs/schema-definitions.json';
 import React from 'react';
 import { InfoLabel } from 'src/components/info-label';
 import { Link } from 'src/components/link';
 import METADATA_COPY from 'src/components/metadata/metadata-copy.json';
 import { FormattedResource } from 'src/utils/api/types';
+import {
+  getSchemaDefinition,
+  getSchemaLabel,
+} from 'src/utils/schema-definitions';
 
 interface DataUsageProps {
   loading: boolean;
@@ -26,17 +29,12 @@ export const DataUsage: React.FC<DataUsageProps> = ({
   if (!usageAgreement.some(ua => ua?.url || ua?.name) || !type) {
     return <></>;
   }
-  const description = SCHEMA_DEFINITIONS['usageInfo']?.description;
-
-  const tooltipLabel =
-    description && type && type in description
-      ? (description as Record<string, string>)[type]
-      : '';
+  const tooltipLabel = getSchemaDefinition('usageInfo', { type }) ?? '';
 
   return (
     <VStack align='start' gap={0.5}>
       <InfoLabel
-        label={RESOURCES_COPY.sidebar.usage.usageLabel}
+        label={getSchemaLabel('usageInfo', { type, casing: 'title' }) as string}
         fontWeight='medium'
         tooltipProps={{ content: tooltipLabel }}
       />

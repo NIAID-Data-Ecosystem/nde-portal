@@ -41,7 +41,7 @@ describe('RESOURCE_SECTIONS', () => {
     const exampleOfWork = getRoute('exampleOfWork');
 
     expect(exampleOfWork).toBeDefined();
-    expect(exampleOfWork?.title).toBe('Example of Work');
+    expect(exampleOfWork?.title).toBe('Example from Source');
     expect(exampleOfWork?.properties).toEqual([
       'exampleOfWork.encodingFormat',
       'exampleOfWork.schemaVersion',

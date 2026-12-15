@@ -197,7 +197,7 @@ describe('Sections', () => {
             encodingFormat: { name: 'JSON' },
           },
         },
-        [makeSection({ title: 'Example of Work', hash: 'exampleOfWork' })],
+        [makeSection({ title: 'Example from Source', hash: 'exampleOfWork' })],
       );
 
       const section = screen.getByTestId('section-exampleOfWork');
@@ -207,7 +207,7 @@ describe('Sections', () => {
 
     it('renders an empty section when there is no exampleOfWork', () => {
       renderSections({ '@type': 'DataCollection' }, [
-        makeSection({ title: 'Example of Work', hash: 'exampleOfWork' }),
+        makeSection({ title: 'Example from Source', hash: 'exampleOfWork' }),
       ]);
 
       expect(screen.queryByText('Schema version')).not.toBeInTheDocument();
@@ -262,7 +262,7 @@ describe('Sections', () => {
 
       const section = screen.getByTestId('section-overview');
       expect(within(section).getByText('Research Domain')).toBeInTheDocument();
-      expect(within(section).getByText('Content Types')).toBeInTheDocument();
+      expect(within(section).getByText('Content Type')).toBeInTheDocument();
       expect(
         within(section).getByTestId('resource-overview'),
       ).toBeInTheDocument();

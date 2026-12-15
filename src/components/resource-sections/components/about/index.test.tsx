@@ -15,10 +15,8 @@ describe('AboutResource', () => {
     renderWithChakra(<AboutResource loading={false} />);
 
     expect(screen.queryByText('Research Domain')).not.toBeInTheDocument();
-    expect(screen.queryByText('Content Types')).not.toBeInTheDocument();
-    expect(
-      screen.queryByText('Collection Size Details'),
-    ).not.toBeInTheDocument();
+    expect(screen.queryByText('Content Type')).not.toBeInTheDocument();
+    expect(screen.queryByText('Collection Size')).not.toBeInTheDocument();
   });
 
   describe('Research Domain', () => {
@@ -45,7 +43,7 @@ describe('AboutResource', () => {
     });
   });
 
-  describe('Content Types', () => {
+  describe('Content Type', () => {
     it('renders each entry of an about array', () => {
       renderWithChakra(
         <AboutResource
@@ -59,7 +57,7 @@ describe('AboutResource', () => {
         />,
       );
 
-      expect(screen.getByText('Content Types')).toBeInTheDocument();
+      expect(screen.getByText('Content Type')).toBeInTheDocument();
       expect(screen.getByText('Genomic')).toBeInTheDocument();
       expect(screen.getByText('Clinical')).toBeInTheDocument();
     });
@@ -88,7 +86,7 @@ describe('AboutResource', () => {
       );
 
       // A single block holds both `about` and `exampleOfWork.about`.
-      expect(screen.getAllByText('Content Types')).toHaveLength(1);
+      expect(screen.getAllByText('Content Type')).toHaveLength(1);
       expect(screen.getByText('Genomic')).toBeInTheDocument();
       expect(screen.getByText('Proteomic')).toBeInTheDocument();
     });
@@ -103,7 +101,7 @@ describe('AboutResource', () => {
         />,
       );
 
-      expect(screen.getByText('Content Types')).toBeInTheDocument();
+      expect(screen.getByText('Content Type')).toBeInTheDocument();
       expect(screen.getByText('Proteomic')).toBeInTheDocument();
     });
 
@@ -307,7 +305,7 @@ describe('AboutResource', () => {
     });
   });
 
-  describe('Collection Size Details', () => {
+  describe('Collection Size', () => {
     it('renders the collection size table when collectionSize is provided', () => {
       renderWithChakra(
         <AboutResource
@@ -318,7 +316,7 @@ describe('AboutResource', () => {
         />,
       );
 
-      expect(screen.getByText('Collection Size Details')).toBeInTheDocument();
+      expect(screen.getByText('Collection Size')).toBeInTheDocument();
       expect(screen.getByText('1,200')).toBeInTheDocument();
       expect(screen.getByText('datasets')).toBeInTheDocument();
     });
@@ -326,9 +324,7 @@ describe('AboutResource', () => {
     it('does not render the collection size block when collectionSize is absent', () => {
       renderWithChakra(<AboutResource genre='IID' loading={false} />);
 
-      expect(
-        screen.queryByText('Collection Size Details'),
-      ).not.toBeInTheDocument();
+      expect(screen.queryByText('Collection Size')).not.toBeInTheDocument();
     });
   });
 });
