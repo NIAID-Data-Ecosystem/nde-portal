@@ -6,6 +6,7 @@ import { fetchMetadata } from 'src/hooks/api/helpers';
 import { Metadata } from 'src/hooks/api/types';
 import { fetchSearchResults } from 'src/utils/api';
 import { FacetTerm } from 'src/utils/api/types';
+import { getSchemaLabel } from 'src/utils/schema-definitions';
 import {
   DISEASE_ANALYTICS_CATEGORIES,
   getSearchResultsRoute,
@@ -16,6 +17,12 @@ import { TopicQueryProps } from '../../types';
 import { ChartWrapper } from '../layouts/chart-wrapper';
 import { MarkdownContent } from '../layouts/markdown-content';
 import { BarChart, SourceFacet } from '../visualizations/bar-chart';
+
+// Named after the property the chart shows. Same for every type.
+const HEADING = getSchemaLabel('includedInDataCatalog', {
+  type: 'Dataset',
+  casing: 'title',
+}) as string;
 
 export const Sources = ({
   id,
@@ -129,7 +136,7 @@ export const Sources = ({
     <Flex flexWrap='wrap' width='100%'>
       <Flex flex={3} flexDirection='column' minWidth={200}>
         <ChartWrapper
-          title={DISEASES_COPY.charts.sources.heading}
+          title={HEADING}
           description={
             <MarkdownContent
               template={DISEASES_COPY.charts.sources.description}
@@ -151,7 +158,7 @@ export const Sources = ({
             <BarChart
               id={id}
               data={data}
-              title={DISEASES_COPY.charts.sources.heading}
+              title={HEADING}
               description={DISEASES_COPY.charts.sources.chart.description}
               loading={isLoading}
               defaultDimensions={{

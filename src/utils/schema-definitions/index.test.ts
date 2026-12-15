@@ -103,18 +103,17 @@ describe('getEnumDefinitions', () => {
 
   it('drops parts that match no enum value and returns text as written', () => {
     // creativeWorkStatus's enum holds only the Sample statuses, so
-    // ResourceCatalog's Draft/Active/… are dropped. The stray ")" is the
-    // file's, to be fixed at the source.
+    // ResourceCatalog's Draft/Active/… are dropped.
     expect(
       getEnumDefinitions('creativeWorkStatus', { type: 'ResourceCatalog' }),
     ).toEqual({
-      Retired: 'No longer available).',
+      Retired: 'No longer available.',
     });
     expect(
       getEnumDefinitions('creativeWorkStatus', { type: 'Sample' }),
     ).toEqual({
-      Bespoke: 'Made-to-order)',
-      Available: 'Currently available)',
+      Bespoke: 'Made-to-order',
+      Available: 'Currently available',
       Backordered: 'Temporarily unavailable or out-of-stock',
       Retired: 'No longer available',
     });

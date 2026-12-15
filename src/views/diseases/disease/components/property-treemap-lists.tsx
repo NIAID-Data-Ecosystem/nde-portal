@@ -3,14 +3,15 @@ import { useQuery } from '@tanstack/react-query';
 import DISEASES_COPY from 'configs/content/diseases.json';
 import React from 'react';
 import { InfoLabel } from 'src/components/info-label';
-import {
-  getMetadataColorPalette,
-  getMetadataDescription,
-} from 'src/components/metadata';
+import { getMetadataColorPalette } from 'src/components/metadata';
 import { formatText } from 'src/components/rich-text';
 import { palette, system } from 'src/theme';
 import { fetchSearchResults } from 'src/utils/api';
 import { FacetTerm, FetchSearchResultsResponse } from 'src/utils/api/types';
+import {
+  getSchemaDefinition,
+  getSchemaLabel,
+} from 'src/utils/schema-definitions';
 
 import { getSearchResultsRoute, trackDiseasesEvent } from '../../helpers';
 import { FacetProps, TopicQueryProps } from '../../types';
@@ -25,41 +26,48 @@ import { TreemapChart } from '../visualizations/treemap-chart';
 
 const TREEMAP_LIST_COPY = DISEASES_COPY.charts.treemapList;
 
+// Facet labels and tooltips from the schema. The page mixes resource types, and
+// these are the same for each.
+const facetLabel = (property: string) =>
+  getSchemaLabel(property, { type: 'Dataset', casing: 'title' }) as string;
+const facetTooltip = (property: string) =>
+  getSchemaDefinition(property, { type: 'Dataset' });
+
 type TreemapListFacet = FacetProps & {
-  /** GTM category. A fixed value, so renaming the label in diseases.json doesn't rename it in analytics. */
+  /** GTM category. A fixed value, so a schema label change doesn't rename it in analytics. */
   analyticsLabel: string;
 };
 
 const facets = [
   {
     analyticsLabel: 'Health Condition',
-    label: TREEMAP_LIST_COPY.facets.healthCondition,
+    label: facetLabel('healthCondition'),
     value: 'healthCondition.name',
     fill: system.token(
       `colors.${getMetadataColorPalette('healthCondition')}.300`,
     ) as string,
     colorPalette: palette(getMetadataColorPalette('healthCondition')),
-    tooltip: getMetadataDescription('healthCondition', 'Dataset'),
+    tooltip: facetTooltip('healthCondition'),
   },
   {
     analyticsLabel: 'Measurement Technique',
-    label: TREEMAP_LIST_COPY.facets.measurementTechnique,
+    label: facetLabel('measurementTechnique'),
     value: 'measurementTechnique.name',
     fill: system.token(
       `colors.${getMetadataColorPalette('measurementTechnique')}.300`,
     ) as string,
     colorPalette: palette(getMetadataColorPalette('measurementTechnique')),
-    tooltip: getMetadataDescription('measurementTechnique', 'Dataset'),
+    tooltip: facetTooltip('measurementTechnique'),
   },
   {
     analyticsLabel: 'Pathogen',
-    label: TREEMAP_LIST_COPY.facets.infectiousAgent,
+    label: facetLabel('infectiousAgent'),
     value: 'infectiousAgent.name',
     fill: system.token(
       `colors.${getMetadataColorPalette('infectiousAgent')}.300`,
     ) as string,
     colorPalette: palette(getMetadataColorPalette('infectiousAgent')),
-    tooltip: getMetadataDescription('infectiousAgent', 'Dataset'),
+    tooltip: facetTooltip('infectiousAgent'),
   },
 ] as TreemapListFacet[];
 

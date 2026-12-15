@@ -165,10 +165,17 @@ Schema pass (developer, 2026-12-14). Don't flag these again:
   copy doesn't rename them (developer, 2026-12-08). Event labels still send
   display text (`global.json` → `resourceTypes`, `formatConditionsOfAccess`):
   not decided.
-- `disease/components/property-treemap-lists.tsx`: the facet labels are in
-  `diseases.json` (`charts.treemapList.facets`) and the tooltips use
-  `getMetadataDescription`, both for the diseases schema pass. Since 2026-12-14
-  the search cards and the Overview say Pathogen Species, not Pathogen.
+- Schema pass (developer, 2026-12-15). Don't flag these again:
+  - The treemap/list facet labels (Health Condition, Measurement Technique,
+    Pathogen Species) and the Conditions of Access and Source chart headings
+    come from `getSchemaLabel` (Dataset, title casing); the facet tooltips are
+    the `abstract`s (`getSchemaDefinition`), no longer the long `description`s.
+  - Stay copy: the Data Types heading and the Resource Type Distribution chart
+    title (`@type` has no `alternateName`: source fix), the chart descriptions
+    and the treemap intro (page prose; it still says "Pathogens").
+  - The conditions-of-access chart's legend (display names Controlled and
+    Registered, and their definitions) waits for the `formatConditionsOfAccess`
+    run (see `src/utils/formatting`).
 
 ## `features`
 
@@ -313,6 +320,11 @@ these again:
   `hasPart.encodingFormat` and `isRelatedTo.citation.pmid`; `isBasisFor.doi` is
   missing (the API sends it); the `isRelatedTo` label "Related Resources"
   repeats the section's group title.
+- Since the schema update of 2026-12-15 (`5123119f`), the `abstract` label for
+  ResourceCatalog is "Description", so a resource catalog's abstract shows as
+  "Description:" above its description; datasets still say "Abstract:". Accepted
+  as the schema value (developer, 2026-12-15). If it reads badly, it's a source
+  fix.
 - Kept with only the first word capitalized, for now (developer, 2026-12-01).
   Don't flag again: `resources.json` → `provenance.sourceInformation`,
   `dataCollection.actionProcess.nameFallback`.
@@ -371,8 +383,7 @@ these again:
 - Source fixes found in the filters pass (2026-12-11), for the schema data:
   `conditionsOfAccess.enum` dropped Varied and Unknown, which ResourceCatalog's
   `disambiguatingDescription` still defines; `creativeWorkStatus.enum` holds
-  only the Sample statuses; the ComputationalTool definition of the organization
-  name says "oorganization".
+  only the Sample statuses.
 - The metadata pills' no-data tooltip lowercases the label in code
   (`label.toLocaleLowerCase()`, `No host species data.`), kept for the lowercase
   casing mode.

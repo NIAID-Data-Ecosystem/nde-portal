@@ -46,11 +46,6 @@
         "list": "List",
         "treemap": "Treemap"
       },
-      "facets": {
-        "healthCondition": "Health Condition",
-        "measurementTechnique": "Measurement Technique",
-        "infectiousAgent": "Pathogen"
-      },
       "brush": {
         "ariaLabel": "{{label}} term range",
         "instructions": "Use the arrow keys to move the brush selection. Press Tab to toggle the brush handles."
@@ -83,7 +78,6 @@
       }
     },
     "sources": {
-      "heading": "Data Sources",
       "description": "_{{Topic}}_ researchers share their datasets, computational tools and other resources by depositing them in a variety of different repositories. Use the visualization to explore the resources in the {{ecosystemName}} by source.",
       "chart": {
         "description": "A bar chart showing the number of resources from each source. Each bar’s color shows the source’s most common resource type, and a striped pattern marks IID repositories. Click on a bar to view all related results within the portal."
@@ -91,7 +85,6 @@
       "emptyState": "No data available."
     },
     "conditionsOfAccess": {
-      "heading": "Conditions Of Access",
       "description": "Access requirements, like whether registration or a data use agreement (DUA) is needed to access a resource, aren’t always clear. Use the visualization to see how access conditions are distributed and click any category to filter _{{topic}}_ resources by that access type.",
       "chart": {
         "description": "A stacked bar chart showing the distribution of resources by access condition. Each segment represents an access condition, and its width reflects its count. Click on a segment to view all related results within the portal.",

@@ -11,6 +11,7 @@ import {
   getColorPalette,
   getConditionsOfAccessTooltip,
 } from 'src/utils/formatting/formatConditionsOfAccess';
+import { getSchemaLabel } from 'src/utils/schema-definitions';
 import {
   DISEASE_ANALYTICS_CATEGORIES,
   getSearchResultsRoute,
@@ -25,6 +26,12 @@ import {
   StackedBarChart,
 } from '../visualizations/stacked-bar-chart';
 import { LegendContainer, LegendItem } from './legend';
+
+// Named after the property the chart shows. Same for every type.
+const HEADING = getSchemaLabel('conditionsOfAccess', {
+  type: 'Dataset',
+  casing: 'title',
+}) as string;
 
 export const ConditionsOfAccess = ({ query, topic }: TopicQueryProps) => {
   // Fetch conditionsOfAccess for query.
@@ -92,7 +99,7 @@ export const ConditionsOfAccess = ({ query, topic }: TopicQueryProps) => {
     <Flex flexWrap='wrap' width='100%'>
       <Flex flex={3} flexDirection='column' minWidth={250}>
         <ChartWrapper
-          title={DISEASES_COPY.charts.conditionsOfAccess.heading}
+          title={HEADING}
           description={
             <MarkdownContent
               template={DISEASES_COPY.charts.conditionsOfAccess.description}
@@ -112,7 +119,7 @@ export const ConditionsOfAccess = ({ query, topic }: TopicQueryProps) => {
             <Box flex={2} minWidth={250} w='100%'>
               {data && (
                 <StackedBarChart
-                  title={DISEASES_COPY.charts.conditionsOfAccess.heading}
+                  title={HEADING}
                   description={
                     DISEASES_COPY.charts.conditionsOfAccess.chart.description
                   }
