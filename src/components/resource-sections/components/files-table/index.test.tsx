@@ -84,7 +84,7 @@ describe('FilesTable', () => {
         'Beta.csv',
         'https://example.com/beta.csv',
         'The beta file.',
-        'text/csvSize:  1,234,567',
+        'text/csvFile Size:  1,234,567',
         '—No data',
         '2023-10-25',
         '—No data',
@@ -101,7 +101,7 @@ describe('FilesTable', () => {
       ],
     ]);
     expect(
-      within(getTable()).getByRole('columnheader', { name: /^Name/ }),
+      within(getTable()).getByRole('columnheader', { name: /^File Name/ }),
     ).toHaveAttribute('aria-sort', 'ascending');
   });
 

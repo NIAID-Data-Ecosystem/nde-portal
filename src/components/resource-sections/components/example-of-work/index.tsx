@@ -13,8 +13,16 @@ import { Link } from 'src/components/link';
 import { ScrollContainer } from 'src/components/scroll-container';
 import { ExampleOfWork } from 'src/utils/api/types';
 import { isUrl, normalizeUrl } from 'src/utils/helpers';
+import { getSchemaLabel } from 'src/utils/schema-definitions';
 
 const COPY = RESOURCES_COPY.exampleOfWork;
+
+// Only data collections have an example of work.
+const label = (property: string, casing: 'title' | 'sentence' = 'title') =>
+  getSchemaLabel(`exampleOfWork.${property}`, {
+    type: 'DataCollection',
+    casing,
+  }) as string;
 
 // A value's link target, if it is one: the value is shown as the API sent it,
 // and only the href is normalized (a bare `www.` address gets `https://`).
@@ -49,7 +57,7 @@ export const ExampleOfWorkDisplay = ({
       {schemaVersion && (
         <Box>
           <Text fontWeight='semibold' lineHeight='moderate' mb={0.5}>
-            {COPY.schemaVersion}
+            {label('schemaVersion')}
           </Text>
           <Link href={schemaVersion} isExternal>
             {schemaVersion}
@@ -60,7 +68,7 @@ export const ExampleOfWorkDisplay = ({
       {encodingFormats.length > 0 && (
         <Box>
           <Text fontWeight='semibold' lineHeight='moderate' mb={0.5}>
-            {COPY.encodingFormat}
+            {label('encodingFormat')}
           </Text>
           <HStack
             gap={1}
@@ -94,7 +102,7 @@ export const ExampleOfWorkDisplay = ({
             lineHeight='moderate'
             mb={0.5}
           >
-            {COPY.schemaProperties}
+            {label('additionalProperty')}
           </Text>
 
           <ScrollContainer
@@ -116,17 +124,21 @@ export const ExampleOfWorkDisplay = ({
           >
             <Table.Root size='sm' fontSize='sm'>
               <VisuallyHidden asChild>
-                <caption>{COPY.schemaProperties}</caption>
+                <caption>{label('additionalProperty', 'sentence')}</caption>
               </VisuallyHidden>
               {/* Header cells for screen readers only: collapsed to no height,
               with their text visually hidden, so the table looks as before. */}
               <Table.Header>
                 <Table.Row>
                   <Table.ColumnHeader p={0} borderWidth={0}>
-                    <VisuallyHidden>{COPY.table.propertyColumn}</VisuallyHidden>
+                    <VisuallyHidden>
+                      {label('additionalProperty.name')}
+                    </VisuallyHidden>
                   </Table.ColumnHeader>
                   <Table.ColumnHeader p={0} borderWidth={0}>
-                    <VisuallyHidden>{COPY.table.valueColumn}</VisuallyHidden>
+                    <VisuallyHidden>
+                      {label('additionalProperty.value')}
+                    </VisuallyHidden>
                   </Table.ColumnHeader>
                 </Table.Row>
               </Table.Header>

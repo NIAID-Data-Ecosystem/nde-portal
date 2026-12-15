@@ -6,6 +6,7 @@ import { TagWithUrl } from 'src/components/tag-with-url';
 import { formatDate } from 'src/utils/api/helpers';
 import { CitedBy as CitedByType } from 'src/utils/api/types';
 import { formatAPIResourceTypeForDisplay } from 'src/utils/formatting/formatResourceType';
+import { getSchemaLabel } from 'src/utils/schema-definitions';
 
 import { ContentHeader, ContentHeaderProps } from '../section';
 
@@ -21,6 +22,14 @@ they sat at those widths.
 
 const COPY = RESOURCES_COPY.citedBy;
 const { noName, identifierTags } = RESOURCES_COPY.common;
+
+// A column's label, for the property it shows. Labels are the same for every
+// type. The Type column stays copy: `citedBy.@type` has no label.
+const citedByLabel = (property: string) =>
+  getSchemaLabel(`citedBy.${property}`, {
+    type: 'Dataset',
+    casing: 'title',
+  }) as string;
 
 const fixed = (width: number) => ({ min: width, max: width });
 
@@ -59,7 +68,7 @@ const NameCell = ({ item }: { item: CitedByType }) => (
 export const CITED_BY_COLUMNS: ColumnDef<CitedByType>[] = [
   {
     id: 'name',
-    header: COPY.table.columns.name,
+    header: citedByLabel('name'),
     sort: true,
     size: fixed(248),
     // "No data" only when there's nothing at all to show.
@@ -82,14 +91,14 @@ export const CITED_BY_COLUMNS: ColumnDef<CitedByType>[] = [
   },
   {
     id: 'journalName',
-    header: COPY.table.columns.journalName,
+    header: citedByLabel('journalName'),
     sort: true,
     size: fixed(248),
     cell: ({ value }) => (value ? <Span lineClamp={3}>{value}</Span> : null),
   },
   {
     id: 'datePublished',
-    header: COPY.table.columns.datePublished,
+    header: citedByLabel('datePublished'),
     type: 'date',
     sort: true,
     size: fixed(168),

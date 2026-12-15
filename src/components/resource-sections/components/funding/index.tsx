@@ -13,6 +13,7 @@ import {
 import { TagWithUrl } from 'src/components/tag-with-url';
 import { formatDate } from 'src/utils/api/helpers';
 import { Funder, Funding as FundingType } from 'src/utils/api/types';
+import { getSchemaLabel } from 'src/utils/schema-definitions';
 
 /*
 The resource page's funding table (the shared DataTable; see
@@ -28,6 +29,15 @@ row. They're now under the funders, in the Funder cell.
 */
 
 const COPY = RESOURCES_COPY.funding;
+
+// A funding property's label. Labels are the same for every type with
+// funding. The date headers and the name / identifier column stay copy
+// (developer, 2026-12-15; see follow-ups).
+const fundingLabel = (property: string) =>
+  getSchemaLabel(`funding.${property}`, {
+    type: 'Dataset',
+    casing: 'title',
+  }) as string;
 
 const SHOW_MAX_FUNDER_NAMES = 5;
 
@@ -164,7 +174,7 @@ const FunderDetailsContent = ({
       >
         {funder?.name && (
           <div>
-            <Label as='dt'>{COPY.funderDetails.funder}</Label>
+            <Label as='dt'>{fundingLabel('funder')}</Label>
             <dd>
               <Text fontWeight='semibold'>{funder.name}</Text>
               {funder.alternateName && (
@@ -189,7 +199,7 @@ const FunderDetailsContent = ({
           values={toArray(funder?.role)}
         />
         <DetailRow
-          label={COPY.funderDetails.parentOrganization}
+          label={fundingLabel('funder.parentOrganization')}
           values={toArray(funder?.parentOrganization)}
         />
         <DetailRow
@@ -310,7 +320,7 @@ export const FUNDING_COLUMNS: ColumnDef<FundingRow>[] = [
   },
   {
     id: 'funderName',
-    header: COPY.table.columns.funderName,
+    header: fundingLabel('funder'),
     sort: true,
     size: fixed(248),
     cell: ({ row }) =>

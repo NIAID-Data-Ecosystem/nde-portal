@@ -19,12 +19,21 @@ import Tooltip from 'src/components/tooltip';
 import { formatDate } from 'src/utils/api/helpers';
 import { IsBasedOn, IsBasisFor } from 'src/utils/api/types';
 import { formatAPIResourceTypeForDisplay } from 'src/utils/formatting/formatResourceType';
+import { getSchemaLabel } from 'src/utils/schema-definitions';
 
 import { ContentHeader, ContentHeaderProps } from '../section';
 
 const COPY = RESOURCES_COPY.isBasedOn;
 const { noName, identifierTags } = RESOURCES_COPY.common;
 const ACTION_PROCESS_COPY = RESOURCES_COPY.dataCollection.actionProcess;
+
+// A column's label, for the property it shows. Labels are the same for every
+// type. The Type column stays copy: `isBasedOn.@type` has no label.
+const basedOnLabel = (property: string) =>
+  getSchemaLabel(`isBasedOn.${property}`, {
+    type: 'Dataset',
+    casing: 'title',
+  }) as string;
 
 /*
 The resource page's "Based On" table (the shared DataTable; see
@@ -147,7 +156,7 @@ const TypeCell = ({ types }: { types: BasedOnRow['type'] }) => (
 export const BASED_ON_COLUMNS: ColumnDef<BasedOnRow>[] = [
   {
     id: 'name',
-    header: COPY.table.columns.name,
+    header: basedOnLabel('name'),
     sort: true,
     size: { min: 248 },
     // "No data" only when there's nothing at all to show.
@@ -168,14 +177,14 @@ export const BASED_ON_COLUMNS: ColumnDef<BasedOnRow>[] = [
   },
   {
     id: 'datePublished',
-    header: COPY.table.columns.datePublished,
+    header: basedOnLabel('datePublished'),
     type: 'date',
     sort: true,
     accessor: row => formatDate(row.datePublished),
   },
   {
     id: 'description',
-    header: COPY.table.columns.description,
+    header: basedOnLabel('description'),
     type: 'longText',
     size: { min: 200 },
   },

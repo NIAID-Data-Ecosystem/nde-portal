@@ -456,9 +456,9 @@ test.describe('a11y: DataCollection resource — populated', () => {
         exact: true,
       }),
     ).toHaveAttribute('aria-expanded', 'true');
-    await expect(page.getByText('Schema version').first()).toBeVisible();
-    await expect(page.getByText('Encoding format').first()).toBeVisible();
-    await expect(page.getByText('Schema properties').first()).toBeVisible();
+    await expect(page.getByText('Schema Version').first()).toBeVisible();
+    await expect(page.getByText('File Format').first()).toBeVisible();
+    await expect(page.getByText('Additional Property').first()).toBeVisible();
 
     // Sidebar "On This Page" nav — proves the new section is navigable and that
     // the `ui.showInNavigation` filter added in src/pages/resources.tsx still

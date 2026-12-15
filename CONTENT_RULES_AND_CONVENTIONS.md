@@ -165,10 +165,11 @@ Each string goes in the narrowest scope that owns it.
   (the home page's resources table, 2026-12-10; the Conditions of Access filter
   description on home and /search, shared in
   `src/components/conditions-of-access-description`, 2026-12-13; the /search
-  tables' Funding Identifier column, 2026-12-14). Each exception is recorded in
-  `follow-ups.md` with its reason and applies only where it was approved.
-  Today's copy reading better isn't a reason: flag the schema value as a source
-  fix instead.
+  tables' Funding Identifier column, 2026-12-14; the resource page's downloads
+  date columns and funding Start Date and End Date columns, 2026-12-15). Each
+  exception is recorded in `follow-ups.md` with its reason and applies only
+  where it was approved. Today's copy reading better isn't a reason: flag the
+  schema value as a source fix instead.
 - Read it through `src/utils/schema-definitions`, never field by field:
   - **Labels:** `alternateName` → `getSchemaLabel(property, { type, casing })`.
   - **Definitions:** `abstract` → `getSchemaDefinition(property, { type })`.

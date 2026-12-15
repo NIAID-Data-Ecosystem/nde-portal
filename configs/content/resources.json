@@ -5,7 +5,8 @@
       "id": "ID |",
       "pmid": "PMID |",
       "doi": "DOI |"
-    }
+    },
+    "fieldLabel": "{{label}}:"
   },
   "error": {
     "retry": "Retry"
@@ -93,9 +94,6 @@
   "programmingLanguage": {
     "itemLabel": "languages"
   },
-  "description": {
-    "abstractLabel": "Abstract:"
-  },
   "samples": {
     "headings": {
       "sample": "Population Sample",
@@ -130,15 +128,10 @@
     }
   },
   "downloads": {
-    "sizeLabel": "Size:",
     "emptyState": "No files available.",
     "table": {
       "label": "List of downloadable files",
       "columns": {
-        "name": "Name",
-        "contentUrl": "Download",
-        "description": "Description",
-        "encodingFormat": "File Format",
         "dateCreated": "Date Created",
         "dateModified": "Date Modified",
         "datePublished": "Date Published"
@@ -151,7 +144,6 @@
       "label": "Grant and funding information",
       "columns": {
         "name": "Funding Name / Identifier",
-        "funderName": "Funder",
         "startDate": "Start Date",
         "endDate": "End Date"
       }
@@ -166,14 +158,12 @@
         "one": "About the Funder",
         "other": "About the Funders"
       },
-      "funder": "Funder",
       "alternateName": {
         "one": "Alternate Name:",
         "other": "Alternate Names:"
       },
       "class": "Class",
       "role": "Role",
-      "parentOrganization": "Parent Organization",
       "employee": "Employee",
       "showMoreAriaLabel": "Show more about {{name}}",
       "hideAriaLabel": "Hide details about {{name}}"
@@ -182,22 +172,12 @@
   "isBasedOn": {
     "table": {
       "columns": {
-        "name": "Name",
-        "type": "Type",
-        "datePublished": "Date Published",
-        "description": "Description"
+        "type": "Type"
       }
     },
     "typeTooltip": "See ontology information."
   },
   "exampleOfWork": {
-    "schemaVersion": "Schema version",
-    "encodingFormat": "Encoding format",
-    "schemaProperties": "Schema properties",
-    "table": {
-      "propertyColumn": "Property",
-      "valueColumn": "Value"
-    },
     "unknownProperty": "Unknown property",
     "unknownValue": "Unknown value"
   },
@@ -206,31 +186,15 @@
     "table": {
       "label": "Cited by information",
       "columns": {
-        "name": "Name",
-        "type": "Type",
-        "journalName": "Journal",
-        "datePublished": "Date Published"
+        "type": "Type"
       }
     }
   },
   "relatedResources": {
-    "headings": {
-      "isBasisFor": "Basis For",
-      "isRelatedTo": "Related To",
-      "isPartOf": "Part Of",
-      "hasPart": "Has Part"
-    },
     "block": {
       "identifiers": "Identifiers",
       "doiLabel": "DOI:",
       "pmidLabel": "PMID:",
-      "datePublished": "Date Published",
-      "journal": "Journal",
-      "authors": "Authors",
-      "relationship": "Relationship",
-      "citation": "Citation",
-      "source": "Source",
-      "hasPart": "Has Part",
       "encodingFormat": "File Format"
     }
   },

@@ -14,9 +14,9 @@ describe('ExampleOfWorkDisplay', () => {
   it('renders none of the blocks when no displayable fields are provided', () => {
     renderWithChakra(<ExampleOfWorkDisplay />);
 
-    expect(screen.queryByText('Schema version')).not.toBeInTheDocument();
-    expect(screen.queryByText('Encoding format')).not.toBeInTheDocument();
-    expect(screen.queryByText('Schema properties')).not.toBeInTheDocument();
+    expect(screen.queryByText('Schema Version')).not.toBeInTheDocument();
+    expect(screen.queryByText('File Format')).not.toBeInTheDocument();
+    expect(screen.queryByText('Additional Property')).not.toBeInTheDocument();
   });
 
   describe('schema version', () => {
@@ -25,7 +25,7 @@ describe('ExampleOfWorkDisplay', () => {
         <ExampleOfWorkDisplay schemaVersion='https://example.com/schema/v1' />,
       );
 
-      expect(screen.getByText('Schema version')).toBeInTheDocument();
+      expect(screen.getByText('Schema Version')).toBeInTheDocument();
       expect(
         screen.getByRole('link', { name: /https:\/\/example.com\/schema\/v1/ }),
       ).toHaveAttribute('href', 'https://example.com/schema/v1');
@@ -40,7 +40,7 @@ describe('ExampleOfWorkDisplay', () => {
         />,
       );
 
-      expect(screen.getByText('Encoding format')).toBeInTheDocument();
+      expect(screen.getByText('File Format')).toBeInTheDocument();
       expect(screen.getByText('JSON')).toBeInTheDocument();
     });
 
@@ -87,7 +87,7 @@ describe('ExampleOfWorkDisplay', () => {
     it('does not render the encoding format block when the array is empty', () => {
       renderWithChakra(<ExampleOfWorkDisplay encodingFormat={[]} />);
 
-      expect(screen.queryByText('Encoding format')).not.toBeInTheDocument();
+      expect(screen.queryByText('File Format')).not.toBeInTheDocument();
     });
   });
 
@@ -102,7 +102,7 @@ describe('ExampleOfWorkDisplay', () => {
       // The visible label names the scroll region (the table's hidden caption
       // repeats it, so the text alone is no longer unique).
       expect(
-        screen.getByRole('region', { name: 'Schema properties' }),
+        screen.getByRole('region', { name: 'Additional Property' }),
       ).toBeInTheDocument();
       expect(screen.getByText('Accession')).toBeInTheDocument();
       expect(screen.getByText('PRJ123')).toBeInTheDocument();
@@ -120,7 +120,7 @@ describe('ExampleOfWorkDisplay', () => {
 
       // One body row per property, after the screen-reader-only header row.
       expect(screen.getAllByRole('row')).toHaveLength(3);
-      expect(screen.getAllByRole('row')[0]).toHaveTextContent('PropertyValue');
+      expect(screen.getAllByRole('row')[0]).toHaveTextContent('NameValue');
       expect(screen.getByText('Illumina')).toBeInTheDocument();
     });
 
@@ -212,22 +212,24 @@ describe('ExampleOfWorkDisplay', () => {
         />,
       );
 
-      const region = screen.getByRole('region', { name: 'Schema properties' });
+      const region = screen.getByRole('region', {
+        name: 'Additional Property',
+      });
       expect(region).toHaveAttribute('tabindex', '0');
       const table = within(region).getByRole('table', {
-        name: 'Schema properties',
+        name: 'Additional property',
       });
       expect(
         within(table)
           .getAllByRole('columnheader')
           .map(header => header.textContent),
-      ).toEqual(['Property', 'Value']);
+      ).toEqual(['Name', 'Value']);
     });
 
     it('does not render the schema properties block when the array is empty', () => {
       renderWithChakra(<ExampleOfWorkDisplay additionalProperty={[]} />);
 
-      expect(screen.queryByText('Schema properties')).not.toBeInTheDocument();
+      expect(screen.queryByText('Additional Property')).not.toBeInTheDocument();
     });
   });
 });

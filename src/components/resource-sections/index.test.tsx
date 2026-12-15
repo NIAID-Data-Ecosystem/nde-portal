@@ -201,7 +201,7 @@ describe('Sections', () => {
       );
 
       const section = screen.getByTestId('section-exampleOfWork');
-      expect(within(section).getByText('Schema version')).toBeInTheDocument();
+      expect(within(section).getByText('Schema Version')).toBeInTheDocument();
       expect(within(section).getByText('JSON')).toBeInTheDocument();
     });
 
@@ -210,7 +210,7 @@ describe('Sections', () => {
         makeSection({ title: 'Example from Source', hash: 'exampleOfWork' }),
       ]);
 
-      expect(screen.queryByText('Schema version')).not.toBeInTheDocument();
+      expect(screen.queryByText('Schema Version')).not.toBeInTheDocument();
     });
   });
 

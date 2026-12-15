@@ -1,6 +1,7 @@
 import { Box, Flex, Icon, Span, Text } from '@chakra-ui/react';
 import RESOURCES_COPY from 'configs/content/resources.json';
 import React from 'react';
+import { formatText } from 'src/components/rich-text';
 import {
   ColumnDef,
   DataTable,
@@ -11,6 +12,7 @@ import {
 import { formatDate } from 'src/utils/api/helpers';
 import { Distribution, FormattedResource } from 'src/utils/api/types';
 import { formatNumber } from 'src/utils/helpers';
+import { getSchemaLabel } from 'src/utils/schema-definitions';
 
 import { getFileIcon } from './helpers';
 
@@ -26,7 +28,15 @@ it out between them, as the legacy columns did.
 */
 
 const COPY = RESOURCES_COPY.downloads;
+// The date headers stay copy (developer, 2026-12-15; see follow-ups).
 const HEADERS = COPY.table.columns;
+
+// A file property's label. Labels are the same for every type with files.
+const fileLabel = (property: string) =>
+  getSchemaLabel(`distribution.${property}`, {
+    type: 'Dataset',
+    casing: 'title',
+  }) as string;
 
 const fixed = (width: number) => ({ min: width, max: width });
 
@@ -51,7 +61,12 @@ const FileFormatCell = ({ file }: { file: Distribution }) => {
       })}
       {file.contentSize != null && (
         <Text mb={1}>
-          <strong>{COPY.sizeLabel} </strong> {formatNumber(file.contentSize)}
+          <strong>
+            {formatText(RESOURCES_COPY.common.fieldLabel, {
+              label: fileLabel('contentSize'),
+            })}{' '}
+          </strong>{' '}
+          {formatNumber(file.contentSize)}
         </Text>
       )}
     </Box>
@@ -74,14 +89,14 @@ const dateColumn = (
 export const FILE_COLUMNS: ColumnDef<Distribution>[] = [
   {
     id: 'name',
-    header: HEADERS.name,
+    header: fileLabel('name'),
     sort: true,
     size: fixed(248),
     cell: ({ value }) => (value ? <Span lineClamp={3}>{value}</Span> : null),
   },
   {
     id: 'contentUrl',
-    header: HEADERS.contentUrl,
+    header: fileLabel('contentUrl'),
     type: 'link',
     sort: true,
     size: fixed(248),
@@ -94,7 +109,7 @@ export const FILE_COLUMNS: ColumnDef<Distribution>[] = [
   },
   {
     id: 'description',
-    header: HEADERS.description,
+    header: fileLabel('description'),
     type: 'longText',
     sort: true,
     size: fixed(248),
@@ -111,7 +126,7 @@ export const FILE_COLUMNS: ColumnDef<Distribution>[] = [
   },
   {
     id: 'encodingFormat',
-    header: HEADERS.encodingFormat,
+    header: fileLabel('encodingFormat'),
     sort: true,
     size: fixed(148),
     // The size shows under the formats, so a file with no format shows "No

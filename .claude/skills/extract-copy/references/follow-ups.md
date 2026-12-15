@@ -275,21 +275,47 @@ these again:
     the Samples headings, `funding.heading`, `common.identifierTags`, the
     authors' contact tooltips. `provenance.fields.about` labels
     `sourceOrganization.about`, which isn't in the schema (source fix).
-- Waiting for part 2 (its own dry run): the nested tables and blocks: downloads
-  (`distribution.*`), funding and funder details (`funding.*`), based-on,
-  cited-by, example-of-work, the related-resource headings (`isRelatedTo` →
-  "Related Resources" would repeat the section title, `hasPart` → "Component")
-  and block labels, and `description.abstractLabel` (the record's own
-  `abstract`). Many nested properties have no `alternateName`, so the helper
-  would show their `name` ("File Name", "Funding Start Date");
-  `distribution.dateCreated` and `funding.funder.role` / `class` have count 0.
+- Schema pass, part 2 (developer, 2026-12-15). Don't flag these again:
+  - Labels from `getSchemaLabel` (title casing; module-level labels use Dataset,
+    identical for every type): downloads Name, Download, Description, File
+    Format and the "File Size:" line (`distribution.*`; Name, Description come
+    from `name`: "File Name", "File Description"); the Funder column and the
+    funder details' Funder and Parent Organization; the based-on and cited-by
+    columns except Type; the example of work (DataCollection: Schema Version,
+    File Format, Additional Property, its caption in sentence case, and the
+    hidden Name / Value headers); the related-resource headings (`isRelatedTo` →
+    Related Resources, `hasPart` → Component) and their scroll regions'
+    aria-labels in sentence case; the block labels (Author, Citation Text,
+    Component, Source, Relationship, Journal, Date Published, and the "PubMed
+    ID:" identifier line), each read under `isBasisFor` or `isRelatedTo` (labels
+    are identical under every related property that has the field); the
+    "Abstract:" label. "Label:" items use `common.fieldLabel`.
+  - Exception (resources page only): the downloads table's Date Created, Date
+    Modified and Date Published headers, and the funding table's Start Date and
+    End Date, stay copy (`downloads.table.columns`, `funding.table.columns`).
+    The schema has no `alternateName` for four of them (its `name`s are "File
+    Date Created", "Funding Start Date", …), and Date Modified stays copy with
+    its siblings. Switch them once the source has the labels.
+  - Stay copy: the Type columns, "Funding Name / Identifier" (two properties),
+    the funder details' Alternate Name(s), Class, Role and Employee, the block's
+    File Format, DOI and the citation's PMID line, and `funding.heading`.
+  - `distribution.dateCreated` has count 0, so the downloads Date Created column
+    always shows "No data", and the funder details' Class and Role (count 0)
+    likely never render. For a feature decision; not changed.
 - Source fixes (2026-12-14): Sample has no own `alternateName` for
   `alternateIdentifier`, `sample.itemListElement` and `sample.numberOfItems`;
   ComputationalTool has no `abstract` for `measurementTechnique` and
   `variableMeasured` (tooltips fall back to `description`).
+- Source fixes (2026-12-15): no `alternateName` for `distribution.name`,
+  `.description`, `.dateCreated`, `.datePublished`, `funding.name`,
+  `.startDate`, `.endDate`, `funding.funder.alternateName`, `.employee`,
+  `.class`, `.role`, `isBasedOn.@type`, `citedBy.@type`,
+  `hasPart.encodingFormat` and `isRelatedTo.citation.pmid`; `isBasisFor.doi` is
+  missing (the API sends it); the `isRelatedTo` label "Related Resources"
+  repeats the section's group title.
 - Kept with only the first word capitalized, for now (developer, 2026-12-01).
   Don't flag again: `resources.json` → `provenance.sourceInformation`,
-  `exampleOfWork` labels, `dataCollection.actionProcess.nameFallback`.
+  `dataCollection.actionProcess.nameFallback`.
 - The About section's Research Domain shows each `genre` as the API sends it,
   not the `global.json` → `researchDomains` labels (developer, 2026-12-08).
   Don't flag it again.

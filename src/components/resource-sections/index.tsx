@@ -273,6 +273,7 @@ const Sections = ({
                 description={data?.description}
                 abstract={data?.abstract}
                 loading={loading}
+                type={type}
               />
             )}
 

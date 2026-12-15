@@ -11,6 +11,7 @@ import {
 import RESOURCES_COPY from 'configs/content/resources.json';
 import React from 'react';
 import { Link } from 'src/components/link';
+import { formatText } from 'src/components/rich-text';
 import {
   HasPart,
   IsBasisFor,
@@ -18,8 +19,32 @@ import {
   IsRelatedTo,
 } from 'src/utils/api/types';
 import { formatAPIResourceTypeForDisplay } from 'src/utils/formatting/formatResourceType';
+import { getSchemaLabel } from 'src/utils/schema-definitions';
 
 const COPY = RESOURCES_COPY.relatedResources.block;
+
+/*
+Field labels from the schema, read where the schema has the field: author,
+dates, journal and PubMed ID under `isBasisFor`, the rest under `isRelatedTo`.
+Each label is the same under every related-resource property that has the
+field. The File Format, the DOI and the citation's PMID have no schema label
+and stay copy.
+*/
+const schemaLabel = (property: string) =>
+  getSchemaLabel(property, { type: 'Dataset', casing: 'title' }) as string;
+
+const LABELS = {
+  datePublished: schemaLabel('isBasisFor.datePublished'),
+  journalName: schemaLabel('isBasisFor.journalName'),
+  author: schemaLabel('isBasisFor.author'),
+  pmid: formatText(RESOURCES_COPY.common.fieldLabel, {
+    label: schemaLabel('isBasisFor.pmid'),
+  }),
+  relationship: schemaLabel('isRelatedTo.relationship'),
+  citation: schemaLabel('isRelatedTo.citation'),
+  includedInDataCatalog: schemaLabel('isRelatedTo.includedInDataCatalog'),
+  hasPart: schemaLabel('isRelatedTo.hasPart'),
+};
 
 interface RelatedResourceBlockProps extends StackProps {
   data: IsBasisFor | IsRelatedTo | IsPartOf | HasPart;
@@ -168,7 +193,7 @@ export const RelatedResourceBlock = ({
             {/* PMID */}
             {pmid && (
               <Text as='span'>
-                {COPY.pmidLabel}{' '}
+                {LABELS.pmid}{' '}
                 <Link
                   href={
                     pmid.startsWith('http') || pmid.includes('nih.gov')
@@ -187,21 +212,21 @@ export const RelatedResourceBlock = ({
         <>
           {/* Date Published */}
           {'datePublished' in data && data?.datePublished && (
-            <RelatedResourceBlockItem label={COPY.datePublished}>
+            <RelatedResourceBlockItem label={LABELS.datePublished}>
               <Text>{data?.datePublished}</Text>
             </RelatedResourceBlockItem>
           )}
 
           {/* Journal Name */}
           {'journalName' in data && data?.journalName && (
-            <RelatedResourceBlockItem label={COPY.journal}>
+            <RelatedResourceBlockItem label={LABELS.journalName}>
               <Text>{data?.journalName}</Text>
             </RelatedResourceBlockItem>
           )}
 
           {/* Authors */}
           {authors && (
-            <RelatedResourceBlockItem label={COPY.authors}>
+            <RelatedResourceBlockItem label={LABELS.author}>
               <Text>{authors}</Text>
             </RelatedResourceBlockItem>
           )}
@@ -209,13 +234,13 @@ export const RelatedResourceBlock = ({
       )}
       {/* Relationship */}
       {'relationship' in data && data?.relationship && (
-        <RelatedResourceBlockItem label={COPY.relationship}>
+        <RelatedResourceBlockItem label={LABELS.relationship}>
           <Text>{data?.relationship}</Text>
         </RelatedResourceBlockItem>
       )}
       {/* Citation */}
       {'citation' in data && data?.citation && (
-        <RelatedResourceBlockItem label={COPY.citation}>
+        <RelatedResourceBlockItem label={LABELS.citation}>
           {data?.citation?.pmid && (
             <Text ml={1}>
               {COPY.pmidLabel} {data.citation.pmid}
@@ -233,7 +258,7 @@ export const RelatedResourceBlock = ({
         data?.includedInDataCatalog &&
         (data.includedInDataCatalog?.name ||
           data.includedInDataCatalog?.url) && (
-          <RelatedResourceBlockItem label={COPY.source}>
+          <RelatedResourceBlockItem label={LABELS.includedInDataCatalog}>
             {data.includedInDataCatalog?.url ? (
               <Link href={data.includedInDataCatalog.url} isExternal>
                 {data.includedInDataCatalog.name ||
@@ -246,7 +271,7 @@ export const RelatedResourceBlock = ({
         )}
       {/* hasPart */}
       {'hasPart' in data && data?.hasPart && data.hasPart?.identifier && (
-        <RelatedResourceBlockItem label={COPY.hasPart}>
+        <RelatedResourceBlockItem label={LABELS.hasPart}>
           <Text>{data.hasPart.identifier}</Text>
         </RelatedResourceBlockItem>
       )}

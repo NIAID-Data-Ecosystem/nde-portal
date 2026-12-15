@@ -1,14 +1,14 @@
 import { Grid, GridItem, VStack } from '@chakra-ui/react';
-import RESOURCES_COPY from 'configs/content/resources.json';
 import React from 'react';
 import type { FormattedResource } from 'src/utils/api/types';
-import { getSchemaDefinition } from 'src/utils/schema-definitions';
+import {
+  getSchemaDefinition,
+  getSchemaLabel,
+} from 'src/utils/schema-definitions';
 
 import { ContentHeader } from '../section';
 import { RelatedResourceBlock } from './components/block';
 import { RelatedResourceSectionWrapper } from './components/section';
-
-const HEADINGS = RESOURCES_COPY.relatedResources.headings;
 
 // Adding trailing comma explicitly tells TypeScript that this is not JSX but rather a generic declaration
 const hasValidProperties = <T,>(
@@ -30,6 +30,11 @@ export const RelatedResources = ({
   >;
 }) => {
   const type = data?.['@type'] || 'Dataset';
+  // Headings are Title Case; the scroll regions' aria-labels, sentence case.
+  const heading = (property: string) =>
+    getSchemaLabel(property, { type, casing: 'title' });
+  const regionLabel = (property: string) =>
+    getSchemaLabel(property, { type, casing: 'sentence' });
 
   const hasIsBasisFor = hasValidProperties(data?.isBasisFor, [
     'doi',
@@ -75,13 +80,13 @@ export const RelatedResources = ({
             <>
               <GridItem colSpan={1}>
                 <ContentHeader
-                  title={HEADINGS.isBasisFor}
+                  title={heading('isBasisFor')}
                   subtitle={getSchemaDefinition('isBasisFor', { type })}
                 />
               </GridItem>
               <GridItem colSpan={1}>
                 <RelatedResourceSectionWrapper
-                  regionLabel={HEADINGS.isBasisFor}
+                  regionLabel={regionLabel('isBasisFor')}
                 >
                   {data?.isBasisFor?.map((item, index) => (
                     <RelatedResourceBlock
@@ -101,13 +106,13 @@ export const RelatedResources = ({
             <>
               <GridItem colSpan={1}>
                 <ContentHeader
-                  title={HEADINGS.isRelatedTo}
+                  title={heading('isRelatedTo')}
                   subtitle={getSchemaDefinition('isRelatedTo', { type })}
                 />
               </GridItem>
               <GridItem colSpan={1}>
                 <RelatedResourceSectionWrapper
-                  regionLabel={HEADINGS.isRelatedTo}
+                  regionLabel={regionLabel('isRelatedTo')}
                 >
                   {data?.isRelatedTo?.map((item, index) => (
                     <RelatedResourceBlock
@@ -142,12 +147,14 @@ export const RelatedResources = ({
             <>
               <GridItem colSpan={1} width='100%'>
                 <ContentHeader
-                  title={HEADINGS.isPartOf}
+                  title={heading('isPartOf')}
                   subtitle={getSchemaDefinition('isPartOf', { type })}
                 />
               </GridItem>
               <GridItem colSpan={1}>
-                <RelatedResourceSectionWrapper regionLabel={HEADINGS.isPartOf}>
+                <RelatedResourceSectionWrapper
+                  regionLabel={regionLabel('isPartOf')}
+                >
                   {data?.isPartOf?.map((item, index) => (
                     <RelatedResourceBlock
                       key={`isPartOf-${
@@ -166,12 +173,14 @@ export const RelatedResources = ({
             <>
               <GridItem colSpan={1}>
                 <ContentHeader
-                  title={HEADINGS.hasPart}
+                  title={heading('hasPart')}
                   subtitle={getSchemaDefinition('hasPart', { type })}
                 />
               </GridItem>
               <GridItem colSpan={1}>
-                <RelatedResourceSectionWrapper regionLabel={HEADINGS.hasPart}>
+                <RelatedResourceSectionWrapper
+                  regionLabel={regionLabel('hasPart')}
+                >
                   {data?.hasPart?.map((item, index) => {
                     return (
                       <RelatedResourceBlock
