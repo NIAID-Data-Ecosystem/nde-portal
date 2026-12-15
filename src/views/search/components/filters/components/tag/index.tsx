@@ -222,19 +222,14 @@ export const FilterTags: React.FC<FilterTagsProps> = React.memo(
 
       return (
         <Box ref={containerRef} w='100%'>
-          <Flex
-            alignItems='center'
-            justifyContent='space-between'
-            gap={2}
-            mb={2}
-          >
-            <Heading as='h2' fontSize='md' fontWeight='semibold'>
+          <Flex alignItems='center' gap={2} mb={2}>
+            <Heading as='h2' fontSize='sm' fontWeight='semibold'>
               <RichText
                 text={FILTERS_COPY.tags.groupedHeading}
                 values={{ count: tags.length.toLocaleString() }}
                 components={{
                   count: chunks => (
-                    <Text as='span' fontWeight='normal' color='gray.600'>
+                    <Text as='span' color='inherit'>
                       {chunks}
                     </Text>
                   ),
@@ -242,10 +237,10 @@ export const FilterTags: React.FC<FilterTagsProps> = React.memo(
               />
             </Heading>
             <Button
-              variant='ghost'
+              variant='unstyled'
               size='xs'
-              colorPalette='gray'
-              fontWeight='semibold'
+              underline
+              colorPalette='secondary'
               flexShrink={0}
               onClick={clearAllFilters}
             >

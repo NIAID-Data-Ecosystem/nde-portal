@@ -4,12 +4,12 @@ import {
   Collapsible,
   CollapsibleRootProps,
   Flex,
-  Icon,
   List,
   Text,
 } from '@chakra-ui/react';
 import React from 'react';
-import { FaAngleDown, FaCircleInfo } from 'react-icons/fa6';
+import { FaAngleDown } from 'react-icons/fa6';
+import { InfoIcon } from 'src/components/info-label';
 import { RichText } from 'src/components/rich-text';
 
 import FILTERS_COPY from '../../filters-copy.json';
@@ -57,7 +57,7 @@ export const FilterLogicExplanation = ({
         whiteSpace='normal'
         _hover={{ color: 'gray.800' }}
       >
-        <Icon as={FaCircleInfo} boxSize={3.5} aria-hidden />
+        <InfoIcon aria-hidden mx={0} mt={0} />
         {FILTERS_COPY.filterLogic.label}
         <Collapsible.Indicator
           as={FaAngleDown}

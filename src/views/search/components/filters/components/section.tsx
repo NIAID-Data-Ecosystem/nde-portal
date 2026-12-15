@@ -212,7 +212,7 @@ export const FiltersSection: React.FC<FiltersSectionProps> = React.memo(
                             colorPalette={colorPalette}
                             variant='surface'
                             rounded='full'
-                            size='sm'
+                            size='xs'
                             flexShrink={0}
                           >
                             <Tag.Label id={tagLabelId}>{countLabel}</Tag.Label>
