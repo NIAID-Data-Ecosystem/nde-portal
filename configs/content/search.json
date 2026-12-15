@@ -51,12 +51,10 @@
       "resourceCatalog": "Resource Catalogs",
       "dataset": "Datasets",
       "diseaseOverview": "Disease Overviews",
-      "computationalTool": "Computational Tools",
       "sample": "Samples",
       "dataCollection": "Data Collections"
     },
     "computationalToolsLabel": "Tools",
-    "samplesAccordionLabel": "Samples and Specimens",
     "andOtherResources": "and {{otherResources}}"
   },
   "resourceCatalogCard": {

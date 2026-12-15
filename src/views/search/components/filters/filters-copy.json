@@ -15,7 +15,7 @@
       "noItemsFound": "No filters found"
     },
     "searchPlaceholder": "Search {{name}} filters",
-    "selectionTagSwitch": "Show selection count as tag"
+    "selectionTagSwitch": "Show selection count as tag (dev-only)"
   },
   "categories": {
     "sharedDataset": "Shared / Dataset",
@@ -101,10 +101,23 @@
   },
   "tags": {
     "heading": "Filtered by:",
+    "groupedHeading": "Active Filters <count>({{count}})</count>",
+    "valueLabel": "{{name}}: {{value}}",
     "removeAriaLabel": "Remove {{label}} filter",
+    "groupClear": {
+      "label": "Clear"
+    },
     "dateRange": "From {{start}} to {{end}}",
     "any": "Any",
     "none": "None",
     "idName": "ID"
+  },
+  "filterLogic": {
+    "label": "How are my filters combined?",
+    "description": "Your results must meet **all** of the following criteria:",
+    "and": "AND",
+    "anyOf": "At least one of the following:",
+    "specified": "any specified {{name}}",
+    "unspecified": "no specified {{name}}"
   }
 }

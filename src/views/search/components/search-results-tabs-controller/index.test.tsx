@@ -1,6 +1,7 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { act } from '@testing-library/react';
+import { act, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
+import SEARCH_COPY from 'configs/content/search.json';
 import mockRouter from 'next-router-mock';
 import React from 'react';
 import { render, screen, waitFor } from 'src/__tests__/utils/render';
@@ -115,6 +116,34 @@ describe('SearchResultsController tabs', () => {
     );
     expect(getToolsTab()).toHaveAttribute('aria-selected', 'true');
     expect(screen.getByText('ComputationalTool results')).toBeVisible();
+  });
+
+  it('only shows sections as accordion items in a tab with several', async () => {
+    const user = userEvent.setup();
+    renderController();
+
+    // The default tab has a Datasets and an Other Resources section.
+    const defaultPanel = screen.getByRole('tabpanel');
+    expect(
+      within(defaultPanel).getByRole('button', {
+        name: new RegExp(`^${SEARCH_COPY.tabs.pluralTypeLabels.dataset}`),
+      }),
+    ).toHaveAttribute('aria-expanded', 'true');
+    expect(
+      within(defaultPanel).getByRole('button', {
+        name: new RegExp(`^${SEARCH_COPY.tabs.typeLabels.otherResources}`),
+      }),
+    ).toBeInTheDocument();
+
+    // The Tools tab has one section, shown without an accordion: the tab
+    // label already names it. (The mocked results list has no buttons.)
+    await user.click(getToolsTab());
+    const toolsPanel = screen.getByRole('tabpanel');
+    expect(
+      within(toolsPanel).getByText('ComputationalTool results'),
+    ).toBeVisible();
+    expect(within(toolsPanel).queryByRole('button')).not.toBeInTheDocument();
+    expect(within(toolsPanel).queryByRole('heading')).not.toBeInTheDocument();
   });
 
   it('leaves a user-chosen tab when a new search gives it no results', async () => {

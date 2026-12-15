@@ -89,6 +89,39 @@ This is behind `SHOW_FILTER_METADATA_AVAILABILITY`, off in production. With it
 off, both options are exclusive and ticking either hides the filter's values
 (`SHOW_FILTER_ANY_NO_EXCLUSIVITY`).
 
+## Active filter tags
+
+The selections also show as tags above the results
+([`components/tag/`](components/tag/)), read from the same `filters` param.
+Behind `SHOW_GROUPED_FILTER_TAGS`, off in production:
+
+- Tags are grouped by filter, in a bordered box per filter. The filter's name
+  shows once and the tags show only values. A group goes with its last tag.
+- A tag's × removes that value. A group's **Clear** clears the filter through
+  `updateFacetSelection(…, [])`, as the panel's Clear does. **Clear All** sits
+  beside the "Active Filters (n)" heading. No AND or OR shows between tags.
+- With two or more selections, a collapsed **How are my filters combined?**
+  section lists what a result must match (`getFilterCriteria` in
+  [`criteria.ts`](components/tag/criteria.ts)): one criterion per clause the
+  query AND-s, with **AND** between them, and each filter's values in one
+  sentence joined with "or" by `Intl.ListFormat`. Specified and Unspecified read
+  as "any specified …" and "no specified …" with the filter's name, after the
+  values: "Enterovirus, Klebsiella, or no specified pathogen species."
+- Removing a tag or clearing a group moves focus to the tag now in its place,
+  unless focus has moved on. Each group is a `role="group"` named by its filter.
+
+The explanation follows the query's exceptions:
+
+| Selection                                                 | Tags                                    | Explanation                                                   |
+| --------------------------------------------------------- | --------------------------------------- | ------------------------------------------------------------- |
+| Date range with "include no date"                         | One range tag; removing it removes both | "From 2000-01-01 to 2026-12-31 or no specified date."         |
+| Date's no-date option without a range                     | A Specified or Unspecified tag          | "Any specified date."                                         |
+| Sources link `_or` group: a source OR its catalog's `_id` | A Sources group and an ID group         | One criterion, "Sources or ID", with the two as alternatives  |
+| Content Type (two fields, plus `@type` for some values)   | As any filter                           | As any filter: the fields are how a value matches, not an AND |
+
+Clearing Sources in an `_or` group leaves the `_id` as a plain filter, the same
+as the panel's Clear.
+
 ## Requests
 
 Filter counts come from aggregation requests (`size=0`, facets only), separate
@@ -136,7 +169,7 @@ cost down:
 | [`utils/query-string.ts`](utils/query-string.ts)                                         | Converts between the filters object and the `extra_filter` string. `getFacetSelection`, `updateFacetSelection`.     |
 | [`components/list.tsx`](components/list.tsx), `checkbox.tsx`                             | The value list (search, groups, Metadata Availability section) and its rows.                                        |
 | [`components/date-filter/`](components/date-filter/)                                     | Date histogram and range controls.                                                                                  |
-| [`components/tag/`](components/tag/)                                                     | The selected-filter tags above the results.                                                                         |
+| [`components/tag/`](components/tag/)                                                     | The selected-filter tags above the results, and the "How are my filters combined?" explanation (`criteria.ts`).     |
 | [`../summary/hooks/useVisualizationData.tsx`](../summary/hooks/useVisualizationData.tsx) | Data for the visual summary charts. Applies the same counting rule as the panel.                                    |
 | [`../../config/filter-aliases.ts`](../../config/filter-aliases.ts)                       | Maps filter keys used in links to the panel's keys.                                                                 |
 
