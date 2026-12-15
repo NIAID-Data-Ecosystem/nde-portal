@@ -6,7 +6,6 @@ export type TabType = {
   id: 'ct' | 'd' | 's' | 'dc';
   types: {
     label: string;
-    accordionLabel?: string;
     type: APIResourceType | 'Disease' | 'Other';
   }[];
   isDefault?: boolean;

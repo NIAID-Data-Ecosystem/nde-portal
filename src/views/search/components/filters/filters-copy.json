@@ -15,7 +15,7 @@
       "noItemsFound": "No filters found"
     },
     "searchPlaceholder": "Search {{name}} filters",
-    "selectionTagSwitch": "Show selection count as tag"
+    "selectionTagSwitch": "Show selection count as tag (dev-only)"
   },
   "categories": {
     "sharedDataset": "Shared / Dataset",
