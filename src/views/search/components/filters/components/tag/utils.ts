@@ -21,7 +21,7 @@ import { TagInfo } from '.';
 const DISPLAY_NAME_SEPARATOR = ' | ';
 const DATE_FILTER_KEY = 'date';
 const EXISTS_PREFIX = '_exists_';
-const NOT_EXISTS_PREFIX = '-_exists_';
+export const NOT_EXISTS_PREFIX = '-_exists_';
 const RAW_SUFFIX = /\.raw$/;
 
 const schema = SCHEMA_DEFINITIONS as SchemaDefinitions;
@@ -30,10 +30,11 @@ const schema = SCHEMA_DEFINITIONS as SchemaDefinitions;
 const isStringValue = (value: unknown): value is string =>
   typeof value === 'string';
 
-const isObjectValue = (value: unknown): value is Record<string, unknown> =>
-  isPlainObject(value);
+export const isObjectValue = (
+  value: unknown,
+): value is Record<string, unknown> => isPlainObject(value);
 
-const coerceTagValues = (values: unknown): SelectedFilterValueType[] => {
+export const coerceTagValues = (values: unknown): SelectedFilterValueType[] => {
   if (Array.isArray(values)) {
     return values;
   }
@@ -80,7 +81,7 @@ const applyConfigTransform = (value: string, config?: FilterConfig): string => {
 };
 
 // Controls how a selected filter is displayed in the tag
-const getDisplayValue = (
+export const getDisplayValue = (
   key: string,
   value: string | SelectedFilterValueType,
   values: SelectedFilterValueType[],
@@ -257,8 +258,11 @@ export const generateTags = (
     if (key === DATE_FILTER_KEY) {
       const cleanedDateValues = stripDateExistsQuery(tagValues);
 
+      // The "no date" option rides on the range's tag: removing the range
+      // removes it too. Without a range or date, it narrows the results on its
+      // own ("Specified" = only resources with a date), so it gets its own tag.
       if (cleanedDateValues?.length === 0) {
-        return [];
+        return createValueTags(key, name, tagValues, config);
       }
 
       if (isDateRangeValues(cleanedDateValues)) {
@@ -271,4 +275,31 @@ export const generateTags = (
     // Handle all other filters
     return createValueTags(key, name, values, config);
   });
+};
+
+export interface TagGroup {
+  /** The filter the group's tags belong to, removed and cleared through. */
+  filterKey: string;
+  name: string;
+  tags: TagInfo[];
+}
+
+// Groups tags by filter, in the order each filter's first tag appears. A
+// field's values inside an `_or` group join the field's own group, as they
+// share its checkboxes and its Clear in the panel.
+export const groupTags = (tags: TagInfo[]): TagGroup[] => {
+  const groups = new Map<string, TagGroup>();
+  tags.forEach(tag => {
+    const group = groups.get(tag.filterKey);
+    if (group) {
+      group.tags.push(tag);
+    } else {
+      groups.set(tag.filterKey, {
+        filterKey: tag.filterKey,
+        name: tag.name,
+        tags: [tag],
+      });
+    }
+  });
+  return Array.from(groups.values());
 };
