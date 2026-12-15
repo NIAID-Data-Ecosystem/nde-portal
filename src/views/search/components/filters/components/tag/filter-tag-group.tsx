@@ -70,10 +70,10 @@ export const FilterTagGroup = ({
         {tags.map((tag, index) => (
           <List.Item key={tag.key} maxW='100%'>
             <Tag.Root
-              colorPalette='gray'
-              variant='subtle'
+              colorPalette='secondary'
+              variant='surface'
               size='sm'
-              color='gray.800'
+              rounded='full'
             >
               {/* Long values wrap instead of being cut off. */}
               <Tag.Label
