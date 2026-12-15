@@ -102,12 +102,19 @@ const TabLabel = ({
     // recipe's `text.body`; `lineClamp` keeps long labels on the trigger's
     // single fixed-height row. The Tag recipe sets `verticalAlign: top`, so
     // reset it to `baseline` to line the count up with the label text.
-    <Text as='span' color='inherit' lineClamp={1} textAlign='left'>
+    <Text
+      as='span'
+      color='inherit'
+      lineClamp={1}
+      textAlign='left'
+      fontSize='md'
+      fontWeight='medium'
+    >
       {segments.map(({ id, label, count }) => (
         <React.Fragment key={id}>
           {label}
           <Tag.Root
-            mx={1}
+            mx={1.5}
             size='sm'
             variant='surface'
             rounded='full'

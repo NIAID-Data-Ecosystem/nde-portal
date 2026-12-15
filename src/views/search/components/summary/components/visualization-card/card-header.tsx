@@ -25,7 +25,7 @@ export const VisualizationCardHeading = ({
   label,
 }: HeadingProps & { label: string }) => {
   return (
-    <Heading as='h2' fontSize='xs' fontWeight='semibold' lineClamp={1}>
+    <Heading as='h2' fontSize='sm' fontWeight='semibold' lineClamp={1}>
       {label}
     </Heading>
   );

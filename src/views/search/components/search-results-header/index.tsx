@@ -21,7 +21,7 @@ import { SelectedFilterType } from '../filters';
 
 export const SearchResultsHeading = ({ children, ...props }: TextProps) => {
   return (
-    <Text fontSize='sm' fontWeight='normal' opacity='0.8' {...props}>
+    <Text fontSize='sm' fontWeight='medium' {...props}>
       {children}
     </Text>
   );
@@ -98,9 +98,10 @@ export const SearchResultsHeader = ({
       >
         <SearchResultsHeading
           as='h1'
-          fontSize='inherit'
+          fontSize='md'
           whiteSpace='nowrap'
           textAlign='start'
+          color='text.heading'
         >
           {querystring === '__all__'
             ? SEARCH_COPY.resultsHeader.showingAllResults

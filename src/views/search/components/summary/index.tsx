@@ -122,8 +122,9 @@ const SummaryGrid = (props: SummaryGridProps) => {
                               </Flex>
                             ),
                           }}
-                          fontSize='sm'
+                          fontSize='md'
                           fontWeight='semibold'
+                          color='text.heading'
                         >
                           {SEARCH_COPY.visualSummary.heading}
                         </InfoLabel>

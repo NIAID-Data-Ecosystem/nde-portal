@@ -23,15 +23,16 @@ export const AccordionContent = ({
           <>
             <h2>
               <Accordion.ItemTrigger cursor='pointer'>
-                <Heading fontSize='sm' fontWeight='semibold' flex='1' gap={1}>
+                <Heading
+                  as='span'
+                  fontSize='md'
+                  fontWeight='medium'
+                  flex='1'
+                  gap={1}
+                >
                   {title}
                 </Heading>
-                <Icon
-                  as={expanded ? FaMinus : FaPlus}
-                  fontSize='xs'
-                  // Decorative: v3's Icon is aria-hidden, and the trigger's
-                  // aria-expanded already conveys the state.
-                />
+                <Icon as={expanded ? FaMinus : FaPlus} fontSize='xs' />
               </Accordion.ItemTrigger>
             </h2>
             <Accordion.ItemContent>
