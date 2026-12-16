@@ -56,10 +56,6 @@
     },
     "table": {
       "label": "Saved resources",
-      "columns": {
-        "source": "Source",
-        "updatedOn": "Updated On"
-      },
       "idLabel": "ID: {{id}}",
       "bookmark": {
         "saveAriaLabel": "Save {{name}} to saved resources",

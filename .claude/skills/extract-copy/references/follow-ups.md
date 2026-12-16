@@ -200,6 +200,12 @@ Schema pass (developer, 2026-12-14). Don't flag these again:
 - `SavedTableSection`'s default `noItemsState` (`common.noItems.body`) never
   renders: both callers pass their own. Extracted at parity; removing it isn't
   decided.
+- Schema pass (developer, 2026-12-16). Don't flag these again: the saved
+  resources' Name, Type, Source and Date Modified (was "Updated On") headers
+  come from `getSchemaLabel` (Dataset; the same for every type). Type reads
+  `@type`, which the cells show, not `type` (count 0); its label is `@type`'s
+  `name`, since it has no `alternateName` (source fix). The saved queries'
+  columns and Saved On aren't resource metadata and stay copy.
 
 ## `welcome`
 

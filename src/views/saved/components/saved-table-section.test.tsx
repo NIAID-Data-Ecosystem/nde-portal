@@ -184,7 +184,7 @@ describe('SavedTableSection', () => {
 
     it('sorts dates newest first on the first click', async () => {
       const { user } = await renderResources();
-      await user.click(screen.getByRole('button', { name: 'Updated On' }));
+      await user.click(screen.getByRole('button', { name: 'Date Modified' }));
       expect(getBodyRows('Saved resources').map(cells => cells[3])).toEqual([
         '2026-01-14',
         '2024-01-26',

@@ -9,7 +9,6 @@ import {
 import SAVED_COPY from 'configs/content/saved.json';
 import { useRef, useState } from 'react';
 import { BookmarkIconButton } from 'src/components/bookmark-buttons/icon-button';
-import { getMetadataName } from 'src/components/metadata';
 import { formatText } from 'src/components/rich-text';
 import { LinkCell } from 'src/components/table/cells';
 import type { SortState } from 'src/components/table/types';
@@ -20,6 +19,7 @@ import { findSavedQueryIndex } from 'src/hooks/useUserData/helpers';
 import { SavedQuery } from 'src/hooks/useUserData/types';
 import { formatDate } from 'src/utils/api/helpers';
 import { formatAPIResourceTypeForDisplay } from 'src/utils/formatting/formatResourceType';
+import { getSchemaLabel } from 'src/utils/schema-definitions';
 import { useIsomorphicLayoutEffect } from 'usehooks-ts';
 
 import {
@@ -47,6 +47,11 @@ layout), where the legacy virtualized rows shared the width out evenly.
 
 const QUERIES_COPY = SAVED_COPY.savedQueries.table;
 const RESOURCES_COPY = SAVED_COPY.savedResources.table;
+
+// A saved resource column's label, for the property it shows. Saved items mix
+// types, and these labels are the same for each.
+const resourceLabel = (property: string) =>
+  getSchemaLabel(property, { type: 'Dataset', casing: 'title' }) as string;
 
 /****** Cell helpers ******/
 
@@ -189,7 +194,7 @@ const SavedQueryNameCell = ({ item }: { item: SavedQuery }) => {
 export const SAVED_RESOURCE_COLUMNS: SavedColumnDef<SavedResourceItem>[] = [
   {
     id: 'name',
-    header: getMetadataName('name'),
+    header: resourceLabel('name'),
     accessor: row => row.item.name,
     sort: { value: normalizeNameSortValue },
     size: { min: 248, max: undefined },
@@ -197,7 +202,7 @@ export const SAVED_RESOURCE_COLUMNS: SavedColumnDef<SavedResourceItem>[] = [
   },
   {
     id: 'type',
-    header: getMetadataName('type'),
+    header: resourceLabel('@type'),
     accessor: row =>
       row.item.type ? formatAPIResourceTypeForDisplay(row.item.type) : '',
     sort: true,
@@ -212,7 +217,7 @@ export const SAVED_RESOURCE_COLUMNS: SavedColumnDef<SavedResourceItem>[] = [
   },
   {
     id: 'source',
-    header: RESOURCES_COPY.columns.source,
+    header: resourceLabel('includedInDataCatalog'),
     accessor: row => row.item.source ?? [],
     sort: true,
     size: { min: 128, max: 188 },
@@ -221,7 +226,7 @@ export const SAVED_RESOURCE_COLUMNS: SavedColumnDef<SavedResourceItem>[] = [
   },
   {
     id: 'dateModified',
-    header: RESOURCES_COPY.columns.updatedOn,
+    header: resourceLabel('dateModified'),
     type: 'date',
     accessor: row => row.item.dateModified,
     sort: { value: toTimestamp },
