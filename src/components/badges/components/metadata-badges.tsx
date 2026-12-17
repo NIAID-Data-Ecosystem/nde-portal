@@ -1,11 +1,10 @@
-import { CreativeWorkStatusDatasetType } from 'src/hooks/api/types';
 import { FormattedResource } from 'src/utils/api/types';
 import { SHOW_RETIRED_RESOURCE_CATALOG_UI } from 'src/utils/feature-flags';
 
 import {
   ACCESSIBLE_FOR_FREE,
-  CREATIVE_WORK_STATUS,
   getConditionsOfAccessPreset,
+  getCreativeWorkStatusPreset,
   getHasDownloadPreset,
   HAS_API,
 } from '../config';
@@ -77,8 +76,8 @@ interface CreativeWorkStatusProps extends MetadataBadgeProps {
 }
 
 /**
- * Lifecycle status of the resource. Statuses without an entry in
- * `CREATIVE_WORK_STATUS` render nothing. Gated behind
+ * Lifecycle status of the resource. Statuses without a preset in
+ * `getCreativeWorkStatusPreset` render nothing. Gated behind
  * SHOW_RETIRED_RESOURCE_CATALOG_UI until the retired-resource treatment is
  * approved for production.
  */
@@ -87,8 +86,7 @@ export const CreativeWorkStatus = ({
   type,
   ...props
 }: CreativeWorkStatusProps) => {
-  const preset =
-    CREATIVE_WORK_STATUS[creativeWorkStatus as CreativeWorkStatusDatasetType];
+  const preset = getCreativeWorkStatusPreset(creativeWorkStatus, type);
 
   if (!SHOW_RETIRED_RESOURCE_CATALOG_UI || !preset) {
     return null;
@@ -136,6 +134,9 @@ export const HasDownload = ({
   }
 
   return (
-    <BadgeWithTooltip preset={getHasDownloadPreset(hasDownload)} {...props} />
+    <BadgeWithTooltip
+      preset={getHasDownloadPreset(hasDownload, type)}
+      {...props}
+    />
   );
 };

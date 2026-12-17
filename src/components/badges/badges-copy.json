@@ -21,29 +21,10 @@
   },
   "creativeWorkStatus": {
     "retired": {
-      "label": "Retired",
-      "tooltip": "The resource is no longer available."
+      "label": "Retired"
     }
   },
   "hasDownload": {
-    "allContent": {
-      "label": "Has Download: All content",
-      "tooltip": "The resource allows download of all content."
-    },
-    "partialContent": {
-      "label": "Has Download: Partial content",
-      "tooltip": "The resource allows download of part of the content."
-    },
-    "recordLevel": {
-      "label": "Has Download: Record-level",
-      "tooltip": "The resource allows download of individual records, or selections of records."
-    },
-    "noDownloads": {
-      "label": "Has Download: No downloads",
-      "tooltip": "Content is not downloadable."
-    },
-    "other": {
-      "label": "Has Download: {{value}}"
-    }
+    "label": "{{label}}: {{value}}"
   }
 }

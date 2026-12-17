@@ -99,6 +99,25 @@ Schema pass (developer, 2026-12-14). Don't flag these again:
   keep rendering markdown. It renders with `rehype-raw`, so raw HTML in an API
   description renders too: not fixed.
 
+## `src/components/badges`
+
+- Schema pass (developer, 2026-12-17). Don't flag these again: the Has
+  Download badge's label is `{{label}}: {{value}}`, filled with
+  `hasDownload`'s schema label ("Download Coverage") and the value in the
+  enum's casing. Its tooltip is the enum definition for the value, shown as
+  written; Aggregate data and Prohibited got tooltips this way (new UI).
+  Retired's tooltip is the `creativeWorkStatus` enum definition for the
+  record's type. Colors and the Retired label stay in code and copy.
+- HasAPI ("API Available" / "API Not Available") and AccessibleForFree ("No
+  Cost Access" / "Paid Access") label true/false states: not schema, they stay
+  copy. "API Available" happens to equal `hasAPI`'s `alternateName`.
+- Source fixes: the `hasDownload` and `creativeWorkStatus` enum definitions
+  start lowercase, and some end with a period and others don't
+  (ResourceCatalog's Retired "No longer available." vs Sample's "No longer
+  available").
+- Waits for the `formatConditionsOfAccess` run: the conditions-of-access
+  badge's label and tooltip come from that formatter.
+
 ## `src/components/brush`
 
 - The brush keyboard instructions are in two files, word for word:

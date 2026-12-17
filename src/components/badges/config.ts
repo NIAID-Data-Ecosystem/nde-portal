@@ -6,6 +6,11 @@ import {
   getConditionsOfAccessTooltip,
   transformConditionsOfAccessLabel,
 } from 'src/utils/formatting/formatConditionsOfAccess';
+import type { APIResourceType } from 'src/utils/formatting/formatResourceType';
+import {
+  getEnumDefinitions,
+  getSchemaLabel,
+} from 'src/utils/schema-definitions';
 
 import BADGES_COPY from './badges-copy.json';
 import type { BadgePreset } from './types';
@@ -50,61 +55,65 @@ export const HAS_API: Record<'available' | 'unavailable', BadgePreset> = {
 };
 
 /**
- * `creativeWorkStatus` — only "Retired" carries a badge today. Give another
+ * `creativeWorkStatus` — only "Retired" carries a badge today. Its tooltip is
+ * the schema's definition of the value for the record's type. Give another
  * status a badge by adding an entry here; the component needs no change.
  */
-export const CREATIVE_WORK_STATUS: Partial<
-  Record<CreativeWorkStatusDatasetType, BadgePreset>
+const CREATIVE_WORK_STATUS: Partial<
+  Record<CreativeWorkStatusDatasetType, Omit<BadgePreset, 'tooltip'>>
 > = {
   Retired: {
     label: COPY.creativeWorkStatus.retired.label,
     colorPalette: 'red',
-    tooltip: COPY.creativeWorkStatus.retired.tooltip,
   },
 };
 
+export const getCreativeWorkStatusPreset = (
+  creativeWorkStatus: FormattedResource['creativeWorkStatus'],
+  type?: APIResourceType,
+): BadgePreset | undefined => {
+  const status = creativeWorkStatus as CreativeWorkStatusDatasetType;
+  const preset = CREATIVE_WORK_STATUS[status];
+  if (!preset) return undefined;
+  return {
+    ...preset,
+    tooltip: getEnumDefinitions('creativeWorkStatus', { type })[status] ?? '',
+  };
+};
+
 /**
- * `hasDownload` — how much of the resource can be downloaded. Keyed by the
- * lowercased API value, since the casing the API sends is not guaranteed; the
- * label spells the value back out in its canonical casing.
+ * `hasDownload` — how much of the resource can be downloaded. Matched
+ * case-insensitively, since the casing the API sends is not guaranteed.
  */
-type HasDownloadKey = Lowercase<FormattedResource['hasDownload']>;
-
-const HAS_DOWNLOAD: Record<HasDownloadKey, BadgePreset> = {
-  'all content': {
-    label: COPY.hasDownload.allContent.label,
-    colorPalette: 'green',
-    tooltip: COPY.hasDownload.allContent.tooltip,
-  },
-  'partial content': {
-    label: COPY.hasDownload.partialContent.label,
-    colorPalette: 'green',
-    tooltip: COPY.hasDownload.partialContent.tooltip,
-  },
-  'record-level': {
-    label: COPY.hasDownload.recordLevel.label,
-    colorPalette: 'green',
-    tooltip: COPY.hasDownload.recordLevel.tooltip,
-  },
-  'no downloads': {
-    label: COPY.hasDownload.noDownloads.label,
-    colorPalette: 'gray',
-    tooltip: COPY.hasDownload.noDownloads.tooltip,
-  },
-};
+const HAS_DOWNLOAD_GREEN = ['all content', 'partial content', 'record-level'];
 
 /**
- * Unrecognized values still render — the record reported something, so say what
- * it was — but there is no copy to explain them with.
+ * Label: the schema's property label and the value, in the schema enum's
+ * casing when it is a known value. Tooltip: the schema's definition of the
+ * value. Unrecognized values still render — the record reported something, so
+ * say what it was — but have no definition to explain them with.
  */
 export const getHasDownloadPreset = (
   hasDownload: FormattedResource['hasDownload'],
-): BadgePreset =>
-  HAS_DOWNLOAD[hasDownload?.toLowerCase() as HasDownloadKey] ?? {
-    label: formatText(COPY.hasDownload.other.label, { value: hasDownload }),
-    colorPalette: 'gray',
-    tooltip: '',
+  type?: APIResourceType,
+): BadgePreset => {
+  const definitions = getEnumDefinitions('hasDownload', { type });
+  const value =
+    Object.keys(definitions).find(
+      key => key.toLowerCase() === hasDownload?.toLowerCase(),
+    ) ?? hasDownload;
+
+  return {
+    label: formatText(COPY.hasDownload.label, {
+      label: getSchemaLabel('hasDownload', { type, casing: 'title' }) as string,
+      value,
+    }),
+    colorPalette: HAS_DOWNLOAD_GREEN.includes(hasDownload?.toLowerCase())
+      ? 'green'
+      : 'gray',
+    tooltip: definitions[value] ?? '',
   };
+};
 
 /**
  * `conditionsOfAccess` — built from the shared formatter rather than a lookup
