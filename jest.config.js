@@ -25,17 +25,16 @@ const esModules = [
   'trough',
   'unified',
   'unist-.+',
-  'vfile(-.+)?',
+  'vfile',
+  'vfile-location',
   'web-namespaces',
   'zwitch',
 ].join('|');
 
 const createJestConfig = nextJest({
-  // Provide the path to your Next.js app to load next.config.js and .env files in your test environment
   dir: './',
 });
 
-/** @type {import('jest').Config} */
 const customJestConfig = {
   coverageProvider: 'v8',
   setupFilesAfterEnv: ['<rootDir>/jest.setup.js'],
@@ -48,8 +47,6 @@ const customJestConfig = {
   moduleDirectories: ['node_modules', '<rootDir>/'],
   testMatch: ['**/?(*.)+(spec|test).?([mc])[jt]s?(x)'],
   testPathIgnorePatterns: [
-    '<rootDir>/.next/',
-    '<rootDir>/node_modules/',
     '<rootDir>/e2e/',
     '<rootDir>/coverage/',
     '<rootDir>/dist/',
@@ -60,10 +57,17 @@ const customJestConfig = {
     // explicitly, overriding this list.
     '<rootDir>/src/__extract-copy-tmp__/',
   ],
+  moduleNameMapper: {
+    '^react-markdown$':
+      '<rootDir>/node_modules/react-markdown/react-markdown.min.js',
+    '^parse5/lib/parser/index\\.js$': require.resolve(
+      'parse5/lib/parser/index.js',
+    ),
+  },
 };
 
-// createJestConfig is exported this way to ensure that next/jest can load the Next.js config which is async
-// module.exports = createJestConfig(customJestConfig)
+// Override transformIgnorePatterns after next/jest generates its config so its
+// default node_modules exclusion does not prevent transforming the ESM allowlist.
 module.exports = async () => ({
   ...(await createJestConfig(customJestConfig)()),
   transformIgnorePatterns: [`/node_modules/(?!(${esModules})/)`],
