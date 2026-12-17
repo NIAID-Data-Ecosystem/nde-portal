@@ -9,7 +9,6 @@ import {
 } from '@chakra-ui/react';
 import React from 'react';
 import { FaAngleDown } from 'react-icons/fa6';
-import { InfoIcon } from 'src/components/info-label';
 import { RichText } from 'src/components/rich-text';
 
 import FILTERS_COPY from '../../filters-copy.json';
@@ -33,44 +32,50 @@ const AndSeparator = () => (
 
 interface FilterLogicExplanationProps extends CollapsibleRootProps {
   criteria: FilterCriterion[];
+  // Shown before the trigger, on the same row (the active filters heading).
+  header?: React.ReactNode;
 }
 
 /**
  * "How are my filters combined?": a collapsed section that spells out the
  * current selections as the criteria a result must meet, with AND between
- * them and "or" inside each.
+ * them and "or" inside each. Its trigger ends the row `header` starts, and
+ * the criteria open below that row.
  */
 export const FilterLogicExplanation = ({
   criteria,
+  header,
   ...props
 }: FilterLogicExplanationProps) => (
   <Collapsible.Root {...props}>
-    <Collapsible.Trigger asChild>
-      <Button
-        variant='unstyled'
-        size='xs'
-        colorPalette='gray'
-        color='gray.600'
-        fontWeight='normal'
-        gap={1.5}
-        textAlign='start'
-        whiteSpace='normal'
-        _hover={{ color: 'gray.800' }}
-      >
-        <InfoIcon aria-hidden mx={0} mt={0} />
-        {FILTERS_COPY.filterLogic.label}
-        <Collapsible.Indicator
-          as={FaAngleDown}
-          boxSize={3.5}
-          transition='transform 200ms ease'
-          _open={{ transform: 'rotate(180deg)' }}
-          aria-hidden
-        />
-      </Button>
-    </Collapsible.Trigger>
+    <Flex>
+      {header}
+      <Collapsible.Trigger asChild>
+        <Button
+          variant='unstyled'
+          size='xs'
+          colorPalette='gray'
+          color='gray.600'
+          fontWeight='normal'
+          gap={1.5}
+          textAlign='start'
+          whiteSpace='normal'
+          _hover={{ color: 'gray.800' }}
+        >
+          {FILTERS_COPY.filterLogic.label}
+          <Collapsible.Indicator
+            as={FaAngleDown}
+            boxSize={3.5}
+            transition='transform 200ms ease'
+            _open={{ transform: 'rotate(180deg)' }}
+            aria-hidden
+          />
+        </Button>
+      </Collapsible.Trigger>
+    </Flex>
     <Collapsible.Content>
       <Box
-        mt={2}
+        my={2}
         p={3}
         border='1px solid'
         borderColor='gray.200'
