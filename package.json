@@ -123,27 +123,16 @@
     "usehooks-ts": "^3.0.2"
   },
   "resolutions": {
-    "@babel/core": "^7.29.6",
     "@chakra-ui/cli/zod": "^4.6.6",
     "**/@jest/reporters/glob": "^14.0.2",
     "**/jest-config/glob": "^14.0.2",
     "**/jest-runtime/glob": "^14.0.2",
-    "@humanfs/node": "^0.16.8",
-    "@xmldom/xmldom": "^0.8.15",
-    "browserslist": "^4.28.7",
     "compression": "^1.8.2",
     "cookie": "^0.7.0",
-    "fast-uri": "^3.1.9",
-    "form-data": "^4.0.6",
-    "handlebars": "^4.7.10",
     "js-yaml": "^4.3.2",
     "micromatch": "^4.0.8",
-    "nanoid": "^3.3.18",
     "postcss": "^8.5.18",
-    "sharp": "^0.35.5",
-    "source-map-js": "^1.2.2",
-    "ws": "^8.21.0",
-    "yaml": "^2.8.3"
+    "yaml": "^2.9.1"
   },
   "version": "5.1.2"
 }
