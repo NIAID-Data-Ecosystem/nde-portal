@@ -29,6 +29,3 @@ export interface SiteConfig {
 
 // Helper type for getting page paths
 export type PagePath = keyof SiteConfig['pages'];
-
-// Helper type for getting SEO data
-export type PageSeo<T extends PagePath> = SiteConfig['pages'][T]['seo'];

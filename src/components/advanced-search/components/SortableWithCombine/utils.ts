@@ -396,18 +396,6 @@ export function getChildCount(items: TreeItems, id: UniqueIdentifier) {
   return item ? countChildren(item.children) : 0;
 }
 
-export const getItemsByParentId = (
-  items: FlattenedItem[],
-  parentId?: UniqueIdentifier | null,
-) => {
-  return items.filter(item => {
-    if (!parentId) {
-      return !item.parentId;
-    }
-    return item.parentId === parentId;
-  });
-};
-
 /********************************************************
  *
  *  Functions for transforming data objects to strings

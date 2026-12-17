@@ -12,10 +12,5 @@ export interface ChartDatum {
   tooltip?: string;
 }
 
-export type SearchFilter = {
-  field: string;
-  value: string | string[] | { from?: string; to?: string };
-};
-
 export type SearchState = Omit<SearchQueryParams, 'from' | 'size' | 'sort'> &
   Required<Pick<SearchQueryParams, 'from' | 'size' | 'sort'>>;
