@@ -116,5 +116,17 @@ describe('getTypeDefinition', () => {
   it('returns undefined for missing types or types the schema does not define', () => {
     expect(getTypeDefinition()).toBeUndefined();
     expect(getTypeDefinition('Disease')).toBeUndefined();
+    expect(getTypeDefinition('ProgramCollection')).toBeUndefined();
+  });
+
+  it('returns the "Program Collection" collectionType definition for program collections', () => {
+    const expected =
+      'A manually curated record about a research program or network.';
+    expect(
+      getTypeDefinition('ResourceCatalog', { isProgramCollection: true }),
+    ).toBe(expected);
+    expect(
+      getTypeDefinition('ProgramCollection', { isProgramCollection: true }),
+    ).toBe(expected);
   });
 });

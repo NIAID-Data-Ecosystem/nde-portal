@@ -63,7 +63,9 @@ const TypeBanner: React.FC<TypeBannerProps> = ({
     isRetired,
     isProgramCollection: showProgramCollection,
   });
-  const definition = getTypeDefinition(type);
+  const definition = getTypeDefinition(type, {
+    isProgramCollection: showProgramCollection,
+  });
 
   return (
     <Flex flexWrap='wrap' w='100%' bg={colors.banner} {...props}>

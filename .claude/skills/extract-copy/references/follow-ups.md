@@ -118,6 +118,23 @@ Schema pass (developer, 2026-12-14). Don't flag these again:
 - Waits for the `formatConditionsOfAccess` run: the conditions-of-access
   badge's label and tooltip come from that formatter.
 
+## `src/components/type-banner`
+
+- Schema pass (developer, 2026-12-17). Don't flag these again: the type
+  tooltip is `getSchemaDefinition('@type')`, called only for the five API
+  types. Disease, a missing type and anything else get no tooltip, since the
+  helper would fall back to another type's text. Program-collection banners
+  (resource page and compact card, behind `SHOW_PROGRAM_RESOURCE_UI`) show the
+  "Program Collection" collectionType enum definition instead; the compact
+  card had no tooltip before.
+- "Program Collection" (label and `PROGRAM_COLLECTION_TYPE`) is the
+  collectionType value, not `sourceOrganization`'s identical alternateName.
+  "Unknown" is fallback copy. The type labels come from `global.json` →
+  `resourceTypes`: none of these are schema.
+- Source fixes: `@type` has no `alternateName`, so the schema has no per-type
+  display labels. collectionType's enum definitions end with
+  `other: defined in NCIT or T4FS`, which matches no enum value.
+
 ## `src/components/brush`
 
 - The brush keyboard instructions are in two files, word for word:
