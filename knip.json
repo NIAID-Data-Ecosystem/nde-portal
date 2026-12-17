@@ -2,19 +2,11 @@
   "$schema": "https://unpkg.com/knip@6/schema.json",
   "entry": [
     ".env.d.ts",
-    "e2e/mock-strapi-server.js",
     "next-sitemap.config.js",
     "public/gtm-init.js",
-    "scripts/build-a11y.mjs",
-    "scripts/generate-dataset-sitemaps.ts",
-    "scripts/generate-schema-definitions/index.ts"
+    "src/components/table/index.ts"
   ],
   "ignore": [".claude/skills/*/templates/**"],
-  "ignoreDependencies": [
-    "eslint-config-next",
-    "eslint-config-prettier",
-    "next-sitemap",
-    "serve"
-  ],
+  "ignoreDependencies": ["eslint-config-next", "eslint-config-prettier"],
   "ignoreExportsUsedInFile": true
 }

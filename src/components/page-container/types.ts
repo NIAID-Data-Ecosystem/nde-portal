@@ -26,6 +26,3 @@ export interface SiteConfig {
   navigation: Navigation;
   footer: Footer;
 }
-
-// Helper type for getting page paths
-export type PagePath = keyof SiteConfig['pages'];

@@ -189,23 +189,6 @@ export const collapseTree = (tree: TreeItem[]) => {
 };
 
 /**
- * [addToExistingGroup]: Return the dragged item with the same
- * parentId as the item being dragged over to put them in the
- * same container.
- */
-export const addToExistingGroup = (
-  droppableItem: FlattenedItem,
-  activeItem: FlattenedItem,
-) => {
-  return {
-    ...activeItem,
-    parentId: droppableItem.id,
-    depth: activeItem.depth + 1,
-    index: droppableItem.children.length,
-  };
-};
-
-/**
  * [createNewGroup]: When two items are merged, we create a new
  * wrapping container to group them together. [createNewGroup] returns
  * the container data with a unique id that uses the nested items.
