@@ -220,33 +220,42 @@ export const FilterTags: React.FC<FilterTagsProps> = React.memo(
           .reduce((count, group) => count + group.tags.length, 0),
       );
 
+      const header = (
+        <Flex flex={1} alignItems='center' gap={1} mb={2}>
+          <Heading as='h2' fontSize='sm' fontWeight='semibold'>
+            <RichText
+              text={FILTERS_COPY.tags.groupedHeading}
+              values={{ count: tags.length.toLocaleString() }}
+              components={{
+                count: chunks => (
+                  <Text as='span' color='inherit'>
+                    {chunks}
+                  </Text>
+                ),
+              }}
+            />
+          </Heading>
+          <Button
+            variant='unstyled'
+            size='2xs'
+            underline
+            colorPalette='gray'
+            flexShrink={0}
+            onClick={clearAllFilters}
+          >
+            {GLOBAL_COPY.actions.clearAll}
+          </Button>
+        </Flex>
+      );
+
       return (
-        <Box ref={containerRef} w='100%'>
-          <Flex alignItems='center' gap={2} mb={2}>
-            <Heading as='h2' fontSize='sm' fontWeight='semibold'>
-              <RichText
-                text={FILTERS_COPY.tags.groupedHeading}
-                values={{ count: tags.length.toLocaleString() }}
-                components={{
-                  count: chunks => (
-                    <Text as='span' color='inherit'>
-                      {chunks}
-                    </Text>
-                  ),
-                }}
-              />
-            </Heading>
-            <Button
-              variant='unstyled'
-              size='xs'
-              underline
-              colorPalette='secondary'
-              flexShrink={0}
-              onClick={clearAllFilters}
-            >
-              {GLOBAL_COPY.actions.clearAll}
-            </Button>
-          </Flex>
+        <Box ref={containerRef} w='100%' pt={3}>
+          {/* The explanation only once there is a combination to explain. */}
+          {tags.length >= 2 ? (
+            <FilterLogicExplanation criteria={criteria} header={header} />
+          ) : (
+            header
+          )}
 
           <Flex flexWrap='wrap' gap={2}>
             {groups.map((group, groupIndex) => (
@@ -266,11 +275,6 @@ export const FilterTags: React.FC<FilterTagsProps> = React.memo(
               />
             ))}
           </Flex>
-
-          {/* Only once there is a combination to explain. */}
-          {tags.length >= 2 && (
-            <FilterLogicExplanation criteria={criteria} mt={3} />
-          )}
         </Box>
       );
     }
