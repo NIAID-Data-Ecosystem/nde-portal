@@ -878,7 +878,7 @@
     "name": "Application Sub Category",
     "dotfield": "applicationSubCategory",
     "property": "applicationSubCategory",
-    "count": 989,
+    "count": 0,
     "type": "object",
     "description": {
       "ComputationalTool": "A subcategory of the computational tool, like gene regulation."
@@ -921,7 +921,7 @@
     "name": "Application Sub Category Name",
     "dotfield": "applicationSubCategory.name",
     "property": "name",
-    "count": 989,
+    "count": 0,
     "type": "keyword",
     "schemaType": "string",
     "description": {
@@ -957,7 +957,7 @@
     "name": "Application Suite",
     "dotfield": "applicationSuite",
     "property": "applicationSuite",
-    "count": 3156,
+    "count": 0,
     "type": "text",
     "description": {
       "ComputationalTool": "The name of the application suite to which the application belongs (e.g. Excel belongs to Office)."
@@ -1666,7 +1666,7 @@
     "name": "Citation Author Family Name",
     "dotfield": "citation.author.familyName",
     "property": "familyName",
-    "count": 59364,
+    "count": 0,
     "type": "text",
     "schemaType": "string",
     "description": {
@@ -1696,7 +1696,7 @@
     "name": "Citation Author Given Name",
     "dotfield": "citation.author.givenName",
     "property": "givenName",
-    "count": 59364,
+    "count": 0,
     "type": "text",
     "schemaType": "string",
     "description": {
@@ -3935,7 +3935,7 @@
     "name": "Discussion Url",
     "dotfield": "discussionUrl",
     "property": "discussionUrl",
-    "count": 1383,
+    "count": 0,
     "type": "text",
     "schemaType": "string",
     "description": {
@@ -5323,7 +5323,7 @@
     "name": "Has Part Additional Type",
     "dotfield": "hasPart.additionalType",
     "property": "additionalType",
-    "count": 12498,
+    "count": 12499,
     "type": "object",
     "description": {
       "Sample": "Additional type of the referenced work, such as a Sample, Run, Experiment, etc.",
@@ -5401,7 +5401,7 @@
     "name": "Has Part Additional Type Name",
     "dotfield": "hasPart.additionalType.name",
     "property": "name",
-    "count": 12498,
+    "count": 12499,
     "type": "keyword",
     "schemaType": "string",
     "isAdvancedSearchField": false
@@ -6886,7 +6886,7 @@
     "name": "Input Description",
     "dotfield": "input.description",
     "property": "description",
-    "count": 235,
+    "count": 0,
     "type": "text",
     "schemaType": "string",
     "description": {
@@ -6957,7 +6957,7 @@
     "name": "Input Identifier",
     "dotfield": "input.identifier",
     "property": "identifier",
-    "count": 467,
+    "count": 0,
     "type": "keyword",
     "schemaType": "string",
     "description": {
@@ -7064,7 +7064,7 @@
     "name": "Interaction Statistic",
     "dotfield": "interactionStatistic",
     "property": "interactionStatistic",
-    "count": 15130,
+    "count": 0,
     "type": "object",
     "description": {
       "Sample": "The number of interactions with the work, such as page views or tool downloads.",
@@ -7101,7 +7101,7 @@
     "name": "Interaction Statistic Interaction Type",
     "dotfield": "interactionStatistic.interactionType",
     "property": "interactionType",
-    "count": 15130,
+    "count": 0,
     "type": "text",
     "schemaType": "string",
     "description": {
@@ -7131,7 +7131,7 @@
     "name": "Interaction Statistic User Interaction Count",
     "dotfield": "interactionStatistic.userInteractionCount",
     "property": "userInteractionCount",
-    "count": 15130,
+    "count": 0,
     "type": "unsigned_long",
     "schemaType": "integer",
     "description": {
@@ -10613,7 +10613,7 @@
     "name": "Output Identifier",
     "dotfield": "output.identifier",
     "property": "identifier",
-    "count": 426,
+    "count": 0,
     "type": "keyword",
     "schemaType": "string",
     "description": {
@@ -10667,7 +10667,7 @@
     "name": "Processor Requirements",
     "dotfield": "processorRequirements",
     "property": "processorRequirements",
-    "count": 482,
+    "count": 0,
     "type": "text",
     "description": {
       "ComputationalTool": "Processor architecture required to run the application (e.g. IA64)."
@@ -14365,7 +14365,7 @@
     "name": "Software Add On Identifier",
     "dotfield": "softwareAddOn.identifier",
     "property": "identifier",
-    "count": 81,
+    "count": 0,
     "type": "text",
     "schemaType": "string",
     "description": {
@@ -14435,7 +14435,7 @@
     "name": "Software Requirements",
     "dotfield": "softwareRequirements",
     "property": "softwareRequirements",
-    "count": 3017,
+    "count": 0,
     "type": "text",
     "description": {
       "ComputationalTool": "Component dependency requirements for application. This includes runtime environments and shared libraries that are not included in the application distribution package, but required to run the application (Examples: DirectX, Java or .NET runtime)."
@@ -15497,25 +15497,17 @@
     },
     "isAdvancedSearchField": true
   },
-  "temporalCoverage.temporalInterval": {
-    "name": "Temporal Coverage Temporal Interval",
-    "dotfield": "temporalCoverage.temporalInterval",
-    "property": "temporalInterval",
-    "count": 92827,
-    "type": "object",
-    "isAdvancedSearchField": false
-  },
-  "temporalCoverage.temporalInterval.@type": {
-    "name": "Temporal Coverage Temporal Interval Type",
-    "dotfield": "temporalCoverage.temporalInterval.@type",
+  "temporalCoverage.@type": {
+    "name": "Temporal Coverage Type",
+    "dotfield": "temporalCoverage.@type",
     "property": "@type",
     "count": 587737,
     "type": "text",
     "isAdvancedSearchField": false
   },
-  "temporalCoverage.temporalInterval.duration": {
-    "name": "Temporal Coverage Temporal Interval Duration",
-    "dotfield": "temporalCoverage.temporalInterval.duration",
+  "temporalCoverage.duration": {
+    "name": "Temporal Coverage Duration",
+    "dotfield": "temporalCoverage.duration",
     "property": "duration",
     "count": 478835,
     "type": "text",
@@ -15540,9 +15532,9 @@
     },
     "isAdvancedSearchField": false
   },
-  "temporalCoverage.temporalInterval.endDate": {
-    "name": "Temporal Coverage Temporal Interval End Date",
-    "dotfield": "temporalCoverage.temporalInterval.endDate",
+  "temporalCoverage.endDate": {
+    "name": "Temporal Coverage End Date",
+    "dotfield": "temporalCoverage.endDate",
     "property": "endDate",
     "count": 96702,
     "type": "date",
@@ -15567,9 +15559,9 @@
     },
     "isAdvancedSearchField": true
   },
-  "temporalCoverage.temporalInterval.name": {
-    "name": "Temporal Coverage Temporal Interval Name",
-    "dotfield": "temporalCoverage.temporalInterval.name",
+  "temporalCoverage.name": {
+    "name": "Temporal Coverage Name",
+    "dotfield": "temporalCoverage.name",
     "property": "name",
     "count": 3233,
     "type": "text",
@@ -15594,9 +15586,9 @@
     },
     "isAdvancedSearchField": false
   },
-  "temporalCoverage.temporalInterval.startDate": {
-    "name": "Temporal Coverage Temporal Interval Start Date",
-    "dotfield": "temporalCoverage.temporalInterval.startDate",
+  "temporalCoverage.startDate": {
+    "name": "Temporal Coverage Start Date",
+    "dotfield": "temporalCoverage.startDate",
     "property": "startDate",
     "count": 35934,
     "type": "date",
@@ -15621,9 +15613,9 @@
     },
     "isAdvancedSearchField": true
   },
-  "temporalCoverage.temporalInterval.temporalType": {
-    "name": "Temporal Coverage Temporal Interval Temporal Type",
-    "dotfield": "temporalCoverage.temporalInterval.temporalType",
+  "temporalCoverage.temporalType": {
+    "name": "Temporal Coverage Temporal Type",
+    "dotfield": "temporalCoverage.temporalType",
     "property": "temporalType",
     "count": 15527,
     "type": "text",
@@ -15666,7 +15658,7 @@
     "name": "Thumbnail Url",
     "dotfield": "thumbnailUrl",
     "property": "thumbnailUrl",
-    "count": 687,
+    "count": 611,
     "type": "text",
     "schemaType": "string",
     "description": {
