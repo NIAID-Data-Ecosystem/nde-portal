@@ -12,6 +12,17 @@ strings themselves.
   existing entry (one entry per folder). Delete entries and lines the run
   resolved, and anything no longer true.
 
+## Schema updates
+
+- 2026-12-18: every `abstract` and every enum definition
+  (`disambiguatingDescription`) now starts with a capital and ends with a
+  period, so every schema tooltip and definition on the pages already done
+  gained a final period. Accepted as the schema value (developer, 2026-12-18).
+  The same update added enum definitions for `hasAPI`, `isAccessibleForFree` and
+  the `sampleAvailability` properties, and changed `isAccessibleForFree`'s
+  `alternateName` from "Free Access" to "Cost of Access" (not shown anywhere
+  yet).
+
 ## Server-error fallback
 
 - `global.json` → `status.serverError`
@@ -101,39 +112,43 @@ Schema pass (developer, 2026-12-14). Don't flag these again:
 
 ## `src/components/badges`
 
-- Schema pass (developer, 2026-12-17). Don't flag these again: the Has
-  Download badge's label is `{{label}}: {{value}}`, filled with
-  `hasDownload`'s schema label ("Download Coverage") and the value in the
-  enum's casing. Its tooltip is the enum definition for the value, shown as
-  written; Aggregate data and Prohibited got tooltips this way (new UI).
-  Retired's tooltip is the `creativeWorkStatus` enum definition for the
-  record's type. Colors and the Retired label stay in code and copy.
-- HasAPI ("API Available" / "API Not Available") and AccessibleForFree ("No
-  Cost Access" / "Paid Access") label true/false states: not schema, they stay
-  copy. "API Available" happens to equal `hasAPI`'s `alternateName`.
-- Source fixes: the `hasDownload` and `creativeWorkStatus` enum definitions
-  start lowercase, and some end with a period and others don't
-  (ResourceCatalog's Retired "No longer available." vs Sample's "No longer
-  available").
-- Waits for the `formatConditionsOfAccess` run: the conditions-of-access
-  badge's label and tooltip come from that formatter.
+- Schema pass (developer, 2026-12-17). Don't flag these again: the Has Download
+  badge's label is `{{label}}: {{value}}`, filled with `hasDownload`'s schema
+  label ("Download Coverage") and the value in the enum's casing. Its tooltip is
+  the enum definition for the value, shown as written; Aggregate data and
+  Prohibited got tooltips this way (new UI). Retired's tooltip is the
+  `creativeWorkStatus` enum definition for the record's type. Colors and the
+  Retired label stay in code and copy.
+- HasAPI ("API Available" / "API Not Available") and AccessibleForFree ("No Cost
+  Access" / "Paid Access") label true/false states: not schema, they stay copy.
+  "API Available" happens to equal `hasAPI`'s `alternateName`.
+- Waiting on the schema owner (developer, 2026-12-18): since the 2026-12-18
+  update, the schema's enum definitions for `hasAPI` and `isAccessibleForFree`
+  are the badge labels with a period
+  (`True: No Cost Access.; False: Paid Access.`). They read as value labels put
+  in the definition field, and the helpers can't serve them as labels. No change
+  until the owner says which they are: if they're definitions, the badge
+  tooltips become them. Ask with the conditions-of-access question (see
+  `src/utils/formatting`).
+- Waits for the `formatConditionsOfAccess` run: the conditions-of-access badge's
+  label and tooltip come from that formatter.
 
 ## `src/components/type-banner`
 
-- Schema pass (developer, 2026-12-17). Don't flag these again: the type
-  tooltip is `getSchemaDefinition('@type')`, called only for the five API
-  types. Disease, a missing type and anything else get no tooltip, since the
-  helper would fall back to another type's text. Program-collection banners
-  (resource page and compact card, behind `SHOW_PROGRAM_RESOURCE_UI`) show the
-  "Program Collection" collectionType enum definition instead; the compact
-  card had no tooltip before.
+- Schema pass (developer, 2026-12-17). Don't flag these again: the type tooltip
+  is `getSchemaDefinition('@type')`, called only for the five API types.
+  Disease, a missing type and anything else get no tooltip, since the helper
+  would fall back to another type's text. Program-collection banners (resource
+  page and compact card, behind `SHOW_PROGRAM_RESOURCE_UI`) show the "Program
+  Collection" collectionType enum definition instead; the compact card had no
+  tooltip before.
 - "Program Collection" (label and `PROGRAM_COLLECTION_TYPE`) is the
   collectionType value, not `sourceOrganization`'s identical alternateName.
   "Unknown" is fallback copy. The type labels come from `global.json` →
   `resourceTypes`: none of these are schema.
 - Source fixes: `@type` has no `alternateName`, so the schema has no per-type
   display labels. collectionType's enum definitions end with
-  `other: defined in NCIT or T4FS`, which matches no enum value.
+  `Other: Defined in NCIT or T4FS.`, which matches no enum value.
 
 ## `src/components/brush`
 
@@ -384,10 +399,10 @@ these again:
 - `formatting-copy.json` → `conditionsOfAccess.descriptions` are hand-written
   definitions keyed by display names (`controlled`, `registered`), and they
   differ from the schema's `disambiguatingDescription` (keyed `Restricted`,
-  `Closed`). A `/schema-copy` run here must decide the mapping. Besides the
-  badge tooltips and the disease chart legend, the Conditions of Access filter
-  description on home and /search reads them too (developer, 2026-12-10,
-  2026-12-13).
+  `Closed`, still so after the 2026-12-18 update). A `/schema-copy` run here
+  must decide the mapping. Besides the badge tooltips and the disease chart
+  legend, the Conditions of Access filter description on home and /search reads
+  them too (developer, 2026-12-10, 2026-12-13).
 
 ## `search`
 
@@ -420,8 +435,11 @@ these again:
     2026-12-14).
 - Source fixes found in the search pass (2026-12-14): Sample has no
   `alternateName` for `alternateIdentifier`, `locationOfOrigin` and
-  `itemLocation` (the headers come from `name`); the `programmingLanguage` and
-  `topicCategory` abstracts have no final period.
+  `itemLocation` (the headers come from `name`).
+- The `sampleAvailability` properties have True/False enum definitions since
+  2026-12-18, but nothing reads them: the Samples table and the resource page's
+  sample table show the raw values. Left unused for now (developer, 2026-12-18).
+  Tooltips for them would be new UI.
 - Source fixes found in the filters pass (2026-12-11), for the schema data:
   `conditionsOfAccess.enum` dropped Varied and Unknown, which ResourceCatalog's
   `disambiguatingDescription` still defines; `creativeWorkStatus.enum` holds

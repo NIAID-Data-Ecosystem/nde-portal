@@ -29,7 +29,7 @@ describe('getSchemaLabel', () => {
   });
 
   it('applies the casing rules to the schema value', () => {
-    // alternateName: "Conditions Of Access", "Pathogen species".
+    // alternateName: "Conditions of Access", "Pathogen species".
     expect(getSchemaLabel('conditionsOfAccess', { casing: 'title' })).toBe(
       'Conditions of Access',
     );
@@ -53,7 +53,7 @@ describe('getSchemaDefinition', () => {
   it('uses abstract, not the long description', () => {
     expect(
       getSchemaDefinition('measurementTechnique', { type: 'Dataset' }),
-    ).toBe('Methods or technologies used to generate the resource');
+    ).toBe('Methods or technologies used to generate the resource.');
   });
 
   it("falls back to another type's abstract", () => {
@@ -61,7 +61,7 @@ describe('getSchemaDefinition', () => {
       getSchemaDefinition('measurementTechnique', {
         type: 'ComputationalTool',
       }),
-    ).toBe('Methods or technologies used to generate the resource');
+    ).toBe('Methods or technologies used to generate the resource.');
   });
 
   it('returns undefined when there is no abstract or description', () => {
@@ -75,10 +75,10 @@ describe('getEnumDefinitions', () => {
     expect(
       getEnumDefinitions('conditionsOfAccess', { type: 'Dataset' }),
     ).toEqual({
-      Open: 'freely available',
-      Restricted: 'limits on use',
-      Closed: 'registration or approval required',
-      Embargoed: 'not yet available',
+      Open: 'Freely available.',
+      Restricted: 'Limits on use.',
+      Closed: 'Registration or approval required.',
+      Embargoed: 'Not yet available.',
     });
     // ResourceCatalog also defines Varied and Unknown, but the enum no longer
     // lists them (a source inconsistency), so they're dropped.
@@ -90,13 +90,13 @@ describe('getEnumDefinitions', () => {
   });
 
   it('matches enum values case-insensitively and keeps the enum casing', () => {
-    // The file says "Exposure:" and "screening:"; the enum is lowercase.
+    // The file says "Exposure:" and "Screening:"; the enum is lowercase.
     const definitions = getEnumDefinitions('temporalCoverage.temporalType', {
       type: 'Dataset',
     });
-    expect(definitions.exposure).toMatch(/^time period in which the subject/);
+    expect(definitions.exposure).toMatch(/^Time period in which the subject/);
     expect(definitions.screening).toBe(
-      'time period in which subjects were screened',
+      'Time period in which subjects were screened.',
     );
     expect(definitions['study date']).toBeDefined();
   });
@@ -112,10 +112,10 @@ describe('getEnumDefinitions', () => {
     expect(
       getEnumDefinitions('creativeWorkStatus', { type: 'Sample' }),
     ).toEqual({
-      Bespoke: 'Made-to-order',
-      Available: 'Currently available',
-      Backordered: 'Temporarily unavailable or out-of-stock',
-      Retired: 'No longer available',
+      Bespoke: 'Made-to-order.',
+      Available: 'Currently available.',
+      Backordered: 'Temporarily unavailable or out-of-stock.',
+      Retired: 'No longer available.',
     });
   });
 

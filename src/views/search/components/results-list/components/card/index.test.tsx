@@ -108,7 +108,7 @@ describe('collection size rectangle', () => {
 
     expect(
       await screen.findByText(
-        'The number of items in the collection or resource',
+        'The number of items in the collection or resource.',
       ),
     ).toBeInTheDocument();
   });
