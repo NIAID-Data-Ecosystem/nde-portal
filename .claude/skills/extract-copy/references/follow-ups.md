@@ -71,6 +71,15 @@ Decisions from the filters pass (developer, 2026-12-03). Don't flag these again:
 - The number input's operator options show their query operators (`=`, `>`,
   `>=`, `<=`, `<`) after the word labels (`Greater than or equal to`), and keep
   them (developer, 2026-12-03). Don't flag the symbols again.
+- Source fixes for the schema run here (found 2026-12-18): advanced search reads
+  `name` today, so these show once it switches to the helpers. Ten
+  `isAdvancedSearchField` properties have no `alternateName`: `@type`,
+  `disambiguatingDescription`, `distribution.name`, `downloadUrl.name`
+  ("Download Url Name"), `funding.name`, `funding.funder.alternateName`,
+  `isBasedOn.additionalType.name`, `healthCondition.fromEXTRACT`,
+  `infectiousAgent.fromEXTRACT` and `species.fromEXTRACT` (whose `name` says
+  "Species", not "Host Species"). All but `@type` have no `abstract` or
+  `description` either.
 
 ## `src/components/error`
 
@@ -377,6 +386,10 @@ these again:
   `hasPart.encodingFormat` and `isRelatedTo.citation.pmid`; `isBasisFor.doi` is
   missing (the API sends it); the `isRelatedTo` label "Related Resources"
   repeats the section's group title.
+- Source fix (2026-12-18): `dateProcessed`'s Sample `alternateName` is "Date the
+  sample was collected": a sentence, and the wrong date (its `abstract` says
+  "Date the sample was processed."). The sample tables don't show it yet
+  (`formatSample.ts` doesn't list it); give it "Date Processed" before they do.
 - Since the schema update of 2026-12-15 (`5123119f`), the `abstract` label for
   ResourceCatalog is "Description", so a resource catalog's abstract shows as
   "Description:" above its description; datasets still say "Abstract:". Accepted
@@ -443,7 +456,9 @@ these again:
 - Source fixes found in the filters pass (2026-12-11), for the schema data:
   `conditionsOfAccess.enum` dropped Varied and Unknown, which ResourceCatalog's
   `disambiguatingDescription` still defines; `creativeWorkStatus.enum` holds
-  only the Sample statuses.
+  only the Sample statuses. Also (2026-12-18): `spatialCoverage.locationType`'s
+  enum has `screening`, which its definitions don't cover (likely copied from
+  `temporalType`).
 - The metadata pills' no-data tooltip lowercases the label in code
   (`label.toLocaleLowerCase()`, `No host species data.`), kept for the lowercase
   casing mode.
