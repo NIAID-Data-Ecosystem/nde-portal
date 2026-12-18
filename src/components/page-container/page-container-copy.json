@@ -20,7 +20,6 @@
     "placeholder": "Search for resources",
     "ariaLabel": "Search for resources",
     "typeFilter": {
-      "label": "Type",
       "options": {
         "computationalTool": "Computational Tool Repository",
         "dataCollection": "Data Collection",

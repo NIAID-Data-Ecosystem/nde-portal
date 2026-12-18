@@ -156,8 +156,25 @@ Schema pass (developer, 2026-12-14). Don't flag these again:
   "Unknown" is fallback copy. The type labels come from `global.json` →
   `resourceTypes`: none of these are schema.
 - Source fixes: `@type` has no `alternateName`, so the schema has no per-type
-  display labels. collectionType's enum definitions end with
-  `Other: Defined in NCIT or T4FS.`, which matches no enum value.
+  display labels, and no property-level `abstract` (its `abstract` defines each
+  type; see `src/components/page-container`). collectionType's enum definitions
+  end with `Other: Defined in NCIT or T4FS.`, which matches no enum value.
+
+## `src/components/page-container`
+
+- Schema pass (developer, 2026-12-18). Don't flag these again: the search bar's
+  Type menu (`search/components/input.tsx`, in the nav search and on home)
+  filters `@type`. Its label is `getSchemaLabel('@type')` ("Type", from `name`:
+  no `alternateName`), and `search.typeFilter.label` is gone. Its description
+  stays the `type` property's abstract, now through
+  `getSchemaDefinition('type')`: `type` has count 0, but `@type` has no
+  definition of the property as a whole, only one per type. Switch to `@type`
+  and drop `type` once the source gives `@type` a property-level `abstract`.
+- Not decided: the menu's options filter `@type`, but three are labelled as
+  collectionType values ("Dataset Repository", "Computational Tool Repository",
+  "Sample Repository"; from Dec 2025). The rules ("Labels from data") give
+  `global.json` → `resourceTypes` ("Dataset", …). A copy change, not schema;
+  `e2e/accessibility/search.spec.ts` matches `/dataset repository/i`.
 
 ## `src/components/brush`
 

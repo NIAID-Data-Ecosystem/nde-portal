@@ -1,4 +1,3 @@
-import SCHEMA_DEFINITIONS from 'configs/schema-definitions.json';
 import {
   Search as SearchWithDropdown,
   SearchBarWithDropdownProps,
@@ -7,11 +6,21 @@ import {
   SHOW_DATA_COLLECTIONS_TAB,
   SHOW_SAMPLES_TAB,
 } from 'src/utils/feature-flags';
+import {
+  getSchemaDefinition,
+  getSchemaLabel,
+} from 'src/utils/schema-definitions';
 
 import PAGE_CONTAINER_COPY from '../../../page-container-copy.json';
 
 const COPY = PAGE_CONTAINER_COPY.search;
 const TYPE_OPTIONS = COPY.typeFilter.options;
+
+// The menu filters `@type` across every type. `@type` has no type-independent
+// definition (its `abstract` defines each type), so the description is the
+// `type` property's, until the schema gives `@type` one.
+const TYPE_LABEL = getSchemaLabel('@type', { casing: 'title' }) as string;
+const TYPE_DESCRIPTION = getSchemaDefinition('type');
 
 /**
  * Input component for search bar with dropdown
@@ -32,8 +41,8 @@ export const Input: React.FC<Partial<SearchBarWithDropdownProps>> = ({
       showOptionsMenu
       showSearchHistory
       optionMenuProps={{
-        label: COPY.typeFilter.label,
-        description: SCHEMA_DEFINITIONS['type'].abstract['Dataset'],
+        label: TYPE_LABEL,
+        description: TYPE_DESCRIPTION,
         showSelectAll: true,
         size,
         options: [
