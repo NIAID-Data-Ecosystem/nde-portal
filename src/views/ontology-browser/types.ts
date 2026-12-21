@@ -34,12 +34,6 @@ export interface BioThingsNotFoundItem {
   notfound: true;
 }
 
-export interface LocalStorageConfig {
-  isCondensed: boolean;
-  includeEmptyCounts: boolean;
-  isMenuOpen: boolean;
-}
-
 export interface OLSAPIResponseItem {
   iri: string;
   label: string;

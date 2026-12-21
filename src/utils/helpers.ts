@@ -1,4 +1,3 @@
-import { FormattedResource } from './api/types';
 import UTILS_COPY from './utils-copy.json';
 
 export const getFundedByNIAID = (name: string) => {
@@ -18,19 +17,6 @@ export const getFundedByNIAID = (name: string) => {
     'Eukaryotic Pathogen, Vector and Host Informatics Resource (VEuPathDB)',
   ];
   return FUNDED_REPOS.includes(name);
-};
-
-// Format DOI if url is included in string.
-export const formatDOI = (doi: FormattedResource['doi']) => {
-  if (!doi) {
-    return null;
-  }
-  if (doi.includes('https://doi.org/')) {
-    return doi?.split('https://doi.org/')[1];
-  } else if (doi.includes('doi.org/')) {
-    return doi?.split('doi.org/')[1];
-  }
-  return doi;
 };
 
 // Format number with thousands separator
