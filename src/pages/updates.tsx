@@ -14,7 +14,6 @@ import axios from 'axios';
 import GLOBAL_COPY from 'configs/content/global.json';
 import UPDATES_COPY from 'configs/content/updates.json';
 import type { NextPage } from 'next';
-import { MDXRemoteSerializeResult } from 'next-mdx-remote';
 import React, { useEffect, useState } from 'react';
 import Empty from 'src/components/empty';
 import { Error } from 'src/components/error';
@@ -57,8 +56,6 @@ export interface NewsOrEventsObject {
         updatedAt: string;
       }[]
     | null;
-  compiledMDX?: MDXRemoteSerializeResult;
-  mdx?: { [key: string]: MDXRemoteSerializeResult };
   type?: string;
   eventDate?: string;
 }

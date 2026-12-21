@@ -1,4 +1,4 @@
-import { MDXComponents } from 'mdx/types';
+import type { MDXComponents } from 'mdx/types';
 import ReactMarkdown from 'react-markdown';
 import remarkGfm from 'remark-gfm';
 import { useMDXComponents } from 'src/components/mdx/hooks/useMDXComponents';
