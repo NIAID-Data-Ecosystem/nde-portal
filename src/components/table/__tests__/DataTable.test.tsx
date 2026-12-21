@@ -1,5 +1,8 @@
+import { ChakraProvider } from '@chakra-ui/react';
 import userEvent from '@testing-library/user-event';
 import React, { useState } from 'react';
+import { hydrateRoot } from 'react-dom/client';
+import { renderToString } from 'react-dom/server';
 import {
   act,
   render,
@@ -7,6 +10,7 @@ import {
   waitFor,
   within,
 } from 'src/__tests__/utils/render';
+import { system } from 'src/theme';
 
 import { DataTable } from '../components/DataTable';
 import { useDataTable } from '../hooks/useDataTable';
@@ -637,4 +641,52 @@ describe('DataTable', () => {
       Object.assign(window, originals);
     }
   });
+
+  /*
+  Server-rendered tables (the Repository Matcher's) must hydrate as they are.
+  Their first render is usually a loading one, which sets state during render:
+  in React 18 that made the client drop a level from every `useId` below the
+  table, so each header's tooltip ids differed from the server's.
+  React logs only its first hydration warning per page (here, per test file),
+  so once one case fails, the cases after it can't.
+  */
+  it.each([
+    ['loading with no rows', [] as File[], true],
+    ['loading with rows', FILES, true],
+    ['with rows', FILES, false],
+  ])(
+    'hydrates its server markup without mismatches (%s)',
+    async (_, data, loading) => {
+      const ui = (
+        <ChakraProvider value={system}>
+          <DataTable
+            label='Files'
+            data={data}
+            columns={COLUMNS}
+            getRowId={getRowId}
+            status={{ loading }}
+          />
+        </ChakraProvider>
+      );
+      const errors = jest.spyOn(console, 'error').mockImplementation(() => {});
+      const container = document.createElement('div');
+      document.body.appendChild(container);
+      try {
+        container.innerHTML = renderToString(ui);
+        errors.mockClear();
+        let root: ReturnType<typeof hydrateRoot> | undefined;
+        await act(async () => {
+          root = hydrateRoot(container, ui);
+        });
+        const hydrationErrors = errors.mock.calls
+          .map(args => args.map(String).join(' '))
+          .filter(message => /did not match|hydrat/i.test(message));
+        expect(hydrationErrors).toEqual([]);
+        act(() => root?.unmount());
+      } finally {
+        errors.mockRestore();
+        container.remove();
+      }
+    },
+  );
 });
