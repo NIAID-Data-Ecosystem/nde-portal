@@ -123,7 +123,12 @@ const syncedScrollbarStyles = {
   '&:hover::-webkit-scrollbar-thumb': { background: 'text.placeholder' },
 } as const;
 
-const firstCells = 'table :is(th, td):first-child';
+/*
+The first column's cells are `:first-of-type`, not `:first-child`,
+Emotion logs a "potentially unsafe when doing server-side
+rendering" error in dev for each rule with `:first-child`
+*/
+const firstCells = 'table :is(th, td):first-of-type';
 
 // The pinned column, whenever the table is wide enough to scroll under it.
 // Not only once scrolled away from the start: a scroll-position attribute on
@@ -323,8 +328,8 @@ export const dataTableSlotRecipe = defineSlotRecipe({
         // the same colour as the others.
         borderInlineEndColor: { md: 'gray.200' },
       },
-      '&[data-pinned] table td:first-child': { zIndex: { md: 1 } },
-      '&[data-pinned] table th:first-child': { zIndex: { md: 3 } },
+      '&[data-pinned] table td:first-of-type': { zIndex: { md: 1 } },
+      '&[data-pinned] table th:first-of-type': { zIndex: { md: 3 } },
       // Its shadow, while columns can scroll under it: a strip just past each
       // cell's edge, rather than a `box-shadow` on the cell, which fades out at
       // the top and bottom of every row and so notched the column's edge.
@@ -332,14 +337,14 @@ export const dataTableSlotRecipe = defineSlotRecipe({
       // reaches down over its own, each body row's up over the one above.
       // Reaching down instead would push the last row's (it has no border)
       // past the table and add a pixel of vertical scroll.
-      [`${pinnedShadow} table th:first-child::after`]: {
+      [`${pinnedShadow} table th:first-of-type::after`]: {
         ...pinnedShadowStrip,
         top: 0,
         bottom: '-1px',
       },
       // Not on the status row: it spans every column, so its strip would
       // hang past the table's end and widen the scroll.
-      [`${pinnedShadow} table td:first-child:not(.nde-status-cell)::after`]: {
+      [`${pinnedShadow} table td:first-of-type:not(.nde-status-cell)::after`]: {
         ...pinnedShadowStrip,
         top: '-1px',
         bottom: 0,
