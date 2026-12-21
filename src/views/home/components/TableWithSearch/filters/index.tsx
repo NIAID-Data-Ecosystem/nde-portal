@@ -1,20 +1,16 @@
 import HOME_COPY from 'configs/content/home.json';
 import { useMemo } from 'react';
 import { CheckboxMenu } from 'src/components/checkbox-list';
-import { CONDITIONS_OF_ACCESS_DESCRIPTION } from 'src/components/conditions-of-access-description';
 import {
   getSchemaDefinition,
   getSchemaLabel,
 } from 'src/utils/schema-definitions';
 
 import { TableData } from '..';
-import { getFilterData } from '../helpers';
+import { getFilterData, SCHEMA_TYPE, withAccessDisplayNames } from '../helpers';
 import { formatDomainName, formatTypeName } from '../helpers';
 
 const COPY = HOME_COPY.resources.table.filters;
-
-// The table lists repositories and resource catalogs.
-const SCHEMA_TYPE = 'ResourceCatalog';
 
 interface TableFiltersProps {
   data: TableData[];
@@ -54,7 +50,8 @@ export const Filters = ({ data, filters, setFilters }: TableFiltersProps) => {
     [data],
   );
 
-  // Conditions of access: Open, Restricted, Closed, Embargoed
+  // Conditions of access, as formatConditionsOfAccess shows them: Open,
+  // Controlled, Registered, Embargoed, Varied, Unknown
   const conditionsOfAccess = useMemo(
     () =>
       getFilterData({
@@ -129,7 +126,10 @@ export const Filters = ({ data, filters, setFilters }: TableFiltersProps) => {
             type: SCHEMA_TYPE,
             casing: 'title',
           })}
-          description={CONDITIONS_OF_ACCESS_DESCRIPTION}
+          description={withAccessDisplayNames(
+            getSchemaDefinition('conditionsOfAccess', { type: SCHEMA_TYPE }) ??
+              '',
+          )}
           options={conditionsOfAccess.sort((a, b) =>
             a.name.localeCompare(b.name),
           )}

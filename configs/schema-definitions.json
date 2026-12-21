@@ -37,8 +37,8 @@
     },
     "abstract": {
       "Dataset": "Datasets contained in the NIAID Data Ecosystem. A dataset is a collection of data of a particular experimental type.",
-      "ComputationalTool": "ComputationalTools (software, workflows, computational tools, code) contained in the NIAID Data Ecosystem.",
-      "ResourceCatalog": "ResourceCatalogs (collections of scientific information or research outputs) contained in the NIAID Data Ecosystem. Resource catalogs include databases, repositories, knowledge bases, citation indices, software indices, browser-based data portals (web portals), etc.",
+      "ComputationalTool": "Computational Tools (software, workflows, computational tools, code) contained in the NIAID Data Ecosystem.",
+      "ResourceCatalog": "Resource Catalogs (collections of scientific information or research outputs) contained in the NIAID Data Ecosystem. Resource catalogs include databases, repositories, knowledge bases, citation indices, software indices, browser-based data portals (web portals), etc.",
       "Sample": "Samples contained in the NIAID Data Ecosystem. A sample is a material entity taken from a larger source.",
       "DataCollection": "Data Collections contained in the NIAID Data Ecosystem. A data collection is a collection of data grouped by common search fields in the NIAID Data Ecosystem."
     },
@@ -3033,7 +3033,7 @@
     "disambiguatingDescription": {
       "Dataset": "Open: Freely available.; Restricted: Limits on use.; Closed: Registration or approval required.; Embargoed: Not yet available.",
       "ComputationalTool": "Open: Freely available.; Restricted: Limits on use.; Closed: Registration or approval required.; Embargoed: Not yet available.",
-      "ResourceCatalog": "Open: Freely available.; Restricted: Limits on use.; Closed: Registration or approval required.; Embargoed: Not yet available.; Varied: Differs by record.; Unknown: Not found.",
+      "ResourceCatalog": "Open: The data in the repository is freely available.; Restricted: The repository may include restrictions such as for access or use; Closed: The repository requires registration to access.; Varied: The repository contains data that varies at the record level.; Unknown: The conditions of access for the repository were not found.",
       "Sample": "Open: Freely available.; Restricted: Limits on use.; Closed: Registration or approval required.; Embargoed: Not yet available.",
       "DataCollection": "Open: Freely available.; Restricted: Limits on use.; Closed: Registration or approval required.; Embargoed: Not yet available."
     },

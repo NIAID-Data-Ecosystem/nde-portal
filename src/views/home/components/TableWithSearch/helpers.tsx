@@ -1,6 +1,46 @@
 import GLOBAL_COPY from 'configs/content/global.json';
+import type { AccessTypes } from 'src/utils/api/types';
+import {
+  formatConditionsOfAccess,
+  getConditionsOfAccessTooltip,
+} from 'src/utils/formatting/formatConditionsOfAccess';
+import { getEnumDefinitions } from 'src/utils/schema-definitions';
 
 import { TableData } from '.';
+
+// The table lists repositories and resource catalogs.
+export const SCHEMA_TYPE = 'ResourceCatalog';
+
+/*
+Conditions of Access on home: an approved exception (developer, 2026-12-21).
+The filter description and the badge tooltips use the ResourceCatalog schema
+text under the names the options and badges show (Restricted → Controlled,
+Closed → Registered, as formatConditionsOfAccess maps them).
+*/
+
+/** The schema text with the access names the table shows. */
+export const withAccessDisplayNames = (text: string) =>
+  text.replace(
+    /\b(Restricted|Closed)\b/g,
+    name => formatConditionsOfAccess(name) ?? name,
+  );
+
+// Display names back to the API enum values the schema defines them for.
+const API_ACCESS_VALUES: Partial<Record<AccessTypes, string>> = {
+  Controlled: 'Restricted',
+  Registered: 'Closed',
+};
+
+/**
+ * Badge tooltip for a displayed access value: the ResourceCatalog enum
+ * definition. Values it doesn't define (Embargoed; Varied and Unknown, which
+ * the schema's enum doesn't list) keep the shared tooltip (developer,
+ * 2026-12-21).
+ */
+export const getAccessDefinition = (value: AccessTypes) =>
+  getEnumDefinitions('conditionsOfAccess', { type: SCHEMA_TYPE })[
+    API_ACCESS_VALUES[value] ?? value
+  ] ?? getConditionsOfAccessTooltip(value);
 
 export const formatTypeName = (type: TableData['type'][number]) => {
   return type;

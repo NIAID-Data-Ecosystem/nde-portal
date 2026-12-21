@@ -80,13 +80,14 @@ describe('getEnumDefinitions', () => {
       Closed: 'Registration or approval required.',
       Embargoed: 'Not yet available.',
     });
-    // ResourceCatalog also defines Varied and Unknown, but the enum no longer
-    // lists them (a source inconsistency), so they're dropped.
+    // ResourceCatalog doesn't define Embargoed. It defines Varied and Unknown,
+    // but the enum doesn't list them (a source inconsistency), so they're
+    // dropped.
     expect(
       Object.keys(
         getEnumDefinitions('conditionsOfAccess', { type: 'ResourceCatalog' }),
       ),
-    ).toEqual(['Open', 'Restricted', 'Closed', 'Embargoed']);
+    ).toEqual(['Open', 'Restricted', 'Closed']);
   });
 
   it('matches enum values case-insensitively and keeps the enum casing', () => {

@@ -22,6 +22,17 @@ strings themselves.
   the `sampleAvailability` properties, and changed `isAccessibleForFree`'s
   `alternateName` from "Free Access" to "Cost of Access" (not shown anywhere
   yet).
+- 2026-12-21: the `@type` abstracts for ComputationalTool and ResourceCatalog
+  say "Computational Tools" and "Resource Catalogs" (were run together), so the
+  TypeBanner tooltips changed on /search cards and the resource page. Accepted
+  as the schema value (developer, 2026-12-21). The same update reworded
+  `conditionsOfAccess`'s ResourceCatalog enum definitions for repositories ("The
+  data in the repository is freely available.", …) and dropped Embargoed from
+  them. Home's Conditions of Access tooltips read them (see `home`). Source
+  fixes: the Restricted definition has no final period ("…such as for access or
+  use"); ResourceCatalog no longer defines Embargoed, which `enum` still lists,
+  and defines Varied and Unknown, which `enum` doesn't list (so the helpers drop
+  them).
 
 ## Server-error fallback
 
@@ -56,11 +67,11 @@ Decisions from the filters pass (developer, 2026-12-03). Don't flag these again:
   ComputationalTool, Sample filters Sample. Descriptions are the `abstract`,
   shown as written (no added capital or period), and Date has one now.
 - Exception (developer, 2026-12-13): the Conditions of Access description isn't
-  the schema abstract. It's home's description (the intro, then each access type
-  in bold with its `formatting-copy.json` definition), shared as
-  `CONDITIONS_OF_ACCESS_DESCRIPTION` in
-  `src/components/conditions-of-access-description`. A filter's `description` is
-  a React node for this.
+  the schema abstract. It's the intro, then each access type in bold with its
+  `formatting-copy.json` definition: `CONDITIONS_OF_ACCESS_DESCRIPTION` in
+  `src/components/conditions-of-access-description`, which home shared until
+  2026-12-21 (home now uses the ResourceCatalog schema text; see `home`). A
+  filter's `description` is a React node for this.
 - The any/none options and tooltips (`checkbox.tsx`) and the list's search
   placeholder (`list.tsx`) still lowercase or re-case the filter name in code,
   kept at parity. Fix it with a lowercase mode in the casing helper for labels
@@ -309,16 +320,18 @@ Schema pass (developer, 2026-12-14). Don't flag these again:
     `abstract`.
   - The Type and Research Domain filter descriptions are the `collectionType`
     and `genre` abstracts, so they follow the schema when it's regenerated.
-  - The Conditions of Access filter's label comes from the schema, but its
-    description doesn't: it's `formatting-copy.json` →
-    `conditionsOfAccess.descriptionIntro` followed by each
-    `conditionsOfAccess.descriptions` entry under its display name (Controlled
-    and Registered, not Restricted and Closed), so it matches the options and
-    the column's badge tooltips. The intro ends with a period and each name is
-    bold (`Open:`). Since 2026-12-13 the JSX is shared with the /search filter
-    as `CONDITIONS_OF_ACCESS_DESCRIPTION`
-    (`src/components/conditions-of-access-description`); `CheckboxMenu`'s
-    `description` accepts a React node for this.
+  - The Conditions of Access filter's label comes from the schema.
+  - Exception (developer, 2026-12-21; home only): the Conditions of Access
+    filter description is the ResourceCatalog `abstract`, and the Access
+    column's badge tooltips are the ResourceCatalog enum definitions, both with
+    Restricted and Closed renamed Controlled and Registered, the names the
+    options and badges show (`withAccessDisplayNames`, `getAccessDefinition` in
+    `TableWithSearch/helpers.tsx`). The reason: the table lists repositories,
+    which the ResourceCatalog text describes, but the display names stay
+    NIAID's. Badges whose value the schema doesn't define for ResourceCatalog
+    (Embargoed, Varied, Unknown) keep the `formatting-copy.json` tooltip. The
+    description is plain text now (it was a bold list).
+    `CONDITIONS_OF_ACCESS_DESCRIPTION` and `AccessBadgeCell` are /search's only.
 
 ## `ontology-browser`
 
@@ -337,6 +350,11 @@ these again:
   `global.json` → `researchDomains` (developer, 2026-12-08).
 - The filter drawer's `Reset` and `Done` stay page-owned for now, rather than
   global entries.
+- For the schema run (found 2026-12-21): `repository-matcher.json` →
+  `access.terms.*.description` (open, registered, varied) equal the
+  ResourceCatalog `conditionsOfAccess` enum definitions word for word, and
+  controlled equals Restricted's except for its final period. The terms use the
+  display names (Controlled, Registered), as home does.
 
 ## `resources`
 
@@ -429,10 +447,14 @@ these again:
 - `formatting-copy.json` → `conditionsOfAccess.descriptions` are hand-written
   definitions keyed by display names (`controlled`, `registered`), and they
   differ from the schema's `disambiguatingDescription` (keyed `Restricted`,
-  `Closed`, still so after the 2026-12-18 update). A `/schema-copy` run here
-  must decide the mapping. Besides the badge tooltips and the disease chart
-  legend, the Conditions of Access filter description on home and /search reads
-  them too (developer, 2026-12-10, 2026-12-13).
+  `Closed`, still so after the 2026-12-21 update). A `/schema-copy` run here
+  must decide the mapping. Since 2026-12-21 the schema has two vocabularies:
+  short definitions for Dataset and the other types ("Limits on use."), and
+  repository-worded ones for ResourceCatalog. Besides the /search badge tooltips
+  and the disease chart legend, the /search Conditions of Access filter
+  description reads them too, and home's badges for Embargoed, Varied and
+  Unknown (developer, 2026-12-10, 2026-12-13, 2026-12-21). Home's description
+  and other badge tooltips use the schema already (see `home`).
 
 ## `search`
 
