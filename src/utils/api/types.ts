@@ -149,11 +149,6 @@ export type Domain =
   | 'Other'
   | 'Metadata';
 
-export interface Error {
-  status: string;
-  message: string;
-}
-
 export interface Funder {
   '@type'?: string;
   identifier?: string | null;
