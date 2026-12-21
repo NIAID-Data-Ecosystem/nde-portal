@@ -1,7 +1,14 @@
 import { screen } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
 import React from 'react';
 import { renderWithClient } from 'src/__tests__/mocks/utils';
 import { resolveColumn } from 'src/components/table/utils/columns';
+import {
+  getAccessDefinition,
+  withAccessDisplayNames,
+} from 'src/utils/formatting/conditionsOfAccessDefinitions';
+import { getConditionsOfAccessTooltip } from 'src/utils/formatting/formatConditionsOfAccess';
+import { getSchemaDefinition } from 'src/utils/schema-definitions';
 
 import {
   FILTERABLE_REPOSITORY_MATCHER_COLUMNS,
@@ -74,7 +81,15 @@ describe('table-config metadata', () => {
   });
 
   it('gives the header-described columns a description', () => {
-    expect(byId.coa.description).toMatch(/^Access-level definitions/);
+    // The schema abstract under the display names (Controlled, Registered).
+    expect(byId.coa.description).toBe(
+      withAccessDisplayNames(
+        getSchemaDefinition('conditionsOfAccess', {
+          type: 'ResourceCatalog',
+        }) ?? '',
+      ),
+    );
+    expect(byId.coa.description).not.toMatch(/\b(Restricted|Closed)\b/);
     expect(byId.name.description).toBeUndefined();
   });
 });
@@ -202,6 +217,32 @@ describe('coa column', () => {
     unmount();
     renderValue('coa', '');
     expect(cell()).toHaveTextContent('No data');
+  });
+
+  it.each([
+    // A dictionary term: the schema's definition, by display name.
+    ['Controlled Access', getAccessDefinition('Controlled')],
+    // No term: the shared definition.
+    ['Embargoed Access', getConditionsOfAccessTooltip('Embargoed')],
+  ])('explains %s in a tooltip on hover', async (label, definition) => {
+    renderValue('coa', label);
+
+    await userEvent.setup().hover(screen.getByText(label));
+
+    expect(
+      await screen.findByRole('tooltip', {}, { timeout: 2000 }),
+    ).toHaveTextContent(definition);
+  });
+
+  it("uses the dictionary terms' definitions for their badges", () => {
+    const terms = byId.coa.info?.terms ?? [];
+    expect(terms.map(t => t.label)).toEqual([
+      'Controlled Access',
+      'Open Access',
+      'Registered Access',
+      'Varied Access',
+    ]);
+    expect(terms[0].description).toBe(getAccessDefinition('Controlled'));
   });
 });
 

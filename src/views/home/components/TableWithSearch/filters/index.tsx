@@ -1,13 +1,14 @@
 import HOME_COPY from 'configs/content/home.json';
 import { useMemo } from 'react';
 import { CheckboxMenu } from 'src/components/checkbox-list';
+import { withAccessDisplayNames } from 'src/utils/formatting/conditionsOfAccessDefinitions';
 import {
   getSchemaDefinition,
   getSchemaLabel,
 } from 'src/utils/schema-definitions';
 
 import { TableData } from '..';
-import { getFilterData, SCHEMA_TYPE, withAccessDisplayNames } from '../helpers';
+import { getFilterData, SCHEMA_TYPE } from '../helpers';
 import { formatDomainName, formatTypeName } from '../helpers';
 
 const COPY = HOME_COPY.resources.table.filters;

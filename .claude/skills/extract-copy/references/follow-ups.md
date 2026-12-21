@@ -321,17 +321,19 @@ Schema pass (developer, 2026-12-14). Don't flag these again:
   - The Type and Research Domain filter descriptions are the `collectionType`
     and `genre` abstracts, so they follow the schema when it's regenerated.
   - The Conditions of Access filter's label comes from the schema.
-  - Exception (developer, 2026-12-21; home only): the Conditions of Access
-    filter description is the ResourceCatalog `abstract`, and the Access
-    column's badge tooltips are the ResourceCatalog enum definitions, both with
-    Restricted and Closed renamed Controlled and Registered, the names the
-    options and badges show (`withAccessDisplayNames`, `getAccessDefinition` in
-    `TableWithSearch/helpers.tsx`). The reason: the table lists repositories,
-    which the ResourceCatalog text describes, but the display names stay
-    NIAID's. Badges whose value the schema doesn't define for ResourceCatalog
-    (Embargoed, Varied, Unknown) keep the `formatting-copy.json` tooltip. The
-    description is plain text now (it was a bold list).
-    `CONDITIONS_OF_ACCESS_DESCRIPTION` and `AccessBadgeCell` are /search's only.
+  - Exception (developer, 2026-12-21; home and the repository matcher): the
+    Conditions of Access filter description is the ResourceCatalog `abstract`,
+    and the Access column's badge tooltips are the ResourceCatalog enum
+    definitions, both with Restricted and Closed renamed Controlled and
+    Registered, the names the options and badges show (`withAccessDisplayNames`,
+    `getAccessDefinition` in
+    `src/utils/formatting/conditionsOfAccessDefinitions.ts`, shared with the
+    repository matcher). The reason: the table lists repositories, which the
+    ResourceCatalog text describes, but the display names stay NIAID's. Badges
+    whose value the schema doesn't define for ResourceCatalog (Embargoed,
+    Varied, Unknown) keep the `formatting-copy.json` tooltip. The description is
+    plain text now (it was a bold list). `CONDITIONS_OF_ACCESS_DESCRIPTION` and
+    `AccessBadgeCell` are /search's only.
 
 ## `ontology-browser`
 
@@ -350,11 +352,40 @@ these again:
   `global.json` → `researchDomains` (developer, 2026-12-08).
 - The filter drawer's `Reset` and `Done` stay page-owned for now, rather than
   global entries.
-- For the schema run (found 2026-12-21): `repository-matcher.json` →
-  `access.terms.*.description` (open, registered, varied) equal the
-  ResourceCatalog `conditionsOfAccess` enum definitions word for word, and
-  controlled equals Restricted's except for its final period. The terms use the
-  display names (Controlled, Registered), as home does.
+- Schema pass (developer, 2026-12-21). Don't flag these again:
+  - Rows are sources and resource catalogs (`useSourcesList`), so every lookup
+    uses ResourceCatalog. Headers come from `getSchemaLabel` (title casing) and
+    descriptions (header tooltip, filter description, dictionary) from
+    `getSchemaDefinition`, shown as written. Renamed: Access → Conditions of
+    Access, Temporal Coverage → Time Period Covered.
+  - Exception (developer, 2026-12-21; same as home's, see `home`): the
+    Conditions of Access description (header tooltip, filter description,
+    dictionary entry) is the ResourceCatalog `abstract` with Restricted and
+    Closed renamed Controlled and Registered (`withAccessDisplayNames`). The
+    reason: the same names as the values the table shows, and as home.
+  - Access terms are the ResourceCatalog enum definitions, looked up through the
+    display rename (`getAccessDefinition`: Controlled Access → Restricted,
+    Registered Access → Closed). Controlled lost its final period (schema
+    value). Varied Access keeps its copy (`access.terms.variedAccess`): the
+    schema defines Varied, but `enum` doesn't list it, so the helper drops it.
+    Switch it once the source adds it.
+  - The access badges got tooltips (new UI, developer, 2026-12-21): the badge's
+    dictionary term, or, for Embargoed and Unknown (no term),
+    `getAccessDefinition`'s shared `formatting-copy.json` text, as on home.
+  - The Type column shows `collectionType` values. Its description is
+    `collectionType`'s abstract, and its terms are `collectionType`'s enum
+    definitions (identical to the old copy).
+  - Exception (repository matcher only, 2026-12-21): the Type header, filter
+    name and chips stay "Type" (`table.columns.type.label`), not the schema's
+    "Resource Type", to match home. Switch only if you decide otherwise for
+    both.
+  - The research domain terms stay `global.json` → `researchDomains`: `genre`
+    has no enum definitions (source fix).
+  - `info.filterDescription` was never read and is gone.
+- Source fixes (2026-12-21): `genre` has no `disambiguatingDescription` for its
+  values. `infectiousAgent`'s ResourceCatalog `alternateName` is "Pathogen
+  species", in sentence case unlike the other types (title casing hides it
+  here).
 
 ## `resources`
 

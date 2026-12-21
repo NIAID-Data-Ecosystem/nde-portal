@@ -11,13 +11,10 @@ import {
   LinkCell,
 } from 'src/components/table';
 import type { AccessTypes } from 'src/utils/api/types';
+import { getAccessDefinition } from 'src/utils/formatting/conditionsOfAccessDefinitions';
 
 import type { TableData } from '.';
-import {
-  formatDomainName,
-  formatTypeName,
-  getAccessDefinition,
-} from './helpers';
+import { formatDomainName, formatTypeName } from './helpers';
 
 /*
 Columns for the Home page's "Explore All Included Resources" table (the shared

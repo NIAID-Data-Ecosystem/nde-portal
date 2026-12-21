@@ -4,6 +4,10 @@ import React from 'react';
 import { renderWithClient } from 'src/__tests__/mocks/utils';
 import RepositoryMatcher from 'src/pages/repository-matcher';
 import { useRepositoryMatcherData } from 'src/views/repository-matcher/hooks/useRepositoryMatcherData';
+import { REPOSITORY_MATCHER_COLUMNS } from 'src/views/repository-matcher/table-config';
+
+// The access column's header and description come from the schema.
+const ACCESS_COLUMN = REPOSITORY_MATCHER_COLUMNS.find(c => c.id === 'coa')!;
 
 jest.mock('src/views/repository-matcher/hooks/useRepositoryMatcherData');
 
@@ -118,9 +122,11 @@ describe('RepositoryMatcher page', () => {
     expect(screen.getByText(/sorted by name, descending/i)).toBeInTheDocument();
 
     // Another column starts at its own default and the old one clears.
-    const accessHeader = screen.getByRole('columnheader', { name: /access/i });
+    const accessHeader = screen.getByRole('columnheader', {
+      name: ACCESS_COLUMN.header,
+    });
     await user.click(
-      within(accessHeader).getByRole('button', { name: /^access$/i }),
+      within(accessHeader).getByRole('button', { name: ACCESS_COLUMN.header }),
     );
     expect(accessHeader).toHaveAttribute('aria-sort', 'ascending');
     expect(nameHeader).not.toHaveAttribute('aria-sort');
@@ -129,13 +135,17 @@ describe('RepositoryMatcher page', () => {
 
   it('describes headers from an info button, separate from sorting', async () => {
     await renderPage();
-    const access = screen.getByRole('columnheader', { name: /access/i });
+    const access = screen.getByRole('columnheader', {
+      name: ACCESS_COLUMN.header,
+    });
     expect(
-      within(access).getByRole('button', { name: /^access$/i }),
+      within(access).getByRole('button', { name: ACCESS_COLUMN.header }),
     ).toBeInTheDocument();
     expect(
-      within(access).getByRole('button', { name: 'About Access' }),
-    ).toHaveAccessibleDescription(/access-level definitions/i);
+      within(access).getByRole('button', {
+        name: `About ${ACCESS_COLUMN.header}`,
+      }),
+    ).toHaveAccessibleDescription(ACCESS_COLUMN.description as string);
     expect(access).not.toHaveAttribute('aria-sort');
   });
 

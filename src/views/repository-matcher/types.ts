@@ -55,8 +55,6 @@ export type RepositoryMatcherColumn<TValue = any> = ColumnDef<
    */
   filter?: RepositoryMatcherFilterConfig<TValue>;
   info?: {
-    /** Tooltip description for the filters section. */
-    filterDescription?: string;
     /** Definitions of the column's values, listed in the data dictionary. */
     terms?: {
       label?: string;
