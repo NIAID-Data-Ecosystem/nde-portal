@@ -329,6 +329,41 @@ describe('DataTable', () => {
     expect(screen.queryByRole('status')).not.toBeInTheDocument();
   });
 
+  it('keeps the empty state up while an empty result changes, with no skeleton', async () => {
+    // E.g. typing on in a search that already matches nothing: each pause
+    // filters to a new, still empty, set of rows.
+    const ui = (data: File[]) => (
+      <DataTable
+        label='Files'
+        data={data}
+        columns={COLUMNS}
+        getRowId={getRowId}
+      />
+    );
+    const { rerender } = await setup(ui([]));
+    const tbody = table().querySelector('tbody')!;
+    const added: Node[] = [];
+    const observer = new MutationObserver(records =>
+      records.forEach(record => added.push(...record.addedNodes)),
+    );
+    observer.observe(tbody, { childList: true, subtree: true });
+    try {
+      for (let i = 0; i < 3; i++) {
+        rerender(ui([]));
+        await act(async () => {});
+      }
+      observer
+        .takeRecords()
+        .forEach(record => added.push(...record.addedNodes));
+    } finally {
+      observer.disconnect();
+    }
+    // Nothing replaced the empty state, not even for one render.
+    expect(added).toEqual([]);
+    expect(within(table()).getByText('No results')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Name' })).toBeEnabled();
+  });
+
   it('spans empty and error messages across every column', async () => {
     const { rerender } = await setup(
       <DataTable

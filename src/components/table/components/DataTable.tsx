@@ -191,8 +191,11 @@ const DataTableView = <TRow,>({
       : deferredRows;
   const loading = !!status?.loading;
   // While the first rows are still on their way, keep the skeleton rather
-  // than flashing the empty state.
-  const showSkeleton = (loading || rowsPending) && rows.length === 0;
+  // than flashing the empty state. Only while loading: a new set of rows with
+  // none before already shows its first ones (above), so the only rows still
+  // pending with nothing to show are another empty set, e.g. a search that
+  // still matches nothing as the user types on, which keeps the empty state.
+  const showSkeleton = loading && rows.length === 0;
   // Loading with rows on screen: they stay up, and a small indicator says
   // newer ones are on the way. It stays until those rows are on screen, not
   // just until loading ends: the new rows render in the background pass
