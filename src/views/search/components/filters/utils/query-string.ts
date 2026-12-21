@@ -2,6 +2,7 @@ import { isEqual, isPlainObject, omit, uniqWith } from 'lodash';
 import {
   SHOW_CONTENT_TYPE_RESOURCE_TYPE_MATCHING,
   SHOW_FILTER_ANY_NO_EXCLUSIVITY,
+  SHOW_FILTER_METADATA_AVAILABILITY,
 } from 'src/utils/feature-flags';
 import { formatResourceTypeForAPI } from 'src/utils/formatting/formatResourceType';
 import {
@@ -350,20 +351,17 @@ export const getSelectedFilterDisplay = (
 };
 
 /**
- * Resolves mutual exclusivity between "Any" (_exists_) / "No" (-_exists_)
- * and a facet's other values:
- *   - Checking "Any" or "No" deselects every other value for that facet,
- *     including the opposite of itself.
- *   - Checking a normal value while "Any"/"No" is still active drops
- *     "Any"/"No" so only the real value(s) remain.
+ * Applies the selection rules for a facet's exclusive options, "Specified"
+ * (_exists_) and, without SHOW_FILTER_METADATA_AVAILABILITY, "Unspecified"
+ * (-_exists_):
+ *   - Checking an exclusive option deselects everything else in the facet.
+ *   - Checking anything else while an exclusive option is selected deselects
+ *     that option.
  *
- * The second rule is a no-op for the sidebar checkbox list (FiltersList),
- * since once "Any"/"No" is checked there, every other checkbox is hidden
- * and can't be clicked until "Any"/"No" is unchecked first. It's load-bearing
- * for the Visual Summary charts, though: chart slices aren't hidden the same
- * way, so a user can click a real value's slice (e.g. "Influenza") while
- * "Any"/"No" is still selected from the sidebar, producing exactly the
- * mixed state this rule cleans up.
+ * With SHOW_FILTER_METADATA_AVAILABILITY, only "Specified" is exclusive.
+ * "Unspecified" can be combined with values, e.g. Unspecified + Enterovirus
+ * finds records with no pathogen OR with Enterovirus. Checking "Unspecified"
+ * while "Specified" is selected swaps one for the other.
  *
  * `values` is the full new set of checked values for the facet (as emitted
  * by the checkbox group or chart click handler); `prevValues` is what was
@@ -371,39 +369,42 @@ export const getSelectedFilterDisplay = (
  * `{ [key]: string[] }` object form used for _exists_/-_exists_ in
  * SelectedFilterType.
  *
- * Behind the SHOW_FILTER_ANY_NO_EXCLUSIVITY feature flag: until approved for
- * production, this function is a no-op and "Any"/"No" behaves like any other
- * checkbox value (no auto-deselection of other values).
+ * With neither SHOW_FILTER_ANY_NO_EXCLUSIVITY nor
+ * SHOW_FILTER_METADATA_AVAILABILITY, this function is a no-op.
  */
 export const sanitizeExistsFilterValues = <T extends SelectedFilterValueType>(
   values: T[],
   prevValues: T[],
 ): T[] => {
-  if (!SHOW_FILTER_ANY_NO_EXCLUSIVITY) {
+  if (!SHOW_FILTER_ANY_NO_EXCLUSIVITY && !SHOW_FILTER_METADATA_AVAILABILITY) {
     return values;
   }
 
   const normalize = (v: T): string =>
     typeof v === 'object' ? Object.keys(v)[0] : v;
 
-  const isExistsType = (v: T) => {
+  const isExclusive = (v: T) => {
     const key = normalize(v);
-    return key === '_exists_' || key === '-_exists_';
+    return (
+      key === '_exists_' ||
+      (key === '-_exists_' && !SHOW_FILTER_METADATA_AVAILABILITY)
+    );
   };
 
   const prevKeys = prevValues.map(normalize);
-  const added = values.filter(v => !prevKeys.includes(normalize(v)));
-  const addedExists = added.find(isExistsType);
+  const addedExclusive = values.find(
+    v => isExclusive(v) && !prevKeys.includes(normalize(v)),
+  );
 
-  // "Any"/"No" was just checked: it overrides every other selection.
-  if (addedExists) {
-    return [addedExists];
+  // An exclusive option was just checked: it replaces every other selection.
+  if (addedExclusive) {
+    return [addedExclusive];
   }
 
-  // A normal value is checked while "Any"/"No" is still present from a
-  // previous selection (only reachable via Visual Summary charts): drop "Any"/"No" so only the normal value(s) remain.
-  if (values.some(v => !isExistsType(v)) && values.some(isExistsType)) {
-    return values.filter(v => !isExistsType(v));
+  // Something else was checked while an exclusive option is still selected:
+  // drop the exclusive option.
+  if (values.some(v => !isExclusive(v)) && values.some(isExclusive)) {
+    return values.filter(v => !isExclusive(v));
   }
 
   return values;

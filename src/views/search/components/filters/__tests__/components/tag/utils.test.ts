@@ -1,4 +1,8 @@
-import { generateTagName, generateTags } from '../../../components/tag/utils';
+import {
+  generateTagName,
+  generateTags,
+  groupTags,
+} from '../../../components/tag/utils';
 
 describe('tag/utils', () => {
   const configMap = {
@@ -50,7 +54,7 @@ describe('tag/utils', () => {
     expect(generateTagName('@type', configMap['@type'])).toBe('Resource Type');
   });
 
-  it('creates date range as single tag and skips empty date payload', () => {
+  it('creates date range as single tag', () => {
     expect(
       generateTags({ date: ['2020-01-01', '2021-12-31'] } as any, configMap),
     ).toEqual([
@@ -63,9 +67,30 @@ describe('tag/utils', () => {
       },
     ]);
 
+    // The "no date" option shares the range's tag.
+    expect(
+      generateTags(
+        {
+          date: ['2020-01-01', '2021-12-31', { '-_exists_': ['date'] }],
+        } as any,
+        configMap,
+      ).map(tag => tag.displayValue),
+    ).toEqual(['From 2020-01-01 to 2021-12-31']);
+  });
+
+  it('tags a date Specified or Unspecified selected without a range', () => {
+    // It narrows the results on its own, so it must show.
     expect(
       generateTags({ date: [{ _exists_: ['date'] }] } as any, configMap),
-    ).toEqual([]);
+    ).toEqual([
+      {
+        key: 'date-0',
+        filterKey: 'date',
+        name: 'Date',
+        value: { _exists_: ['date'] },
+        displayValue: 'Specified',
+      },
+    ]);
   });
 
   it('creates a tag when filter values are unexpectedly a string', () => {
@@ -214,6 +239,42 @@ describe('tag/utils', () => {
         displayValue: 'ImmPort',
       },
       { filterKey: 'notInSchema', name: 'notInSchema', displayValue: 'b' },
+    ]);
+  });
+
+  it('groups tags by filter in order of first appearance', () => {
+    const tags = generateTags(
+      {
+        _or: [
+          { 'includedInDataCatalog.name': ['ImmPort'] },
+          { _id: ['dde_123'] },
+        ],
+        conditionsOfAccess: ['open', 'restricted'],
+        'includedInDataCatalog.name': ['Zenodo'],
+      } as any,
+      configMap,
+    );
+
+    expect(
+      groupTags(tags).map(({ filterKey, name, tags }) => ({
+        filterKey,
+        name,
+        values: tags.map(tag => tag.displayValue),
+      })),
+    ).toEqual([
+      // A field's `_or` values and its own values share one group.
+      {
+        filterKey: 'includedInDataCatalog.name',
+        // Not in this config, so named from the schema definitions.
+        name: 'Source Name',
+        values: ['ImmPort', 'Zenodo'],
+      },
+      { filterKey: '_id', name: 'ID', values: ['dde_123'] },
+      {
+        filterKey: 'conditionsOfAccess',
+        name: 'Conditions',
+        values: ['coa-open', 'coa-restricted'],
+      },
     ]);
   });
 });

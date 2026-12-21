@@ -33,6 +33,7 @@ import {
   defaultSelectedFilters,
   shouldApplyDefaultDate,
 } from 'src/views/search/config/defaultQuery';
+import { normalizeFilterAliases } from 'src/views/search/config/filter-aliases';
 import { tabs } from 'src/views/search/config/tabs';
 import { PaginationProvider } from 'src/views/search/context/pagination-context';
 import { SearchResultsFetchedProvider } from 'src/views/search/context/search-results-fetched-context';
@@ -70,7 +71,7 @@ const Search: NextPage<{
     const filterString = Array.isArray(queryFilters)
       ? queryFilters.join('')
       : queryFilters || '';
-    return queryFilterString2Object(filterString) || {};
+    return normalizeFilterAliases(queryFilterString2Object(filterString) || {});
   }, [router.query.filters]);
 
   // Currently applied filters
@@ -135,8 +136,8 @@ const Search: NextPage<{
 
       const prevValues = getFacetSelection(selectedFilters, facet);
 
-      // Checking "Any"/"No" clears everything else for this facet, and
-      // checking a normal value clears "Any"/"No" if it was active.
+      // "Specified"/"Unspecified" selection rules (see
+      // sanitizeExistsFilterValues).
       const sanitizedValues = sanitizeExistsFilterValues(values, prevValues);
 
       // Facets inside an `_or` group are updated within the group rather than

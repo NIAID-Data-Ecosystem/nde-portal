@@ -38,7 +38,6 @@ export const tabs: TabType[] = [
     types: [
       {
         label: SEARCH_COPY.tabs.computationalToolsLabel,
-        accordionLabel: TAB_PLURAL_LABELS.computationalTool,
         type: 'ComputationalTool',
       },
     ],
@@ -48,7 +47,6 @@ export const tabs: TabType[] = [
     types: [
       {
         label: TAB_PLURAL_LABELS.sample,
-        accordionLabel: SEARCH_COPY.tabs.samplesAccordionLabel,
         type: 'Sample',
       },
     ],

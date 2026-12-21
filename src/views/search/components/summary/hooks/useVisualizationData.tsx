@@ -8,6 +8,10 @@ import { useSharedDatasetAggregation } from 'src/views/search/hooks/useSharedDat
 import { FilterConfig } from '../../filters';
 import { SelectedFilterValueType } from '../../filters/types';
 import { mergeFacets } from '../../filters/utils/merge-facets';
+import {
+  getFiltersExcludingFacet,
+  hasOwnFacetCounts,
+} from '../../filters/utils/own-facet-counts';
 import { queryFilterObject2String } from '../../filters/utils/query-string';
 import {
   bucketSmallValues,
@@ -95,7 +99,9 @@ export const useVisualizationData = ({
       : config.chart.defaultOption;
   }, [preferredChartType, config.chart]);
 
-  const filterProperty = config.filterProperty || config.property;
+  // The chart selects with the filter's own property, like the filter panel,
+  // so a value selected in either shows as selected in both.
+  const filterProperty = config.property;
   const isHistogramChart =
     chartType === 'histogram' || config.queryType === 'histogram';
 
@@ -121,33 +127,67 @@ export const useVisualizationData = ({
     ],
   );
 
+  // Like the panel, the chart counts its filter without that filter's own
+  // selections (see `getFiltersExcludingFacet`), so selecting a slice keeps
+  // the other slices. Only the aggregation the chart reads gets these params;
+  // with nothing selected they equal `scopedAggParams`.
+  const ownExtraFilter = useMemo(
+    () =>
+      hasOwnFacetCounts(config)
+        ? queryFilterObject2String(
+            getFiltersExcludingFacet(searchState.filters || {}, filterProperty),
+          ) || ''
+        : extraFilter,
+    [config, searchState.filters, filterProperty, extraFilter],
+  );
+  const ownAggParams = useMemo(
+    () => ({ ...scopedAggParams, extra_filter: ownExtraFilter }),
+    [scopedAggParams, ownExtraFilter],
+  );
+  // The category whose aggregation the chart reads: Shared/Dataset for a
+  // category without its own (see `selectAggregationForConfig`).
+  const chartCategory: FilterConfig['category'] =
+    config.category === 'sample' ||
+    config.category === 'computationalTool' ||
+    config.category === 'dataCollection'
+      ? config.category
+      : 'sharedDataset';
+  const paramsFor = (category: FilterConfig['category']) =>
+    category === chartCategory ? ownAggParams : scopedAggParams;
+
   // Each hook is scoped to a specific record type, mirroring the filter panel.
   // React Query deduplicates these against the identical calls already made by
   // the filters panel (Filters component), so no extra network requests are
   // fired (data is served from cache).
 
   // Sample filters: @type:Sample AND additionalType:"BioSample"
-  const bioSampleAgg = useBioSampleAggregation(scopedAggParams, {
+  const bioSampleAgg = useBioSampleAggregation(paramsFor('sample'), {
     enabled: isActive && hasChartConfig,
   });
 
   // Computational Tool filters: @type:ComputationalTool
   const computationalToolAgg = useComputationalToolAggregation(
-    scopedAggParams,
+    paramsFor('computationalTool'),
     {
       enabled: isActive && hasChartConfig,
     },
   );
 
   // Shared/Dataset filters: all types except non-BioSample Sample records
-  const sharedDatasetAgg = useSharedDatasetAggregation(scopedAggParams, {
-    enabled: isActive && hasChartConfig,
-  });
+  const sharedDatasetAgg = useSharedDatasetAggregation(
+    paramsFor('sharedDataset'),
+    {
+      enabled: isActive && hasChartConfig,
+    },
+  );
 
   // Data Collection filters: @type:DataCollection
-  const dataCollectionAgg = useDataCollectionAggregation(scopedAggParams, {
-    enabled: isActive && hasChartConfig,
-  });
+  const dataCollectionAgg = useDataCollectionAggregation(
+    paramsFor('dataCollection'),
+    {
+      enabled: isActive && hasChartConfig,
+    },
+  );
 
   // The response for this chart's category. This ensures chart counts match the
   // filter panel counts exactly.

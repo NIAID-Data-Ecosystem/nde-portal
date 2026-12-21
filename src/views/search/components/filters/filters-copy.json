@@ -14,7 +14,8 @@
       "searchPlaceholder": "Search filters",
       "noItemsFound": "No filters found"
     },
-    "searchPlaceholder": "Search {{name}} filters"
+    "searchPlaceholder": "Search {{name}} filters",
+    "selectionTagSwitch": "Show selection count as tag (dev-only)"
   },
   "categories": {
     "sharedDataset": "Shared / Dataset",
@@ -22,6 +23,15 @@
     "computationalTool": "Computational Tool",
     "sample": "Sample",
     "dataCollection": "Data Collection"
+  },
+  "section": {
+    "selectedCount": {
+      "other": "{{count}} selected"
+    },
+    "clear": {
+      "label": "Clear Selection",
+      "ariaLabel": "Clear Selection in {{name}}"
+    }
   },
   "sourceGroups": {
     "label": "{{label}} Repositories"
@@ -32,9 +42,11 @@
     "disclaimer": "Click the icon <inactiveIcon/> next to a filter to show or hide the display of its chart. A filled icon <activeIcon/> indicates the chart is visible."
   },
   "list": {
-    "emptyState": "No results with {{name}} information."
+    "emptyState": "No results with {{name}} information.",
+    "searchEmptyState": "No {{name}} filters match your search."
   },
   "existsOptions": {
+    "heading": "Metadata Availability",
     "any": "Any {{name}}",
     "none": "No {{name}}",
     "specified": "Specified",
@@ -62,10 +74,23 @@
   },
   "tags": {
     "heading": "Filtered by:",
+    "groupedHeading": "Active Filters <count>({{count}})</count>",
+    "valueLabel": "{{name}}: {{value}}",
     "removeAriaLabel": "Remove {{label}} filter",
+    "groupClear": {
+      "label": "Clear"
+    },
     "dateRange": "From {{start}} to {{end}}",
     "any": "Any",
     "none": "None",
     "idName": "ID"
+  },
+  "filterLogic": {
+    "label": "How are my filters combined?",
+    "description": "Your results must meet **all** of the following criteria:",
+    "and": "AND",
+    "anyOf": "At least one of the following:",
+    "specified": "any specified {{name}}",
+    "unspecified": "no specified {{name}}"
   }
 }

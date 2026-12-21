@@ -71,7 +71,42 @@ export const SHOW_PROGRAM_RESOURCE_UI = !isProd;
 // "Any"/"No" deselects any previously selected values for that filter, and
 // checking a normal value while "Any"/"No" is active drops "Any"/"No". To
 // enable in production, set this flag to `true`.
+// SHOW_FILTER_METADATA_AVAILABILITY replaces this behavior where enabled.
 export const SHOW_FILTER_ANY_NO_EXCLUSIVITY = true;
+
+// Show the "Specified" (_exists_) and "Unspecified" (-_exists_) filter options
+// as a "Metadata Availability" section, separate from the filter's values, in
+// non-production environments for testing/review. When enabled: the values
+// stay listed and selectable whichever option is checked, the filter search
+// matches values only, checking "Specified" deselects everything else in the
+// filter, and "Unspecified" can be combined with values (OR-ed). Replaces
+// SHOW_FILTER_ANY_NO_EXCLUSIVITY's behavior. To enable in production, set this
+// flag to `true`.
+export const SHOW_FILTER_METADATA_AVAILABILITY = !isProd;
+
+// Show, in each search filter's header, the number of selected options
+// ("3 selected") beside its name, and a "Clear Selection" button at the top of
+// the open filter, with a restyled header (no left accent bar, tinted trigger
+// when open), in non-production environments for testing/review. To enable in
+// production, set this flag to `true`.
+export const SHOW_FILTER_SELECTION_CONTROLS = !isProd;
+
+// Show a switch in the search filters sidebar that swaps each filter's
+// selection count and "Clear Selection" button for a closable count tag in its
+// header ("3 selected ×", whose × clears the filter), so the team can compare
+// the two designs. The choice is kept in localStorage. Needs
+// SHOW_FILTER_SELECTION_CONTROLS. Non-production environments only, for
+// testing/review. To enable in production, set this flag to `true`.
+export const SHOW_FILTER_SELECTION_TAG_OPTION = !isProd;
+
+// Group the active filter tags above the search results by filter: the filter
+// name shows once per group with a Clear button, the tags show only their
+// values, and Clear All moves beside the "Active Filters" heading. With two or
+// more selections, a collapsed "How are my filters combined?" section below
+// the tags spells out the query in plain language. Non-production
+// environments only, for testing/review. To enable in production, set this
+// flag to `true`.
+export const SHOW_GROUPED_FILTER_TAGS = !isProd;
 
 // Rename the "Any <filter>" (_exists_) and "No <filter>" (-_exists_) filter
 // options and their tags to "Specified" / "Unspecified" in the search filters

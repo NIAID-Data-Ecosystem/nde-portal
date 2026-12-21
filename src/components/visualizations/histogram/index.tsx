@@ -12,6 +12,7 @@ import {
 } from 'src/views/search/components/filters/utils/query-string';
 import { ChartDatum } from 'src/views/search/components/summary/types';
 import { APPLY_DEFAULT_DATE_PARAM } from 'src/views/search/config/defaultQuery';
+import { normalizeFilterAliases } from 'src/views/search/config/filter-aliases';
 import { usePaginationContext } from 'src/views/search/context/pagination-context';
 import { useSearchResultsFetchedContext } from 'src/views/search/context/search-results-fetched-context';
 import { useSearchQueryFromURL } from 'src/views/search/hooks/useSearchQueryFromURL';
@@ -53,7 +54,7 @@ export const DateHistogram = (props: DateHistogramProps) => {
     const filterString = Array.isArray(queryFilters)
       ? queryFilters.join('')
       : queryFilters || '';
-    return queryFilterString2Object(filterString) || {};
+    return normalizeFilterAliases(queryFilterString2Object(filterString) || {});
   }, [router.query.filters]);
 
   const selected = selectedFilters?.['date']?.map(filter => {

@@ -2,20 +2,28 @@ import { Accordion, Box, Text } from '@chakra-ui/react';
 import { useRouter } from 'next/router';
 import React, { useCallback, useMemo, useState } from 'react';
 import { formatText } from 'src/components/rich-text';
+import {
+  SHOW_FILTER_SELECTION_CONTROLS,
+  SHOW_FILTER_SELECTION_TAG_OPTION,
+} from 'src/utils/feature-flags';
+import FILTERS_COPY from 'src/views/search/components/filters/filters-copy.json';
 import { APPLY_DEFAULT_DATE_PARAM } from 'src/views/search/config/defaultQuery';
 import { useSearchResultsFetchedContext } from 'src/views/search/context/search-results-fetched-context';
-import { useBioSampleAggregation } from 'src/views/search/hooks/useBioSampleAggregation';
-import { useComputationalToolAggregation } from 'src/views/search/hooks/useComputationalToolAggregation';
-import { useDataCollectionAggregation } from 'src/views/search/hooks/useDataCollectionAggregation';
-import { useSharedDatasetAggregation } from 'src/views/search/hooks/useSharedDatasetAggregation';
+import { useLocalStorage } from 'usehooks-ts';
 
 import { usePaginationContext } from '../../../context/pagination-context';
 import { useSearchQueryFromURL } from '../../../hooks/useSearchQueryFromURL';
 import { updateRoute } from '../../../utils/update-route';
-import { FILTER_CONFIGS, getFacetPropertiesForCategory } from '../config';
-import FILTERS_COPY from '../filters-copy.json';
+import { FILTER_CONFIGS } from '../config';
 import { useFilterQueries } from '../hooks/useFilterQueries';
-import { FilterCategory, SelectedFilterType } from '../types';
+import { useOwnFacetAggregations } from '../hooks/useOwnFacetAggregations';
+import { useScopedAggregations } from '../hooks/useScopedAggregations';
+import {
+  FilterCategory,
+  FilterSelectionStyle,
+  SelectedFilterType,
+} from '../types';
+import { addBaselineTerms, getBaselineFilters } from '../utils/baseline-terms';
 import {
   getFacetSelection,
   queryFilterObject2String,
@@ -26,6 +34,7 @@ import { FiltersContainer } from './container';
 import { DateFilter } from './date-filter';
 import { FiltersList } from './list';
 import { FiltersSection } from './section';
+import { FiltersSelectionStyleSwitch } from './selection-style-switch';
 
 interface FiltersProps {
   colorPalette?: string;
@@ -52,6 +61,13 @@ export const Filters = React.memo(
     const [userSelectedFilters, setUserSelectedFilters] =
       useState<string[]>(filterIds);
     const { isFiltersFetchEnabled } = useSearchResultsFetchedContext();
+    const [selectionStyle, setSelectionStyle] =
+      useLocalStorage<FilterSelectionStyle>(
+        'search-filters-selection-style',
+        'text',
+        // Read after mount, so the prerendered HTML matches the first render.
+        { initializeWithValue: false },
+      );
 
     const visibleFiltersList = useMemo(
       () =>
@@ -83,76 +99,69 @@ export const Filters = React.memo(
       queryParams.advancedSearch,
     ]);
 
-    // Sample filters: @type:Sample AND additionalType:"BioSample"
-    // Passes extra_filter so counts respect the user's selected filters,
-    // consistent with the Shared/Dataset and Computational Tool hooks.
-    const bioSampleAgg = useBioSampleAggregation(
-      {
-        q: queryParams.q,
-        use_ai_search: queryParams.use_ai_search ?? 'false',
-        advancedSearch: queryParams.advancedSearch,
-        extra_filter: filtersAggParams.extra_filter,
-      },
+    // The same search without the selections made in the panel. It lists
+    // every term each filter offers, so a term the selections rule out stays
+    // in the list with a count of 0 instead of disappearing.
+    const baselineAggParams = useMemo(
+      () => ({
+        ...filtersAggParams,
+        extra_filter:
+          queryFilterObject2String(
+            getBaselineFilters(queryParams.filters || {}),
+          ) || '',
+      }),
+      [filtersAggParams, queryParams.filters],
+    );
+
+    // The four scoped aggregations cover every filter category, so the
+    // unscoped all-facet aggregation is disabled below.
+    const scopedAggregations = useScopedAggregations(filtersAggParams, {
+      enabled: router.isReady,
+    });
+    const baselineScopedAggregations = useScopedAggregations(
+      baselineAggParams,
       { enabled: router.isReady },
     );
 
-    // Computational Tool filters: @type:ComputationalTool
-    // User-selected filters are passed via extra_filter so the counts stay
-    // consistent with what the user has already narrowed down.
-    const computationalToolAgg = useComputationalToolAggregation(
-      {
-        q: queryParams.q,
-        use_ai_search: queryParams.use_ai_search ?? 'false',
-        advancedSearch: queryParams.advancedSearch,
-        extra_filter: filtersAggParams.extra_filter,
-      },
-      { enabled: router.isReady },
-    );
+    // Multi-select faceting: a selected filter is counted as if nothing in it
+    // were selected (other filters still apply), so its unselected values keep
+    // their counts and can be added to the selection.
+    const ownFacetAggregations = useOwnFacetAggregations({
+      configs: visibleFiltersList,
+      filters: queryParams.filters || {},
+      params: filtersAggParams,
+      enabled: router.isReady,
+    });
 
-    // Shared/Dataset filters: all types except non-BioSample Sample records
-    const sharedDatasetAgg = useSharedDatasetAggregation(
-      {
-        q: queryParams.q,
-        use_ai_search: queryParams.use_ai_search ?? 'false',
-        advancedSearch: queryParams.advancedSearch,
-        extra_filter: filtersAggParams.extra_filter,
-      },
-      { enabled: router.isReady },
-    );
-
-    // Data Collection filters: @type:DataCollection.
-    // The category currently has no filters of its own — Content Type covers
-    // DataCollection records from the Shared/Dataset section — so skip the
-    // request rather than send one with no `facets` param.
-    const dataCollectionAgg = useDataCollectionAggregation(
-      {
-        q: queryParams.q,
-        use_ai_search: queryParams.use_ai_search ?? 'false',
-        advancedSearch: queryParams.advancedSearch,
-        extra_filter: filtersAggParams.extra_filter,
-      },
-      {
-        enabled:
-          router.isReady &&
-          getFacetPropertiesForCategory('dataCollection') !== '',
-      },
-    );
-
-    // Use simplified filter queries hook.
-    // The four scoped aggregations above cover every filter category, so the
-    // unscoped all-facet aggregation is disabled here.
     const filtersAggQuery = useFilterQueries({
       configs: visibleFiltersList,
       enabled: isFiltersFetchEnabled,
       enableMainAggregation: false,
       params: filtersAggParams,
-      bioSampleAggregation: bioSampleAgg,
-      computationalToolAggregation: computationalToolAgg,
-      sharedDatasetAggregation: sharedDatasetAgg,
-      dataCollectionAggregation: dataCollectionAgg,
+      ...scopedAggregations,
+      facetAggregations: ownFacetAggregations,
     });
 
-    const { results, error } = filtersAggQuery;
+    const baselineAggQuery = useFilterQueries({
+      configs: visibleFiltersList,
+      enabled: isFiltersFetchEnabled,
+      enableMainAggregation: false,
+      params: baselineAggParams,
+      ...baselineScopedAggregations,
+    });
+
+    // A failed baseline only means terms that don't match go unlisted, so its
+    // error is not shown.
+    const { error } = filtersAggQuery;
+    const results = useMemo(
+      () =>
+        addBaselineTerms(
+          visibleFiltersList,
+          filtersAggQuery.results,
+          baselineAggQuery.results,
+        ),
+      [visibleFiltersList, filtersAggQuery.results, baselineAggQuery.results],
+    );
 
     const groupedFilters = useMemo(() => {
       return visibleFiltersList.reduce((groups, config) => {
@@ -215,7 +224,8 @@ export const Filters = React.memo(
           value => (typeof value === 'object' ? Object.keys(value)[0] : value),
         );
 
-        // Checking "Any"/"No" clears everything else for this facet.
+        // "Specified"/"Unspecified" selection rules (see
+        // sanitizeExistsFilterValues).
         const sanitizedValues = sanitizeExistsFilterValues(values, prevValues);
 
         const updatedValues = sanitizedValues.map(value => {
@@ -271,12 +281,26 @@ export const Filters = React.memo(
         filtersList={FILTER_CONFIGS}
         disabled={disabled}
         onVisibleFiltersChange={setUserSelectedFilters}
+        controls={
+          SHOW_FILTER_SELECTION_CONTROLS &&
+          SHOW_FILTER_SELECTION_TAG_OPTION && (
+            <FiltersSelectionStyleSwitch
+              value={selectionStyle}
+              onChange={setSelectionStyle}
+              colorPalette={colorPalette}
+            />
+          )
+        }
         removeAllFilters={() => {
           resetPagination();
           removeAllFilters();
         }}
       >
-        <Accordion.Root multiple defaultValue={categoryAccordionDefaultIndex}>
+        <Accordion.Root
+          multiple
+          defaultValue={categoryAccordionDefaultIndex}
+          background='white'
+        >
           {groupedCategories.map(([category, filtersInCategory], idx) => {
             return (
               <Accordion.Item
@@ -335,6 +359,16 @@ export const Filters = React.memo(
                             key={id}
                             name={name}
                             description={description}
+                            colorPalette={colorPalette}
+                            selectionStyle={selectionStyle}
+                            // The date range is one selection, whatever its
+                            // stored values (start, end, no-date option).
+                            selectedCount={
+                              id === 'date'
+                                ? Math.min(selected.length, 1)
+                                : selected.length
+                            }
+                            onClear={() => handleSelectedFilters([], property)}
                             filterId={filterConfig.chart ? id : undefined}
                             isVizActive={
                               filterConfig.chart && isVizActive

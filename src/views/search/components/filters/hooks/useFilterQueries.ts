@@ -1,8 +1,10 @@
 import { useQuery } from '@tanstack/react-query';
+import { mapValues } from 'lodash';
 import { useRouter } from 'next/router';
 import { useMemo, useRef } from 'react';
 import { fetchMetadata } from 'src/hooks/api/helpers';
 import { FetchSearchResultsResponse } from 'src/utils/api/types';
+import { SHOW_FILTER_METADATA_AVAILABILITY } from 'src/utils/feature-flags';
 import {
   AggregationQueryParams,
   useAggregation,
@@ -109,6 +111,12 @@ interface UseFilterQueriesOptions {
    * Drives Data Collection filter facet counts and their loading state.
    */
   dataCollectionAggregation?: ScopedAggregationQuery;
+  /**
+   * Per-filter queries, keyed by filter id, that replace the filter's category
+   * aggregation. Used for selected filters, whose counts ignore their own
+   * selections (see `useOwnFacetAggregations`).
+   */
+  facetAggregations?: Record<string, ScopedAggregationQuery>;
 }
 
 export interface UseFilterQueriesResult {
@@ -179,6 +187,7 @@ export const useFilterQueries = ({
   computationalToolAggregation: computationalToolAggregationProp,
   sharedDatasetAggregation: sharedDatasetAggregationProp,
   dataCollectionAggregation: dataCollectionAggregationProp,
+  facetAggregations,
 }: UseFilterQueriesOptions): UseFilterQueriesResult => {
   const bioSampleAggregation = useStableQuery(bioSampleAggregationProp);
   const computationalToolAggregation = useStableQuery(
@@ -191,6 +200,28 @@ export const useFilterQueries = ({
 
   const router = useRouter();
   const queriesEnabled = router.isReady && enabled && enableMainAggregation;
+
+  // Keep a ref to the last fully-resolved results so consumers
+  // see stable data while queries are refetching.
+  const settledResultsRef = useRef<FilterResults>({} as FilterResults);
+
+  // When another filter's selection changes, a filter's own query gets a new
+  // key, and `useQueries` gives it a new observer with no previous data to
+  // keep. If the filter has settled terms, report the query as updating
+  // rather than pending, so the filter keeps showing them (see `finalTerms`)
+  // instead of a skeleton, as the category queries do.
+  const facetQueries = useMemo(
+    () =>
+      facetAggregations &&
+      mapValues(facetAggregations, (query, id) =>
+        query.isPending &&
+        query.isFetching &&
+        settledResultsRef.current[id]?.terms.length
+          ? { ...query, isPending: false }
+          : query,
+      ),
+    [facetAggregations],
+  );
 
   // The unscoped aggregation. Requests a stable facet list (all properties by
   // default) so the query key does not churn with which filters are visible.
@@ -253,19 +284,21 @@ export const useFilterQueries = ({
     const queries = new Set<ScopedAggregationQuery>();
     configs.forEach(config => {
       queries.add(
-        selectQueryForFilter(
-          config,
-          mainQuery,
-          bioSampleAggregation,
-          computationalToolAggregation,
-          sharedDatasetAggregation,
-          dataCollectionAggregation,
-        ),
+        facetQueries?.[config.id] ??
+          selectQueryForFilter(
+            config,
+            mainQuery,
+            bioSampleAggregation,
+            computationalToolAggregation,
+            sharedDatasetAggregation,
+            dataCollectionAggregation,
+          ),
       );
     });
     return Array.from(queries);
   }, [
     configs,
+    facetQueries,
     mainQuery,
     bioSampleAggregation,
     computationalToolAggregation,
@@ -277,25 +310,24 @@ export const useFilterQueries = ({
   const isUpdating = !loading && activeQueries.some(query => query.isFetching);
   const error = activeQueries.find(query => query.error)?.error || null;
 
-  // Keep a ref to the last fully-resolved results so consumers
-  // see stable data while queries are refetching.
-  const settledResultsRef = useRef<FilterResults>({} as FilterResults);
-
   const results = useMemo(() => {
     const prev = settledResultsRef.current;
 
     const next = configs.reduce((acc, config) => {
       let terms: FilterTermType[] = [];
 
-      // Route to the correct scoped aggregation for this filter's category.
-      const activeQuery = selectQueryForFilter(
-        config,
-        mainQuery,
-        bioSampleAggregation,
-        computationalToolAggregation,
-        sharedDatasetAggregation,
-        dataCollectionAggregation,
-      );
+      // This filter's own query if it has one, else its category's scoped
+      // aggregation.
+      const activeQuery =
+        facetQueries?.[config.id] ??
+        selectQueryForFilter(
+          config,
+          mainQuery,
+          bioSampleAggregation,
+          computationalToolAggregation,
+          sharedDatasetAggregation,
+          dataCollectionAggregation,
+        );
       const activeResponse = activeQuery.data;
       const configIsLoading = activeQuery.isPending;
       const configIsUpdating = !configIsLoading && activeQuery.isFetching;
@@ -379,12 +411,18 @@ export const useFilterQueries = ({
               ...mappedTerms,
             ];
 
-            // Append "No" (-_exists_) using missing (only if missing > 0 AND config allows it)
-            if ((facetData.missing || 0) > 0 && config.showMissing !== false) {
+            // Append "No" (-_exists_) using missing, unless the config hides
+            // it. Behind SHOW_FILTER_METADATA_AVAILABILITY it's listed at 0
+            // like "Any" and the values; otherwise only when missing > 0.
+            const missing = facetData.missing || 0;
+            if (
+              config.showMissing !== false &&
+              (missing > 0 || SHOW_FILTER_METADATA_AVAILABILITY)
+            ) {
               terms.push({
                 term: '-_exists_',
                 label: 'No',
-                count: facetData.missing,
+                count: missing,
                 facet: config.property,
               });
             }
@@ -392,8 +430,13 @@ export const useFilterQueries = ({
         }
       }
 
-      const finalTerms =
-        terms.length > 0 ? terms : prev[config.id]?.terms || [];
+      // Fall back to the last settled terms only while this filter's query has
+      // no response. A response with no terms means nothing matches the
+      // selection; falling back then would show the previous terms with their
+      // old counts.
+      const finalTerms = activeResponse?.facets
+        ? terms
+        : prev[config.id]?.terms || [];
 
       acc[config.id] = {
         id: config.id,
@@ -413,6 +456,7 @@ export const useFilterQueries = ({
     return next;
   }, [
     configs,
+    facetQueries,
     mainQuery,
     bioSampleAggregation,
     computationalToolAggregation,

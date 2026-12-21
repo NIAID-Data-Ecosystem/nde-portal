@@ -1,6 +1,13 @@
 import type { ReactNode } from 'react';
 
 /**
+ * How a filter shows its selection: "3 selected" text with a Clear Selection
+ * button in the open filter, or a closable "3 selected" tag in the header
+ * (SHOW_FILTER_SELECTION_TAG_OPTION).
+ */
+export type FilterSelectionStyle = 'text' | 'tag';
+
+/**
  * Simplified filter term representing a single filterable value
  */
 export interface FilterTermType {
@@ -87,8 +94,6 @@ export interface FilterConfig {
   property: string;
   /** Property to categorize filters in the UI */
   category: FilterCategory;
-  /** Optional: The property to use for filtering, if different from property (e.g., 'sourceOrganization.name') */
-  filterProperty?: string;
   /** Tooltip description */
   description: ReactNode;
   /** Query type determines how the API query is built */

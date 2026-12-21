@@ -1,13 +1,13 @@
-import { Box, List, Text } from '@chakra-ui/react';
+import { Box, FlexProps, List, Text } from '@chakra-ui/react';
 import SEARCH_COPY from 'configs/content/search.json';
 import Empty from 'src/components/empty';
 import { Link } from 'src/components/link';
 import { formatText } from 'src/components/rich-text';
 import { RESERVED_CHARS } from 'src/utils/querystring-helpers';
 
-export const EmptyState = () => {
+export const EmptyState = ({ ...props }: FlexProps) => {
   return (
-    <Empty message={SEARCH_COPY.noResults.title} alignSelf='center'>
+    <Empty message={SEARCH_COPY.noResults.title} alignSelf='center' {...props}>
       <Text>{SEARCH_COPY.noResults.body}</Text>
       <Box
         p={4}

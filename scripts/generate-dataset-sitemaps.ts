@@ -3,7 +3,12 @@
 // 1. All datasets belonging to IID sources from the NDE API.
 // 2. The top 5 scoring results (meta.completeness.total_score) for Generalist sources.
 //    - Note: For Omics, it fetches the top 5 scoring results for each of the SD publishers from the Omics Discovery Index (OmicsDI).
-// The results are then written to a separate sitemap XML file (by source).
+// The results are then written to a separate sitemap XML file (by source), named after the source's
+// key in the API's /metadata `src` (e.g. `acd_niaid.xml`) rather than its display name, so renaming a
+// source doesn't change its sitemap URL. Sitemaps left over from earlier runs are deleted.
+//
+// In production, robots.txt and the sitemaps are deployed only by the weekly
+// generate_seo_artifacts workflow; deploy_prod excludes them from its S3 sync.
 import fs from 'fs';
 import path from 'path';
 import { fetchMetadata } from 'src/hooks/api/helpers';
@@ -107,9 +112,9 @@ const toCsv = (groups: { source: string; results: FormattedResource[] }[]) => {
 
 // ------------------ API Helpers ------------------
 
-// Fetch the source ids grouped by domain (e.g. iid, generalist) from the NDE API.
+// Fetch the sources grouped by domain (e.g. iid, generalist) from the NDE API.
 const fetchSourceIdsGroupedByDomain = async (): Promise<
-  Record<Domains, string[]>
+  Record<Domains, Source[]>
 > => {
   // Metadata endpoint to fetch all sources by domain.
   const metadata = await fetchMetadata();
@@ -118,8 +123,8 @@ const fetchSourceIdsGroupedByDomain = async (): Promise<
     throw new Error('Failed to fetch metadata from API');
   }
 
-  return Object.values(metadata.src).reduce<Record<Domains, string[]>>(
-    (acc, src) => {
+  return Object.entries(metadata.src).reduce<Record<Domains, Source[]>>(
+    (acc, [id, src]) => {
       if (src?.sourceInfo?.parentCollection) {
         return acc; // Skip if the source has a parent collection
       }
@@ -143,7 +148,7 @@ const fetchSourceIdsGroupedByDomain = async (): Promise<
 
       // Add the source to the NIAID array if it is funded by NIAID. Otherwise, add it to the domain array.
       // This ensures that NIAID sources are prioritized in the sitemap.
-      funded ? acc.NIAID.push(name) : acc[genre].push(name);
+      funded ? acc.NIAID.push({ id, name }) : acc[genre].push({ id, name });
 
       return acc;
     },
@@ -216,17 +221,14 @@ const fetchTopScoringResultsForSDPublishers = async (
 
 // Fetch the top scoring results (based on scoring criteria) for each source provided.
 const fetchTopScoringResults = async (
-  sources: string[],
+  sources: Source[],
   fields: string[] = ['_id'],
-): Promise<{ source: string; results: FormattedResource[] }[]> => {
-  const groupedTopScoringResults: {
-    source: string;
-    results: FormattedResource[];
-  }[] = [];
+): Promise<SourceGroup[]> => {
+  const groupedTopScoringResults: SourceGroup[] = [];
 
   const scoring_query = buildScoringQuery(SCORING_CRITERIA);
 
-  for (const source of sources) {
+  for (const { id, name: source } of sources) {
     const params: Params = {
       q: `includedInDataCatalog.name:"${source}" AND ${scoring_query}`,
       sort: '-_meta.completeness.total_score',
@@ -242,7 +244,7 @@ const fetchTopScoringResults = async (
             )
           : (await fetchAllSearchResults(params))?.results || [];
 
-      groupedTopScoringResults.push({ source, results: data });
+      groupedTopScoringResults.push({ id, source, results: data });
     } catch (err: any) {
       console.error(`❌ Failed to fetch results for "${source}":`, err.message);
     }
@@ -256,6 +258,11 @@ const fetchTopScoringResults = async (
 // ------------------ Main : Datasets ------------------
 type Domains = 'IID' | 'Generalist' | 'NIAID';
 
+// `id` is the source's key in /metadata `src` (used for the sitemap filename);
+// `name` is its display name (used in queries and logs).
+type Source = { id: string; name: string };
+type SourceGroup = { id: string; source: string; results: FormattedResource[] };
+
 const generateSitemapDatasetsBySource = async (
   domains: Domains[] = ['IID', 'Generalist'],
   fields?: string[],
@@ -264,19 +271,21 @@ const generateSitemapDatasetsBySource = async (
     console.log('🔍 Generating from API:', process.env.NEXT_PUBLIC_API_URL);
 
     const sources = await fetchSourceIdsGroupedByDomain();
-    const sitemapDatasets: { source: string; results: FormattedResource[] }[] =
-      [];
+    const sitemapDatasets: SourceGroup[] = [];
 
     //  IID(and NIAID) results → fetch all the dataset ids.
+    // Each source is in exactly one domain, so the two lists don't overlap.
     if (domains.includes('IID')) {
-      const iidSources = Array.from(
-        new Set([...(sources['NIAID'] || []), ...(sources['IID'] || [])]),
-      );
+      const iidSources = [
+        ...(sources['NIAID'] || []),
+        ...(sources['IID'] || []),
+      ];
 
       const iidResults = await Promise.all(
-        iidSources.map(async source => ({
-          source,
-          results: await fetchAllResourcesBySource(source, fields),
+        iidSources.map(async ({ id, name }) => ({
+          id,
+          source: name,
+          results: await fetchAllResourcesBySource(name, fields),
         })),
       );
 
@@ -346,9 +355,7 @@ function chunkArray<T>(arr: T[], size: number): T[][] {
   return chunks;
 }
 
-const writeSitemapContentPerSource = async (
-  sources: { source: string; results: FormattedResource[] }[],
-) => {
+const writeSitemapContentPerSource = async (sources: SourceGroup[]) => {
   const totalSitemapURLSCount = sources.reduce(
     (sum, { results }) => sum + results.length,
     0,
@@ -362,13 +369,13 @@ const writeSitemapContentPerSource = async (
   // Filenames of the sitemaps successfully written, used to build the index.
   const writtenSitemaps: string[] = [];
 
-  for (const { source, results } of sources) {
+  for (const { id, source, results } of sources) {
     if (results.length === 0) {
       console.warn(`⚠️ No results found for source: ${source}`);
       continue;
     }
 
-    const safeSourceName = source.replace(/[^a-zA-Z0-9-_]/g, '_').toLowerCase();
+    const safeSourceId = id.replace(/[^a-zA-Z0-9-_]/g, '_').toLowerCase();
     const urls = results.map(r => `${LOC_PATH}${r._id}`);
 
     // Split into chunks
@@ -378,8 +385,8 @@ const writeSitemapContentPerSource = async (
       const label = String(index + 1).padStart(2, '0'); // 01, 02, 03
       const filename =
         chunks.length === 1
-          ? `${safeSourceName}.xml`
-          : `${safeSourceName}-${label}.xml`;
+          ? `${safeSourceId}.xml`
+          : `${safeSourceId}-${label}.xml`;
       const sitemapPath = path.join(OUTPUT_SITEMAP_DIR, filename);
 
       const sitemapContent = buildSitemapXML(chunk);
@@ -401,16 +408,32 @@ const writeSitemapContentPerSource = async (
     });
   }
 
+  // Fail rather than continue: removing stale sitemaps would empty the
+  // directory, and the weekly workflow would deploy no dataset sitemaps.
+  if (writtenSitemaps.length === 0) {
+    throw new Error('No sitemaps were written.');
+  }
+
+  removeStaleSitemaps(writtenSitemaps);
   writeSitemapIndex(writtenSitemaps);
+};
+
+// Delete sitemaps left over from earlier runs (e.g. a source that was renamed
+// or removed, or a source with fewer chunks), so only this run's set is deployed.
+const removeStaleSitemaps = (currentFilenames: string[]) => {
+  const keep = new Set([...currentFilenames, SITEMAP_INDEX_FILENAME]);
+  const stale = fs
+    .readdirSync(OUTPUT_SITEMAP_DIR)
+    .filter(file => file.endsWith('.xml') && !keep.has(file));
+
+  for (const file of stale) {
+    fs.unlinkSync(path.join(OUTPUT_SITEMAP_DIR, file));
+    console.log(`🗑️ Removed stale sitemap: ${file}`);
+  }
 };
 
 // Write a sitemap index listing every sitemap written in this run.
 const writeSitemapIndex = (filenames: string[]) => {
-  if (filenames.length === 0) {
-    console.warn('⚠️ No sitemaps were written — skipping sitemap index.');
-    return;
-  }
-
   const indexPath = path.join(OUTPUT_SITEMAP_DIR, SITEMAP_INDEX_FILENAME);
   const lastmod = new Date().toISOString();
   const indexContent = buildSitemapIndexXML([...filenames].sort(), lastmod);

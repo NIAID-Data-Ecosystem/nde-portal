@@ -5918,8 +5918,9 @@ test.describe('a11y: Search — error', () => {
 // Columns popover are scanned in the table-view section at the end.
 
 /** Put the page into the populated, results-rendered state used by the
- * interaction scans below (mirrors the populated describe block). */
-async function gotoPopulated(page: Page) {
+ * interaction scans below (mirrors the populated describe block). `path`
+ * carries extra query params, such as selected filters. */
+async function gotoPopulated(page: Page, path = ROUTE) {
   await page.route('**/query*', route =>
     route.fulfill({
       status: 200,
@@ -5941,12 +5942,79 @@ async function gotoPopulated(page: Page) {
       body: JSON.stringify({ data: [] }),
     }),
   );
-  await page.goto(ROUTE, { waitUntil: 'domcontentloaded' });
+  await page.goto(path, { waitUntil: 'domcontentloaded' });
   // Results rendered — the toolbar (Download Metadata) and search bar are present.
   await expect(
     page.getByRole('link', { name: new RegExp(DATASET_NAME, 'i') }).first(),
   ).toBeVisible();
 }
+
+// --- Active filters: grouped tags + "How are my filters combined?" ----------
+
+// Three filters, one with Unspecified, in the URL's own filter syntax. The
+// default date range is opted out so the groups are exactly these.
+const ACTIVE_FILTERS_ROUTE = `${ROUTE}?${new URLSearchParams({
+  filters: [
+    '(infectiousAgent.displayName.raw:("Enterovirus" OR "Klebsiella") OR (-_exists_:("infectiousAgent.displayName.raw")))',
+    '(includedInDataCatalog.name:("Zenodo" OR "ImmPort"))',
+    '(species.displayName.raw:("Homo sapiens"))',
+  ].join(' AND '),
+  applyDefaultDate: 'false',
+})}`;
+
+test.describe('a11y: Search — active filters', () => {
+  // Grouped tags are behind SHOW_GROUPED_FILTER_TAGS, on in the staging build
+  // this suite runs against.
+  const explanationTrigger = (page: Page) =>
+    page.getByRole('button', { name: 'How are my filters combined?' });
+
+  test('passes axe with grouped tags and the explanation open', async ({
+    page,
+  }, testInfo) => {
+    await gotoPopulated(page, ACTIVE_FILTERS_ROUTE);
+    await expect(
+      page.getByRole('group', { name: 'Pathogen Species' }),
+    ).toBeVisible();
+
+    // The explanation is collapsed by default; its criteria only exist in the
+    // accessibility tree once it is open.
+    await explanationTrigger(page).click();
+    await expect(
+      page.getByText(
+        'Enterovirus, Klebsiella, or no specified pathogen species.',
+      ),
+    ).toBeVisible();
+
+    await runAxeScans(page, testInfo, 'active-filters');
+  });
+
+  test('is keyboard operable and keeps focus in the tags on removal', async ({
+    page,
+  }) => {
+    await gotoPopulated(page, ACTIVE_FILTERS_ROUTE);
+
+    const trigger = explanationTrigger(page);
+    const criterion = page.getByText('Zenodo or ImmPort.');
+    await expectKeyboardOpens(trigger, criterion);
+    await expect(trigger).toHaveAttribute('aria-expanded', 'true');
+    await trigger.press('Enter');
+    await expect(criterion).toBeHidden();
+
+    // Removing a tag by keyboard takes its button off the page; focus moves
+    // to the remove button now in its place instead of falling to <body>.
+    const remove = page.getByRole('button', {
+      name: 'Remove Pathogen Species: Klebsiella filter',
+    });
+    await remove.focus();
+    await remove.press('Enter');
+    await expect(remove).toHaveCount(0);
+    await expect(
+      page.getByRole('button', {
+        name: 'Remove Pathogen Species: Unspecified filter',
+      }),
+    ).toBeFocused();
+  });
+});
 
 // --- Search bar "Type" options menu (CheckboxMenu popover) --------------------
 

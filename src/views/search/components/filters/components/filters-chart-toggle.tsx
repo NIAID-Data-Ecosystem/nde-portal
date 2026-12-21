@@ -1,4 +1,4 @@
-import { Icon, IconButton, Text } from '@chakra-ui/react';
+import { Icon, IconButton, IconButtonProps, Text } from '@chakra-ui/react';
 import { FaChartPie } from 'react-icons/fa6';
 import { formatText, RichText } from 'src/components/rich-text';
 
@@ -29,11 +29,12 @@ export const FiltersChartToggle = ({
   isActive,
   name,
   onClick,
+  ...props
 }: {
   isActive: boolean;
   name: string;
   onClick: (e: React.MouseEvent<HTMLButtonElement>) => void;
-}) => {
+} & Omit<IconButtonProps, 'onClick' | 'aria-label'>) => {
   return (
     <IconButton
       aria-label={formatText(
@@ -42,12 +43,13 @@ export const FiltersChartToggle = ({
           : FILTERS_COPY.chartToggle.addLabel,
         { name },
       )}
-      variant='ghost'
-      size='xs'
+      variant='surface'
+      size='sm'
       onClick={onClick}
-      my={1}
       colorPalette={isActive ? 'secondary' : 'gray'}
       color='colorPalette.500'
+      my={0.5}
+      {...props}
     >
       <FaChartPie />
     </IconButton>
