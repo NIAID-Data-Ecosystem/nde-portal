@@ -4,10 +4,8 @@ import { MDXComponents } from 'src/components/mdx/components';
 import { PLACEHOLDER, warn } from './format';
 import { isSafeHref, parseRichText, RichTextNode } from './parse';
 
-export type { PluralForms } from './format';
 export { formatText, pluralForm } from './format';
-export type { ParsedRichText, RichTextNode } from './parse';
-export { isSafeHref, parseRichText } from './parse';
+export type { RichTextNode } from './parse';
 
 /**
  * What a named tag renders as. Pass an element (its children are replaced by

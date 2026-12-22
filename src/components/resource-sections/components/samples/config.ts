@@ -79,14 +79,6 @@ export const SAMPLE_AGGREGATE_COLUMNS: SamplePropertyConfig[] = [
   },
 ];
 
-export const SAMPLE_COLLECTION_COLUMNS: SamplePropertyConfig[] = [
-  {
-    key: 'identifier',
-    includedProperties: ['itemListElement.identifier'],
-    isSortable: true,
-  },
-];
-
 export const SAMPLE_TABLE_CONFIG = {
   label: RESOURCES_COPY.samples.propertiesTable.label,
   getColumns: (sample: SampleAggregate) => {

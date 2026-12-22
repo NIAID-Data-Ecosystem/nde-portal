@@ -1,10 +1,7 @@
 import type { ColumnDef } from 'src/components/table';
-import { SavedDataset, SavedQuery } from 'src/hooks/useUserData/types';
+import { SavedDataset } from 'src/hooks/useUserData/types';
 
 import { SavedResourceAdditionalMetadata } from './hooks/useBatchResourcesData';
-
-/** Items the saved page can render in a table. */
-export type SavedItem = SavedDataset | SavedQuery;
 
 /**
  * A saved dataset enriched with metadata fetched from the API by `_id`
