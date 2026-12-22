@@ -191,15 +191,24 @@ const DataTableView = <TRow,>({
       : deferredRows;
   const loading = !!status?.loading;
   // While the first rows are still on their way, keep the skeleton rather
-  // than flashing the empty state.
-  const showSkeleton = (loading || rowsPending) && rows.length === 0;
+  // than flashing the empty state. Only while loading: a new set of rows with
+  // none before already shows its first ones (above), so the only rows still
+  // pending with nothing to show are another empty set, e.g. a search that
+  // still matches nothing as the user types on, which keeps the empty state.
+  const showSkeleton = loading && rows.length === 0;
   // Loading with rows on screen: they stay up, and a small indicator says
   // newer ones are on the way. It stays until those rows are on screen, not
   // just until loading ends: the new rows render in the background pass
   // above, which can take a while after the data arrives (~500 ms for a page
   // of Search results in dev).
   const showingPreviousRows = rowsPending && deferredRows.length > 0;
-  const [awaitingRows, setAwaitingRows] = useState(false);
+  // Starts at `loading`, which is what the line below would set it to on the
+  // first render, so that render never updates state. In React 18, an update
+  // during a component's first render, here alongside its `useId`, gives every
+  // `useId` below it a different value on the client than on the server, and
+  // a server-rendered table (the Repository Matcher's, which first renders
+  // loading) fails to hydrate its header tooltips' ids.
+  const [awaitingRows, setAwaitingRows] = useState(loading);
   const nextAwaitingRows = loading || (awaitingRows && showingPreviousRows);
   if (nextAwaitingRows !== awaitingRows) setAwaitingRows(nextAwaitingRows);
   const showLoadingIndicator =
