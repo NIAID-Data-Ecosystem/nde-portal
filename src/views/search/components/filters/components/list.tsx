@@ -1,6 +1,13 @@
 import { Box, CheckboxGroup, Separator, Text } from '@chakra-ui/react';
 import { partition } from 'lodash';
-import React, { useCallback, useId, useMemo, useRef, useState } from 'react';
+import React, {
+  type JSX,
+  useCallback,
+  useId,
+  useMemo,
+  useRef,
+  useState,
+} from 'react';
 import {
   areEqual,
   ListChildComponentProps,

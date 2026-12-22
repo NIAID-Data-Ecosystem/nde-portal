@@ -7,6 +7,5 @@
     "src/components/table/index.ts"
   ],
   "ignore": [".claude/skills/*/templates/**"],
-  "ignoreDependencies": ["eslint-config-next", "eslint-config-prettier"],
   "ignoreExportsUsedInFile": true
 }

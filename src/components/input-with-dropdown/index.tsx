@@ -64,8 +64,12 @@ export const InputWithDropdown: React.FC<InputWithDropdownProps> = ({
   });
 
   // Handles closing the dropdown list when clicking outside the element.
-  const ref = useRef(null);
-  useOnClickOutside(ref, () => dropdownInput.setIsOpen(false));
+  const ref = useRef<HTMLDivElement>(null);
+  // usehooks-ts 3.1.1 types this ref as non-nullable (pre-React 19 types);
+  // the hook handles a null `current`.
+  useOnClickOutside(ref as React.RefObject<HTMLDivElement>, () =>
+    dropdownInput.setIsOpen(false),
+  );
   const context = {
     cursorMax,
     colorPalette,

@@ -12,7 +12,7 @@ The NIAID Data Ecosystem (NDE) Portal — a discovery platform to find NIAID-rel
 yarn dev                                   # dev server on 0.0.0.0:3000
 yarn build                                 # prod build (uses .env.production via env-cmd)
 yarn build:staging | build:dev            # build against other env files
-yarn lint                                  # next lint
+yarn lint                                  # eslint . (Next 16's next build no longer lints)
 yarn typecheck                             # tsc --noEmit
 yarn test                                  # Jest unit tests (jsdom)
 yarn test path/to/file.test.tsx            # single Jest test file
@@ -23,7 +23,7 @@ yarn test:a11y:ui                          # Playwright UI mode
 yarn test:a11y:report                      # open last Playwright HTML report
 ```
 
-`yarn build` is **not** just `next build`. `build:core` first runs `generate-footer-content` and `generate-metadata-completeness-fields`, which fetch live data (GitHub branch info, API metadata) and write into `configs/`. A plain `next build` can produce stale/missing footer and metadata config.
+`yarn build` is **not** just `next build`. `build:core` first runs `generate-footer-content` and `generate-metadata-completeness-fields`, which fetch live data (GitHub branch info, API metadata) and write into `configs/`, then `yarn lint`, then `next build --webpack`. A plain `next build` can produce stale/missing footer and metadata config, and without `--webpack` it fails (Next 16 defaults to Turbopack, and `next.config.js` has a webpack config).
 
 Other generators in `scripts/` are run manually, not as part of build: `generate-schema-definitions`, `generate-dataset-sitemaps`. In production, `robots.txt`, `sitemap.xml` and `public/sitemaps/` are deployed only by the weekly `generate_seo_artifacts` workflow, which regenerates them; `deploy_prod` excludes them from its S3 sync, so committing those files never changes the live site (`public/sitemaps/` is gitignored for that reason).
 

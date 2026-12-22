@@ -1,5 +1,5 @@
 import { Box, Flex, Icon, Link, Text, VisuallyHidden } from '@chakra-ui/react';
-import React from 'react';
+import React, { type JSX } from 'react';
 import {
   FaAngleDown,
   FaAngleRight,

@@ -5,9 +5,10 @@ import { localPoint } from '@visx/event';
 import { Group } from '@visx/group';
 import { useParentSize } from '@visx/responsive';
 import { scaleLog } from '@visx/scale';
-import Pie, { PieArcDatum, ProvidedProps } from '@visx/shape/lib/shapes/Pie';
+import { Pie, PieProvidedProps } from '@visx/shape';
 import { useTooltip, useTooltipInPortal } from '@visx/tooltip';
 import DISEASES_COPY from 'configs/content/diseases.json';
+import { descending } from 'd3-array';
 import NextLink from 'next/link';
 import React, { useId, useMemo, useState } from 'react';
 import { InfoLabel } from 'src/components/info-label';
@@ -20,6 +21,9 @@ import {
 } from 'src/components/visualizations/tooltip/index';
 import { FacetTerm } from 'src/utils/api/types';
 import { UrlObject } from 'url';
+
+// visx 4 doesn't export PieArcDatum from `@visx/shape`; derive it.
+type PieArcDatum<Datum> = PieProvidedProps<Datum>['arcs'][number];
 
 interface Datum {
   count: number;
@@ -241,6 +245,9 @@ export const DonutChart = ({
             <Group top={centerY + margin.top} left={centerX + margin.left}>
               <Pie
                 cornerRadius={2}
+                // visx 4 keeps input order unless told otherwise; visx 3
+                // left d3's default of sorting slices by value, descending.
+                pieSortValues={descending}
                 data={
                   transformedData
                   // Uncomment to filter data based on selection
@@ -329,7 +336,7 @@ const enterUpdateTransition = ({ startAngle, endAngle }: PieArcDatum<any>) => ({
 });
 
 type AnimatedPieProps<Datum extends { count: number }> =
-  ProvidedProps<Datum> & {
+  PieProvidedProps<Datum> & {
     /** Whether to animate the pie chart transitions. */
     animate?: boolean;
 

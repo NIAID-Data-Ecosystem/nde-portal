@@ -1,11 +1,6 @@
-import path from 'node:path';
-import { fileURLToPath } from 'node:url';
-
-import { FlatCompat } from '@eslint/eslintrc';
+import nextCoreWebVitals from 'eslint-config-next/core-web-vitals';
+import prettier from 'eslint-config-prettier';
 import simpleImportSort from 'eslint-plugin-simple-import-sort';
-
-const __dirname = path.dirname(fileURLToPath(import.meta.url));
-const compat = new FlatCompat({ baseDirectory: __dirname });
 
 export default [
   {
@@ -23,13 +18,31 @@ export default [
       'playwright/.cache/**',
     ],
   },
-  ...compat.config({
-    extends: ['next/core-web-vitals', 'prettier'],
+  ...nextCoreWebVitals,
+  prettier,
+  {
     rules: {
       'import/no-anonymous-default-export': 'off',
       'react/display-name': 'off',
     },
-  }),
+  },
+  {
+    // eslint-config-next 16 brings eslint-plugin-react-hooks v7, whose
+    // recommended set adds React Compiler rules as errors. These ones report
+    // existing code, so they warn until a follow-up fixes those reports; the
+    // other new rules report nothing yet and stay errors. `files` matches the
+    // config object where eslint-config-next registers the plugin.
+    files: ['**/*.{js,jsx,mjs,ts,tsx,mts,cts}'],
+    rules: {
+      'react-hooks/immutability': 'warn',
+      'react-hooks/preserve-manual-memoization': 'warn',
+      'react-hooks/purity': 'warn',
+      'react-hooks/refs': 'warn',
+      'react-hooks/set-state-in-effect': 'warn',
+      'react-hooks/static-components': 'warn',
+      'react-hooks/use-memo': 'warn',
+    },
+  },
   {
     plugins: {
       'simple-import-sort': simpleImportSort,

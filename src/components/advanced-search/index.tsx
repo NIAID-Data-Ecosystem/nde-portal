@@ -13,7 +13,7 @@ import {
 import ADVANCED_SEARCH_COPY from 'configs/content/advanced-search.json';
 import SampleQueriesData from 'configs/sample-queries.json';
 import { useRouter } from 'next/router';
-import React, { useCallback, useEffect, useState } from 'react';
+import React, { type JSX, useCallback, useEffect, useState } from 'react';
 import {
   FaAngleDown,
   FaAngleUp,

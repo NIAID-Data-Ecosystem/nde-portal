@@ -125,7 +125,7 @@ frame later, undoing a selection made in a click or focus handler.
 export const useSearchCombobox = <T,>(
   props: UseComboboxProps<T>,
 ): UseComboboxReturn<T> => {
-  const comboboxRef = useRef<UseComboboxReturn<T>>();
+  const comboboxRef = useRef<UseComboboxReturn<T>>(undefined);
   const combobox = useCombobox<T>({
     inputBehavior: 'autohighlight',
     openOnClick: true,

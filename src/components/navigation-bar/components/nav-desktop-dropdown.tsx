@@ -7,7 +7,7 @@ import {
   Span,
   Stack,
 } from '@chakra-ui/react';
-import React from 'react';
+import React, { type JSX } from 'react';
 import { FaCaretDown } from 'react-icons/fa6';
 
 import { TransformedNavigationDropdown } from '../types';

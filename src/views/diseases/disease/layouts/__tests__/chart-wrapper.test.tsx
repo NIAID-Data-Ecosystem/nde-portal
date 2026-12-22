@@ -28,9 +28,11 @@ describe('ChartWrapper', () => {
       />,
     );
 
+    // React 19 calls function components with `undefined` as the second
+    // argument (React 18 passed a legacy-context `{}`).
     expect(SectionTitle).toHaveBeenCalledWith(
       expect.objectContaining({ children: 'Test Title' }),
-      {},
+      undefined,
     );
     expect(screen.getByText('Test Description')).toBeInTheDocument();
   });
@@ -47,7 +49,7 @@ describe('ChartWrapper', () => {
 
     expect(ErrorMessage).toHaveBeenCalledWith(
       expect.objectContaining({ message: GLOBAL_COPY.status.serverError }),
-      {},
+      undefined,
     );
     expect(
       screen.getByText(GLOBAL_COPY.status.serverError),

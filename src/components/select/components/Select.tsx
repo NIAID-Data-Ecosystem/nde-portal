@@ -22,7 +22,9 @@ export const SelectWrapper = ({
 }: SelectWrapperProps) => {
   const ref = useRef<HTMLDivElement>(null);
 
-  useOnClickOutside(ref, () => {
+  // usehooks-ts 3.1.1 types this ref as non-nullable (pre-React 19 types);
+  // the hook handles a null `current`.
+  useOnClickOutside(ref as React.RefObject<HTMLDivElement>, () => {
     handleOnClickOutside?.();
     onClose?.();
   });

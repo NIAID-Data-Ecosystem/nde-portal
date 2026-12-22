@@ -1,8 +1,5 @@
 import { VisuallyHidden } from '@chakra-ui/react';
-import { Brush } from '@visx/brush';
-import BaseBrush from '@visx/brush/lib/BaseBrush';
-import { BrushProps } from '@visx/brush/lib/Brush';
-import { Bounds } from '@visx/brush/lib/types';
+import { Bounds, Brush, BrushProps } from '@visx/brush';
 import { Group } from '@visx/group';
 import { useParentSize } from '@visx/responsive';
 import { scaleBand, scaleLinear } from '@visx/scale';
@@ -12,6 +9,7 @@ import { max } from 'd3-array';
 import React, { useId, useMemo, useRef, useState } from 'react';
 import { BrushHandle } from 'src/components/brush/components/brush-handle';
 import { useBrushKeyboardNavigation } from 'src/components/brush/hooks/useBrushKeyboardNavigation';
+import { BaseBrush } from 'src/components/brush/types';
 import { FacetTerm } from 'src/utils/api/types';
 
 import { FacetProps } from '../../../types';
@@ -150,7 +148,7 @@ export const BrushableBarChart = ({
 };
 
 interface AccessibleBrushProps extends Partial<BrushProps> {
-  chartRef: React.RefObject<HTMLDivElement>;
+  chartRef: React.RefObject<HTMLDivElement | null>;
   xScale: any;
   yScale: any;
   width: number;

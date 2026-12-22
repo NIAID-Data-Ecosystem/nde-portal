@@ -649,7 +649,7 @@ describe('DataTable', () => {
         // Generated class names and `useId` ids aside, the markup must match.
         dom: container.innerHTML
           .replace(/ class="[^"]*"/g, '')
-          .replace(/:r[0-9a-z]+:/g, 'ID'),
+          .replace(/_r_[0-9a-z]+_/g, 'ID'), // React 19.2+ `useId` format
         trace: [...trace],
         commits,
       };

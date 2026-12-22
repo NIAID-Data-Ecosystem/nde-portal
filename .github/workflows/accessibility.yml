@@ -55,6 +55,11 @@ jobs:
       - name: Install dependencies
         run: yarn install --frozen-lockfile
 
+      # `next build` stopped running ESLint in Next 16, and `build:a11y` calls
+      # it directly (skipping `build:core`, which lints), so lint here.
+      - name: Lint
+        run: yarn lint
+
       # Cache the Playwright browser binaries so we don't re-download Chromium
       # (~130MB) every run. Keyed on the installed Playwright version; on a hit we
       # only need the OS-level deps (fast), not the browser download.

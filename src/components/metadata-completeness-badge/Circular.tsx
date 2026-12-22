@@ -9,7 +9,7 @@ import {
 } from '@chakra-ui/react';
 import { animated, to, useTransition } from '@react-spring/web';
 import { Group } from '@visx/group';
-import Pie, { PieArcDatum, ProvidedProps } from '@visx/shape/lib/shapes/Pie';
+import { Pie, PieProvidedProps } from '@visx/shape';
 import { uniqueId } from 'lodash';
 import React, { useMemo } from 'react';
 import Tooltip from 'src/components/tooltip';
@@ -19,6 +19,9 @@ import { InfoLabel } from '../info-label';
 import { getMetadataListByType, getTooltipDetails } from './helpers';
 import METADATA_COMPLETENESS_BADGE_COPY from './metadata-completeness-badge-copy.json';
 import { TooltipContent } from './TooltipContent';
+
+// visx 4 doesn't export PieArcDatum from `@visx/shape`; derive it.
+type PieArcDatum<Datum> = PieProvidedProps<Datum>['arcs'][number];
 
 const COPY = METADATA_COMPLETENESS_BADGE_COPY;
 
@@ -318,7 +321,7 @@ const enterUpdateTransition = ({ startAngle, endAngle }: PieArcDatum<any>) => ({
   opacity: 1,
 });
 
-type AnimatedPieProps<Datum> = ProvidedProps<Datum> & {
+type AnimatedPieProps<Datum> = PieProvidedProps<Datum> & {
   animate?: boolean;
   delay?: number;
   size: 'xs' | 'sm' | 'md' | 'lg'; // Add the 'size' property to the type definition

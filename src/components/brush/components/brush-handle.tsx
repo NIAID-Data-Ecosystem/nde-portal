@@ -1,4 +1,4 @@
-import { BrushHandleRenderProps } from '@visx/brush/lib/BrushHandle';
+import { BrushHandleRenderProps } from '@visx/brush';
 import { Group } from '@visx/group';
 import React from 'react';
 

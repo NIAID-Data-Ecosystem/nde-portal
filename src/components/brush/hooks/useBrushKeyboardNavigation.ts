@@ -1,11 +1,12 @@
-import BaseBrush from '@visx/brush/lib/BaseBrush';
 import { useCallback, useEffect, useRef, useState } from 'react';
+
+import { BaseBrush } from '../types';
 
 const BRUSH_STATES = ['brush', 'left', 'right'];
 
 interface UseBrushKeyboardNavigationConfig {
   // Required refs
-  chartRef: React.RefObject<HTMLDivElement>;
+  chartRef: React.RefObject<HTMLDivElement | null>;
   brushRef: React.RefObject<BaseBrush | null>;
 
   // Scale and dimensions

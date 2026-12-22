@@ -10,12 +10,13 @@ import { localPoint } from '@visx/event';
 import { Group } from '@visx/group';
 import { useParentSize } from '@visx/responsive';
 import { scaleOrdinal } from '@visx/scale';
-import Pie, { PieArcDatum, ProvidedProps } from '@visx/shape/lib/shapes/Pie';
+import { Pie, PieProvidedProps } from '@visx/shape';
 import {
   TooltipWithBounds,
   useTooltip,
   useTooltipInPortal,
 } from '@visx/tooltip';
+import { descending } from 'd3-array';
 import { schemeObservable10 } from 'd3-scale-chromatic';
 import { arc as d3Arc } from 'd3-shape';
 import React, { useEffect, useMemo, useRef, useState } from 'react';
@@ -25,6 +26,9 @@ import { ChartDatum } from 'src/views/search/components/summary/types';
 
 import { TooltipTitle, TooltipWrapper } from '../tooltip';
 import { getMaxLabelWidthPx } from './helpers';
+
+// visx 4 doesn't export PieArcDatum from `@visx/shape`; derive it.
+type PieArcDatum<Datum> = PieProvidedProps<Datum>['arcs'][number];
 
 const defaultMargin = { top: 50, right: 50, bottom: 50, left: 50 };
 
@@ -194,6 +198,9 @@ export const PieChart = ({
                   key={viewKey}
                   data={data}
                   pieValue={d => d.value}
+                  // visx 4 keeps input order unless told otherwise; visx 3
+                  // left d3's default of sorting slices by value, descending.
+                  pieSortValues={descending}
                   cornerRadius={3}
                   outerRadius={outerRadius}
                   innerRadius={innerRadius}
@@ -260,7 +267,7 @@ const enterUpdateTransition = ({ startAngle, endAngle }: PieArcDatum<any>) => ({
   opacity: 1,
 });
 
-type AnimatedPieProps<Datum> = ProvidedProps<Datum> & {
+type AnimatedPieProps<Datum> = PieProvidedProps<Datum> & {
   animate?: boolean;
   delay?: number;
   hoveredId: string | null;
@@ -542,8 +549,6 @@ function PieSliceLabel<ChartDatum>({
         opacity,
       }}
     >
-      {/* native tooltip */}
-      <title>{label}</title>
       <div
         role='button'
         aria-label={label}

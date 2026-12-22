@@ -18,7 +18,9 @@ export const Carousel = ({
   const containerRef = useRef<HTMLDivElement>(null);
   const controlsRef = useRef<HTMLDivElement>(null);
   const { width = 0 } = useResizeObserver({
-    ref: containerRef,
+    // usehooks-ts 3.1.1 types this ref as non-nullable (pre-React 19 types);
+    // the hook handles a null `current`.
+    ref: containerRef as React.RefObject<HTMLDivElement>,
     box: 'border-box',
   });
 

@@ -1,8 +1,6 @@
 import { Box, VisuallyHidden } from '@chakra-ui/react';
 import { AxisBottom } from '@visx/axis';
-import { Brush } from '@visx/brush';
-import BaseBrush from '@visx/brush/lib/BaseBrush';
-import { Bounds } from '@visx/brush/lib/types';
+import { Bounds, Brush } from '@visx/brush';
 import { Group } from '@visx/group';
 import { scaleBand } from '@visx/scale';
 import React, {
@@ -15,6 +13,7 @@ import React, {
 } from 'react';
 import { BrushHandle } from 'src/components/brush/components/brush-handle';
 import { useBrushKeyboardNavigation } from 'src/components/brush/hooks/useBrushKeyboardNavigation';
+import { BaseBrush } from 'src/components/brush/types';
 import { system } from 'src/theme';
 
 import FILTERS_COPY from '../../../filters-copy.json';

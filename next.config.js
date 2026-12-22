@@ -3,6 +3,8 @@
 const nextConfig = {
   reactStrictMode: true,
   output: 'export',
+  // The `webpack` config below needs `--webpack` on `next dev`/`next build`:
+  // Next 16 defaults to Turbopack and exits when it finds a webpack config.
   webpack: (config, { webpack }) => {
     config.plugins.push(
       // Remove node: from import specifiers, because Next.js does not yet support node: scheme

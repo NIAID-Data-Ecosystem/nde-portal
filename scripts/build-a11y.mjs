@@ -69,10 +69,13 @@ function startMockStrapi() {
   });
 }
 
-/** Run `next build` with Strapi pointed at the mock; resolve with exit code. */
+/**
+ * Run `next build` with Strapi pointed at the mock; resolve with exit code.
+ * `--webpack` matches `build:core`: next.config.js has a webpack config.
+ */
 function runNextBuild() {
   return new Promise(resolve => {
-    const child = spawn(nextBin, ['build'], {
+    const child = spawn(nextBin, ['build', '--webpack'], {
       cwd: ROOT,
       env: { ...process.env, NEXT_PUBLIC_STRAPI_API_URL: MOCK_STRAPI_URL },
       stdio: 'inherit',
