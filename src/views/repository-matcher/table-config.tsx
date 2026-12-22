@@ -70,12 +70,15 @@ const definition = (property: string) =>
 const ACCESS_TERMS = [
   {
     label: 'Controlled Access',
-    description: getAccessDefinition('Controlled'),
+    description: getAccessDefinition('Controlled', SCHEMA_TYPE),
   },
-  { label: 'Open Access', description: getAccessDefinition('Open') },
+  {
+    label: 'Open Access',
+    description: getAccessDefinition('Open', SCHEMA_TYPE),
+  },
   {
     label: 'Registered Access',
-    description: getAccessDefinition('Registered'),
+    description: getAccessDefinition('Registered', SCHEMA_TYPE),
   },
   {
     // The schema defines Varied, but its enum doesn't list it, so the
@@ -102,7 +105,7 @@ const getAccessTooltip = (label: string) => {
   const access = DISPLAYED_ACCESS_TYPES.find(
     t => transformConditionsOfAccessLabel(t) === label,
   );
-  return access ? getAccessDefinition(access) : '';
+  return access ? getAccessDefinition(access, SCHEMA_TYPE) : '';
 };
 
 const COLLECTION_TYPE_DEFINITIONS = getEnumDefinitions('collectionType', {

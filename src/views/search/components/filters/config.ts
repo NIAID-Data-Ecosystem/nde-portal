@@ -1,11 +1,11 @@
 import GLOBAL_COPY from 'configs/content/global.json';
-import { CONDITIONS_OF_ACCESS_DESCRIPTION } from 'src/components/conditions-of-access-description';
 import { formatText } from 'src/components/rich-text';
 import {
   SHOW_CONTENT_TYPE_RESOURCE_TYPE_MATCHING,
   SHOW_DATA_COLLECTIONS_TAB,
   SHOW_SAMPLES_TAB,
 } from 'src/utils/feature-flags';
+import { withAccessDisplayNames } from 'src/utils/formatting/conditionsOfAccessDefinitions';
 import {
   formatConditionsOfAccess,
   transformConditionsOfAccessLabel,
@@ -143,9 +143,11 @@ export const FILTER_CONFIGS: FilterConfig[] = [
   {
     id: 'conditionsOfAccess',
     ...fromSchema('conditionsOfAccess', 'Dataset'),
-    // Approved exception: the same description as home's Conditions of Access
-    // filter, not the schema abstract (developer, 2026-12-13).
-    description: CONDITIONS_OF_ACCESS_DESCRIPTION,
+    // Approved exception: the schema abstract with the names the options show
+    // (Controlled, Registered; developer, 2026-12-22).
+    description: withAccessDisplayNames(
+      fromSchema('conditionsOfAccess', 'Dataset').description,
+    ),
     property: 'conditionsOfAccess',
     queryType: 'facet',
     chart: DEFAULT_BAR_PIE_CHART,

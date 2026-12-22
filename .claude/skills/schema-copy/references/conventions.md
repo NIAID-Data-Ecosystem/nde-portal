@@ -110,11 +110,11 @@ flag the schema value if it reads badly.
 - Look values up by the enum value the API sends (`Open`), not by a display
   label. `getEnumDefinitions` matches the schema's keys case-insensitively and
   returns keys in the `enum`'s casing.
-- **Display renames.** Some features show an enum value under another name or
-  key (`formatConditionsOfAccess` and `formatting-copy.json` key definitions by
-  `controlled` / `registered`, while the enum says `Restricted` / `Closed`). Map
-  the display key to its enum value in code, and get the definition from the
-  schema. If the mapping isn't certain, ask. Never guess it.
+- **Display renames.** Some features show an enum value under another name
+  (`formatConditionsOfAccess` shows `Restricted` / `Closed` as `Controlled` /
+  `Registered`; `getAccessDefinition` looks their definitions up). Map the
+  display key to its enum value in code, and get the definition from the schema.
+  If the mapping isn't certain, ask. Never guess it.
 - **Not shown today.** If the target doesn't show enum definitions now, adding
   them is new UI: propose it, and apply it only when approved.
 - **Data quirks** (stray `)`, values outside the enum, a type missing its

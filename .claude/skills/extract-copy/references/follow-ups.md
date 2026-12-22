@@ -66,12 +66,10 @@ Decisions from the filters pass (developer, 2026-12-03). Don't flag these again:
   uses `about` for ResourceCatalog, Computational Tool filters
   ComputationalTool, Sample filters Sample. Descriptions are the `abstract`,
   shown as written (no added capital or period), and Date has one now.
-- Exception (developer, 2026-12-13): the Conditions of Access description isn't
-  the schema abstract. It's the intro, then each access type in bold with its
-  `formatting-copy.json` definition: `CONDITIONS_OF_ACCESS_DESCRIPTION` in
-  `src/components/conditions-of-access-description`, which home shared until
-  2026-12-21 (home now uses the ResourceCatalog schema text; see `home`). A
-  filter's `description` is a React node for this.
+- The Conditions of Access description is the Dataset `abstract` with the
+  portal's access names (developer, 2026-12-22; see `src/utils/formatting`). It
+  doesn't mention Varied, which is a filter option (30 records): accepted. It
+  replaced a bold list of hand-written definitions.
 - The any/none options and tooltips (`checkbox.tsx`) and the list's search
   placeholder (`list.tsx`) still lowercase or re-case the filter name in code,
   kept at parity. Fix it with a lowercase mode in the casing helper for labels
@@ -148,10 +146,10 @@ Schema pass (developer, 2026-12-14). Don't flag these again:
   (`True: No Cost Access.; False: Paid Access.`). They read as value labels put
   in the definition field, and the helpers can't serve them as labels. No change
   until the owner says which they are: if they're definitions, the badge
-  tooltips become them. Ask with the conditions-of-access question (see
-  `src/utils/formatting`).
-- Waits for the `formatConditionsOfAccess` run: the conditions-of-access badge's
-  label and tooltip come from that formatter.
+  tooltips become them. Still open: the 2026-12-22 run covered Conditions of
+  Access only (developer).
+- The conditions-of-access badge's tooltip is the enum definition for the
+  record's type (developer, 2026-12-22; see `src/utils/formatting`).
 
 ## `src/components/type-banner`
 
@@ -261,9 +259,9 @@ Schema pass (developer, 2026-12-14). Don't flag these again:
   - Stay copy: the Data Types heading and the Resource Type Distribution chart
     title (`@type` has no `alternateName`: source fix), the chart descriptions
     and the treemap intro (page prose; it still says "Pathogens").
-  - The conditions-of-access chart's legend (display names Controlled and
-    Registered, and their definitions) waits for the `formatConditionsOfAccess`
-    run (see `src/utils/formatting`).
+  - The conditions-of-access chart's legend shows the portal's access names with
+    Dataset's enum definitions, since the facet counts every type (developer,
+    2026-12-22; see `src/utils/formatting`).
 
 ## `features`
 
@@ -321,19 +319,10 @@ Schema pass (developer, 2026-12-14). Don't flag these again:
   - The Type and Research Domain filter descriptions are the `collectionType`
     and `genre` abstracts, so they follow the schema when it's regenerated.
   - The Conditions of Access filter's label comes from the schema.
-  - Exception (developer, 2026-12-21; home and the repository matcher): the
-    Conditions of Access filter description is the ResourceCatalog `abstract`,
-    and the Access column's badge tooltips are the ResourceCatalog enum
-    definitions, both with Restricted and Closed renamed Controlled and
-    Registered, the names the options and badges show (`withAccessDisplayNames`,
-    `getAccessDefinition` in
-    `src/utils/formatting/conditionsOfAccessDefinitions.ts`, shared with the
-    repository matcher). The reason: the table lists repositories, which the
-    ResourceCatalog text describes, but the display names stay NIAID's. Badges
-    whose value the schema doesn't define for ResourceCatalog (Embargoed,
-    Varied, Unknown) keep the `formatting-copy.json` tooltip. The description is
-    plain text now (it was a bold list). `CONDITIONS_OF_ACCESS_DESCRIPTION` and
-    `AccessBadgeCell` are /search's only.
+  - The Conditions of Access filter description is the ResourceCatalog
+    `abstract`, and the Access column's badge tooltips are the ResourceCatalog
+    enum definitions (the table lists repositories), under the portal's access
+    names (developer, 2026-12-21; see `src/utils/formatting`).
 
 ## `ontology-browser`
 
@@ -358,11 +347,9 @@ these again:
     descriptions (header tooltip, filter description, dictionary) from
     `getSchemaDefinition`, shown as written. Renamed: Access → Conditions of
     Access, Temporal Coverage → Time Period Covered.
-  - Exception (developer, 2026-12-21; same as home's, see `home`): the
-    Conditions of Access description (header tooltip, filter description,
-    dictionary entry) is the ResourceCatalog `abstract` with Restricted and
-    Closed renamed Controlled and Registered (`withAccessDisplayNames`). The
-    reason: the same names as the values the table shows, and as home.
+  - The Conditions of Access description (header tooltip, filter description,
+    dictionary entry) is the ResourceCatalog `abstract` under the portal's
+    access names (developer, 2026-12-21; see `src/utils/formatting`).
   - Access terms are the ResourceCatalog enum definitions, looked up through the
     display rename (`getAccessDefinition`: Controlled Access → Restricted,
     Registered Access → Closed). Controlled lost its final period (schema
@@ -370,8 +357,8 @@ these again:
     schema defines Varied, but `enum` doesn't list it, so the helper drops it.
     Switch it once the source adds it.
   - The access badges got tooltips (new UI, developer, 2026-12-21): the badge's
-    dictionary term, or, for Embargoed and Unknown (no term),
-    `getAccessDefinition`'s shared `formatting-copy.json` text, as on home.
+    dictionary term, or, for Embargoed and Unknown (no term), what
+    `getAccessDefinition` returns, as on home.
   - The Type column shows `collectionType` values. Its description is
     `collectionType`'s abstract, and its terms are `collectionType`'s enum
     definitions (identical to the old copy).
@@ -475,17 +462,26 @@ these again:
   It turns filter values from old links into API types, so it must keep
   accepting a label after `global.json` → `resourceTypes` renames it. Don't
   derive it from the JSON.
-- `formatting-copy.json` → `conditionsOfAccess.descriptions` are hand-written
-  definitions keyed by display names (`controlled`, `registered`), and they
-  differ from the schema's `disambiguatingDescription` (keyed `Restricted`,
-  `Closed`, still so after the 2026-12-21 update). A `/schema-copy` run here
-  must decide the mapping. Since 2026-12-21 the schema has two vocabularies:
-  short definitions for Dataset and the other types ("Limits on use."), and
-  repository-worded ones for ResourceCatalog. Besides the /search badge tooltips
-  and the disease chart legend, the /search Conditions of Access filter
-  description reads them too, and home's badges for Embargoed, Varied and
-  Unknown (developer, 2026-12-10, 2026-12-13, 2026-12-21). Home's description
-  and other badge tooltips use the schema already (see `home`).
+- Schema pass (developer, 2026-12-22, after the schema owner meeting). Don't
+  flag these again:
+  - Exception, portal-wide: Conditions of Access keeps the names Controlled and
+    Registered (NIAID's: niaid-feedback #169, nde-portal #59), and the schema
+    keeps Restricted and Closed. `withAccessDisplayNames` renames them inside
+    schema text, and `getAccessDefinition` looks a displayed value up.
+  - Definitions are the enum definitions for the record's type, so the same
+    value reads differently on a dataset ("Limits on use.") and on a resource
+    catalog ("The repository may include restrictions…"). The /search filter
+    description and the disease legend use Dataset.
+  - Embargoed isn't defined for ResourceCatalog, so it falls back to Dataset's
+    "Not yet available." (no resource catalog is Embargoed today).
+  - Types outside the five API types get no tooltip (`isAPIResourceType`, shared
+    with TypeBanner).
+  - `formatting-copy.json` keeps only `varied` and `unknown`: `enum` doesn't
+    list them, so the helper drops them. Switch both, and the repository
+    matcher's `access.terms.variedAccess`, once the source adds them.
+- Source fix (2026-12-22): 14 DataCollection records are Varied, but neither
+  DataCollection's enum definitions nor its `abstract` mention it. The other
+  `conditionsOfAccess` source fixes are under "Schema updates".
 
 ## `search`
 

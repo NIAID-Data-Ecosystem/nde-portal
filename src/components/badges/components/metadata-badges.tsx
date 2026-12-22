@@ -64,7 +64,7 @@ export const ConditionsOfAccess = ({
 
   return (
     <BadgeWithTooltip
-      preset={getConditionsOfAccessPreset(conditionsOfAccess)}
+      preset={getConditionsOfAccessPreset(conditionsOfAccess, type)}
       {...props}
     />
   );

@@ -7,6 +7,23 @@ export type APIResourceType =
   | 'Sample'
   | 'DataCollection';
 
+const API_RESOURCE_TYPES: string[] = [
+  'Dataset',
+  'ComputationalTool',
+  'ResourceCatalog',
+  'Sample',
+  'DataCollection',
+] satisfies APIResourceType[];
+
+/**
+ * Whether the schema defines terminology for a type. The schema helpers fall
+ * back to any type, so check a type that may be another one (Disease,
+ * ProgramCollection, a missing type) before looking text up for it.
+ */
+export const isAPIResourceType = (
+  type?: string | null,
+): type is APIResourceType => !!type && API_RESOURCE_TYPES.includes(type);
+
 export type CollectionType =
   | 'Knowledge Base'
   | 'Ontology'

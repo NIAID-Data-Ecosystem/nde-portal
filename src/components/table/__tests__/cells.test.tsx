@@ -263,10 +263,12 @@ describe('ResourceLinkCell', () => {
 
 describe('AccessBadgeCell', () => {
   it('shows the result cards’ badge, or "No data" without a value', async () => {
-    const { rerender } = render(<AccessBadgeCell value='Open' />);
+    const { rerender } = render(
+      <AccessBadgeCell value='Open' type='Dataset' />,
+    );
     await act(async () => {});
     expect(screen.getByText('Open Access')).toBeInTheDocument();
-    rerender(<AccessBadgeCell value={null} />);
+    rerender(<AccessBadgeCell value={null} type='Dataset' />);
     expect(screen.getByText('No data')).toBeInTheDocument();
   });
 });

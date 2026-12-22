@@ -1,23 +1,19 @@
 import type { AccessTypes } from 'src/utils/api/types';
 import { getEnumDefinitions } from 'src/utils/schema-definitions';
 
-import {
-  formatConditionsOfAccess,
-  getConditionsOfAccessTooltip,
-} from './formatConditionsOfAccess';
+import { formatConditionsOfAccess } from './formatConditionsOfAccess';
+import { APIResourceType, isAPIResourceType } from './formatResourceType';
+import FORMATTING_COPY from './formatting-copy.json';
 
 /*
-Conditions of Access text from the ResourceCatalog schema, under the names the
-portal shows (Restricted → Controlled, Closed → Registered, as
-formatConditionsOfAccess maps them). An approved exception to showing schema
-text as written, on the home table (developer, 2026-12-21) and the repository
-matcher (developer, 2026-12-21): both list repositories and resource catalogs.
+Conditions of Access text from the schema, under the names the portal shows
+(Restricted → Controlled, Closed → Registered, as formatConditionsOfAccess maps
+them). The names are an approved, portal-wide exception to showing schema text
+as written (developer, 2026-12-22).
 
 Kept out of formatConditionsOfAccess.ts, the React-free entry the API
 formatters and Node scripts load, so they don't pull in the schema file.
 */
-
-const SCHEMA_TYPE = 'ResourceCatalog';
 
 /** The schema text with the access names the portal shows. */
 export const withAccessDisplayNames = (text: string) =>
@@ -32,13 +28,27 @@ const API_ACCESS_VALUES: Partial<Record<AccessTypes, string>> = {
   Registered: 'Closed',
 };
 
+// Values the schema's enum doesn't list, so its definitions can't be read:
+// copy until the source adds them.
+const MISSING_IN_SCHEMA: Partial<Record<AccessTypes, string>> = {
+  Varied: FORMATTING_COPY.conditionsOfAccess.descriptions.varied,
+  Unknown: FORMATTING_COPY.conditionsOfAccess.descriptions.unknown,
+};
+
 /**
- * Definition for a displayed access value: the ResourceCatalog enum
- * definition. Values it doesn't define (Embargoed; Varied and Unknown, which
- * the schema's enum doesn't list) keep the shared tooltip (developer,
- * 2026-12-21).
+ * Definition for a displayed access value: the schema's enum definition for the
+ * record's type. A value the type doesn't define (Embargoed for
+ * ResourceCatalog) uses Dataset's; Varied and Unknown use copy. Types the
+ * schema doesn't know get no definition.
  */
-export const getAccessDefinition = (value: AccessTypes) =>
-  getEnumDefinitions('conditionsOfAccess', { type: SCHEMA_TYPE })[
-    API_ACCESS_VALUES[value] ?? value
-  ] ?? getConditionsOfAccessTooltip(value);
+export const getAccessDefinition = (
+  value: AccessTypes,
+  type: APIResourceType,
+): string => {
+  if (!isAPIResourceType(type)) return '';
+  const apiValue = API_ACCESS_VALUES[value] ?? value;
+  const define = (type: APIResourceType) =>
+    getEnumDefinitions('conditionsOfAccess', { type })[apiValue];
+
+  return define(type) ?? define('Dataset') ?? MISSING_IN_SCHEMA[value] ?? '';
+};

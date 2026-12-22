@@ -5,7 +5,6 @@ import { AccessTypes, FormattedResource } from '../api/types';
 import FORMATTING_COPY from './formatting-copy.json';
 
 const COPY = FORMATTING_COPY.conditionsOfAccess;
-const DESCRIPTIONS = COPY.descriptions;
 
 /*
  Standardized conditions of access value. Feedback provided by NIAID proposes "controlled" access instead of "closed" or "restricted".
@@ -33,28 +32,6 @@ export const getColorPalette = (
   } else {
     return 'gray';
   }
-};
-
-// Descriptive text for the conditions-of-access value, keyed by access type.
-// Used by the conditions-of-access UI pill tooltip and the disease chart legend.
-export const getConditionsOfAccessTooltip = (
-  conditionsOfAccess: AccessTypes | null,
-) => {
-  if (!conditionsOfAccess) {
-    return '';
-  }
-  const tooltips: Record<AccessTypes, string> = {
-    Open: DESCRIPTIONS.open,
-    // "Restricted" is remapped to "Controlled" before display; both share this text.
-    Restricted: DESCRIPTIONS.controlled,
-    Controlled: DESCRIPTIONS.controlled,
-    // "Closed" is remapped to "Registered" before display.
-    Registered: DESCRIPTIONS.registered,
-    Embargoed: DESCRIPTIONS.embargoed,
-    Varied: DESCRIPTIONS.varied,
-    Unknown: DESCRIPTIONS.unknown,
-  };
-  return tooltips?.[conditionsOfAccess] || '';
 };
 
 export const formatConditionsOfAccess = (

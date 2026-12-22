@@ -1,9 +1,9 @@
 import { formatText } from 'src/components/rich-text';
 import type { CreativeWorkStatusDatasetType } from 'src/hooks/api/types';
 import type { AccessTypes, FormattedResource } from 'src/utils/api/types';
+import { getAccessDefinition } from 'src/utils/formatting/conditionsOfAccessDefinitions';
 import {
   getColorPalette,
-  getConditionsOfAccessTooltip,
   transformConditionsOfAccessLabel,
 } from 'src/utils/formatting/formatConditionsOfAccess';
 import type { APIResourceType } from 'src/utils/formatting/formatResourceType';
@@ -116,14 +116,16 @@ export const getHasDownloadPreset = (
 };
 
 /**
- * `conditionsOfAccess` — built from the shared formatter rather than a lookup
+ * `conditionsOfAccess` — built from the shared formatters rather than a lookup
  * here, because the search filters and disease charts label and explain the
- * same values and must not drift from the badge.
+ * same values and must not drift from the badge. Tooltip: the schema's
+ * definition of the value for the record's type.
  */
 export const getConditionsOfAccessPreset = (
   conditionsOfAccess: AccessTypes,
+  type: APIResourceType,
 ): BadgePreset => ({
   label: transformConditionsOfAccessLabel(conditionsOfAccess),
   colorPalette: getColorPalette(conditionsOfAccess),
-  tooltip: getConditionsOfAccessTooltip(conditionsOfAccess),
+  tooltip: getAccessDefinition(conditionsOfAccess, type),
 });

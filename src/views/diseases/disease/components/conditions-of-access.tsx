@@ -6,10 +6,10 @@ import { Link } from 'src/components/link';
 import { system } from 'src/theme';
 import { fetchSearchResults } from 'src/utils/api';
 import { FetchSearchResultsResponse } from 'src/utils/api/types';
+import { getAccessDefinition } from 'src/utils/formatting/conditionsOfAccessDefinitions';
 import {
   formatConditionsOfAccess,
   getColorPalette,
-  getConditionsOfAccessTooltip,
 } from 'src/utils/formatting/formatConditionsOfAccess';
 import { getSchemaLabel } from 'src/utils/schema-definitions';
 import {
@@ -58,7 +58,9 @@ export const ConditionsOfAccess = ({ query, topic }: TopicQueryProps) => {
           return {
             ...access,
             label: label || '',
-            description: getConditionsOfAccessTooltip(label),
+            // The facet counts every type; Dataset's definitions are the
+            // general ones.
+            description: label ? getAccessDefinition(label, 'Dataset') : '',
             colorPalette,
             fill: system.token(`colors.${colorPalette}.400`) as string,
           };

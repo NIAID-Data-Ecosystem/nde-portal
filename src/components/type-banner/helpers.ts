@@ -1,6 +1,6 @@
 import { FormattedResource } from 'src/utils/api/types';
 import { SHOW_PROGRAM_RESOURCE_UI } from 'src/utils/feature-flags';
-import { APIResourceType } from 'src/utils/formatting/formatResourceType';
+import { isAPIResourceType } from 'src/utils/formatting/formatResourceType';
 import {
   getEnumDefinitions,
   getSchemaDefinition,
@@ -52,20 +52,10 @@ export const getTypeColors = (
   return { label: 'niaid.500', banner: 'niaid.500' };
 };
 
-// The types the schema defines `@type` for. The schema helpers fall back to any
-// type, so anything else (Disease, ProgramCollection, a missing type) is
-// filtered out here and gets no tooltip.
-const API_RESOURCE_TYPES: string[] = [
-  'Dataset',
-  'ComputationalTool',
-  'ResourceCatalog',
-  'Sample',
-  'DataCollection',
-] satisfies APIResourceType[];
-
 // Tooltip text for the banner, if the schema defines any: for program
 // collections, the "Program Collection" collectionType definition; otherwise
-// the `@type` definition for the resource type.
+// the `@type` definition for the resource type. Types the schema doesn't define
+// (Disease, ProgramCollection, a missing type) get none.
 export const getTypeDefinition = (
   type?: string,
   { isProgramCollection = false } = {},
@@ -75,6 +65,6 @@ export const getTypeDefinition = (
       PROGRAM_COLLECTION_TYPE
     ];
   }
-  if (!type || !API_RESOURCE_TYPES.includes(type)) return undefined;
-  return getSchemaDefinition('@type', { type: type as APIResourceType });
+  if (!isAPIResourceType(type)) return undefined;
+  return getSchemaDefinition('@type', { type });
 };

@@ -1,6 +1,5 @@
 import SEARCH_COPY from 'configs/content/search.json';
 import React from 'react';
-import { getConditionsOfAccessPreset } from 'src/components/badges';
 import { getSearchableItemHref } from 'src/components/searchable-items';
 import {
   AccessBadgeCell,
@@ -15,6 +14,7 @@ import {
   toText,
 } from 'src/components/table';
 import { FormattedResource } from 'src/utils/api/types';
+import { transformConditionsOfAccessLabel } from 'src/utils/formatting/formatConditionsOfAccess';
 import { APIResourceType } from 'src/utils/formatting/formatResourceType';
 import { formatAuthorsList2String } from 'src/utils/helpers/authors';
 import { getSchemaLabel } from 'src/utils/schema-definitions';
@@ -165,10 +165,12 @@ export const resourceColumns = {
       header: columnHeader('conditionsOfAccess'),
       apiSortField: 'conditionsOfAccess',
       accessor: row => row.conditionsOfAccess,
-      cell: ({ value }) => <AccessBadgeCell value={value} />,
+      cell: ({ value, row }) => (
+        <AccessBadgeCell value={value} type={row['@type']} />
+      ),
       // The badge's label ("Open Access").
       exportEntries: value =>
-        exportText(value && getConditionsOfAccessPreset(value).label),
+        exportText(value && transformConditionsOfAccessLabel(value)),
       size: { min: 200 },
     }),
 

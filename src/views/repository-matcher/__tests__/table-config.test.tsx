@@ -7,7 +7,6 @@ import {
   getAccessDefinition,
   withAccessDisplayNames,
 } from 'src/utils/formatting/conditionsOfAccessDefinitions';
-import { getConditionsOfAccessTooltip } from 'src/utils/formatting/formatConditionsOfAccess';
 import { getSchemaDefinition } from 'src/utils/schema-definitions';
 
 import {
@@ -221,9 +220,9 @@ describe('coa column', () => {
 
   it.each([
     // A dictionary term: the schema's definition, by display name.
-    ['Controlled Access', getAccessDefinition('Controlled')],
+    ['Controlled Access', getAccessDefinition('Controlled', 'ResourceCatalog')],
     // No term: the shared definition.
-    ['Embargoed Access', getConditionsOfAccessTooltip('Embargoed')],
+    ['Embargoed Access', getAccessDefinition('Embargoed', 'ResourceCatalog')],
   ])('explains %s in a tooltip on hover', async (label, definition) => {
     renderValue('coa', label);
 
@@ -242,7 +241,9 @@ describe('coa column', () => {
       'Registered Access',
       'Varied Access',
     ]);
-    expect(terms[0].description).toBe(getAccessDefinition('Controlled'));
+    expect(terms[0].description).toBe(
+      getAccessDefinition('Controlled', 'ResourceCatalog'),
+    );
   });
 });
 

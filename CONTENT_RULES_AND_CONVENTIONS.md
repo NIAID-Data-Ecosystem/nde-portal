@@ -162,18 +162,18 @@ Each string goes in the narrowest scope that owns it.
   duplicate.
 - **Exceptions are rare and need explicit approval.** A page keeps its own
   wording for a metadata term only when the developer approves it for that item
-  (the home page's resources table, 2026-12-10; the Conditions of Access filter
-  description on /search, in `src/components/conditions-of-access-description`,
-  2026-12-13; the Conditions of Access description and badge tooltips on home
-  and in the repository matcher (its header, filter and dictionary too), which
-  show the ResourceCatalog schema text with Restricted and Closed renamed
-  Controlled and Registered, 2026-12-21; the /search tables' Funding Identifier
-  column, 2026-12-14; the resource page's downloads date columns and funding
-  Start Date and End Date columns, 2026-12-15; the repository matcher's Type
-  column and filter name, "Type" rather than "Resource Type", 2026-12-21). Each
-  exception is recorded in `follow-ups.md` with its reason and applies only
+  (the home page's resources table, 2026-12-10; the /search tables' Funding
+  Identifier column, 2026-12-14; the resource page's downloads date columns and
+  funding Start Date and End Date columns, 2026-12-15; the repository matcher's
+  Type column and filter name, "Type" rather than "Resource Type", 2026-12-21).
+  Each exception is recorded in `follow-ups.md` with its reason and applies only
   where it was approved. Today's copy reading better isn't a reason: flag the
   schema value as a source fix instead.
+  - **Conditions of Access names, portal-wide (2026-12-22):** the schema's
+    Restricted and Closed show as Controlled and Registered everywhere, in
+    values and inside schema text. The definitions are the schema's, for the
+    record's type. Use `withAccessDisplayNames` and `getAccessDefinition`
+    (`src/utils/formatting/conditionsOfAccessDefinitions.ts`).
 - Read it through `src/utils/schema-definitions`, never field by field:
   - **Labels:** `alternateName` → `getSchemaLabel(property, { type, casing })`.
   - **Definitions:** `abstract` → `getSchemaDefinition(property, { type })`.
@@ -199,7 +199,6 @@ Each string goes in the narrowest scope that owns it.
   it, and never patch a value in code or copy. Wrong or missing values are fixed
   at the source.
 - Copy passes before this rule extracted property labels and definitions into
-  copy JSON (`Conditions of Access` column headers, filter names, the Conditions
-  of Access value descriptions in `formatting-copy.json`). `/schema-copy` runs
-  switch them to the helpers and remove the duplicate keys, one target at a
-  time.
+  copy JSON (`Conditions of Access` column headers, filter names).
+  `/schema-copy` runs switch them to the helpers and remove the duplicate keys,
+  one target at a time.

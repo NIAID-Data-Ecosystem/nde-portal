@@ -1,20 +1,15 @@
 import HOME_COPY from 'configs/content/home.json';
 import React from 'react';
 import {
-  BadgeWithTooltip,
-  getConditionsOfAccessPreset,
-} from 'src/components/badges';
-import {
+  AccessBadgeCell,
   ColumnDef,
-  EmptyValue,
   ExpandableText,
   LinkCell,
 } from 'src/components/table';
 import type { AccessTypes } from 'src/utils/api/types';
-import { getAccessDefinition } from 'src/utils/formatting/conditionsOfAccessDefinitions';
 
 import type { TableData } from '.';
-import { formatDomainName, formatTypeName } from './helpers';
+import { formatDomainName, formatTypeName, SCHEMA_TYPE } from './helpers';
 
 /*
 Columns for the Home page's "Explore All Included Resources" table (the shared
@@ -86,18 +81,8 @@ export const RESOURCES_TABLE_COLUMNS: ColumnDef<TableData>[] = [
     header: HEADERS.conditionsOfAccess,
     sort: true,
     size: { min: 200 },
-    // AccessBadgeCell's markup, with home's ResourceCatalog tooltip (see
-    // getAccessDefinition).
-    cell: ({ value }: { value?: AccessTypes | null }) =>
-      value ? (
-        <BadgeWithTooltip
-          preset={{
-            ...getConditionsOfAccessPreset(value),
-            tooltip: getAccessDefinition(value),
-          }}
-        />
-      ) : (
-        <EmptyValue />
-      ),
+    cell: ({ value }: { value?: AccessTypes | null }) => (
+      <AccessBadgeCell value={value} type={SCHEMA_TYPE} />
+    ),
   },
 ];
