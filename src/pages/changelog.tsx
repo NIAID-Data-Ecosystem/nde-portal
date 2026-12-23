@@ -6,6 +6,7 @@ import ReactMarkdown from 'react-markdown';
 import rehypeRaw from 'rehype-raw';
 import remarkGfm from 'remark-gfm';
 import { useMDXComponents } from 'src/components/mdx/hooks/useMDXComponents';
+import { rehypeLinkTarget } from 'src/components/mdx/markdown-options';
 import {
   getPageSeoConfig,
   PageContainer,
@@ -47,13 +48,12 @@ const Changelog: NextPage<ChangelogProps> = () => {
           </Badge>
           <ReactMarkdown
             remarkPlugins={[remarkGfm]}
-            rehypePlugins={[rehypeRaw]}
-            linkTarget='_blank'
+            rehypePlugins={[rehypeRaw, [rehypeLinkTarget, '_blank']]}
             components={{
               ...MDXComponents,
               h1: (props: any) => {
                 // Don't display changelog title
-                if (props.children[0] === 'Changelog') {
+                if (React.Children.toArray(props.children)[0] === 'Changelog') {
                   return <></>;
                 }
                 return (

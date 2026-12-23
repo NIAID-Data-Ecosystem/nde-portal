@@ -256,7 +256,6 @@ const SearchResultCard: React.FC<SearchResultCardProps> = ({
                 textDecoration: 'none',
               }}
               reactMarkdownProps={{
-                linkTarget: '_blank',
                 disallowedElements: ['a'],
               }}
               highlightProps={highlightProps}

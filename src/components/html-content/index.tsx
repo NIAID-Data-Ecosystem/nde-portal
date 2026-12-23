@@ -6,12 +6,43 @@ import ReactMarkdown, {
 import rehypeRaw from 'rehype-raw';
 import rehypeSanitize, { defaultSchema } from 'rehype-sanitize';
 import remarkGfm from 'remark-gfm';
+import { rehypeLinkTarget } from 'src/components/mdx/markdown-options';
 
 /**
  * Displays + formats HTML block content.
  */
 
 type PluggableList = NonNullable<ReactMarkdownOptions['rehypePlugins']>;
+
+/*
+rehype-sanitize 6 follows GitHub's current allowlist, which dropped these tags
+and global attributes that version 5 allowed. Keeping them leaves API content
+rendering as it did, `<mark>` above all: the search highlight is built from it.
+*/
+const PREVIOUSLY_ALLOWED_TAGS = [
+  'abbr',
+  'bdo',
+  'caption',
+  'cite',
+  'dfn',
+  'figcaption',
+  'figure',
+  'mark',
+  'small',
+  'time',
+  'wbr',
+];
+const PREVIOUSLY_ALLOWED_ATTRIBUTES = [
+  'ariaDescribedBy',
+  'ariaHidden',
+  'ariaLabel',
+  'ariaLabelledBy',
+  'disabled',
+  'rel',
+  'target',
+  'type',
+  'vSpace',
+];
 
 /**
  * For HTML from the API (crawled from source repositories, so untrusted):
@@ -26,7 +57,18 @@ export const SANITIZED_HTML_PLUGINS: PluggableList = [
   rehypeRaw,
   [
     rehypeSanitize,
-    { ...defaultSchema, strip: [...(defaultSchema.strip ?? []), 'style'] },
+    {
+      ...defaultSchema,
+      tagNames: [...(defaultSchema.tagNames ?? []), ...PREVIOUSLY_ALLOWED_TAGS],
+      attributes: {
+        ...defaultSchema.attributes,
+        '*': [
+          ...(defaultSchema.attributes?.['*'] ?? []),
+          ...PREVIOUSLY_ALLOWED_ATTRIBUTES,
+        ],
+      },
+      strip: [...(defaultSchema.strip ?? []), 'style'],
+    },
   ],
 ];
 
@@ -51,8 +93,7 @@ export const DisplayHTMLString: React.FC<{ children: React.ReactNode }> = ({
   return (
     <ReactMarkdown
       remarkPlugins={[remarkGfm]}
-      rehypePlugins={SANITIZED_HTML_PLUGINS}
-      linkTarget='_blank'
+      rehypePlugins={[...SANITIZED_HTML_PLUGINS, [rehypeLinkTarget, '_blank']]}
     >
       {formatContent(children)}
     </ReactMarkdown>

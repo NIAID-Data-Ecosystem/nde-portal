@@ -1,5 +1,5 @@
-import type { MDXComponents as MDXComponentsTypes } from 'mdx/types';
 import React, { useMemo } from 'react';
+import type { Components } from 'react-markdown';
 
 import { MDXComponents } from '../components';
 import { getLinkedMediaProps, getUploadedVideoType } from '../components/media';
@@ -8,12 +8,10 @@ import { getLinkedMediaProps, getUploadedVideoType } from '../components/media';
  * useMDXComponents hook
  * @description A hook that returns the MDX components with optional overrides.
  *
- * @param {MDXComponentsTypes} overrides - Optional overrides for the MDX components.
- * @returns {MDXComponentsTypes} The MDX components with the applied overrides.
+ * @param {Components} overrides - Optional overrides for the MDX components.
+ * @returns {Components} The MDX components with the applied overrides.
  */
-export function useMDXComponents(
-  overrides?: MDXComponentsTypes,
-): MDXComponentsTypes {
+export function useMDXComponents(overrides?: Components): Components {
   const components = {
     ...MDXComponents,
     ...(overrides || {}),

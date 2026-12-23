@@ -61,13 +61,12 @@ describe('MDX a', () => {
 
   it.each([
     ['[Email us](mailto:NIAIDDataEcosystem@mail.nih.gov)', 'Email us'],
-    ['[Call us](tel:+15555550100)', 'Call us'],
     [
       '<a href="mailto:NIAIDDataEcosystem@mail.nih.gov" target="_blank">Email us</a>',
       'Email us',
     ],
   ])(
-    'keeps email and phone links in the same tab, without the external icon: %s',
+    'keeps email links in the same tab, without the external icon: %s',
     (markdown, name) => {
       render(<Markdown>{markdown}</Markdown>);
       const link = screen.getByRole('link', { name });

@@ -1,5 +1,4 @@
-import type { MDXComponents } from 'mdx/types';
-import ReactMarkdown from 'react-markdown';
+import ReactMarkdown, { type Components } from 'react-markdown';
 import remarkGfm from 'remark-gfm';
 import { useMDXComponents } from 'src/components/mdx/hooks/useMDXComponents';
 
@@ -31,7 +30,7 @@ export const MarkdownContent = ({
 }: {
   template: string;
   replacements: Record<string, string>;
-  mdxComponentsOverrides?: MDXComponents;
+  mdxComponentsOverrides?: Components;
 }) => {
   const MDXComponents = useMDXComponents(mdxComponentsOverrides);
 

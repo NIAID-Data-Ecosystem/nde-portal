@@ -17,7 +17,15 @@ import { transformString2Hash } from 'src/views/docs/utils/markdown';
 import { normalizeResponsiveProps } from '../helpers';
 import { MDXMedia } from './media';
 
-const Details = ({ children, node, open, ...props }: any) => {
+/*
+react-markdown passes a lone child as itself, not in an array, so components
+that look through their children convert them first.
+*/
+const toChildArray = (children: React.ReactNode): any[] =>
+  React.Children.toArray(children);
+
+const Details = ({ children: childNodes, node, open, ...props }: any) => {
+  const children = toChildArray(childNodes);
   const summaryIndex = children.findIndex(
     (child: any) => child.type === 'summary',
   );
@@ -133,7 +141,7 @@ const ImageLayout = ({
     gap={6}
     {...props}
   >
-    {props.children.map((child: any, idx: number) => (
+    {toChildArray(props.children).map((child: any, idx: number) => (
       <React.Fragment key={idx}>{child}</React.Fragment>
     ))}
   </HStack>
@@ -206,6 +214,7 @@ export const MDXComponents = {
     // Email and phone links hand off to another app: a new tab would be left
     // blank, and they don't take the reader to another site, so no
     // external-link icon either (even when raw HTML asks for `_blank`).
+    // Phone links come from `RichText` only: react-markdown empties `tel:`.
     if (/^(mailto|tel):/i.test(href)) {
       const linkProps = { ...parsedProps };
       delete linkProps.target;
@@ -240,7 +249,7 @@ export const MDXComponents = {
       (child: any) => child.type === 'element',
     );
     const theme = getCalloutTheme(titleEl?.children[0]?.value);
-    const childrenEl = props.children.filter(
+    const childrenEl = toChildArray(props.children).filter(
       (el: any) => typeof el === 'object',
     );
     return (
@@ -319,12 +328,9 @@ export const MDXComponents = {
   },
   h1: (props: any) => <Heading as='h1' size='xl' mt={8} {...props} />,
   h2: (props: any) => {
-    let slug =
-      props.children &&
-      Array.isArray(props.children) &&
-      typeof props.children[0] === 'string'
-        ? transformString2Hash(props.children[0])
-        : '';
+    const [firstChild] = toChildArray(props.children);
+    const slug =
+      typeof firstChild === 'string' ? transformString2Hash(firstChild) : '';
     return (
       <HeadingWithLink
         id={slug}
@@ -338,12 +344,9 @@ export const MDXComponents = {
     );
   },
   h3: (props: any) => {
-    let slug =
-      props.children &&
-      Array.isArray(props.children) &&
-      typeof props.children[0] === 'string'
-        ? transformString2Hash(props.children[0])
-        : '';
+    const [firstChild] = toChildArray(props.children);
+    const slug =
+      typeof firstChild === 'string' ? transformString2Hash(firstChild) : '';
     return (
       <HeadingWithLink
         id={slug}
@@ -374,41 +377,30 @@ export const MDXComponents = {
   // Images and uploaded videos, with a shared aspect-ratio and fit
   // convention. See `./media.tsx` for the syntax editors use in Strapi.
   img: (props: any) => <MDXMedia {...props} />,
-  li: (props: any) => {
-    const { ordered, ...rest } = props;
-    return (
-      <List.Item
-        listStyleType='inherit'
-        lineHeight='tall'
-        pb={4}
-        fontSize='md'
-        {...rest}
-      >
-        {props.children}
-      </List.Item>
-    );
-  },
-  ol: (props: any) => {
-    const { ordered, ...rest } = props;
-    if (!ordered) {
-      return (MDXComponents.ul as any)(rest);
-    }
-    return (
-      <List.Root as='ol' listStyleType='decimal' ps={12} my={2} {...rest}>
-        {props.children}
-      </List.Root>
-    );
-  },
+  li: (props: any) => (
+    <List.Item
+      listStyleType='inherit'
+      lineHeight='tall'
+      pb={4}
+      fontSize='md'
+      {...props}
+    >
+      {props.children}
+    </List.Item>
+  ),
+  ol: (props: any) => (
+    <List.Root as='ol' listStyleType='decimal' ps={12} my={2} {...props}>
+      {props.children}
+    </List.Root>
+  ),
   p: (props: any) => {
     /*
       React-markdown wraps every element in a p tag, which causes issues with img tags
       The following wraps components in a span instead of a p tag.
     */
-    const containsImgEl =
-      Array.isArray(props.children) &&
-      props.children.some(
-        (child: any) => child?.props?.node?.tagName === 'img',
-      );
+    const containsImgEl = toChildArray(props.children).some(
+      (child: any) => child?.props?.node?.tagName === 'img',
+    );
     if (containsImgEl) {
       return (
         <Text
@@ -448,15 +440,9 @@ export const MDXComponents = {
   the recipe already pads the list start, which would otherwise stack with a
   margin.
   */
-  ul: (props: any) => {
-    const { ordered, ...rest } = props;
-    if (ordered) {
-      return (MDXComponents.ol as any)(rest);
-    }
-    return (
-      <List.Root listStyleType='disc' ps={12} my={4} {...rest}>
-        {props.children}
-      </List.Root>
-    );
-  },
+  ul: (props: any) => (
+    <List.Root listStyleType='disc' ps={12} my={4} {...props}>
+      {props.children}
+    </List.Root>
+  ),
 };
