@@ -77,6 +77,49 @@ export const getSchemaDefinition = (
   );
 };
 
+const parentOf = (dotfield: string) =>
+  dotfield.includes('.')
+    ? dotfield.slice(0, dotfield.lastIndexOf('.'))
+    : undefined;
+
+// A nested `name` holds its parent's value (`healthCondition.name` is the
+// health condition), so it's shown as the parent. One without a label of its
+// own isn't: its `name` fallback already includes the parent ("Funding Name").
+const getNamedParent = (dotfield: string, type?: APIResourceType) =>
+  dotfield.endsWith('.name') &&
+  byType(getDefinition(dotfield)?.alternateName, type)
+    ? parentOf(dotfield)
+    : undefined;
+
+/**
+ * A nested property's label where its parent isn't shown, as in a list of every
+ * field: the parents' labels, then its own (`citation.pmid` → "Citation PubMed
+ * ID"). A `.name` takes its parent's label (`healthCondition.name` → "Health
+ * Condition"). Without an `alternateName`, it's `name`, the full path already.
+ */
+export const getSchemaPathLabel = (
+  dotfield: string,
+  options: SchemaLabelOptions,
+): string | undefined => {
+  const namedParent = getNamedParent(dotfield, options.type);
+  if (namedParent) return getSchemaPathLabel(namedParent, options);
+
+  const label = getSchemaLabel(dotfield, options);
+  const parent = parentOf(dotfield);
+  if (!parent || !byType(getDefinition(dotfield)?.alternateName)) return label;
+  return [getSchemaPathLabel(parent, options), label].filter(Boolean).join(' ');
+};
+
+/** The definition that goes with `getSchemaPathLabel`: a `.name` takes its parent's. */
+export const getSchemaPathDefinition = (
+  dotfield: string,
+  options: SchemaLookupOptions = {},
+): string | undefined =>
+  getSchemaDefinition(
+    getNamedParent(dotfield, options.type) ?? dotfield,
+    options,
+  );
+
 /**
  * Definitions of a property's enum values, keyed by the value as the API sends
  * it (`{ Open: 'freely available', … }`), parsed from

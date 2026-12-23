@@ -2,6 +2,8 @@ import {
   getEnumDefinitions,
   getSchemaDefinition,
   getSchemaLabel,
+  getSchemaPathDefinition,
+  getSchemaPathLabel,
 } from 'src/utils/schema-definitions';
 
 // These read the real configs/schema-definitions.json. If a regenerated file
@@ -67,6 +69,47 @@ describe('getSchemaDefinition', () => {
   it('returns undefined when there is no abstract or description', () => {
     expect(getSchemaDefinition('@id')).toBeUndefined();
     expect(getSchemaDefinition('notAProperty')).toBeUndefined();
+  });
+});
+
+describe('getSchemaPathLabel', () => {
+  const label = (dotfield: string) =>
+    getSchemaPathLabel(dotfield, { type: 'Dataset', casing: 'title' });
+
+  it("puts the parents' labels before a nested property's own", () => {
+    expect(label('citation.pmid')).toBe('Citation PubMed ID');
+    expect(label('funding.funder.parentOrganization')).toBe(
+      'Funding Funder Parent Organization',
+    );
+    expect(label('date')).toBe('Date');
+  });
+
+  it("gives a nested name its parent's label", () => {
+    expect(label('infectiousAgent.curatedBy.name')).toBe(
+      'Pathogen Species Curated By',
+    );
+    expect(label('name')).toBe('Name');
+  });
+
+  it("doesn't repeat the parents for a property without an alternateName", () => {
+    expect(label('funding.name')).toBe('Funding Name');
+  });
+
+  it('returns undefined for an unknown property', () => {
+    expect(label('notAProperty')).toBeUndefined();
+  });
+});
+
+describe('getSchemaPathDefinition', () => {
+  it("gives a nested name its parent's definition", () => {
+    expect(getSchemaPathDefinition('author.name', { type: 'Dataset' })).toBe(
+      'Individual(s) or organization(s) who created the resource.',
+    );
+    expect(
+      getSchemaPathDefinition('author.familyName', { type: 'Dataset' }),
+    ).toBe("An individual's family name or surname.");
+    // No alternateName, so it keeps its own label and (missing) definition.
+    expect(getSchemaPathDefinition('funding.name')).toBeUndefined();
   });
 });
 

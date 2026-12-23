@@ -165,10 +165,12 @@ Each string goes in the narrowest scope that owns it.
   (the home page's resources table, 2026-12-10; the /search tables' Funding
   Identifier column, 2026-12-14; the resource page's downloads date columns and
   funding Start Date and End Date columns, 2026-12-15; the repository matcher's
-  Type column and filter name, "Type" rather than "Resource Type", 2026-12-21).
-  Each exception is recorded in `follow-ups.md` with its reason and applies only
-  where it was approved. Today's copy reading better isn't a reason: flag the
-  schema value as a source fix instead.
+  Type column and filter name, "Type" rather than "Resource Type", 2026-12-21;
+  advanced search's names for Cost of Access, Author ORCID ID, Host Species from
+  EXTRACT and the sample fields, 2026-12-23). Each exception is recorded in
+  `follow-ups.md` with its reason and applies only where it was approved.
+  Today's copy reading better isn't a reason: flag the schema value as a source
+  fix instead.
   - **Conditions of Access names, portal-wide (2026-12-22):** the schema's
     Restricted and Closed show as Controlled and Registered everywhere, in
     values and inside schema text. The definitions are the schema's, for the
@@ -177,6 +179,10 @@ Each string goes in the narrowest scope that owns it.
 - Read it through `src/utils/schema-definitions`, never field by field:
   - **Labels:** `alternateName` → `getSchemaLabel(property, { type, casing })`.
   - **Definitions:** `abstract` → `getSchemaDefinition(property, { type })`.
+  - **Nested fields shown without their parent** (a list of every field, as in
+    advanced search): `getSchemaPathLabel` puts the parents' labels first
+    ("Citation PubMed ID"), and a `.name` takes its parent's label and
+    definition. Use `getSchemaPathDefinition` with it.
   - **Enum value definitions:** `disambiguatingDescription` →
     `getEnumDefinitions(property, { type })`, keyed by the API's enum value.
   - Every field is keyed by `@type`. Pass the type the page shows.

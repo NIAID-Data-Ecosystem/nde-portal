@@ -3,6 +3,7 @@ import { arrayMove } from '@dnd-kit/sortable';
 import ADVANCED_SEARCH_COPY from 'configs/content/advanced-search.json';
 import SCHEMA_DEFINITIONS from 'configs/schema-definitions.json';
 import { uniqueId } from 'lodash';
+import { getFieldLabel } from 'src/components/advanced-search/utils/fields';
 import { formatText } from 'src/components/rich-text';
 
 import type { FlattenedItem, TreeItem, TreeItems } from './types';
@@ -429,7 +430,7 @@ export const transformField4Display = (field: TreeItem['value']['field']) => {
     return '';
     // return 'Must not contain';
   } else {
-    return SCHEMA_DEFINITIONS[field]?.name || '';
+    return (field in SCHEMA_DEFINITIONS && getFieldLabel(field)) || '';
   }
 };
 

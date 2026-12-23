@@ -207,7 +207,7 @@ test.describe('a11y: Advanced Search — error', () => {
 // predictive query through the keyword/facets branch of usePredictiveSearch,
 // which is the simplest shape to mock deterministically.
 const PREDICTIVE_FIELD = {
-  label: /citation journal name/i,
+  label: /citation journal(?! abbreviation)/i,
   dotfield: 'citation.journalName',
 };
 const SUGGESTION = 'Nature Fixture Journal';

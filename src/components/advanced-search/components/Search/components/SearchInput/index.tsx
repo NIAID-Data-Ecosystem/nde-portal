@@ -6,6 +6,7 @@ import {
   SHOW_DATA_COLLECTIONS_TAB,
   SHOW_SAMPLES_TAB,
 } from 'src/utils/feature-flags';
+import { formatConditionsOfAccess } from 'src/utils/formatting/formatConditionsOfAccess';
 import {
   APIResourceType,
   formatAPIResourceTypeForDisplay,
@@ -156,6 +157,14 @@ export const SearchInput: React.FC<SearchInputProps> = ({
               if (selectedFieldDetails.property === '@type') {
                 const type = value as APIResourceType;
                 return { label: formatAPIResourceTypeForDisplay(type), value };
+              }
+              // Restricted and Closed show under the portal's names; the query
+              // keeps the API value.
+              if (selectedFieldDetails.property === 'conditionsOfAccess') {
+                return {
+                  label: formatConditionsOfAccess(value) ?? value,
+                  value,
+                };
               }
               return { label: value, value };
             })}

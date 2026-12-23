@@ -28,6 +28,10 @@ import {
 } from 'react-icons/fa6';
 import { SchemaDefinition } from 'scripts/generate-schema-definitions/types';
 import { QueryValue } from 'src/components/advanced-search/types';
+import {
+  getFieldDefinition,
+  getFieldLabel,
+} from 'src/components/advanced-search/utils/fields';
 import { formatText, pluralForm } from 'src/components/rich-text';
 import { INPUT_HEIGHTS } from 'src/theme/recipes/input.recipe';
 import {
@@ -179,19 +183,11 @@ const FieldSelectOption = ({ item }: { item: FieldOption }) => {
   const { label, count, property } = item;
   const { icon, fieldType } = getFieldTypeIcon(item);
 
-  // Description is the abstract or description field from the metadata fields config.
-  const description = useMemo(() => {
-    const field_details = SCHEMA_DEFINITIONS?.[
-      property as keyof typeof SCHEMA_DEFINITIONS
-    ] as SchemaDefinition;
-    const abstract = field_details?.['abstract']
-      ? Object.values(field_details['abstract'])[0]
-      : '';
-    const description = field_details?.['description']
-      ? Object.values(field_details['description'])[0]
-      : '';
-    return abstract || description || '';
-  }, [property]);
+  // "All Fields" has no property, so no definition.
+  const description = useMemo(
+    () => property && getFieldDefinition(property),
+    [property],
+  );
 
   return (
     <Combobox.Item
@@ -261,9 +257,7 @@ const FieldSelectOption = ({ item }: { item: FieldOption }) => {
               maxW={350}
               lineClamp={1}
             >
-              {description.charAt(0).toUpperCase() +
-                description.toLowerCase().slice(1)}
-              {description.charAt(description.length - 1) === '.' ? '' : '.'}
+              {description}
             </Text>
           )}
         </Box>
@@ -294,7 +288,9 @@ export const FieldSelect: React.FC<FieldSelectProps> = ({
       allFields.filter(filterFields).map(
         (field): FieldOption => ({
           ...field,
-          label: field.name,
+          // "All Fields" isn't a schema field: its name is copy.
+          label:
+            (field.dotfield && getFieldLabel(field.dotfield)) || field.name,
           value: field.dotfield || ALL_FIELDS,
           property: field.dotfield,
         }),

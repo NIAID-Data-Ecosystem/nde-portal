@@ -133,9 +133,10 @@ flag the schema value if it reads badly.
   so in the change table's note.
 - **Tests and e2e** that hard-code an old label or definition: list them, and
   fix them per the rules → "Tests".
-- **Advanced search** reads `name` for field names
-  (`src/components/advanced-search`). It's a feature of its own: report it as a
-  follow-up, and don't switch it from another target.
+- **Advanced search** names its fields through `getFieldLabel` and
+  `getFieldDefinition` (`src/components/advanced-search/utils/fields.ts`), which
+  hold its approved exceptions. It's a feature of its own: don't change it from
+  another target.
 
 ## Report additions
 

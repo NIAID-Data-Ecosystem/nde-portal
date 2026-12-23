@@ -1,24 +1,25 @@
 import ADVANCED_SEARCH_COPY from 'configs/content/advanced-search.json';
 import SCHEMA_DEFINITIONS from 'configs/schema-definitions.json';
 import { QueryValue } from 'src/components/advanced-search/types';
+import { getFieldLabel } from 'src/components/advanced-search/utils/fields';
 import { formatText } from 'src/components/rich-text';
 
 import { SearchTypesConfigProps } from '../../../Search/search-types-config';
 
 /**
- * [getFieldDetails] Returns the metadata field config object for a given field property
+ * [getFieldName] Returns the display name of an item's metadata field
  * @param field Field property
  * @param term Query string without wildcards or quotes, used as field property for exists type queries
- * @returns Metadata field config object
+ * @returns Field name, or the field itself when the schema doesn't have it
  */
-export const getFieldDetails = (
+export const getFieldName = (
   field: QueryValue['field'],
   term: QueryValue['term'],
 ) => {
-  const dotfield = (
-    field === '_exists_' || field === '-_exists_' ? term : field
-  ) as keyof typeof SCHEMA_DEFINITIONS;
-  return SCHEMA_DEFINITIONS[dotfield];
+  const dotfield = field === '_exists_' || field === '-_exists_' ? term : field;
+  return (
+    (term && dotfield in SCHEMA_DEFINITIONS && getFieldLabel(dotfield)) || field
+  );
 };
 
 /**
@@ -41,8 +42,7 @@ export const getItemLabel = (
     return term.replace(/\s+/g, ' ').trim();
   }
   const ITEM_COPY = ADVANCED_SEARCH_COPY.queryBuilder.item;
-  const fieldName =
-    (field && term && getFieldDetails(field, term)?.name) || field;
+  const fieldName = getFieldName(field, term);
   if (field === '_exists_' || field === '-_exists_') {
     return formatText(
       field === '_exists_' ? ITEM_COPY.exists : ITEM_COPY.notExists,

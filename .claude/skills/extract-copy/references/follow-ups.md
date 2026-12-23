@@ -80,15 +80,48 @@ Decisions from the filters pass (developer, 2026-12-03). Don't flag these again:
 - The number input's operator options show their query operators (`=`, `>`,
   `>=`, `<=`, `<`) after the word labels (`Greater than or equal to`), and keep
   them (developer, 2026-12-03). Don't flag the symbols again.
-- Source fixes for the schema run here (found 2026-12-18): advanced search reads
-  `name` today, so these show once it switches to the helpers. Ten
-  `isAdvancedSearchField` properties have no `alternateName`: `@type`,
-  `disambiguatingDescription`, `distribution.name`, `downloadUrl.name`
-  ("Download Url Name"), `funding.name`, `funding.funder.alternateName`,
-  `isBasedOn.additionalType.name`, `healthCondition.fromEXTRACT`,
-  `infectiousAgent.fromEXTRACT` and `species.fromEXTRACT` (whose `name` says
-  "Species", not "Host Species"). All but `@type` have no `abstract` or
-  `description` either.
+
+Schema pass (developer, 2026-12-23, field by field). Don't flag these again:
+
+- Field names and definitions, in the field menu and the query builder, come
+  from `getFieldLabel` and `getFieldDefinition`
+  (`src/components/advanced-search/utils/fields.ts`), with Dataset's text. A
+  nested field's name includes its parents' labels ("Citation PubMed ID"),
+  because 35 of the 89 selectable fields are labeled "Name" and 7 "Identifier".
+  A `.name` takes its parent's label and definition ("Health Condition").
+- Names kept as copy, in `addTerms.fieldSelect.fieldLabels`:
+  - "Cost of Access free" (`isAccessibleForFree`), "Author ORCID ID"
+    (`author.identifier`) and "Host Species from EXTRACT"
+    (`species.fromEXTRACT`): chosen by the developer.
+  - The sample fields' "Experimental Sample …" and "Population Sample …": the
+    schema's parent labels don't tell the two apart clearly (see the source
+    fixes). `sample.associatedGenotype` and `sample.cellType.name` have count 0,
+    so the menu doesn't offer them; they're there to match the others.
+- `distribution.encodingFormat` shows its own schema label, "File Format",
+  without its parent's ("File File Format").
+- Conditions of Access uses ResourceCatalog's definition, as home does, because
+  it includes Varied and Unknown. The value menu doesn't offer those two: the
+  schema's `enum` omits them.
+- Type uses the definition of `type`: `@type` only defines each type.
+- The Conditions of Access value menu shows Controlled and Registered and
+  submits the API's Restricted and Closed. Queries typed, loaded as text or
+  edited in the builder show the API value, as `@type` does.
+- The field menu filters by name, so "spatial" and "temporal" no longer find
+  Geographic Coverage and Time Period Covered.
+
+Source fixes:
+
+- Ten `isAdvancedSearchField` properties have no `alternateName`, so they show
+  `name`: `@type`, `disambiguatingDescription`, `distribution.name`,
+  `downloadUrl.name` ("Download Url Name", wrong casing), `funding.name`,
+  `funding.funder.alternateName`, `isBasedOn.additionalType.name`,
+  `healthCondition.fromEXTRACT`, `infectiousAgent.fromEXTRACT` and
+  `species.fromEXTRACT` (whose `name` says "Species", not "Host Species"). All
+  but `@type` have no `abstract` or `description` either.
+- `author.identifier`'s definition says "for the organization".
+- `sample.aggregateElement`'s label, "Aggregated Information", doesn't say it's
+  the experimental sample.
+- `distribution.encodingFormat`'s label repeats "File", its parent's label.
 
 ## `src/components/error`
 
@@ -120,6 +153,14 @@ Schema pass (developer, 2026-12-14). Don't flag these again:
   feature decision; not changed.
 - `sample` has no ResourceCatalog `alternateName`: resource catalog cards get
   Sample through the any-type fallback (same text).
+
+## `src/components/metadata-completeness-badge`
+
+- The tooltip's field labels are the schema's `name`, read through
+  `getMetadataNameByDotfield`
+  (`src/components/advanced-search/utils/query-helpers.ts`), not the helpers
+  (found 2026-12-23, out of scope for the advanced search run). Advanced search
+  no longer uses that function: move or remove it when the badge switches.
 
 ## `src/components/table-of-contents`
 

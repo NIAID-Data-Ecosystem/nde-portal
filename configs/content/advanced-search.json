@@ -83,6 +83,25 @@
         "date": "Date",
         "number": "Number",
         "boolean": "Boolean"
+      },
+      "fieldLabels": {
+        "author.identifier": "Author ORCID ID",
+        "isAccessibleForFree": "Cost of Access free",
+        "sample.aggregateElement.anatomicalStructure.name": "Experimental Sample Body Part",
+        "sample.aggregateElement.associatedGenotype": "Experimental Sample Genotype",
+        "sample.aggregateElement.associatedPhenotype.name": "Experimental Sample Phenotype",
+        "sample.aggregateElement.cellType.name": "Experimental Sample Cell Type",
+        "sample.aggregateElement.developmentalStage.name": "Experimental Sample Age/Developmental Stage",
+        "sample.aggregateElement.sampleType.name": "Experimental Sample Type",
+        "sample.aggregateElement.sex": "Experimental Sample Sex",
+        "sample.anatomicalStructure.name": "Population Sample Body Part",
+        "sample.associatedGenotype": "Population Sample Genotype",
+        "sample.associatedPhenotype.name": "Population Sample Phenotype",
+        "sample.cellType.name": "Population Sample Cell Type",
+        "sample.developmentalStage.name": "Population Sample Age/Developmental Stage",
+        "sample.sampleType.name": "Population Sample Type",
+        "sample.sex": "Population Sample Sex",
+        "species.fromEXTRACT": "Host Species from EXTRACT"
       }
     },
     "termInput": {

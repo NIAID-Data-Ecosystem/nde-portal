@@ -7,7 +7,7 @@ import { RichText } from 'src/components/rich-text';
 
 import { Value } from '../../../types';
 import {
-  getFieldDetails,
+  getFieldName,
   getSearchOptionsForField,
   getSearchType,
 } from '../helpers';
@@ -41,8 +41,9 @@ export const TreeItemContent = React.memo((props: TreeItemContentProps) => {
     [field, querystring, union, term, searchOptions],
   );
 
-  const fieldDetails = useMemo(
-    () => field && term && getFieldDetails(field, term),
+  // The field's name, or the field as typed when the schema doesn't have it.
+  const fieldName = useMemo(
+    () => field && getFieldName(field, term),
     [field, term],
   );
 
@@ -58,9 +59,9 @@ export const TreeItemContent = React.memo((props: TreeItemContentProps) => {
             }
             values={{
               name: (
-                <Text as='span' fontWeight='bold'>{`${
-                  fieldDetails ? fieldDetails.name : field
-                }`}</Text>
+                <Text as='span' fontWeight='bold'>
+                  {fieldName}
+                </Text>
               ),
             }}
           />
@@ -68,7 +69,7 @@ export const TreeItemContent = React.memo((props: TreeItemContentProps) => {
       );
     }
     return <Text as='span'>{term}</Text>;
-  }, [field, term, fieldDetails]);
+  }, [field, term, fieldName]);
 
   return (
     <Flex flex={1} alignItems='center'>
@@ -97,7 +98,7 @@ export const TreeItemContent = React.memo((props: TreeItemContentProps) => {
           size='sm'
           mr={2}
         >
-          <Tag.Label>{fieldDetails ? fieldDetails.name : field}</Tag.Label>
+          <Tag.Label>{fieldName}</Tag.Label>
         </Tag.Root>
       )}
     </Flex>
