@@ -26,7 +26,7 @@ const headerTitles = (page: Page) =>
     .locator('thead th')
     .evaluateAll(ths => ths.map(th => th.textContent?.trim()));
 
-test.describe('Search tables: server sort', () => {
+test.describe('Search tables: server sort', { tag: '@desktop' }, () => {
   test.use({ viewport: { width: 1440, height: 900 } });
 
   test('a header click asks the API for that sort and returns to page 1', async ({
@@ -71,7 +71,7 @@ test.describe('Search tables: server sort', () => {
   });
 });
 
-test.describe('Search tables: layout', () => {
+test.describe('Search tables: layout', { tag: '@desktop' }, () => {
   test.use({ viewport: { width: 1440, height: 900 } });
 
   test('caps the table at 70vh and keeps its header in view as rows scroll', async ({
@@ -141,7 +141,7 @@ test.describe('Search tables: small screens', () => {
   });
 });
 
-test.describe('Search tables: preferences', () => {
+test.describe('Search tables: preferences', { tag: '@desktop' }, () => {
   test.use({ viewport: { width: 1440, height: 900 } });
 
   test('column choices survive a reload', async ({ page }) => {
