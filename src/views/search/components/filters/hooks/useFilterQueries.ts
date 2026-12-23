@@ -51,10 +51,11 @@ const useStableQuery = (
   const isPending = query?.isPending;
   const isFetching = query?.isFetching;
   const error = query?.error ?? null;
+  const hasQuery = !!query;
 
   return useMemo(
     () =>
-      query
+      hasQuery
         ? {
             data,
             isPending: !!isPending,
@@ -62,8 +63,7 @@ const useStableQuery = (
             error,
           }
         : undefined,
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-    [!!query, data, isPending, isFetching, error],
+    [hasQuery, data, isPending, isFetching, error],
   );
 };
 
