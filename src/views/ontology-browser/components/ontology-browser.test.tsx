@@ -665,6 +665,42 @@ describe('OntologyBrowser tree state', () => {
     expect(screen.queryByText('0')).not.toBeInTheDocument();
   });
 
+  it("does not show the previous page's counts on the next page", async () => {
+    const secondPage = deferred();
+    getCount = async ({ taxonId }) => {
+      if (taxonId === '80') {
+        await secondPage.promise;
+        return 3;
+      }
+      return 10;
+    };
+    (fetchChildrenFromBioThingsAPI as jest.Mock).mockImplementation(
+      async ({ from }) => ({
+        children: [makeNode(from === 0 ? 70 : 80, 7)],
+        pagination: { hasMore: from === 0, totalElements: 2 },
+      }),
+    );
+    renderBrowser();
+    await waitFor(() => expect(term(7)).toBeInTheDocument());
+    await toggle(7);
+    await waitFor(() => expect(row(70).getAllByText('10')).toHaveLength(2));
+
+    await userEvent.click(
+      screen.getByRole('button', {
+        name: formatText(
+          ONTOLOGY_BROWSER_COPY.tree.pagination.showMoreAriaLabel,
+          { label: 'Term 7' },
+        ),
+      }),
+    );
+    await waitFor(() => expect(term(80)).toBeInTheDocument());
+    expect(row(80).queryByText('10')).not.toBeInTheDocument();
+
+    await act(async () => secondPage.resolve());
+    await waitFor(() => expect(row(80).getAllByText('3')).toHaveLength(2));
+    expect(row(70).getAllByText('10')).toHaveLength(2);
+  });
+
   it('marks only the terms whose counts failed', async () => {
     getCount = async ({ taxonId }) => {
       if (taxonId === '7' || taxonId === '70') throw new Error('429');

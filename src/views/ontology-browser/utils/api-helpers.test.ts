@@ -114,7 +114,9 @@ describe('fetchChildrenFromBioThingsAPI portal counts', () => {
       },
     });
     mockedAxios.get.mockResolvedValue({ data: { children: [1, 2] } });
-    mockedAxios.post.mockResolvedValue({ data: [record(2), record(1)] });
+    mockedAxios.post
+      .mockReset()
+      .mockResolvedValue({ data: [record(2), record(1)] });
   });
 
   const small = { counts: { termCount: 1, termAndChildrenCount: 1000 } };
@@ -146,6 +148,37 @@ describe('fetchChildrenFromBioThingsAPI portal counts', () => {
       expect(pagination).toMatchObject({ hasMore: false, totalElements: 2 });
     },
   );
+
+  it('orders all children with datasets across pages, not just the top 10', async () => {
+    // Highest count first, as the API sends them. The taxonomy lists them in
+    // the opposite order, along with a child without datasets.
+    const withDatasets = Array.from({ length: 30 }, (_, i) => ({
+      taxonId: 130 - i,
+      count: 130 - i,
+    }));
+    const ids = withDatasets.map(({ taxonId }) => taxonId);
+    mockedFetchSearchResults.mockResolvedValue({
+      facets: { lineage: { children: { childTaxonCounts: withDatasets } } },
+    });
+    mockedAxios.get.mockResolvedValue({
+      data: { children: [1, ...[...ids].reverse()] },
+    });
+
+    const fetchPage = (from: number) =>
+      fetchChildrenFromBioThingsAPI({ ...params, from, size: 20 });
+    await fetchPage(0);
+    await fetchPage(1);
+
+    expect(mockedFetchSearchResults.mock.calls[0][0]).toMatchObject({
+      lineage: 10239,
+      lineage_size: 50000,
+    });
+    expect(
+      mockedAxios.post.mock.calls.map(
+        ([, body]) => (body as { ids: string }).ids,
+      ),
+    ).toEqual([ids.slice(0, 20).join(), [...ids.slice(20), 1].join()]);
+  });
 
   it('uses them to order the children of a large node over several pages', async () => {
     await fetchChildrenOf(large, 1);

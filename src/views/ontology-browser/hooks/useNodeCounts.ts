@@ -1,5 +1,5 @@
 import { useQueries, UseQueryResult } from '@tanstack/react-query';
-import { useMemo } from 'react';
+import { useCallback } from 'react';
 
 import { OntologyLineageItem, OntologyLineageItemWithCounts } from '../types';
 import { fetchPortalCounts } from '../utils/api-helpers';
@@ -8,20 +8,6 @@ import { fetchPortalCounts } from '../utils/api-helpers';
 export const ONTOLOGY_STALE_TIME = 5 * 60 * 1000;
 
 type NodeCounts = Pick<OntologyLineageItemWithCounts, 'counts' | 'hasChildren'>;
-type NodeCountsResult = { data?: NodeCounts; isError: boolean };
-
-const combineAsTheyArrive = (
-  results: UseQueryResult<NodeCounts>[],
-): NodeCountsResult[] =>
-  results.map(({ data, isError }) => ({ data, isError }));
-
-// `null` until every request has settled, so arrivals don't cause re-renders.
-const combineOnceSettled = (
-  results: UseQueryResult<NodeCounts>[],
-): NodeCountsResult[] | null =>
-  results.some(result => result.isPending)
-    ? null
-    : combineAsTheyArrive(results);
 
 /**
  * Adds portal counts to nodes. Each taxon is its own query, so one failed
@@ -41,7 +27,35 @@ export const useNodeCounts = (
     waitForAll = false,
   }: { enabled?: boolean; isBackground?: boolean; waitForAll?: boolean } = {},
 ): OntologyLineageItemWithCounts[] => {
-  const results = useQueries({
+  // Must change along with `nodes` and `q`: React Query reuses the last combined
+  // result while this is the same function, so it would pair the new nodes, or
+  // the same ones under a new query, with the previous counts.
+  const combine = useCallback(
+    (
+      results: UseQueryResult<NodeCounts>[],
+    ): OntologyLineageItemWithCounts[] => {
+      const isWaiting = waitForAll && results.some(result => result.isPending);
+      return nodes.map((node, index) => {
+        const { data, isError } = results[index];
+        if (data && !isWaiting) {
+          return {
+            ...node,
+            counts: data.counts,
+            hasChildren: node.hasChildren || data.hasChildren,
+          };
+        }
+        return {
+          ...node,
+          countsStatus: isError && !isWaiting ? 'error' : 'loading',
+        };
+      });
+    },
+    // `q` isn't read above, but a new query needs a new function.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [nodes, q, waitForAll],
+  );
+
+  return useQueries({
     queries: nodes.map(node => ({
       queryKey: ['ontology-browser-counts', q, node.taxonId],
       queryFn: async ({ signal }): Promise<NodeCounts> => {
@@ -60,27 +74,6 @@ export const useNodeCounts = (
       refetchOnWindowFocus: false,
       staleTime: ONTOLOGY_STALE_TIME,
     })),
-    combine: waitForAll ? combineOnceSettled : combineAsTheyArrive,
+    combine,
   });
-
-  return useMemo(
-    () =>
-      nodes.map((node, index) => {
-        const result = results?.[index];
-        if (result?.data) {
-          return {
-            ...node,
-            counts: result.data.counts,
-            hasChildren: node.hasChildren || result.data.hasChildren,
-          };
-        }
-        return {
-          ...node,
-          countsStatus: result?.isError
-            ? ('error' as const)
-            : ('loading' as const),
-        };
-      }),
-    [nodes, results],
-  );
 };

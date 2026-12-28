@@ -352,6 +352,13 @@ export const getLineageCountsParams = (taxonId: number, q?: string) => {
 const LARGE_TAXON_COUNT = 500_000;
 
 /**
+ * Asks for all of a taxon's children that have datasets, not just the top 10,
+ * so that they can be ordered across pages. This is the API's maximum: it
+ * rejects anything higher. API versions without `lineage_size` ignore it.
+ */
+const MAX_LINEAGE_SIZE = 50_000;
+
+/**
  * [fetchChildrenFromBioThingsAPI]: Fetch the children information for a given ontology ID from the OLS API [docs](https://www.ebi.ac.uk/ols4/help)
  * and return structured ontology lineage items.
  *
@@ -399,7 +406,10 @@ export const fetchChildrenFromBioThingsAPI = async (
         ? []
         : // Fetch the children with counts from the portal data.
           fetchSearchResults(
-            getLineageCountsParams(+params.node.id, params.q),
+            {
+              ...getLineageCountsParams(+params.node.id, params.q),
+              lineage_size: MAX_LINEAGE_SIZE,
+            },
             signal,
           ).then(
             response => response?.facets.lineage.children.childTaxonCounts,
