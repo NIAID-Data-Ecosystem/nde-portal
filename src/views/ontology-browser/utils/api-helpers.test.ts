@@ -1,8 +1,12 @@
 import axios from 'axios';
 import { fetchSearchResults } from 'src/utils/api';
 
-import { OntologyChildrenRequestParams } from '../types';
-import { fetchChildrenFromBioThingsAPI } from './api-helpers';
+import { OntologyChildrenRequestParams, OntologyLineageItem } from '../types';
+import {
+  fetchChildrenFromBioThingsAPI,
+  fetchPortalCounts,
+  getLineageCountsParams,
+} from './api-helpers';
 
 jest.mock('axios');
 jest.mock('src/utils/api', () => ({ fetchSearchResults: jest.fn() }));
@@ -85,5 +89,51 @@ describe('fetchChildrenFromBioThingsAPI', () => {
 
     expect(children.map(c => c.taxonId).sort()).toEqual(['10472', '2559587']);
     expect(children.find(c => c.taxonId === '2559587')?.hasChildren).toBe(true);
+  });
+});
+
+describe('getLineageCountsParams', () => {
+  it.each([undefined, '', '__all__'])(
+    'matches only records that mention the taxon when the query is %p',
+    q => {
+      expect(getLineageCountsParams(9606, q)).toEqual({
+        q: '_meta.lineage.taxon:9606 OR species.identifier:9606 OR infectiousAgent.identifier:9606',
+        size: 0,
+        lineage: 9606,
+      });
+    },
+  );
+
+  it('does not narrow the root taxon', () => {
+    expect(getLineageCountsParams(1, '__all__').q).toBe('__all__');
+  });
+
+  // Adding clauses to free text changes what the API matches.
+  it("leaves the user's query unchanged", () => {
+    expect(getLineageCountsParams(9606, 'malaria').q).toBe('malaria');
+  });
+});
+
+describe('fetchPortalCounts', () => {
+  it('fetches on-screen counts before background ones already queued', async () => {
+    mockedFetchSearchResults.mockReset().mockResolvedValue({
+      facets: { lineage: { totalRecords: 1, totalLineageRecords: 2 } },
+    });
+    const nodes = (ids: number[]) =>
+      ids.map(id => ({ taxonId: `${id}` } as OntologyLineageItem));
+
+    const background = fetchPortalCounts(
+      nodes([11, 12, 13, 14]),
+      {},
+      { isBackground: true },
+    );
+    const onScreen = fetchPortalCounts(nodes([21]), {});
+    await Promise.all([background, onScreen]);
+
+    const order = mockedFetchSearchResults.mock.calls.map(
+      ([params]) => params.lineage,
+    );
+    expect(order).toHaveLength(5);
+    expect(order.indexOf(21)).toBeLessThan(order.indexOf(14));
   });
 });

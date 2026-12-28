@@ -33,7 +33,7 @@ import {
   OntologyBrowserSettings,
 } from './settings';
 import { transformSettingsToLocalStorageConfig } from './settings/helpers';
-import { Tree } from './tree';
+import { Tree, TreeProps } from './tree';
 import { OntologyTreeBreadcrumbs } from './tree/components/breadcrumbs';
 import {
   OntologyTreeHeaderItem,
@@ -131,7 +131,12 @@ export const OntologyBrowser = ({
 
   const hiddenQuery = useQuery({
     queryKey: ['ontology-browser-hidden', queryParams, hiddenLineage],
-    queryFn: () => fetchPortalCounts(hiddenLineage, { q: queryParams.q }),
+    queryFn: () =>
+      fetchPortalCounts(
+        hiddenLineage,
+        { q: queryParams.q },
+        { isBackground: true },
+      ),
     enabled: !!visibleQuery.data && hiddenLineage.length > 0,
     refetchOnWindowFocus: false,
     refetchOnMount: false,
@@ -173,6 +178,18 @@ export const OntologyBrowser = ({
       setLineage(prev => mergePreviousLineageWithChildrenData(prev, children));
     },
     [],
+  );
+
+  // Stable, so tree rows only re-render when their own data changes.
+  const toggleInSearchList: TreeProps['addToSearch'] = useCallback(
+    ({ ontologyName, taxonId, label, counts }) => {
+      setSearchList(prev =>
+        prev.some(item => item.taxonId === taxonId)
+          ? prev.filter(item => item.taxonId !== taxonId)
+          : [...prev, { ontologyName, taxonId, label, counts }],
+      );
+    },
+    [setSearchList],
   );
 
   // Selected node is the last in the lineage
@@ -283,18 +300,7 @@ export const OntologyBrowser = ({
                   isIncludedInSearch={id => {
                     return searchList.some(item => item.taxonId === id);
                   }}
-                  addToSearch={({ ontologyName, taxonId, label, counts }) => {
-                    setSearchList(prev => {
-                      if (prev.some(item => item.taxonId === taxonId)) {
-                        return prev.filter(item => item.taxonId !== taxonId);
-                      } else {
-                        return [
-                          ...prev,
-                          { ontologyName, taxonId, label, counts },
-                        ];
-                      }
-                    });
-                  }}
+                  addToSearch={toggleInSearchList}
                 />
               </>
             )

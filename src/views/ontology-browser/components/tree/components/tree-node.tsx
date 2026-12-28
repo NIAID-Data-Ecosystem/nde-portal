@@ -45,6 +45,179 @@ import { Warning } from '../components/warning';
 const hasZeroCounts = (node: OntologyLineageItemWithCounts) =>
   node?.counts?.termCount === 0 && node?.counts?.termAndChildrenCount === 0;
 
+interface TreeNodeRowProps {
+  addToSearch: TreeProps['addToSearch'];
+  depth: number;
+  hasChildren: boolean;
+  isIncludedInSearch: boolean;
+  isLoading: boolean;
+  isToggled: boolean;
+  node: OntologyLineageItemWithCounts;
+  searchQuery: string;
+  toggleNode: () => void;
+}
+
+/**
+ * TreeNodeRow Component
+ *
+ * A node's own row: toggle, term link, counts and the add-to-search button.
+ * Memoized because a tree can hold hundreds of rows with several tooltips each,
+ * and most updates (adding a term, loading children) affect one of them.
+ *
+ * Below `md` the row stacks: term on one line, counts right-aligned on the
+ * next, in line with the header's columns.
+ */
+const TreeNodeRow = React.memo(function TreeNodeRow({
+  addToSearch,
+  depth,
+  hasChildren,
+  isIncludedInSearch,
+  isLoading,
+  isToggled,
+  node,
+  searchQuery,
+  toggleNode,
+}: TreeNodeRowProps) {
+  return (
+    <Flex
+      flexDirection={{ base: 'column', md: 'row' }}
+      alignItems={{ base: 'stretch', md: 'center' }}
+      borderTop={depth !== 0 ? '0.25px solid' : 'none'}
+      borderColor='gray.200'
+      pl={getIndent(depth + 1)}
+      _hover={{
+        bg: 'blackAlpha.50',
+      }}
+    >
+      <Flex alignItems='center' flex={1} px={{ base: 2, md: 4 }} py={2}>
+        {hasChildren ? (
+          // The chevron is the real toggle control. Keeping the toggle as a
+          // dedicated <button> (rather than wrapping the whole row, term link
+          // included, in `as='button'`) avoids nesting the term <a> inside a
+          // button — axe's serious `nested-interactive` violation.
+          <IconButton
+            aria-label={formatText(
+              ONTOLOGY_BROWSER_COPY.tree.node.expandAriaLabel,
+              { label: node.label },
+            )}
+            aria-expanded={isToggled}
+            variant='ghost'
+            colorPalette='gray'
+            // v3's `xs` is v2's `sm` (32px).
+            size='xs'
+            cursor='pointer'
+            transform={isToggled ? 'rotate(90deg)' : ''}
+            color='currentColor'
+            // v3's ghost variant fills `[aria-expanded=true]`; v2 didn't.
+            _expanded={{
+              bg: 'transparent',
+              _hover: { bg: 'colorPalette.subtle' },
+            }}
+            onClick={toggleNode}
+          >
+            <FaAngleRight />
+          </IconButton>
+        ) : (
+          <Box mx={4}></Box>
+        )}
+        <Box
+          alignItems='flex-start'
+          flex={1}
+          fontWeight='normal'
+          lineHeight='moderate'
+          ml={2}
+          textAlign='left'
+          wordBreak='break-word'
+        >
+          <Text color='gray.600' fontSize='12px'>
+            {node.ontologyName} | {node.taxonId}
+          </Text>
+          <Tooltip
+            content={getTooltipContentByCountType('termCount')}
+            positioning={{ placement: 'bottom' }}
+          >
+            <Link
+              href={`/search?q=${
+                searchQuery && searchQuery !== '__all__'
+                  ? `(${searchQuery}) AND `
+                  : ''
+              }(species.identifier:${
+                node.taxonId
+              } OR infectiousAgent.identifier:${node.taxonId})`}
+              fontSize='xs'
+            >
+              <Icon as={FaMagnifyingGlass} mr={1.5} boxSize={3} />
+              {/* A span, not the default <p>: the link is inline, so a block
+                    child would drop the label onto its own line. */}
+              <Text
+                as='span'
+                color='currentColor'
+                fontWeight={node.state.selected ? 'semibold' : 'medium'}
+                lineHeight='inherit'
+                textAlign='left'
+                fontSize='xs'
+              >
+                {node.label}
+              </Text>
+            </Link>
+          </Tooltip>
+        </Box>
+      </Flex>
+      <Flex
+        alignItems='center'
+        px={{ base: 2, md: 4 }}
+        pt={{ base: 0, md: 2 }}
+        pb={2}
+      >
+        <HStack
+          flex={1}
+          alignItems='unset'
+          justifyContent='flex-end'
+          gap={3}
+          separator={<StackSeparator borderColor='gray.100' />}
+        >
+          <OntologyBrowserCountTag
+            loading={isLoading}
+            tooltipLabel={getTooltipContentByCountType('termCount')}
+          >
+            {node?.counts?.termCount?.toLocaleString() || 0}
+          </OntologyBrowserCountTag>
+          <OntologyBrowserCountTag
+            loading={isLoading}
+            tooltipLabel={getTooltipContentByCountType('termAndChildrenCount')}
+          >
+            {node?.counts?.termAndChildrenCount?.toLocaleString() || 0}
+          </OntologyBrowserCountTag>
+        </HStack>
+
+        <IconButton
+          ml={2}
+          aria-label={formatText(
+            isIncludedInSearch
+              ? ONTOLOGY_BROWSER_COPY.common.removeFromSearchListAriaLabel
+              : ONTOLOGY_BROWSER_COPY.tree.node.addToSearchListAriaLabel,
+            { label: node.label },
+          )}
+          // v3's `2xs` is v2's `xs` (24px).
+          size='2xs'
+          variant='outline'
+          onClick={e => {
+            e.stopPropagation();
+            addToSearch({
+              counts: node.counts,
+              label: node.label,
+              ontologyName: node.ontologyName,
+              taxonId: node.taxonId,
+            });
+          }}
+        >
+          {isIncludedInSearch ? <FaMinus /> : <FaPlus />}
+        </IconButton>
+      </Flex>
+    </Flex>
+  );
+});
+
 /**
  * TreeNode Component
  *
@@ -239,144 +412,17 @@ export const TreeNode = (props: {
   }
   return (
     <List.Item>
-      {/* Below `md` the row stacks: term on one line, counts right-aligned
-          on the next, in line with the header's columns. */}
-      <Flex
-        flexDirection={{ base: 'column', md: 'row' }}
-        alignItems={{ base: 'stretch', md: 'center' }}
-        borderTop={depth !== 0 ? '0.25px solid' : 'none'}
-        borderColor='gray.200'
-        pl={getIndent(depth + 1)}
-        _hover={{
-          bg: 'blackAlpha.50',
-        }}
-      >
-        <Flex alignItems='center' flex={1} px={{ base: 2, md: 4 }} py={2}>
-          {sortedChildrenList.length > 0 || node.hasChildren ? (
-            // The chevron is the real toggle control. Keeping the toggle as a
-            // dedicated <button> (rather than wrapping the whole row, term link
-            // included, in `as='button'`) avoids nesting the term <a> inside a
-            // button — axe's serious `nested-interactive` violation.
-            <IconButton
-              aria-label={formatText(
-                ONTOLOGY_BROWSER_COPY.tree.node.expandAriaLabel,
-                { label: node.label },
-              )}
-              aria-expanded={isToggled}
-              variant='ghost'
-              colorPalette='gray'
-              // v3's `xs` is v2's `sm` (32px).
-              size='xs'
-              cursor='pointer'
-              transform={isToggled ? 'rotate(90deg)' : ''}
-              color='currentColor'
-              // v3's ghost variant fills `[aria-expanded=true]`; v2 didn't.
-              _expanded={{
-                bg: 'transparent',
-                _hover: { bg: 'colorPalette.subtle' },
-              }}
-              onClick={toggleNode}
-            >
-              <FaAngleRight />
-            </IconButton>
-          ) : (
-            <Box mx={4}></Box>
-          )}
-          <Box
-            alignItems='flex-start'
-            flex={1}
-            fontWeight='normal'
-            lineHeight='moderate'
-            ml={2}
-            textAlign='left'
-            wordBreak='break-word'
-          >
-            <Text color='gray.600' fontSize='12px'>
-              {node.ontologyName} | {node.taxonId}
-            </Text>
-            <Tooltip
-              content={getTooltipContentByCountType('termCount')}
-              positioning={{ placement: 'bottom' }}
-            >
-              <Link
-                href={`/search?q=${
-                  params.q && params.q !== '__all__' ? `(${params.q}) AND ` : ''
-                }(species.identifier:${
-                  node.taxonId
-                } OR infectiousAgent.identifier:${node.taxonId})`}
-                fontSize='xs'
-              >
-                <Icon as={FaMagnifyingGlass} mr={1.5} boxSize={3} />
-                {/* A span, not the default <p>: the link is inline, so a block
-                    child would drop the label onto its own line. */}
-                <Text
-                  as='span'
-                  color='currentColor'
-                  fontWeight={node.state.selected ? 'semibold' : 'medium'}
-                  lineHeight='inherit'
-                  textAlign='left'
-                  fontSize='xs'
-                >
-                  {node.label}
-                </Text>
-              </Link>
-            </Tooltip>
-          </Box>
-        </Flex>
-        <Flex
-          alignItems='center'
-          px={{ base: 2, md: 4 }}
-          pt={{ base: 0, md: 2 }}
-          pb={2}
-        >
-          <HStack
-            flex={1}
-            alignItems='unset'
-            justifyContent='flex-end'
-            gap={3}
-            separator={<StackSeparator borderColor='gray.100' />}
-          >
-            <OntologyBrowserCountTag
-              loading={isLoading}
-              tooltipLabel={getTooltipContentByCountType('termCount')}
-            >
-              {node?.counts?.termCount?.toLocaleString() || 0}
-            </OntologyBrowserCountTag>
-            <OntologyBrowserCountTag
-              loading={isLoading}
-              tooltipLabel={getTooltipContentByCountType(
-                'termAndChildrenCount',
-              )}
-            >
-              {node?.counts?.termAndChildrenCount?.toLocaleString() || 0}
-            </OntologyBrowserCountTag>
-          </HStack>
-
-          <IconButton
-            ml={2}
-            aria-label={formatText(
-              isIncludedInSearch(node.taxonId)
-                ? ONTOLOGY_BROWSER_COPY.common.removeFromSearchListAriaLabel
-                : ONTOLOGY_BROWSER_COPY.tree.node.addToSearchListAriaLabel,
-              { label: node.label },
-            )}
-            // v3's `2xs` is v2's `xs` (24px).
-            size='2xs'
-            variant='outline'
-            onClick={e => {
-              e.stopPropagation();
-              addToSearch({
-                counts: node.counts,
-                label: node.label,
-                ontologyName: node.ontologyName,
-                taxonId: node.taxonId,
-              });
-            }}
-          >
-            {isIncludedInSearch(node.taxonId) ? <FaMinus /> : <FaPlus />}
-          </IconButton>
-        </Flex>
-      </Flex>
+      <TreeNodeRow
+        addToSearch={addToSearch}
+        depth={depth}
+        hasChildren={sortedChildrenList.length > 0 || node.hasChildren}
+        isIncludedInSearch={isIncludedInSearch(node.taxonId)}
+        isLoading={isLoading}
+        isToggled={isToggled}
+        node={node}
+        searchQuery={params.q}
+        toggleNode={toggleNode}
+      />
       {isToggled && sortedChildrenList.length > 0 ? (
         <List.Root id='children-list' ps={0}>
           {sortedChildrenList.map(child => (

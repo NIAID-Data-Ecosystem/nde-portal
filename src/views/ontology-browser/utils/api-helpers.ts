@@ -1,5 +1,6 @@
 import axios from 'axios';
-import Bottleneck from 'bottleneck';
+// The build without Bottleneck's Redis clustering, which a browser can't use.
+import Bottleneck from 'bottleneck/light';
 import { fetchSearchResults } from 'src/utils/api';
 
 import {
@@ -312,6 +313,33 @@ export const fetchLineageFromBioThingsAPI = async (
   }
 };
 
+const ROOT_TAXON_ID = 1;
+
+/**
+ * Query params for a taxon's portal counts (the API's `lineage` facet).
+ *
+ * The facet only counts records that mention the taxon, but with `__all__` the
+ * API still aggregates over the whole index, which takes several seconds per
+ * taxon. Matching just those records gives the same counts much faster.
+ *
+ * Left as is:
+ * - the root taxon: too many records match for narrowing to help.
+ * - user queries: combining free text with other clauses changes what the API
+ *   matches, and so the counts.
+ */
+export const getLineageCountsParams = (taxonId: number, q?: string) => {
+  const isUnfiltered = !q || q === '__all__';
+  return {
+    q: !isUnfiltered
+      ? q
+      : taxonId === ROOT_TAXON_ID
+      ? '__all__'
+      : `_meta.lineage.taxon:${taxonId} OR species.identifier:${taxonId} OR infectiousAgent.identifier:${taxonId}`,
+    size: 0,
+    lineage: taxonId,
+  };
+};
+
 /**
  * [fetchChildrenFromBioThingsAPI]: Fetch the children information for a given ontology ID from the OLS API [docs](https://www.ebi.ac.uk/ols4/help)
  * and return structured ontology lineage items.
@@ -334,23 +362,22 @@ export const fetchChildrenFromBioThingsAPI = async (
   }
 
   try {
-    // Fetch the children with counts from the portal data.
-    const childrenWithCounts: { taxonId: number; count: number }[] =
-      await fetchSearchResults({
-        q: params.q ? params.q : '__all__',
-        size: 0,
-        lineage: +params.node.id,
-      }).then(response => {
-        return response?.facets.lineage.children.childTaxonCounts;
-      });
-
-    // Fetch children data from the BioThings API. Only these can render under
-    // this node: the tree attaches a child by its BioThings `parent_taxid`.
-    const biothingsChildrenIds: number[] = await axios
-      .get(`${BIOTHINGS_API_URL}/taxon/${params.id}?include_children`)
-      .then(res =>
-        Array.isArray(res?.data?.children) ? res.data.children : [],
-      );
+    const [childrenWithCounts, biothingsChildrenIds]: [
+      { taxonId: number; count: number }[],
+      number[],
+    ] = await Promise.all([
+      // Fetch the children with counts from the portal data.
+      fetchSearchResults(
+        getLineageCountsParams(+params.node.id, params.q),
+      ).then(response => response?.facets.lineage.children.childTaxonCounts),
+      // Fetch children data from the BioThings API. Only these can render under
+      // this node: the tree attaches a child by its BioThings `parent_taxid`.
+      axios
+        .get(`${BIOTHINGS_API_URL}/taxon/${params.id}?include_children`)
+        .then(res =>
+          Array.isArray(res?.data?.children) ? res.data.children : [],
+        ),
+    ]);
     const biothingsChildrenSet = new Set(biothingsChildrenIds.map(Number));
 
     // Children with portal datasets go first (by count). Skip portal ids that
@@ -423,11 +450,6 @@ export const fetchChildrenFromBioThingsAPI = async (
         // Must set the parent to empty string if it is the root node.
         const isRootNode = item.parent_taxid === item.taxid;
         const taxonId = item.taxid.toString();
-        // get counts from portal if not 0
-        const portalDetails = childrenWithCounts.find(
-          ({ taxonId }) => taxonId === item.taxid,
-        );
-
         return {
           id: taxonId,
           commonName: item?.genbank_common_name || item?.common_name || '',
@@ -645,6 +667,8 @@ export const fetchChildrenFromOLSAPI = async (
  * Also check if node hasChildren
  * @param lineage - An array of ontology lineage items.
  * @param params - The search parameters used to fetch the counts.
+ * @param options.isBackground - Let other count requests go first. For counts
+ * that aren't on screen, so they don't hold up a node the user expands.
  * @returns An array of lineage items with counts.
  */
 
@@ -658,17 +682,16 @@ const limiter = new Bottleneck({
 export const fetchPortalCounts = async (
   lineage: OntologyLineageItem[],
   params: { q?: string },
+  { isBackground = false }: { isBackground?: boolean } = {},
 ): Promise<OntologyLineageItemWithCounts[]> => {
   try {
     const processNode = async (node: OntologyLineageItem) => {
       // Extract the numeric taxon ID from the node
       const numericTaxonId = +node.taxonId.replace(/[^0-9]/g, '');
 
-      const lineageQueryResponse = await fetchSearchResults({
-        q: params.q ? params.q : '__all__',
-        size: 0,
-        lineage: numericTaxonId,
-      });
+      const lineageQueryResponse = await fetchSearchResults(
+        getLineageCountsParams(numericTaxonId, params.q),
+      );
 
       // Extract counts for datasets directly related to this taxon ID
       const directTermCount =
@@ -706,7 +729,12 @@ export const fetchPortalCounts = async (
     };
 
     const lineageWithCounts = await Promise.all(
-      lineage.map(node => limiter.schedule(() => processNode(node))),
+      lineage.map(node =>
+        // Bottleneck priorities run from 0 (first) to 9 (last); 5 is its default.
+        limiter.schedule({ priority: isBackground ? 9 : 5 }, () =>
+          processNode(node),
+        ),
+      ),
     );
 
     return lineageWithCounts;
