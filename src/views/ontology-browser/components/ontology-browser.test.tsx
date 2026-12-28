@@ -1,6 +1,6 @@
 import { ChakraProvider } from '@chakra-ui/react';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { render, screen, waitFor, within } from '@testing-library/react';
+import { act, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import ONTOLOGY_BROWSER_COPY from 'configs/content/ontology-browser.json';
 import { useRouter } from 'next/router';
@@ -10,6 +10,7 @@ import { system } from 'src/theme';
 import { useLocalStorage } from 'usehooks-ts';
 
 import {
+  fetchChildrenFromBioThingsAPI,
   fetchLineageFromBioThingsAPI,
   fetchPortalCounts,
 } from '../utils/api-helpers';
@@ -26,6 +27,7 @@ jest.mock('usehooks-ts', () => ({
 }));
 
 jest.mock('../utils/api-helpers', () => ({
+  fetchChildrenFromBioThingsAPI: jest.fn(),
   fetchLineageFromBioThingsAPI: jest.fn(),
   fetchPortalCounts: jest.fn(),
 }));
@@ -343,7 +345,11 @@ describe('OntologyBrowser', () => {
         jest.fn(),
       ]);
 
-    const labels = (nodes: { label: string }[]) => nodes.map(n => n.label);
+    // Labels of the terms counts were requested for, in order.
+    const requestedLabels = () =>
+      (fetchPortalCounts as jest.Mock).mock.calls.flatMap(([nodes]) =>
+        nodes.map((node: { label: string }) => node.label),
+      );
 
     beforeEach(() => {
       (fetchLineageFromBioThingsAPI as jest.Mock).mockResolvedValue({
@@ -381,10 +387,13 @@ describe('OntologyBrowser', () => {
       mockViewSettings(true);
       renderComponent();
 
-      await waitFor(() => expect(fetchPortalCounts).toHaveBeenCalledTimes(2));
-      const [[visible], [hidden]] = (fetchPortalCounts as jest.Mock).mock.calls;
-      expect(labels(visible)).toEqual(['Metazoa', 'Eumetazoa', 'Bilateria']);
-      expect(labels(hidden)).toEqual([
+      await waitFor(() =>
+        expect(fetchPortalCounts).toHaveBeenCalledTimes(TERMS.length),
+      );
+      expect(requestedLabels()).toEqual([
+        'Metazoa',
+        'Eumetazoa',
+        'Bilateria',
         'root',
         'cellular organisms',
         'Eukaryota',
@@ -396,7 +405,9 @@ describe('OntologyBrowser', () => {
       mockViewSettings(true);
       renderComponent();
 
-      await waitFor(() => expect(fetchPortalCounts).toHaveBeenCalledTimes(2));
+      await waitFor(() =>
+        expect(fetchPortalCounts).toHaveBeenCalledTimes(TERMS.length),
+      );
       expect(
         screen.getByRole('link', { name: /view ncbi classification/i }),
       ).toHaveAttribute('href', expect.stringMatching(/id=33213$/));
@@ -436,10 +447,7 @@ describe('OntologyBrowser', () => {
           name: ONTOLOGY_BROWSER_COPY.tree.showParent.label,
         }),
       ).not.toBeInTheDocument();
-      expect(fetchPortalCounts).toHaveBeenCalledTimes(1);
-      expect(labels((fetchPortalCounts as jest.Mock).mock.calls[0][0])).toEqual(
-        labels(buildLineage(TERMS)),
-      );
+      expect(requestedLabels()).toEqual(TERMS.map(([, label]) => label));
     });
 
     it('does not condense a lineage of five terms', async () => {
@@ -458,6 +466,206 @@ describe('OntologyBrowser', () => {
         }),
       ).not.toBeInTheDocument();
     });
+  });
+});
+
+describe('OntologyBrowser tree state', () => {
+  const makeNode = (id: number, parent: number | null, opened = false) => ({
+    id: `${id}`,
+    commonName: '',
+    hasChildren: true,
+    iri: '',
+    label: `Term ${id}`,
+    ontologyName: 'ncbitaxon',
+    parentTaxonId: parent === null ? null : `${parent}`,
+    state: { opened, selected: false },
+    taxonId: `${id}`,
+  });
+  // Condensed to Term 5 > 6 > 7. Term 7 is the selected one.
+  const LINEAGE = [1, 2, 3, 4, 5, 6, 7].map(id =>
+    makeNode(id, id === 1 ? null : id - 1, id < 7),
+  );
+
+  type CountsRequest = { taxonId: string; q: string; isBackground: boolean };
+  // Resolves to the count to show, or throws.
+  let getCount: (request: CountsRequest) => Promise<number>;
+
+  const mockRoute = (q: string) =>
+    (useRouter as jest.Mock).mockReturnValue({
+      query: { id: '7', q },
+      isReady: true,
+    });
+
+  const deferred = () => {
+    let resolve = () => {};
+    const promise = new Promise<void>(r => (resolve = r));
+    return { promise, resolve };
+  };
+
+  const renderBrowser = () => {
+    const queryClient = new QueryClient({
+      defaultOptions: { queries: { retry: false } },
+    });
+    const ui = () => (
+      <QueryClientProvider client={queryClient}>
+        <ChakraProvider value={system}>
+          <OntologyBrowser searchList={[]} setSearchList={jest.fn()} />
+        </ChakraProvider>
+      </QueryClientProvider>
+    );
+    const { rerender } = render(ui());
+    return { rerender: () => rerender(ui()) };
+  };
+
+  const term = (id: number) =>
+    screen.queryByRole('link', { name: `Term ${id}` });
+  const row = (id: number) => within(term(id)?.closest('li') as HTMLElement);
+  const toggle = (id: number) =>
+    userEvent.click(
+      screen.getByRole('button', {
+        name: formatText(ONTOLOGY_BROWSER_COPY.tree.node.expandAriaLabel, {
+          label: `Term ${id}`,
+        }),
+      }),
+    );
+  const selectedTermHref = () =>
+    screen
+      .getByRole('link', {
+        name: ONTOLOGY_BROWSER_COPY.selectedTerm.ncbiLinkLabel,
+      })
+      .getAttribute('href');
+
+  beforeEach(() => {
+    jest.clearAllMocks();
+    mockRoute('__all__');
+    (useLocalStorage as jest.Mock).mockReturnValue([
+      { isCondensed: true, hideEmptyCounts: false },
+      jest.fn(),
+    ]);
+    getCount = async () => 10;
+    (fetchLineageFromBioThingsAPI as jest.Mock).mockResolvedValue({
+      lineage: LINEAGE,
+    });
+    (fetchChildrenFromBioThingsAPI as jest.Mock).mockResolvedValue({
+      children: [makeNode(70, 7), makeNode(71, 7)],
+      pagination: { hasMore: false, totalElements: 2 },
+    });
+    (fetchPortalCounts as jest.Mock).mockImplementation(
+      async ([node], { q }, { isBackground }) => {
+        const count = await getCount({
+          taxonId: node.taxonId,
+          q,
+          isBackground,
+        });
+        return [
+          {
+            ...node,
+            counts: { termCount: count, termAndChildrenCount: count },
+          },
+        ];
+      },
+    );
+  });
+
+  it('keeps loaded children when background counts arrive', async () => {
+    const background = deferred();
+    getCount = async ({ isBackground }) => {
+      if (isBackground) await background.promise;
+      return 10;
+    };
+    renderBrowser();
+    await waitFor(() => expect(term(7)).toBeInTheDocument());
+    await toggle(7);
+    await waitFor(() => expect(term(70)).toBeInTheDocument());
+
+    await act(async () => {
+      background.resolve();
+      await new Promise(resolve => setTimeout(resolve, 50));
+    });
+    expect(term(70)).toBeInTheDocument();
+
+    // The background counts did arrive: Term 1 was off screen until now.
+    await userEvent.click(screen.getByRole('button', { name: 'Term 1' }));
+    expect(row(1).getAllByText('10')).not.toHaveLength(0);
+  });
+
+  it('does not request children again when a node is reopened', async () => {
+    renderBrowser();
+    await waitFor(() => expect(term(7)).toBeInTheDocument());
+    await toggle(7);
+    await waitFor(() => expect(term(70)).toBeInTheDocument());
+    await toggle(7);
+    expect(term(70)).not.toBeInTheDocument();
+    await toggle(7);
+
+    expect(term(70)).toBeInTheDocument();
+    expect(fetchChildrenFromBioThingsAPI).toHaveBeenCalledTimes(1);
+  });
+
+  it("does not request the children of the selected term's ancestors", async () => {
+    renderBrowser();
+    await waitFor(() => expect(row(7).getAllByText('10')).toHaveLength(2));
+
+    expect(fetchChildrenFromBioThingsAPI).not.toHaveBeenCalled();
+  });
+
+  it('keeps showing the selected term when children load', async () => {
+    renderBrowser();
+    await waitFor(() => expect(term(7)).toBeInTheDocument());
+    await toggle(7);
+    await waitFor(() => expect(term(71)).toBeInTheDocument());
+
+    expect(selectedTermHref()).toMatch(/id=7$/);
+  });
+
+  it('only refetches counts when the query changes', async () => {
+    getCount = async ({ q }) => (q === 'malaria' ? 3 : 10);
+    const { rerender } = renderBrowser();
+    await waitFor(() => expect(term(7)).toBeInTheDocument());
+    await toggle(7);
+    await waitFor(() => expect(row(70).getAllByText('10')).toHaveLength(2));
+
+    mockRoute('malaria');
+    rerender();
+    await waitFor(() => expect(row(7).getAllByText('3')).toHaveLength(2));
+    await toggle(7);
+    await waitFor(() => expect(row(70).getAllByText('3')).toHaveLength(2));
+
+    // None of the previous query's counts are left.
+    expect(screen.queryByText('10')).not.toBeInTheDocument();
+    expect(fetchLineageFromBioThingsAPI).toHaveBeenCalledTimes(1);
+  });
+
+  it('shows terms and children before their counts', async () => {
+    getCount = () => new Promise(() => {});
+    renderBrowser();
+    await waitFor(() => expect(term(7)).toBeInTheDocument());
+    await toggle(7);
+
+    await waitFor(() => expect(term(70)).toBeInTheDocument());
+    expect(term(71)).toBeInTheDocument();
+    // A count that hasn't loaded isn't shown as 0.
+    expect(screen.queryByText('0')).not.toBeInTheDocument();
+  });
+
+  it('marks only the terms whose counts failed', async () => {
+    getCount = async ({ taxonId }) => {
+      if (taxonId === '7' || taxonId === '70') throw new Error('429');
+      return 10;
+    };
+    renderBrowser();
+    await waitFor(() => expect(term(7)).toBeInTheDocument());
+    const unavailable = ONTOLOGY_BROWSER_COPY.tree.countError.label;
+    await waitFor(() =>
+      expect(row(7).getAllByText(unavailable)).toHaveLength(2),
+    );
+    await toggle(7);
+
+    await waitFor(() =>
+      expect(row(70).getAllByText(unavailable)).toHaveLength(2),
+    );
+    expect(row(71).getAllByText('10')).toHaveLength(2);
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument();
   });
 });
 

@@ -465,8 +465,7 @@ export const fetchChildrenFromBioThingsAPI = async (
           },
           taxonId,
         };
-      })
-      .reverse(); // reverse the array to start from the root node.
+      });
     // Return or process the POST response
     return {
       children: processedChildrenData,

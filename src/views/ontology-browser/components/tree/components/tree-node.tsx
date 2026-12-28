@@ -8,7 +8,7 @@ import {
   StackSeparator,
   Text,
 } from '@chakra-ui/react';
-import { useQuery } from '@tanstack/react-query';
+import { keepPreviousData, useQuery } from '@tanstack/react-query';
 import ONTOLOGY_BROWSER_COPY from 'configs/content/ontology-browser.json';
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import {
@@ -23,13 +23,14 @@ import Tooltip from 'src/components/tooltip';
 import { useLocalStorage } from 'usehooks-ts';
 
 import {
-  OntologyLineageItemWithCounts,
-  OntologyPagination,
-} from '../../../types';
+  ONTOLOGY_STALE_TIME,
+  useNodeCounts,
+} from '../../../hooks/useNodeCounts';
 import {
-  fetchChildrenFromBioThingsAPI,
-  fetchPortalCounts,
-} from '../../../utils/api-helpers';
+  OntologyLineageItem,
+  OntologyLineageItemWithCounts,
+} from '../../../types';
+import { fetchChildrenFromBioThingsAPI } from '../../../utils/api-helpers';
 import { getChildren, sortChildrenList } from '../../../utils/ontology-helpers';
 import { ErrorMessage } from '../../error-message';
 import {
@@ -44,6 +45,9 @@ import { Warning } from '../components/warning';
 
 const hasZeroCounts = (node: OntologyLineageItemWithCounts) =>
   node?.counts?.termCount === 0 && node?.counts?.termAndChildrenCount === 0;
+
+// Stable reference for nodes whose children aren't loaded.
+const NO_CHILDREN: OntologyLineageItem[] = [];
 
 interface TreeNodeRowProps {
   addToSearch: TreeProps['addToSearch'];
@@ -177,13 +181,15 @@ const TreeNodeRow = React.memo(function TreeNodeRow({
           separator={<StackSeparator borderColor='gray.100' />}
         >
           <OntologyBrowserCountTag
-            loading={isLoading}
+            loading={isLoading || node.countsStatus === 'loading'}
+            hasError={node.countsStatus === 'error'}
             tooltipLabel={getTooltipContentByCountType('termCount')}
           >
             {node?.counts?.termCount?.toLocaleString() || 0}
           </OntologyBrowserCountTag>
           <OntologyBrowserCountTag
-            loading={isLoading}
+            loading={isLoading || node.countsStatus === 'loading'}
+            hasError={node.countsStatus === 'error'}
             tooltipLabel={getTooltipContentByCountType('termAndChildrenCount')}
           >
             {node?.counts?.termAndChildrenCount?.toLocaleString() || 0}
@@ -256,108 +262,68 @@ export const TreeNode = (props: {
   // Toggle the node's open/closed state and fetch children if open.
   const [isToggled, setIsToggled] = useState(node.state.opened);
 
-  // State to manage the children fetched from the API
-  const [fetchedChildren, setFetchedChildren] = useState<
-    OntologyLineageItemWithCounts[]
-  >([]);
-
-  // State to manage the pagination fetched from the API
-  const [pagination, setPagination] = useState<Pick<
-    OntologyPagination,
-    'hasMore' | 'totalElements'
-  > | null>(null);
+  // Children load once the user opens the node. Ancestors of the selected term
+  // start open without loading theirs.
+  const [isRequested, setIsRequested] = useState(false);
 
   const [pageFrom, setPageFrom] = useState(0);
-  const [pageSize] = useState(SIZE);
   const {
-    error,
-    isLoading,
     data: childrenData,
-    refetch: fetchChildren,
+    error,
+    isFetching,
+    isPending,
+    isPlaceholderData,
   } = useQuery({
+    // Only what the request depends on. The node itself changes when its counts
+    // arrive.
     queryKey: [
       'fetch-descendants',
-      node,
-      node.taxonId,
-      node.id,
       node.ontologyName,
+      node.taxonId,
       params.q,
       pageFrom,
-      pageSize,
+      SIZE,
     ],
-    queryFn: () => {
+    queryFn: () =>
       //  Fetch children from the BioThings API for the NCBI Taxonomy
-      return fetchChildrenFromBioThingsAPI({
+      fetchChildrenFromBioThingsAPI({
         node,
         q: params.q,
         id: node.taxonId,
         ontology: node.ontologyName,
-        size: pageSize,
+        size: SIZE,
         from: pageFrom,
-      }).then(async data => {
-        return {
-          ...data,
-          children: await fetchPortalCounts(data.children, {
-            q: params.q,
-          }),
-        };
-      });
-      // return fetchChildrenFromOLSAPI({
-      //   node,
-      //   q: params.q,
-      //   id: node.taxonId,
-      //   ontology: node.ontologyName,
-      //   size: pageSize,
-      //   from: pageFrom,
-      // }).then(async data => ({
-      //   ...data,
-      //   children: await fetchPortalCounts(data.children, {
-      //     q: params.q,
-      //   }),
-      // }));
-    },
+      }),
+    enabled: node.hasChildren && isRequested,
+    // Keeps the pagination details while the next page loads.
+    placeholderData: keepPreviousData,
     refetchOnWindowFocus: false,
-    refetchOnMount: true,
-    enabled: node.hasChildren && pageFrom > 0,
+    staleTime: ONTOLOGY_STALE_TIME,
   });
+  const isLoading = isFetching && (isPending || isPlaceholderData);
+  const pagination = childrenData?.pagination;
+
+  // The last page fetched. Names show right away, counts follow.
+  const fetchedChildren = useNodeCounts(
+    childrenData?.children ?? NO_CHILDREN,
+    params.q,
+    { waitForAll: true },
+  );
 
   // Toggle the node's open/closed state and fetch children if opening.
   const toggleNode = useCallback(() => {
-    if (node.hasChildren && !isToggled) {
-      fetchChildren();
+    if (!isToggled) {
+      setIsRequested(true);
     }
     setIsToggled(!isToggled);
-  }, [fetchChildren, isToggled, node.hasChildren]);
+  }, [isToggled]);
 
-  useEffect(() => {
-    if (childrenData) {
-      const { children, pagination } = childrenData || {};
-      if (isToggled && children && children.length > 0) {
-        setFetchedChildren(children);
-        setPagination({
-          hasMore: pagination.hasMore,
-          totalElements: pagination.totalElements,
-        });
-      } else {
-        setFetchedChildren([]);
-      }
-    }
-  }, [childrenData, isToggled, params.id]);
-
-  // Update the lineage when the children are fetched.
+  // Update the lineage when the children or their counts are fetched.
   useEffect(() => {
     if (isToggled && fetchedChildren.length > 0) {
       updateLineage(fetchedChildren);
     }
-  }, [params.id, isToggled, fetchedChildren, node.id, updateLineage]);
-
-  // Reset the toggle state the params.id changes
-  useEffect(() => {
-    if (params.id !== node.id.toString()) {
-      setIsToggled(node.state.opened);
-      setFetchedChildren([]);
-    }
-  }, [node.id, node.state.opened, params.id]);
+  }, [isToggled, fetchedChildren, updateLineage]);
 
   // List of children nodes sorted by term count and filtered by hideEmptyCounts configuration
   const sortedChildrenList = useMemo(() => {

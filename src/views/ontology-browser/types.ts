@@ -83,6 +83,8 @@ export interface CountsType {
 
 export interface OntologyLineageItemWithCounts extends OntologyLineageItem {
   counts?: CountsType;
+  // Set while `counts` is missing: still being fetched, or the request failed.
+  countsStatus?: 'loading' | 'error';
 }
 
 export interface OntologyPagination {

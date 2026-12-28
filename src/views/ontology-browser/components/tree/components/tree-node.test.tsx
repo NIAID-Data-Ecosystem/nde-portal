@@ -146,16 +146,22 @@ describe('TreeNode', () => {
     fireEvent.click(toggleButton);
     fireEvent.click(toggleButton);
 
-    await waitFor(() => {
-      expect(updateLineage).toHaveBeenCalledTimes(1);
-      expect(updateLineage).toHaveBeenCalledWith(
-        expect.arrayContaining([
-          expect.objectContaining({ label: 'gorilla' }),
-          expect.objectContaining({ label: 'pan' }),
-          expect.objectContaining({ label: 'homo' }),
-        ]),
+    const withStatus = (status: object) =>
+      expect.arrayContaining(
+        ['gorilla', 'pan', 'homo'].map(label =>
+          expect.objectContaining({ label, ...status }),
+        ),
       );
-    });
+    // Names first, then their counts.
+    await waitFor(() => expect(updateLineage).toHaveBeenCalledTimes(2));
+    expect(updateLineage).toHaveBeenNthCalledWith(
+      1,
+      withStatus({ countsStatus: 'loading' }),
+    );
+    expect(updateLineage).toHaveBeenNthCalledWith(
+      2,
+      withStatus({ counts: expect.any(Object) }),
+    );
   });
 
   it('clears fetchedChildren when childrenData is empty or node is not toggled', async () => {
@@ -214,12 +220,12 @@ describe('TreeNode', () => {
     // simulate open which fetches all the children.
     fireEvent.click(toggleButton);
     await waitFor(() => {
-      expect(updateLineage).toHaveBeenCalledTimes(1);
+      expect(updateLineage).toHaveBeenCalledTimes(2);
       expect(toggleButtonIcon).toHaveStyle('transform: rotate(90deg)');
     });
     // simulate close.
     fireEvent.click(toggleButton);
-    expect(updateLineage).toHaveBeenCalledTimes(1);
+    expect(updateLineage).toHaveBeenCalledTimes(2);
     expect(toggleButton).not.toHaveStyle('transform: rotate(90deg)');
   });
 
