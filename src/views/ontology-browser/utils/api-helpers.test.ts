@@ -3,6 +3,7 @@ import { fetchSearchResults } from 'src/utils/api';
 
 import { OntologyChildrenRequestParams, OntologyLineageItem } from '../types';
 import {
+  fetchChildrenCounts,
   fetchChildrenFromBioThingsAPI,
   fetchPortalCounts,
   getLineageCountsParams,
@@ -149,6 +150,51 @@ describe('fetchChildrenFromBioThingsAPI portal counts', () => {
     },
   );
 
+  describe('when the API sends direct counts', () => {
+    beforeEach(() => {
+      mockedFetchSearchResults.mockResolvedValue({
+        facets: {
+          lineage: {
+            children: {
+              childTaxonCounts: [{ taxonId: 2, count: 7, directCount: 5 }],
+            },
+          },
+        },
+      });
+    });
+
+    it('uses them as they are for a user query', async () => {
+      const { children, canCountTogether } =
+        await fetchChildrenFromBioThingsAPI({ ...params, q: 'malaria' });
+
+      expect(children[0].countsHint).toEqual({
+        termAndChildrenCount: 7,
+        termCount: 5,
+      });
+      expect(canCountTogether).toBe(false);
+    });
+
+    // That request leaves out records without a lineage, so they're too low.
+    it('does not use those of the narrowed request', async () => {
+      const { children, canCountTogether } = await fetchChildrenOf(small);
+
+      expect(children[0].countsHint).toEqual({ termAndChildrenCount: 7 });
+      expect(canCountTogether).toBe(true);
+    });
+
+    it('does not count the children of a large node together', async () => {
+      const { canCountTogether } = await fetchChildrenOf(large, 1);
+
+      expect(canCountTogether).toBe(false);
+    });
+  });
+
+  it('does not count children together without direct counts', async () => {
+    const { canCountTogether } = await fetchChildrenOf(small);
+
+    expect(canCountTogether).toBe(false);
+  });
+
   it('orders all children with datasets across pages, not just the top 10', async () => {
     // Highest count first, as the API sends them. The taxonomy lists them in
     // the opposite order, along with a child without datasets.
@@ -185,6 +231,38 @@ describe('fetchChildrenFromBioThingsAPI portal counts', () => {
 
     expect(facetRequests()).toEqual([10239]);
     expect(mockedAxios.post.mock.lastCall?.[1]).toMatchObject({ ids: '2' });
+  });
+});
+
+describe('fetchChildrenCounts', () => {
+  it('returns both counts of the requested children the API lists', async () => {
+    mockedFetchSearchResults.mockReset().mockResolvedValue({
+      facets: {
+        lineage: {
+          children: {
+            childTaxonCounts: [
+              { taxonId: 1, count: 7, directCount: 50 },
+              // A sibling that shares records with the requested children.
+              { taxonId: 9, count: 3, directCount: 3 },
+            ],
+          },
+        },
+      },
+    });
+
+    const counts = await fetchChildrenCounts('10239', [
+      { taxonId: '1' },
+      { taxonId: '2' },
+    ] as OntologyLineageItem[]);
+
+    expect(counts).toEqual({ 1: { termCount: 50, termAndChildrenCount: 7 } });
+    expect(mockedFetchSearchResults).toHaveBeenCalledTimes(1);
+    expect(mockedFetchSearchResults.mock.calls[0][0]).toEqual({
+      q: '_meta.lineage.taxon:(1 OR 2) OR species.identifier:(1 OR 2) OR infectiousAgent.identifier:(1 OR 2)',
+      size: 0,
+      lineage: 10239,
+      lineage_size: 50000,
+    });
   });
 });
 
@@ -250,6 +328,16 @@ describe('fetchPortalCounts', () => {
     const requests = mockedFetchSearchResults.mock.calls.map(([r]) => r);
     expect(requests.map(r => r.extra_filter)).toEqual(filters);
     requests.forEach(r => expect(r.q).toBe('malaria'));
+  });
+
+  it('makes no request when both counts are known', async () => {
+    const [result] = await fetchPortalCounts(
+      [node({ termCount: 0, termAndChildrenCount: 8 })],
+      {},
+    );
+
+    expect(result.counts).toEqual({ termCount: 0, termAndChildrenCount: 8 });
+    expect(mockedFetchSearchResults).not.toHaveBeenCalled();
   });
 
   it('fails rather than showing 0 when a total is missing', async () => {

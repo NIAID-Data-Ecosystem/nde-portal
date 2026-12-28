@@ -30,7 +30,10 @@ import {
   OntologyLineageItem,
   OntologyLineageItemWithCounts,
 } from '../../../types';
-import { fetchChildrenFromBioThingsAPI } from '../../../utils/api-helpers';
+import {
+  fetchChildrenCounts,
+  fetchChildrenFromBioThingsAPI,
+} from '../../../utils/api-helpers';
 import { getChildren, sortChildrenList } from '../../../utils/ontology-helpers';
 import { ErrorMessage } from '../../error-message';
 import {
@@ -306,12 +309,40 @@ export const TreeNode = (props: {
   const isLoading = isFetching && (isPending || isPlaceholderData);
   const pagination = childrenData?.pagination;
 
-  // The last page fetched. Names show right away, counts follow.
-  const fetchedChildren = useNodeCounts(
-    childrenData?.children ?? NO_CHILDREN,
-    params.q,
-    { waitForAll: true },
+  // The last page fetched.
+  const children = childrenData?.children ?? NO_CHILDREN;
+
+  // Their counts in one request, where possible.
+  const { data: childrenCounts, isLoading: isLoadingCounts } = useQuery({
+    queryKey: [
+      'ontology-browser-children-counts',
+      node.taxonId,
+      children.map(child => child.taxonId),
+    ],
+    queryFn: ({ signal }) =>
+      fetchChildrenCounts(node.taxonId, children, signal),
+    enabled: !!childrenData?.canCountTogether && children.length > 0,
+    refetchOnWindowFocus: false,
+    // On failure, each child's counts are requested separately instead.
+    retry: false,
+    staleTime: ONTOLOGY_STALE_TIME,
+  });
+  const childrenWithHints = useMemo(
+    () =>
+      childrenCounts
+        ? children.map(child => ({
+            ...child,
+            countsHint: childrenCounts[child.taxonId] ?? child.countsHint,
+          }))
+        : children,
+    [children, childrenCounts],
   );
+
+  // Names show right away, counts follow.
+  const fetchedChildren = useNodeCounts(childrenWithHints, params.q, {
+    enabled: !isLoadingCounts,
+    waitForAll: true,
+  });
 
   // Toggle the node's open/closed state and fetch children if opening.
   const toggleNode = useCallback(() => {

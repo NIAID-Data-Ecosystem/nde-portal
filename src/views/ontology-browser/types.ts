@@ -75,8 +75,10 @@ export interface OntologyLineageItem {
   };
   taxonId: string;
   // What's known about the counts before fetching them, to pick the cheapest
-  // requests: the count including sub-terms, or that it may be very large.
-  countsHint?: { termAndChildrenCount: number } | 'maybe-large';
+  // requests: one or both of the counts, or that they may be very large.
+  countsHint?:
+    | { termAndChildrenCount: number; termCount?: number }
+    | 'maybe-large';
 }
 
 export interface CountsType {

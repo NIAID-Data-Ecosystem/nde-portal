@@ -10,6 +10,7 @@ import { system } from 'src/theme';
 import { useLocalStorage } from 'usehooks-ts';
 
 import {
+  fetchChildrenCounts,
   fetchChildrenFromBioThingsAPI,
   fetchLineageFromBioThingsAPI,
   fetchPortalCounts,
@@ -27,6 +28,7 @@ jest.mock('usehooks-ts', () => ({
 }));
 
 jest.mock('../utils/api-helpers', () => ({
+  fetchChildrenCounts: jest.fn(),
   fetchChildrenFromBioThingsAPI: jest.fn(),
   fetchLineageFromBioThingsAPI: jest.fn(),
   fetchPortalCounts: jest.fn(),
@@ -699,6 +701,43 @@ describe('OntologyBrowser tree state', () => {
     await act(async () => secondPage.resolve());
     await waitFor(() => expect(row(80).getAllByText('3')).toHaveLength(2));
     expect(row(70).getAllByText('10')).toHaveLength(2);
+  });
+
+  describe('when children can be counted together', () => {
+    const hintsOf = (id: string) =>
+      (fetchPortalCounts as jest.Mock).mock.calls
+        .filter(([[node]]) => node.taxonId === id)
+        .map(([[node]]) => node.countsHint);
+
+    beforeEach(() => {
+      (fetchChildrenFromBioThingsAPI as jest.Mock).mockResolvedValue({
+        children: [makeNode(70, 7), makeNode(71, 7)],
+        canCountTogether: true,
+        pagination: { hasMore: false, totalElements: 2 },
+      });
+    });
+
+    it('only leaves the others to be counted separately', async () => {
+      const counts = { termCount: 4, termAndChildrenCount: 6 };
+      (fetchChildrenCounts as jest.Mock).mockResolvedValue({ 70: counts });
+      renderBrowser();
+      await waitFor(() => expect(term(7)).toBeInTheDocument());
+      await toggle(7);
+      await waitFor(() => expect(row(71).getAllByText('10')).toHaveLength(2));
+
+      expect(hintsOf('70')).toEqual([counts]);
+      expect(hintsOf('71')).toEqual([undefined]);
+    });
+
+    it('counts each child separately if that fails', async () => {
+      (fetchChildrenCounts as jest.Mock).mockRejectedValue(new Error('500'));
+      renderBrowser();
+      await waitFor(() => expect(term(7)).toBeInTheDocument());
+      await toggle(7);
+
+      await waitFor(() => expect(row(70).getAllByText('10')).toHaveLength(2));
+      expect(hintsOf('70')).toEqual([undefined]);
+    });
   });
 
   it('marks only the terms whose counts failed', async () => {
