@@ -530,6 +530,13 @@ describe('OntologyBrowser tree state', () => {
         }),
       }),
     );
+  const showMore = () =>
+    screen.getByRole('button', {
+      name: formatText(
+        ONTOLOGY_BROWSER_COPY.tree.pagination.showMoreAriaLabel,
+        { label: 'Term 7' },
+      ),
+    });
   const selectedTermHref = () =>
     screen
       .getByRole('link', {
@@ -687,14 +694,7 @@ describe('OntologyBrowser tree state', () => {
     await toggle(7);
     await waitFor(() => expect(row(70).getAllByText('10')).toHaveLength(2));
 
-    await userEvent.click(
-      screen.getByRole('button', {
-        name: formatText(
-          ONTOLOGY_BROWSER_COPY.tree.pagination.showMoreAriaLabel,
-          { label: 'Term 7' },
-        ),
-      }),
-    );
+    await userEvent.click(showMore());
     await waitFor(() => expect(term(80)).toBeInTheDocument());
     expect(row(80).queryByText('10')).not.toBeInTheDocument();
 
@@ -738,6 +738,64 @@ describe('OntologyBrowser tree state', () => {
       await waitFor(() => expect(row(70).getAllByText('10')).toHaveLength(2));
       expect(hintsOf('70')).toEqual([undefined]);
     });
+  });
+
+  it('keeps expanded and collapsed rows when a breadcrumb is picked', async () => {
+    (fetchChildrenFromBioThingsAPI as jest.Mock).mockImplementation(
+      async ({ id, from }) =>
+        id === '70'
+          ? {
+              children: [makeNode(700, 70)],
+              pagination: { hasMore: false, totalElements: 1 },
+            }
+          : {
+              children: [makeNode(from === 0 ? 70 : 80, 7)],
+              pagination: { hasMore: from === 0, totalElements: 2 },
+            },
+    );
+    renderBrowser();
+    await waitFor(() => expect(term(7)).toBeInTheDocument());
+    await toggle(7);
+    await waitFor(() => expect(term(70)).toBeInTheDocument());
+    await toggle(70);
+    await waitFor(() => expect(term(700)).toBeInTheDocument());
+    await waitFor(() => expect(showMore()).toBeEnabled());
+    await userEvent.click(showMore());
+    await waitFor(() => expect(row(80).getAllByText('10')).toHaveLength(2));
+    const requests = (fetchChildrenFromBioThingsAPI as jest.Mock).mock.calls
+      .length;
+
+    await userEvent.click(screen.getByRole('button', { name: 'Term 3' }));
+    expect(term(3)).toBeInTheDocument();
+    [70, 700, 80].forEach(id => expect(term(id)).toBeInTheDocument());
+
+    await toggle(7);
+    await userEvent.click(screen.getByRole('button', { name: 'Term 2' }));
+    expect(term(2)).toBeInTheDocument();
+    expect(term(7)).toBeInTheDocument();
+    expect(term(70)).not.toBeInTheDocument();
+    expect(fetchChildrenFromBioThingsAPI).toHaveBeenCalledTimes(requests);
+  });
+
+  it('waits for the counts of a page before offering the next one', async () => {
+    const firstPage = deferred();
+    getCount = async ({ taxonId }) => {
+      if (taxonId === '70') await firstPage.promise;
+      return 10;
+    };
+    (fetchChildrenFromBioThingsAPI as jest.Mock).mockResolvedValue({
+      children: [makeNode(70, 7)],
+      pagination: { hasMore: true, totalElements: 2 },
+    });
+    renderBrowser();
+    await waitFor(() => expect(term(7)).toBeInTheDocument());
+    await toggle(7);
+    await waitFor(() => expect(term(70)).toBeInTheDocument());
+
+    // Otherwise the page's counts would be dropped, and its rows never finish.
+    expect(showMore()).toBeDisabled();
+    await act(async () => firstPage.resolve());
+    await waitFor(() => expect(showMore()).toBeEnabled());
   });
 
   it('marks only the terms whose counts failed', async () => {

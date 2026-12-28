@@ -10,7 +10,7 @@ import {
 } from '@chakra-ui/react';
 import { keepPreviousData, useQuery } from '@tanstack/react-query';
 import ONTOLOGY_BROWSER_COPY from 'configs/content/ontology-browser.json';
-import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import React, { useCallback, useEffect, useMemo } from 'react';
 import {
   FaAngleRight,
   FaMagnifyingGlass,
@@ -42,7 +42,7 @@ import {
 } from '../../ontology-browser-count-tag';
 import { DEFAULT_ONTOLOGY_BROWSER_SETTINGS } from '../../settings';
 import { transformSettingsToLocalStorageConfig } from '../../settings/helpers';
-import { getIndent, SIZE, TreeProps } from '..';
+import { getIndent, NodeExpansion, SIZE, TreeProps } from '..';
 import { Pagination } from '../components/pagination';
 import { Warning } from '../components/warning';
 
@@ -239,19 +239,23 @@ const TreeNodeRow = React.memo(function TreeNodeRow({
 export const TreeNode = (props: {
   addToSearch: TreeProps['addToSearch'];
   depth: number; //Depth level in the tree for indentation
+  expansions: Record<string, NodeExpansion>; // By taxon ID
   isIncludedInSearch: TreeProps['isIncludedInSearch'];
   lineage: TreeProps['lineage'];
   node: OntologyLineageItemWithCounts;
   params: TreeProps['params'];
+  updateExpansion: (taxonId: string, expansion: NodeExpansion) => void;
   updateLineage: (children: OntologyLineageItemWithCounts[]) => void;
 }) => {
   const {
     addToSearch,
     depth = 0,
+    expansions,
     isIncludedInSearch,
     lineage,
     node,
     params,
+    updateExpansion,
     updateLineage,
   } = props;
 
@@ -262,14 +266,13 @@ export const TreeNode = (props: {
       transformSettingsToLocalStorageConfig(DEFAULT_ONTOLOGY_BROWSER_SETTINGS),
   );
 
-  // Toggle the node's open/closed state and fetch children if open.
-  const [isToggled, setIsToggled] = useState(node.state.opened);
-
   // Children load once the user opens the node. Ancestors of the selected term
   // start open without loading theirs.
-  const [isRequested, setIsRequested] = useState(false);
-
-  const [pageFrom, setPageFrom] = useState(0);
+  const {
+    isToggled = node.state.opened,
+    isRequested = false,
+    pageFrom = 0,
+  }: Partial<NodeExpansion> = expansions[node.taxonId] ?? {};
   const {
     data: childrenData,
     error,
@@ -344,13 +347,18 @@ export const TreeNode = (props: {
     waitForAll: true,
   });
 
+  const isCounting = fetchedChildren.some(
+    child => child.countsStatus === 'loading',
+  );
+
   // Toggle the node's open/closed state and fetch children if opening.
   const toggleNode = useCallback(() => {
-    if (!isToggled) {
-      setIsRequested(true);
-    }
-    setIsToggled(!isToggled);
-  }, [isToggled]);
+    updateExpansion(node.taxonId, {
+      isToggled: !isToggled,
+      isRequested: isRequested || !isToggled,
+      pageFrom,
+    });
+  }, [isRequested, isToggled, node.taxonId, pageFrom, updateExpansion]);
 
   // Update the lineage when the children or their counts are fetched.
   useEffect(() => {
@@ -434,6 +442,8 @@ export const TreeNode = (props: {
               params={params}
               lineage={lineage}
               depth={depth + 1}
+              expansions={expansions}
+              updateExpansion={updateExpansion}
               updateLineage={updateLineage}
             />
           ))}
@@ -477,11 +487,18 @@ export const TreeNode = (props: {
                 node={node}
                 numChildrenDisplayed={sortedChildrenList.length}
                 totalElements={pagination?.totalElements || 0}
-                disabled={isLoading}
+                // Moving on before this page's counts are in would drop them.
+                disabled={isLoading || isCounting}
                 // Advance by page index, not by displayed count: children
                 // hidden by `hideEmptyCounts` make the visible list shorter
                 // than the pages fetched.
-                onShowMore={() => setPageFrom(page => page + 1)}
+                onShowMore={() =>
+                  updateExpansion(node.taxonId, {
+                    isToggled,
+                    isRequested,
+                    pageFrom: pageFrom + 1,
+                  })
+                }
               />
             </List.Item>
           )}

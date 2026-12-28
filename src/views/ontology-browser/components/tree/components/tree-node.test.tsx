@@ -1,4 +1,4 @@
-import { ChakraProvider, List } from '@chakra-ui/react';
+import { ChakraProvider } from '@chakra-ui/react';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import {
   cleanup,
@@ -23,7 +23,6 @@ import { Tree, TreeProps } from '..';
 import { mockBiothingsChildrenApiResponse } from '../__mocks__/mockBiothingsChildrenApiResponse';
 import { mockBiothingsLineageFromBioThingsAPIResponse } from '../__mocks__/mockBiothingsLineageFromBioThingsAPIResponse';
 import { mockPortalCountsResponse } from '../__mocks__/mockPortalCountsResponse';
-import { TreeNode } from './tree-node';
 
 let viewSettingsMock = transformSettingsToLocalStorageConfig({
   isCondensed: { label: 'Show condensed view?', value: true },
@@ -284,31 +283,27 @@ describe('TreeNode', () => {
     ]);
     const props = {
       addToSearch,
-      depth: 0,
       isIncludedInSearch,
-      lineage: [],
-      node: {
-        counts: { termCount: 0, termAndChildrenCount: 0 },
-        hasChildren: false,
-        state: { opened: false, selected: false },
-        taxonId: '12345',
-        commonName: '',
-        parentTaxonId: '1',
-        ontologyName: 'testOntology',
-        label: 'Test Node',
-        iri: 'http://example.com',
-        id: '12345',
-      },
+      lineage: [
+        {
+          counts: { termCount: 0, termAndChildrenCount: 0 },
+          hasChildren: false,
+          state: { opened: false, selected: false },
+          taxonId: '12345',
+          commonName: '',
+          parentTaxonId: '1',
+          ontologyName: 'testOntology',
+          label: 'Test Node',
+          iri: 'http://example.com',
+          id: '12345',
+        },
+      ],
+      showFromIndex: 0,
       params: { q: '', id: '12345', ontology: 'testOntology' },
       updateLineage,
     };
     (fetchChildrenFromBioThingsAPI as jest.Mock).mockResolvedValue([]);
-    const { container } = render(
-      <List.Root as='ul'>
-        <TreeNode {...props} />
-      </List.Root>,
-      { wrapper },
-    );
+    const { container } = render(<Tree {...props} />, { wrapper });
     const ulElement = container.querySelector('ul');
     expect(ulElement).toBeInTheDocument();
 
@@ -353,17 +348,17 @@ describe('TreeNode', () => {
     (fetchPortalCounts as jest.Mock).mockImplementation(async c => c);
 
     render(
-      <List.Root as='ul'>
-        <TreeNode
-          addToSearch={addToSearch}
-          depth={0}
-          isIncludedInSearch={isIncludedInSearch}
-          lineage={firstPage}
-          node={{ ...makeNode(10239, 1000, '1'), hasChildren: true }}
-          params={{ q: '', id: '10239', ontology: 'ncbitaxon' }}
-          updateLineage={updateLineage}
-        />
-      </List.Root>,
+      <Tree
+        addToSearch={addToSearch}
+        isIncludedInSearch={isIncludedInSearch}
+        lineage={[
+          { ...makeNode(10239, 1000, '1'), hasChildren: true },
+          ...firstPage,
+        ]}
+        params={{ q: '', id: '10239', ontology: 'ncbitaxon' }}
+        showFromIndex={0}
+        updateLineage={updateLineage}
+      />,
       { wrapper },
     );
 
@@ -376,8 +371,8 @@ describe('TreeNode', () => {
     );
     const showMore = await screen.findByRole('button', { name: /Show more/ });
     expect(screen.getByText(/Displaying 18 of 40/)).toBeInTheDocument();
-    expect(showMore).toBeEnabled();
 
+    await waitFor(() => expect(showMore).toBeEnabled());
     fireEvent.click(showMore);
     await waitFor(() =>
       expect(fetchChildrenFromBioThingsAPI).toHaveBeenLastCalledWith(

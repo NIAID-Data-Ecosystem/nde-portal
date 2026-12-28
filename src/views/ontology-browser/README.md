@@ -130,4 +130,3 @@ User-facing text is in `configs/content/ontology-browser.json`.
 - Without `lineage_size` and `directCount`, the API only orders the top 10
   children, and each child on a page needs its own count request. As of December
   2026, production doesn't support them yet.
-- Picking a breadcrumb collapses expanded rows.
