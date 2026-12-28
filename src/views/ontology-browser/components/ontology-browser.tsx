@@ -93,11 +93,11 @@ export const OntologyBrowser = ({
       queryParams.id,
       queryParams.ontology,
     ],
-    queryFn: () =>
-      fetchLineageFromBioThingsAPI({
-        id: queryParams.id,
-        ontology: queryParams.ontology,
-      }),
+    queryFn: ({ signal }) =>
+      fetchLineageFromBioThingsAPI(
+        { id: queryParams.id, ontology: queryParams.ontology },
+        signal,
+      ),
     enabled: router.isReady && !!queryParams.id,
     refetchOnWindowFocus: false,
     refetchOnMount: false,

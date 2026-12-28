@@ -382,6 +382,7 @@ describe('TreeNode', () => {
     await waitFor(() =>
       expect(fetchChildrenFromBioThingsAPI).toHaveBeenLastCalledWith(
         expect.objectContaining({ from: 1 }),
+        expect.any(AbortSignal),
       ),
     );
   });

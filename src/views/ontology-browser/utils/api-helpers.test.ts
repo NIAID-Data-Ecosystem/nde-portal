@@ -25,7 +25,8 @@ const record = (taxid: number, children: number[] = []) => ({
 });
 
 const params = {
-  node: { id: '10239' },
+  // Small enough to always use the portal's counts of its children.
+  node: { id: '10239', counts: { termCount: 1, termAndChildrenCount: 1000 } },
   q: '',
   id: '10239',
   ontology: 'ncbitaxon',
@@ -92,6 +93,68 @@ describe('fetchChildrenFromBioThingsAPI', () => {
   });
 });
 
+// Ids of the taxa whose `lineage` facet was requested.
+const facetRequests = () =>
+  mockedFetchSearchResults.mock.calls
+    .map(([request]) => request.lineage)
+    .filter(Boolean);
+
+describe('fetchChildrenFromBioThingsAPI portal counts', () => {
+  const fetchChildrenOf = (node: object, size = 50) =>
+    fetchChildrenFromBioThingsAPI({
+      ...params,
+      node: { ...params.node, counts: undefined, ...node },
+      size,
+    });
+
+  beforeEach(() => {
+    mockedFetchSearchResults.mockReset().mockResolvedValue({
+      facets: {
+        lineage: { children: { childTaxonCounts: [{ taxonId: 2, count: 7 }] } },
+      },
+    });
+    mockedAxios.get.mockResolvedValue({ data: { children: [1, 2] } });
+    mockedAxios.post.mockResolvedValue({ data: [record(2), record(1)] });
+  });
+
+  const small = { counts: { termCount: 1, termAndChildrenCount: 1000 } };
+  const large = { counts: { termCount: 1, termAndChildrenCount: 2_000_000 } };
+
+  it('passes on the counts the portal returned for the children', async () => {
+    const { children } = await fetchChildrenOf(small);
+
+    expect(facetRequests()).toEqual([10239]);
+    expect(children.map(c => [c.taxonId, c.countsHint])).toEqual([
+      ['2', { termAndChildrenCount: 7 }],
+      ['1', undefined],
+    ]);
+  });
+
+  it.each([
+    ['large', large],
+    ['of unknown size', {}],
+  ])(
+    'skips the portal counts of a node %s whose children fit on one page',
+    async (_, node) => {
+      const { children, pagination } = await fetchChildrenOf(node);
+
+      expect(facetRequests()).toEqual([]);
+      expect(children.map(c => c.countsHint)).toEqual([
+        'maybe-large',
+        'maybe-large',
+      ]);
+      expect(pagination).toMatchObject({ hasMore: false, totalElements: 2 });
+    },
+  );
+
+  it('uses them to order the children of a large node over several pages', async () => {
+    await fetchChildrenOf(large, 1);
+
+    expect(facetRequests()).toEqual([10239]);
+    expect(mockedAxios.post.mock.lastCall?.[1]).toMatchObject({ ids: '2' });
+  });
+});
+
 describe('getLineageCountsParams', () => {
   it.each([undefined, '', '__all__'])(
     'matches only records that mention the taxon when the query is %p',
@@ -115,6 +178,73 @@ describe('getLineageCountsParams', () => {
 });
 
 describe('fetchPortalCounts', () => {
+  const DIRECT = 'species.identifier:5 OR infectiousAgent.identifier:5';
+  const LINEAGE = '_meta.lineage.taxon:5';
+  const node = (countsHint?: OntologyLineageItem['countsHint']) =>
+    ({ taxonId: '5', hasChildren: false, countsHint } as OntologyLineageItem);
+
+  beforeEach(() => {
+    mockedFetchSearchResults
+      .mockReset()
+      .mockImplementation(async ({ extra_filter }) => ({
+        total: extra_filter === DIRECT ? 3 : 8,
+        facets: { lineage: { totalRecords: 3, totalLineageRecords: 8 } },
+      }));
+  });
+
+  it.each([
+    ['one facet request by default', undefined, [undefined]],
+    [
+      'two totals for a taxon that may be large',
+      'maybe-large',
+      [DIRECT, LINEAGE],
+    ],
+    [
+      'one total when the other count is known',
+      { termAndChildrenCount: 8 },
+      [DIRECT],
+    ],
+  ] as const)('makes %s', async (_, countsHint, filters) => {
+    const [result] = await fetchPortalCounts([node(countsHint)], {
+      q: 'malaria',
+    });
+
+    // The counts are the same however they were fetched.
+    expect(result).toMatchObject({
+      counts: { termCount: 3, termAndChildrenCount: 8 },
+      hasChildren: true,
+    });
+    const requests = mockedFetchSearchResults.mock.calls.map(([r]) => r);
+    expect(requests.map(r => r.extra_filter)).toEqual(filters);
+    requests.forEach(r => expect(r.q).toBe('malaria'));
+  });
+
+  it('fails rather than showing 0 when a total is missing', async () => {
+    const log = jest.spyOn(console, 'error').mockImplementation(() => {});
+    mockedFetchSearchResults.mockResolvedValue({});
+
+    await expect(
+      fetchPortalCounts([node({ termAndChildrenCount: 8 })], {}),
+    ).rejects.toThrow('No total returned');
+    log.mockRestore();
+  });
+
+  it('drops queued requests when aborted, without logging an error', async () => {
+    const log = jest.spyOn(console, 'error').mockImplementation(() => {});
+    const controller = new AbortController();
+    const request = fetchPortalCounts(
+      Array.from({ length: 10 }, () => node()),
+      {},
+      { signal: controller.signal },
+    );
+    controller.abort();
+
+    await expect(request).rejects.toBe(controller.signal.reason);
+    expect(mockedFetchSearchResults.mock.calls.length).toBeLessThan(10);
+    expect(log).not.toHaveBeenCalled();
+    log.mockRestore();
+  });
+
   it('fetches on-screen counts before background ones already queued', async () => {
     mockedFetchSearchResults.mockReset().mockResolvedValue({
       facets: { lineage: { totalRecords: 1, totalLineageRecords: 2 } },

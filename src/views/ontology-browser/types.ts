@@ -45,7 +45,7 @@ export interface OLSAPIResponseItem {
 }
 
 export interface OntologyChildrenRequestParams {
-  node: OntologyLineageItem;
+  node: OntologyLineageItemWithCounts;
   q: string;
   id: string;
   ontology: string;
@@ -74,6 +74,9 @@ export interface OntologyLineageItem {
     selected: boolean;
   };
   taxonId: string;
+  // What's known about the counts before fetching them, to pick the cheapest
+  // requests: the count including sub-terms, or that it may be very large.
+  countsHint?: { termAndChildrenCount: number } | 'maybe-large';
 }
 
 export interface CountsType {

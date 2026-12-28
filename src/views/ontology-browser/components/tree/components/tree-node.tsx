@@ -284,16 +284,19 @@ export const TreeNode = (props: {
       pageFrom,
       SIZE,
     ],
-    queryFn: () =>
+    queryFn: ({ signal }) =>
       //  Fetch children from the BioThings API for the NCBI Taxonomy
-      fetchChildrenFromBioThingsAPI({
-        node,
-        q: params.q,
-        id: node.taxonId,
-        ontology: node.ontologyName,
-        size: SIZE,
-        from: pageFrom,
-      }),
+      fetchChildrenFromBioThingsAPI(
+        {
+          node,
+          q: params.q,
+          id: node.taxonId,
+          ontology: node.ontologyName,
+          size: SIZE,
+          from: pageFrom,
+        },
+        signal,
+      ),
     enabled: node.hasChildren && isRequested,
     // Keeps the pagination details while the next page loads.
     placeholderData: keepPreviousData,

@@ -636,6 +636,23 @@ describe('OntologyBrowser tree state', () => {
     expect(fetchLineageFromBioThingsAPI).toHaveBeenCalledTimes(1);
   });
 
+  it("aborts the previous query's count requests", async () => {
+    getCount = () => new Promise(() => {});
+    const { rerender } = renderBrowser();
+    const signalsFor = (query: string): AbortSignal[] =>
+      (fetchPortalCounts as jest.Mock).mock.calls
+        .filter(([, { q }]) => q === query)
+        .map(([, , { signal }]) => signal);
+    await waitFor(() => expect(signalsFor('__all__')).toHaveLength(3));
+
+    mockRoute('malaria');
+    rerender();
+    await waitFor(() => expect(signalsFor('malaria')).toHaveLength(3));
+
+    expect(signalsFor('__all__').every(signal => signal.aborted)).toBe(true);
+    expect(signalsFor('malaria').some(signal => signal.aborted)).toBe(false);
+  });
+
   it('shows terms and children before their counts', async () => {
     getCount = () => new Promise(() => {});
     renderBrowser();

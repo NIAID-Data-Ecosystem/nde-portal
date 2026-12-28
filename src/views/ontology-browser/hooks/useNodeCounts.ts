@@ -44,11 +44,11 @@ export const useNodeCounts = (
   const results = useQueries({
     queries: nodes.map(node => ({
       queryKey: ['ontology-browser-counts', q, node.taxonId],
-      queryFn: async (): Promise<NodeCounts> => {
+      queryFn: async ({ signal }): Promise<NodeCounts> => {
         const response = await fetchPortalCounts(
           [node],
           { q },
-          { isBackground },
+          { isBackground, signal },
         );
         const match = response.find(({ taxonId }) => taxonId === node.taxonId);
         if (!match) {
