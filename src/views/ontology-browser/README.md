@@ -125,6 +125,10 @@ User-facing text is in `configs/content/ontology-browser.json`.
 
 ## Limitations
 
+- "Show more" can insert rows above ones already shown. Pages are fetched by
+  count including sub-terms, but all loaded rows are sorted by exact matches.
+  Fetching by exact matches needs a correct `directCount` for every child, which
+  takes about 6 seconds uncached (`q=__all__`).
 - Expanding a large term with more than 20 children (Eukaryota) can take 5
   seconds or more, because ordering them needs the slow facet.
 - Without `lineage_size` and `directCount`, the API only orders the top 10
