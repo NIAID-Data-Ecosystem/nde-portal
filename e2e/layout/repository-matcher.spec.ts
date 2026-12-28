@@ -56,7 +56,7 @@ const headerWidths = (page: Page) =>
     ),
   );
 
-test.describe('DataTable layout: desktop', () => {
+test.describe('DataTable layout: desktop', { tag: '@desktop' }, () => {
   test.use({ viewport: { width: 1440, height: 900 } });
 
   test('the table fills the capped results area below the toolbar, with its header stuck', async ({
@@ -425,7 +425,8 @@ for (const size of [
   { width: 1280, height: 720 },
   { width: 1024, height: 768 },
 ]) {
-  test.describe(`DataTable scrollbar reachability: ${size.width}×${size.height}`, () => {
+  const title = `DataTable scrollbar reachability: ${size.width}×${size.height}`;
+  test.describe(title, { tag: '@desktop' }, () => {
     test.use({ viewport: size });
 
     test('a horizontal scrollbar is always on-screen while the table is', async ({
@@ -546,7 +547,7 @@ test.describe('DataTable layout: small screens', () => {
   });
 });
 
-test.describe('DataTable headers', () => {
+test.describe('DataTable headers', { tag: '@desktop' }, () => {
   test.use({ viewport: { width: 1440, height: 900 } });
 
   test('the whole header cell is the sort target, with matching hover and focus', async ({
@@ -697,6 +698,15 @@ test.describe('DataTable headers', () => {
     page,
   }) => {
     await gotoPopulated(page);
+    // Whether a real title wraps depends on the engine's text metrics: only
+    // Chromium wraps "Temporal Coverage", by about 2px. Lengthen it past two
+    // lines so every engine has a title that must wrap and clamp.
+    await root(page)
+      .locator('thead .nde-header-label', { hasText: 'Temporal Coverage' })
+      .evaluate(label => {
+        label.textContent =
+          'Temporal Coverage, a title long enough to need more than two lines';
+      });
     const headers = await root(page).evaluate(el =>
       [...el.querySelectorAll('thead th')].map(th => {
         const label = th.querySelector('.nde-header-label') as HTMLElement;
