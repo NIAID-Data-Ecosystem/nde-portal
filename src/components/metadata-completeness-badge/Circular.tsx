@@ -14,6 +14,7 @@ import { uniqueId } from 'lodash';
 import React, { useMemo } from 'react';
 import Tooltip from 'src/components/tooltip';
 import { FormattedResource } from 'src/utils/api/types';
+import { isAPIResourceType } from 'src/utils/formatting/formatResourceType';
 
 import { InfoLabel } from '../info-label';
 import { getMetadataListByType, getTooltipDetails } from './helpers';
@@ -115,7 +116,7 @@ export const CompletenessBadgeCircle = ({
   const metadataList = useMemo(() => getMetadataListByType(type), [type]);
 
   // Data Transformation. Required and Recommended are the only two categories.
-  if (!stats || !metadataList) {
+  if (!stats || !metadataList || !isAPIResourceType(type)) {
     return <></>;
   }
 
@@ -178,14 +179,14 @@ export const CompletenessBadgeCircle = ({
               data={[
                 {
                   label: COPY.fieldGroups.required,
-                  fields: getTooltipDetails(metadataList.required),
+                  fields: getTooltipDetails(metadataList.required, type),
                   included: stats?.required_fields || [],
                   augmented: stats.required_augmented_fields,
                   fill: colors['required'].dark,
                 },
                 {
                   label: COPY.fieldGroups.recommended,
-                  fields: getTooltipDetails(metadataList.recommended),
+                  fields: getTooltipDetails(metadataList.recommended, type),
                   included: stats?.recommended_fields || [],
                   augmented: stats.recommended_augmented_fields,
                   fill: colors['recommended'].dark,

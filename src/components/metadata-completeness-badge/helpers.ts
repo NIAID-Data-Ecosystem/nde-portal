@@ -1,7 +1,7 @@
 import METADATA_COMPLETENESS_FIELDS from 'src/components/metadata-completeness-badge/fields.json';
 import { FormattedResource } from 'src/utils/api/types';
-
-import { getMetadataNameByDotfield } from '../advanced-search/utils/query-helpers';
+import { APIResourceType } from 'src/utils/formatting/formatResourceType';
+import { getSchemaLabel } from 'src/utils/schema-definitions';
 
 // Use the same list of required and recommended fields
 // https://github.com/NIAID-Data-Ecosystem/nde-crawlers/blob/main/biothings-hub/files/nde-hub/scores.py
@@ -13,16 +13,25 @@ export const getMetadataListByType = (type: FormattedResource['@type']) => {
   );
 };
 
-export const getTooltipDetails = (fields: string[]) => {
-  return fields.map(field => {
-    const label = getMetadataNameByDotfield(field);
-    // if label and field are the same (ignore spaces within word and case) then showProperty is false.
-    const showProperty =
-      label.replace(/\s+/g, '').toLowerCase() !==
-      field.replace(/\s+/g, '').toLowerCase();
+// The tooltip's rows. A field's id is shown only when another field in the list
+// has the same label.
+export const getTooltipDetails = (fields: string[], type: APIResourceType) => {
+  const labels = fields.map(
+    field => getSchemaLabel(field, { type, casing: 'title' }) ?? field,
+  );
+
+  return fields.map((field, index) => {
+    const label = labels[index];
+    const isAmbiguous = labels.some(
+      (other, otherIndex) => otherIndex !== index && other === label,
+    );
+    // The id adds nothing when it reads the same as the label.
+    const isSameAsId =
+      label.replace(/\s+/g, '').toLowerCase() === field.toLowerCase();
+
     return {
       label,
-      subLabel: showProperty ? field : '',
+      subLabel: isAmbiguous && !isSameAsId ? field : '',
       property: field,
     };
   });

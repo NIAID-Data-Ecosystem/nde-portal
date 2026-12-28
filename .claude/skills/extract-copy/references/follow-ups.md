@@ -156,11 +156,18 @@ Schema pass (developer, 2026-12-14). Don't flag these again:
 
 ## `src/components/metadata-completeness-badge`
 
-- The tooltip's field labels are the schema's `name`, read through
-  `getMetadataNameByDotfield`
-  (`src/components/advanced-search/utils/query-helpers.ts`), not the helpers
-  (found 2026-12-23, out of scope for the advanced search run). Advanced search
-  no longer uses that function: move or remove it when the badge switches.
+Schema pass (developer, 2026-12-28). Don't flag these again:
+
+- The tooltip's field names come from `getSchemaLabel` (title casing) for the
+  record's type, and the rows sort by them. Types without a list in
+  `fields.json` (Sample, Disease) show no badge.
+- A field's id is shown in parentheses only when two fields in the list have the
+  same label. Today that's `creator` in DataCollection, "Author (creator)",
+  beside `author`'s "Author".
+- Source fixes: `creator`'s `alternateName` is "Author", the same as `author`'s,
+  though its `abstract` says it's the creator of the metadata record.
+  `publishingPrinciples` is scored for ResourceCatalog but isn't in the schema,
+  so its row shows the raw id.
 
 ## `src/components/table-of-contents`
 

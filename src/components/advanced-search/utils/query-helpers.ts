@@ -39,19 +39,6 @@ export const getUnionTheme = (term: UnionTypes) => {
   return {};
 };
 
-/**
- * [getMetadataNameByDotfield]: Given a metadata property retrieves the associated display name.
- * Searches for name in standard config, followed by transformed API config, followed by basic formatting.
- */
-
-export const getMetadataNameByDotfield = (dotfield: string) => {
-  const { name } = Object.values(SchemaDefinitions).find(
-    item => item.dotfield === dotfield,
-  ) || { name: '' };
-
-  return name || dotfield;
-};
-
 export const wildcardQueryString = ({
   value,
   field,
