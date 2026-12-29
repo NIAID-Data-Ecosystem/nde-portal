@@ -3,18 +3,9 @@ import { formatText, pluralForm } from 'src/components/rich-text';
 import { BarChart } from 'src/components/visualizations/bar';
 import { DateHistogram } from 'src/components/visualizations/histogram';
 import { PieChart } from 'src/components/visualizations/pie';
-import { FacetTerm, FetchSearchResultsResponse } from 'src/utils/api/types';
+import { FacetTerm } from 'src/utils/api/types';
 
-import { DateFilter } from '../filters/components/date-filter';
 import { ChartDatum, ChartType } from './types';
-
-// Helper functions for processing aggregate data for chart visualizations.
-export const normalizeAggregateData = (
-  apiResponse: FetchSearchResultsResponse,
-  key: string,
-) => {
-  return apiResponse?.facets?.[key]?.['terms'];
-};
 
 export const MORE_ID = '__more__';
 export const DEFAULT_MORE_PARAMS = {

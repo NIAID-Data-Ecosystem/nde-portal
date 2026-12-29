@@ -1,18 +1,5 @@
-import {
-  Box,
-  Collapsible,
-  Flex,
-  Heading,
-  Icon,
-  IconProps,
-  List,
-  Text,
-} from '@chakra-ui/react';
-import {
-  FaCircleExclamation,
-  FaCircleInfo,
-  FaCircleXmark,
-} from 'react-icons/fa6';
+import { Box, Collapsible, Flex, Heading, List, Text } from '@chakra-ui/react';
+import { FaCircleXmark } from 'react-icons/fa6';
 import { QueryStringError } from 'src/components/error/types';
 
 import ERROR_BANNER_COPY from './error-banner-copy.json';
@@ -23,23 +10,6 @@ interface EditableQueryTextProps {
 }
 
 type ErrorType = 'error' | 'warning' | 'info';
-
-export const StatusIcon = ({
-  status,
-  props,
-}: {
-  status: ErrorType;
-  props: IconProps;
-}) => {
-  if (status === 'error') {
-    return <Icon as={FaCircleXmark} color={status} {...props} />;
-  } else if (status === 'warning') {
-    return <Icon as={FaCircleExclamation} color={status} {...props} />;
-  } else if (status === 'info') {
-    return <Icon as={FaCircleInfo} color={status} {...props} />;
-  }
-  return <></>;
-};
 
 export const MessageBlock = ({
   status,

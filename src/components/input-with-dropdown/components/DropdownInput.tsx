@@ -13,9 +13,8 @@ import {
   useFieldContext,
   VisuallyHidden,
 } from '@chakra-ui/react';
-import React from 'react';
+import React, { ReactElement } from 'react';
 import { FaMagnifyingGlass } from 'react-icons/fa6';
-import { ReactElement } from 'react-markdown/lib/react-markdown';
 import {
   DEFAULT_INPUT_SIZE,
   INPUT_HEIGHTS,

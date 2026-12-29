@@ -1,0 +1,12 @@
+{
+  "$schema": "https://unpkg.com/knip@6/schema.json",
+  "entry": [
+    ".env.d.ts",
+    "next-sitemap.config.js",
+    "public/gtm-init.js",
+    "src/components/table/index.ts"
+  ],
+  "ignore": [".claude/skills/*/templates/**"],
+  "ignoreDependencies": ["eslint-config-next", "eslint-config-prettier"],
+  "ignoreExportsUsedInFile": true
+}

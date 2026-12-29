@@ -166,6 +166,3 @@ export const useDropdownInput = ({
     getListItemProps,
   };
 };
-export const useInput = () => {
-  return {};
-};

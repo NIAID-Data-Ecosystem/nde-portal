@@ -1,7 +1,6 @@
 import ResourceAuthors from './authors';
 import ResourceBanner from './banner';
 import ResourceCitations from './citations';
-import ResourceFilesTable from './files-table';
 import ResourceHeader from './header';
 import ResourceIdentifiers from './identifiers';
 import Navigation from './navigation';
@@ -14,7 +13,6 @@ export {
   ResourceAuthors,
   ResourceBanner,
   ResourceCitations,
-  ResourceFilesTable,
   ResourceHeader,
   ResourceIdentifiers,
   ResourceOverview,

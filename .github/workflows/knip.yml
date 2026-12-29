@@ -1,0 +1,34 @@
+name: Knip (unused code and dependencies)
+
+# Run manually (Actions → this workflow → Run workflow, on any branch). Fails
+# when the code has unused files, exports, types or dependencies, or imports a
+# package that isn't in package.json. Configured in knip.json; run `yarn knip`
+# locally to see the same report.
+
+on:
+  workflow_dispatch:
+
+# Cancel superseded runs on the same ref to save CI minutes.
+concurrency:
+  group: knip-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  knip:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: yarn
+
+      - name: Install dependencies
+        run: yarn install --frozen-lockfile
+
+      - name: Run knip
+        run: yarn knip

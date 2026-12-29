@@ -412,11 +412,13 @@ changes, beyond the shared header/sort/stripe look:
   (The legacy Search table showed only Name but left the popover all unchecked,
   then showed every column after a reload.) No effect on the Repository Matcher,
   whose Name can't be hidden.
-- Known, not changed: in dev, Emotion logs ~10 `:first-child` "potentially
+- Fixed 2026-12-21: in dev, Emotion logged 10 `:first-child` "potentially
   unsafe when doing server-side rendering" errors on Search table view, from the
-  `dataTable` recipe's pinned-column selectors. Likely only because Search
-  renders its results client-side (the Repository Matcher's table is in the
-  server HTML and logs none). Dev-only.
+  `dataTable` recipe's pinned-column selectors (Search renders its results
+  client-side; the Repository Matcher's table is in the server HTML, so its
+  styles were never re-serialized and it logged none). The selectors now use
+  `:first-of-type`, which picks the same cells because every row holds one kind
+  of cell.
 
 **Search: Samples (2026-11-16; step 5 of
 `.claude/plans/search-tables-datatable.md`).** On the factory, with the same

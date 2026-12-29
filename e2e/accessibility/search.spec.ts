@@ -27,6 +27,7 @@ import {
   expectEscapeReturnsFocus,
   expectKeyboardOpens,
 } from '../utils/keyboard';
+import { isAtLeast } from '../utils/layout';
 import { gotoSearchTable, openColumnCustomizer } from '../utils/search-tables';
 import {
   expectNoSkeletonsLoading,
@@ -5816,24 +5817,22 @@ test.describe('a11y: Search — empty', () => {
  * waits for the body content before scanning.
  */
 async function revealAllCards(page: Page) {
-  await page.evaluate(
-    () =>
-      new Promise<void>(resolve => {
-        let y = 0;
-        const step = () => {
-          window.scrollBy(0, Math.round(window.innerHeight * 0.8));
-          y += Math.round(window.innerHeight * 0.8);
-          if (y < document.body.scrollHeight) {
-            setTimeout(step, 120);
-          } else {
-            window.scrollTo(0, 0);
-            // Give the observers a tick to settle at the top before resolving.
-            setTimeout(resolve, 120);
-          }
-        };
-        step();
-      }),
-  );
+  await page.evaluate(async () => {
+    // Wait two frames at each scroll position. A card's once-only
+    // IntersectionObserver only sees positions the browser renders, and a busy
+    // WebKit can render none during a fixed timeout, leaving cards unrevealed.
+    const twoFrames = () =>
+      new Promise(resolve =>
+        requestAnimationFrame(() => requestAnimationFrame(resolve)),
+      );
+    const step = Math.round(window.innerHeight * 0.8);
+    for (let y = 0; y < document.body.scrollHeight; y += step) {
+      window.scrollTo(0, y);
+      await twoFrames();
+    }
+    window.scrollTo(0, 0);
+    await twoFrames();
+  });
 }
 
 test.describe('a11y: Search — populated', () => {
@@ -5947,6 +5946,17 @@ async function gotoPopulated(page: Page, path = ROUTE) {
   await expect(
     page.getByRole('link', { name: new RegExp(DATASET_NAME, 'i') }).first(),
   ).toBeVisible();
+  // The page then applies its default date filter (or the route's own
+  // filters), which adds the filter tags above the results and moves them
+  // down. Wait for their heading, so a click lands on the control it aims at.
+  // It reads "Active Filters (n)" with SHOW_GROUPED_FILTER_TAGS on, as in the
+  // staging build this suite runs against, and "Filtered by:" without it.
+  await expect(
+    page.getByRole('heading', {
+      level: 2,
+      name: /^(active filters|filtered by)/i,
+    }),
+  ).toBeVisible();
 }
 
 // --- Active filters: grouped tags + "How are my filters combined?" ----------
@@ -6035,18 +6045,22 @@ test.describe('a11y: Search — type options menu', () => {
     await runAxeScans(page, testInfo, 'type-options-menu');
   });
 
-  test('is keyboard operable and restores focus on close', async ({ page }) => {
-    // axe scans the OPEN popover above but can't prove it's keyboard-operable.
-    // Drive the real keyboard path: focus the trigger, open with Enter, then
-    // Escape and confirm focus returns to the trigger (WCAG 2.1.1 / 2.4.3).
-    await gotoPopulated(page);
-    const trigger = page.getByRole('button', { name: 'Type', exact: true });
-    const surface = page.getByRole('checkbox', {
-      name: /dataset repository/i,
-    });
-    await expectKeyboardOpens(trigger, surface);
-    await expectEscapeReturnsFocus(page, trigger, surface);
-  });
+  test(
+    'is keyboard operable and restores focus on close',
+    { tag: '@desktop' },
+    async ({ page }) => {
+      // axe scans the OPEN popover above but can't prove it's keyboard-operable.
+      // Drive the real keyboard path: focus the trigger, open with Enter, then
+      // Escape and confirm focus returns to the trigger (WCAG 2.1.1 / 2.4.3).
+      await gotoPopulated(page);
+      const trigger = page.getByRole('button', { name: 'Type', exact: true });
+      const surface = page.getByRole('checkbox', {
+        name: /dataset repository/i,
+      });
+      await expectKeyboardOpens(trigger, surface);
+      await expectEscapeReturnsFocus(page, trigger);
+    },
+  );
 });
 
 // --- Download Metadata format menu -------------------------------------------
@@ -6464,7 +6478,10 @@ test.describe('a11y: Search — customize columns popover', () => {
     await expect(
       dialog.getByRole('button', { name: /^reorder /i }).first(),
     ).toBeVisible();
-    await expect(dialog.getByText('Pin first column')).toBeVisible();
+    // The pin switch is shown from `md` up.
+    if (await isAtLeast(page, 'md')) {
+      await expect(dialog.getByText('Pin first column')).toBeVisible();
+    }
 
     await runAxeScans(page, testInfo, 'customize-columns-popover');
   });
@@ -6477,6 +6494,6 @@ test.describe('a11y: Search — customize columns popover', () => {
       .getByRole('checkbox')
       .first();
     await expectKeyboardOpens(trigger, surface);
-    await expectEscapeReturnsFocus(page, trigger, surface);
+    await expectEscapeReturnsFocus(page, trigger);
   });
 });

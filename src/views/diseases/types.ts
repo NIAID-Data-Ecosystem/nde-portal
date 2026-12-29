@@ -24,18 +24,6 @@ export interface DiseaseImageApiResponse {
   updatedAt: string;
 }
 
-export interface DiseaseLinkItemApiResponse {
-  id: number;
-  label: string;
-  url: string;
-  image: DiseaseImageApiResponse | null;
-  categories: DiseaseCategoryApiResponse[] | null;
-  isExternal: boolean;
-  createdAt: string;
-  updatedAt: string;
-  publishedAt: string;
-}
-
 export interface DiseaseCategoryApiResponse {
   id: number;
   name: string;
@@ -44,23 +32,6 @@ export interface DiseaseCategoryApiResponse {
   createdAt: string;
   publishedAt: string;
   updatedAt: string;
-}
-
-export interface DiseaseApiResponse {
-  id: number;
-  title: string;
-  topic: string;
-  slug: string;
-  query: Params;
-  image: DiseaseImageApiResponse;
-  subtitle?: string;
-  description?: string;
-  topicEmphasizedDescription?: string;
-  contacts?: DiseaseLinkItemApiResponse[];
-  externalLinks?: DiseaseLinkItemApiResponse[];
-  createdAt: string;
-  updatedAt: string;
-  publishedAt: string;
 }
 
 export interface DiseaseCollectionApiResponse<T> {

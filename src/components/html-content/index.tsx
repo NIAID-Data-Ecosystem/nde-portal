@@ -1,15 +1,17 @@
 import { Box, BoxProps, HighlightProps, useHighlight } from '@chakra-ui/react';
 import React from 'react';
-import ReactMarkdown from 'react-markdown';
-import { ReactMarkdownOptions } from 'react-markdown/lib/react-markdown';
+import ReactMarkdown, {
+  type Options as ReactMarkdownOptions,
+} from 'react-markdown';
 import rehypeRaw from 'rehype-raw';
 import rehypeSanitize, { defaultSchema } from 'rehype-sanitize';
 import remarkGfm from 'remark-gfm';
-import type { PluggableList } from 'unified';
 
 /**
  * Displays + formats HTML block content.
  */
+
+type PluggableList = NonNullable<ReactMarkdownOptions['rehypePlugins']>;
 
 /**
  * For HTML from the API (crawled from source repositories, so untrusted):
