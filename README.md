@@ -40,6 +40,10 @@ Unit tests run with Jest:
 yarn test
 ```
 
+They also run on every PR into `dev`, `main` or `production`
+([unit_tests.yml](.github/workflows/unit_tests.yml)), and again before each
+deploy.
+
 Accessibility end-to-end tests run with Playwright and axe:
 
 ```sh
@@ -86,11 +90,12 @@ build (environment export → unit tests → upload) ──────┘
   partly updated. Re-run it to finish.
 
 **Branch protection (not set up yet).** `dev`, `main` and `production` have no
-required checks, so code that fails the accessibility tests can still be merged
-or pushed, though it won't deploy. If we add protection, require only the
-`accessibility` check, since the `a11y (<browser>)` checks vary by branch. A
-required check also blocks direct pushes, such as merging `main` into `dev` or
-pushing release commits to `production`, except for people allowed to bypass it.
+required checks, so code that fails the accessibility or unit tests can still be
+merged or pushed, though it won't deploy. If we add protection, require only the
+`accessibility` and `unit-tests` checks, since the `a11y (<browser>)` checks
+vary by branch. A required check also blocks direct pushes, such as merging
+`main` into `dev` or pushing release commits to `production`, except for people
+allowed to bypass it.
 
 The weekly `generate_seo_artifacts` workflow also syncs the whole production
 site. It builds the last deployed revision, not the tip of `production`, and
