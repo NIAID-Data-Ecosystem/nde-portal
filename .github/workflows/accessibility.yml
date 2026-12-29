@@ -7,10 +7,13 @@ name: Accessibility (a11y) Tests
 # impact (enforced in the test specs). See e2e/README.md.
 #
 # The export is built once, then each Playwright project (browser) scans it in
-# its own parallel job. PRs into `dev` or `main` run `chromium` and
-# `mobile-chrome`. PRs into `production`, pushes to `main` and manual runs run
-# all five projects. The `accessibility` job at the end reports one combined
+# its own parallel job. The `accessibility` job at the end reports one combined
 # result.
+#
+# Pushes to `dev`, `main` and `production` don't trigger this workflow directly:
+# the deploy workflows call it and deploy only if it passes. PRs into `dev` or
+# `main` run `chromium` and `mobile-chrome`; PRs into `production` and manual
+# runs run all five projects; deploys choose with the `coverage` input.
 
 on:
   pull_request:
@@ -18,15 +21,30 @@ on:
       - main
       - dev
       - production
-  push:
-    branches:
-      - main
   workflow_dispatch:
+  workflow_call:
+    inputs:
+      coverage:
+        description: >-
+          `full` (all five browser projects) or `reduced` (chromium and
+          mobile-chrome)
+        type: string
+        required: true
+    secrets:
+      GH_API_KEY:
+        required: true
 
-# Cancel superseded runs on the same ref to save CI minutes.
+# A newer PR or manual run cancels the older one on the same ref, never one
+# started by a different event. Called from a deploy (the only time `coverage`
+# is set), the group is unique to that run, so nothing cancels a deploy's tests.
 concurrency:
-  group: a11y-${{ github.ref }}
+  group:
+    a11y-${{ inputs.coverage && github.run_id || format('{0}-{1}',
+    github.event_name, github.ref) }}
   cancel-in-progress: true
+
+permissions:
+  contents: read
 
 env:
   CI: 'true'
@@ -34,9 +52,8 @@ env:
   # PR's target environment on purpose: the a11y scans must be reproducible and
   # offline. Specs drive all meaningful states via `page.route` mocks, so
   # NEXT_PUBLIC_API_URL only seeds the client bundle as a fallback for any
-  # endpoint a spec doesn't intercept (ideally none). GH_API_KEY is unused by
-  # `build:a11y` (it runs `next build` directly, skipping the GitHub-fetching
-  # build:core steps).
+  # endpoint a spec doesn't intercept (ideally none). GH_API_KEY authenticates
+  # the sources page's build-time GitHub requests.
   NEXT_PUBLIC_APP_ENV: staging
   NEXT_PUBLIC_API_URL: https://api-staging.data.niaid.nih.gov/v1
   # NOTE: NEXT_PUBLIC_STRAPI_API_URL is set here for completeness but is always
@@ -60,13 +77,14 @@ jobs:
     steps:
       # Chooses the Playwright projects for the `a11y` matrix. `project` is a
       # project in playwright.config.ts; `browser` is the engine it needs
-      # installed. PRs into `dev` or `main` get one desktop and one phone
-      # project. Everything else gets all five.
+      # installed. Reduced coverage is one desktop and one phone project.
       - name: Choose browser projects
         id: matrix
         env:
-          EVENT: ${{ github.event_name }}
-          BASE_REF: ${{ github.base_ref }}
+          # base_ref is only set on PRs, coverage only on calls from a deploy.
+          COVERAGE:
+            ${{ inputs.coverage || (contains(fromJSON('["dev", "main"]'),
+            github.base_ref) && 'reduced' || 'full') }}
         run: |
           all='[
             {"project": "chromium", "browser": "chromium"},
@@ -75,10 +93,11 @@ jobs:
             {"project": "mobile-chrome", "browser": "chromium"},
             {"project": "mobile-safari", "browser": "webkit"}
           ]'
-          filter='.'
-          if [[ $EVENT == pull_request && ($BASE_REF == dev || $BASE_REF == main) ]]; then
-            filter='map(select(.project == "chromium" or .project == "mobile-chrome"))'
-          fi
+          case $COVERAGE in
+            full) filter='.' ;;
+            reduced) filter='map(select(.project == "chromium" or .project == "mobile-chrome"))' ;;
+            *) echo "::error::Unknown coverage '$COVERAGE'"; exit 1 ;;
+          esac
           include=$(jq -c "$filter" <<< "$all")
           echo "$include"
           echo "include=$include" >> "$GITHUB_OUTPUT"
@@ -119,6 +138,7 @@ jobs:
           name: a11y-static-export
           path: out/
           if-no-files-found: error
+          overwrite: true # "Re-run all jobs" uploads it again
           retention-days: 1
 
   a11y:
@@ -194,6 +214,7 @@ jobs:
         with:
           name: playwright-a11y-report-${{ matrix.project }}
           path: playwright-report/
+          overwrite: true
           retention-days: 14
 
   # One result for the whole run, under the check name this workflow has always

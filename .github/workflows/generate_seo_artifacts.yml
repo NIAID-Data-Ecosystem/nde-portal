@@ -6,19 +6,55 @@ on:
     - cron: '0 15 * * 2'
   workflow_dispatch: {}
 
+# One run of this workflow at a time. The `deploy` job also takes the production
+# deploy lock.
 concurrency:
   group: weekly-sitemaps-production
   cancel-in-progress: false
 
-jobs:
-  generate_and_deploy_sitemaps:
-    runs-on: ubuntu-latest
+permissions:
+  contents: read
+  actions: read
 
+jobs:
+  build:
+    name: Generate and build
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    outputs:
+      sha: ${{ steps.deployed.outputs.sha }}
+      file_count: ${{ steps.count.outputs.files }}
     steps:
-      - name: Checkout production
+      # This workflow syncs the whole site, so it must build the revision that
+      # is live. The tip of `production` may have failed the deploy's checks or
+      # still be waiting to deploy. "sync s3" is a step in deploy_prod.yml; it
+      # only succeeds in runs that really deployed.
+      - &find_deployed
+        name: Find the deployed revision
+        id: deployed
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          runs=$(gh run list --workflow deploy_prod.yml --branch production --limit 30 \
+            --json databaseId,headSha --jq '.[] | "\(.databaseId) \(.headSha)"')
+          while read -r id sha; do
+            # filter=all: a re-run may have skipped a job that deployed earlier.
+            deployed=$(gh api "repos/$GH_REPO/actions/runs/$id/jobs?filter=all&per_page=100" \
+              --jq 'any(.jobs[].steps[]?; .name == "sync s3" and .conclusion == "success")')
+            if [[ $deployed == true ]]; then
+              echo "$sha is live, deployed by run $id"
+              echo "sha=$sha" >> "$GITHUB_OUTPUT"
+              exit 0
+            fi
+          done <<< "$runs"
+          echo "::error::No successful production deployment found"
+          exit 1
+
+      - name: Checkout deployed revision
         uses: actions/checkout@v4
         with:
-          ref: production
+          ref: ${{ steps.deployed.outputs.sha }}
 
       - uses: actions/setup-node@v4
         with:
@@ -58,6 +94,60 @@ jobs:
         env:
           GH_API_KEY: ${{ secrets.GH_API_KEY }}
           GITHUB_BRANCH: production
+
+      - name: Count exported files
+        id: count
+        run: echo "files=$(find out -type f | wc -l)" >> "$GITHUB_OUTPUT"
+
+      - name: Upload export
+        uses: actions/upload-artifact@v4
+        with:
+          name: seo-export-production
+          path: out/
+          include-hidden-files: true
+          if-no-files-found: error
+          overwrite: true # "Re-run all jobs" uploads it again
+          retention-days: 7
+
+  deploy:
+    name: Deploy
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    # Shares deploy_prod.yml's lock: both sync to the production S3 folder.
+    concurrency:
+      group: deploy-production
+      cancel-in-progress: false
+      queue: max
+    steps:
+      - name: Download export
+        uses: actions/download-artifact@v4
+        with:
+          name: seo-export-production
+          path: out
+
+      # Same checks as deploy_prod.yml.
+      - name: Verify export is complete
+        env:
+          EXPECTED: ${{ needs.build.outputs.file_count }}
+        run: |
+          actual=$(find out -type f | wc -l)
+          echo "built: $EXPECTED files, downloaded: $actual files"
+          [[ $actual == "$EXPECTED" && -s out/index.html ]]
+          find out -type f -exec touch {} +
+
+      # A release may have gone live during the build. Fails rather than skips,
+      # so someone knows to re-run it instead of waiting a week.
+      - *find_deployed
+      - name: Check no release went live during the build
+        env:
+          BUILT: ${{ needs.build.outputs.sha }}
+          LIVE: ${{ steps.deployed.outputs.sha }}
+        run: |
+          if [[ $LIVE != "$BUILT" ]]; then
+            echo "::error::Built $BUILT but $LIVE is now live. Use 'Re-run all jobs'."
+            exit 1
+          fi
 
       - name: Sync S3
         uses: jakejarvis/s3-sync-action@master

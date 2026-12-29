@@ -95,10 +95,10 @@ export default defineConfig({
   // a11y scans are independent — run them in parallel.
   fullyParallel: true,
   // Serving a prebuilt static export removes the cold-compile crashes that
-  // forced a 2-worker cap under `next dev`, so we can parallelize more. CI keeps
-  // a modest count for its smaller runners; locally default to 4 (override with
-  // PLAYWRIGHT_WORKERS).
-  workers: isCI ? 2 : Number(process.env.PLAYWRIGHT_WORKERS) || 4,
+  // forced a 2-worker cap under `next dev`, so we can parallelize more. CI uses
+  // one worker per core of GitHub's 4-core runners (on trial, was 2: go back if
+  // WebKit or Mobile Safari turn flaky). Locally, PLAYWRIGHT_WORKERS overrides.
+  workers: isCI ? 4 : Number(process.env.PLAYWRIGHT_WORKERS) || 4,
   reporter: isCI
     ? [['github'], ['html', { open: 'never' }], ['list']]
     : [['html', { open: 'never' }], ['list']],
