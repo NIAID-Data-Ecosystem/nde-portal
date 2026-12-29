@@ -48,3 +48,48 @@ yarn test:a11y
 
 See [e2e/README.md](e2e/README.md) for how to run the accessibility tests, add
 new route coverage, and use a sample Claude/Codex prompt for creating tests.
+
+## Deployments
+
+Pushing to a branch (usually by merging a PR) deploys it:
+
+| Branch       | Environment | Workflow                             |
+| ------------ | ----------- | ------------------------------------ |
+| `dev`        | dev         | [deploy_dev.yml][deploy-dev]         |
+| `main`       | staging     | [deploy_staging.yml][deploy-staging] |
+| `production` | production  | [deploy_prod.yml][deploy-prod]       |
+
+```text
+accessibility (build a11y export → test each browser) ─┐
+                                                       ├─> deploy (S3 → CloudFront)
+build (environment export → unit tests → upload) ──────┘
+```
+
+- **Gate.** `deploy` runs only if both jobs succeed. If a browser, a build or a
+  unit test fails, or a job is cancelled, nothing is deployed and the live site
+  stays as it was. For a flaky failure, use **Re-run failed jobs**; otherwise
+  push a fix. `skip test` in the commit message skips the unit tests, never the
+  accessibility tests. [e2e/README.md](e2e/README.md#in-ci) lists the browsers
+  each environment runs.
+- **Two builds.** The accessibility export uses mock CMS content, so its tests
+  are repeatable. It must never be deployed. The deployment export uses the
+  environment's own settings and live content.
+- **Artifacts.** Each export is built once and shared within its run:
+  `a11y-static-export` with the browser jobs, `deploy-export-<environment>` with
+  `deploy`, which doesn't rebuild it. The deployment export is kept for 7 days.
+  After that, use **Re-run all jobs**.
+- **Order.** Each environment deploys one run at a time and never cancels a
+  deploy in progress. A run whose commit is no longer the tip of its branch
+  finishes with a "Not deployed" warning. To roll back, revert on the branch;
+  re-running an old deploy won't work.
+- **Interrupted deploys.** Cancelling a `deploy` job by hand can leave the site
+  partly updated. Re-run it to finish.
+
+The weekly `generate_seo_artifacts` workflow also syncs the whole production
+site. It waits its turn with production deploys (each can delay the other; it
+takes about 25 minutes) and builds the last deployed revision, not the tip of
+`production`.
+
+[deploy-dev]: .github/workflows/deploy_dev.yml
+[deploy-staging]: .github/workflows/deploy_staging.yml
+[deploy-prod]: .github/workflows/deploy_prod.yml
