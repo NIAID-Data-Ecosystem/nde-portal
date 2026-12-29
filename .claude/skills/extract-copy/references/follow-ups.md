@@ -357,10 +357,22 @@ Schema dry run (2026-12-28/29). The badge is done (see
   a variable named `dateModified`), and "First Released" is the first GitHub
   commit of the source's crawler. The page has no other schema terms.
 
+## `program-collections`
+
+- Schema dry run (developer, 2026-12-29): the page stays as it is. Don't flag
+  these again:
+  - Exception (this page only): the cards' "Parent Organization" / "Parent
+    Organizations" stays copy (`collectionCard.parentOrganizations`), to keep
+    the plural for programs with several parents. The schema's label for
+    `sourceOrganization.parentOrganization` is the same words, singular only.
+  - "Program Collections" (heading, sidebar) names the page. It isn't
+    `sourceOrganization`'s label, "Program Collection".
+
 ## `features`
 
 - The list cards' button text is the page title, the same as the card's title.
   Kept as it is (developer, 2026-12-08). Don't flag it again.
+- Scanned for schema terms on 2026-12-28: none. No `/schema-copy` run needed.
 
 ## `settings`
 
@@ -423,6 +435,7 @@ Schema dry run (2026-12-28/29). The badge is done (see
 - The `NCBI Taxonomy` option name stays in code in `ONTOLOGY_BROWSER_OPTIONS`
   (`utils/api-helpers.ts`), the ontology's own name, shared with `/search`'s
   popup (developer, 2026-12-04). Don't flag it again.
+- Scanned for schema terms on 2026-12-28: none. No `/schema-copy` run needed.
 
 ## `repository-matcher`
 
@@ -547,6 +560,11 @@ these again:
 - The About section's Research Domain shows each `genre` as the API sends it,
   not the `global.json` → `researchDomains` labels (developer, 2026-12-08).
   Don't flag it again.
+- Not fixed (found 2026-12-29): several parent organizations run together in the
+  Provenance section ("NIAIDBoston University" on a CARB-X dataset,
+  `gse216246`), because `provenance/index.tsx` renders the
+  `sourceOrganization.parentOrganization` list as is. Join it with ", ", as
+  /program-collections does. Affects the SAVE, ITN and CARB-X programs.
 
 ## `src/utils/formatting`
 
