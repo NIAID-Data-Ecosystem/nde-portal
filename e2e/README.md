@@ -88,22 +88,33 @@ On Linux, WebKit also needs system libraries:
 in its own parallel job against that build. Which projects run depends on the
 event:
 
-| Event                   | Projects                    |
-| ----------------------- | --------------------------- |
-| PR into `dev` or `main` | `chromium`, `mobile-chrome` |
-| PR into `production`    | all five                    |
-| Push to `main`          | all five                    |
-| Manual run              | all five                    |
+| Event                              | Projects                    |
+| ---------------------------------- | --------------------------- |
+| PR into `dev` or `main`            | `chromium`, `mobile-chrome` |
+| PR into `production`               | all five                    |
+| Push to `dev` (dev deploy)         | `chromium`, `mobile-chrome` |
+| Push to `main` (staging deploy)    | all five                    |
+| Push to `production` (prod deploy) | all five                    |
+| Manual run                         | all five                    |
+
+On a push, the deploy workflow calls this one and deploys only if it passes (see
+[Deployments](../README.md#deployments)). The PR run catches problems before
+review and merge. The run after the merge tests the commit that will be
+deployed, which can differ from what the PR tested when other changes merged
+first.
 
 PR runs pair one desktop and one phone project, so every test, tagged or not,
 still runs on every PR. A failure that only happens in Firefox or Safari shows
-up once the change is pushed to `main` or opened as a PR into `production`. To
-catch it sooner, run those projects locally, or start the workflow on your
-branch from the Actions tab with **Run workflow**.
+up once the change is pushed to `main`, where it blocks the staging deploy, or
+opened as a PR into `production`. To catch it sooner, run those projects
+locally, or start the workflow by hand: Actions tab → **Accessibility (a11y)
+Tests** → **Run workflow**, then pick your branch. A manual run never cancels a
+PR's or a deploy's tests.
 
 Each job uploads its report as `playwright-a11y-report-<project>`. The
 `accessibility` check passes only when the build and every project that ran
-pass, so it's the only check branch protection needs.
+pass, so it's the only check branch protection needs. In a deploy run it appears
+as `Accessibility / accessibility`.
 
 Jobs have time limits, so a stalled build or browser fails the run instead of
 using CI minutes for hours. The build gets 15 minutes. Each project's test step
