@@ -85,8 +85,9 @@ On Linux, WebKit also needs system libraries:
 #### In CI
 
 `.github/workflows/accessibility.yml` builds `out/` once and runs each project
-in its own parallel job against that build. Which projects run depends on the
-event:
+in its own parallel job against that build. `webkit` and `mobile-safari` are the
+slowest, so each is split into two jobs (shards) that run half its tests. Which
+projects run depends on the event:
 
 | Event                              | Projects                    |
 | ---------------------------------- | --------------------------- |
@@ -111,16 +112,26 @@ locally, or start the workflow by hand: Actions tab → **Accessibility (a11y)
 Tests** → **Run workflow**, then pick your branch. A manual run never cancels a
 PR's or a deploy's tests.
 
-Each job uploads its report as `playwright-a11y-report-<project>`. The
-`accessibility` check passes only when the build and every project that ran
-pass, so it's the only check branch protection needs. In a deploy run it appears
-as `Accessibility / accessibility`.
+Each job uploads its report as `playwright-a11y-report-<project>`, with
+`-shard-1` or `-shard-2` added for a sharded project. The `accessibility` check
+passes only when the build and every project and shard that ran pass, so it's
+the only check branch protection needs. In a deploy run it appears as
+`Accessibility / accessibility`.
 
 Jobs have time limits, so a stalled build or browser fails the run instead of
-using CI minutes for hours. The build gets 15 minutes. Each project's test step
-gets 20 minutes, inside a 30-minute job, and a timed-out project still uploads
-its report. If the suite grows past these limits, raise the `timeout-minutes`
-values in the workflow.
+using CI minutes for hours. The build gets 15 minutes. Each job's test step gets
+20 minutes, inside a 30-minute job, and a timed-out job still uploads its
+report. If the suite grows past these limits, raise the `timeout-minutes` values
+in the workflow.
+
+Playwright splits a project by number of tests, in file order, so new specs are
+assigned to a shard automatically. If one shard becomes much slower than the
+other, or another project needs splitting, edit the `shard`/`shards` entries in
+the workflow's "Choose browser projects" step. To run one shard locally:
+
+```sh
+yarn test:a11y:nobuild --project=webkit --shard=1/2
+```
 
 #### Test tags
 

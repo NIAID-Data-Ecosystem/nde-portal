@@ -7,8 +7,9 @@ name: Accessibility (a11y) Tests
 # impact (enforced in the test specs). See e2e/README.md.
 #
 # The export is built once, then each Playwright project (browser) scans it in
-# its own parallel job. The `accessibility` job at the end reports one combined
-# result.
+# its own parallel job. The slowest projects, `webkit` and `mobile-safari`, are
+# split into two shards, one job each. The `accessibility` job at the end reports
+# one combined result.
 #
 # Pushes to `dev`, `main` and `production` don't trigger this workflow directly:
 # the deploy workflows call it and deploy only if it passes. PRs into `dev` or
@@ -77,7 +78,9 @@ jobs:
     steps:
       # Chooses the Playwright projects for the `a11y` matrix. `project` is a
       # project in playwright.config.ts; `browser` is the engine it needs
-      # installed. Reduced coverage is one desktop and one phone project.
+      # installed. A project with `shard`/`shards` runs that part of its tests
+      # and needs one entry per shard. Reduced coverage is one desktop and one
+      # phone project.
       - name: Choose browser projects
         id: matrix
         env:
@@ -89,9 +92,11 @@ jobs:
           all='[
             {"project": "chromium", "browser": "chromium"},
             {"project": "firefox", "browser": "firefox"},
-            {"project": "webkit", "browser": "webkit"},
+            {"project": "webkit", "browser": "webkit", "shard": 1, "shards": 2},
+            {"project": "webkit", "browser": "webkit", "shard": 2, "shards": 2},
             {"project": "mobile-chrome", "browser": "chromium"},
-            {"project": "mobile-safari", "browser": "webkit"}
+            {"project": "mobile-safari", "browser": "webkit", "shard": 1, "shards": 2},
+            {"project": "mobile-safari", "browser": "webkit", "shard": 2, "shards": 2}
           ]'
           case $COVERAGE in
             full) filter='.' ;;
@@ -142,7 +147,9 @@ jobs:
           retention-days: 1
 
   a11y:
-    name: a11y (${{ matrix.project }})
+    name: >-
+      a11y (${{ matrix.project }}${{ matrix.shard && format(' {0}/{1}',
+      matrix.shard, matrix.shards) }})
     needs: build
     runs-on: ubuntu-latest
     # Covers setup (incl. a browser download on a cache miss), the test step's
@@ -152,8 +159,8 @@ jobs:
       # Let every browser finish so one failure doesn't hide another's.
       fail-fast: false
       matrix:
-        # `{ project, browser }` pairs chosen by the build job's "Choose
-        # browser projects" step.
+        # `{ project, browser, shard?, shards? }` entries chosen by the build
+        # job's "Choose browser projects" step.
         include: ${{ fromJSON(needs.build.outputs.matrix) }}
     steps:
       - uses: actions/checkout@v4
@@ -206,13 +213,18 @@ jobs:
       # rather than cancelling the job, so the report below still uploads.
       - name: Run accessibility tests
         timeout-minutes: 20
-        run: yarn test:a11y:nobuild --project=${{ matrix.project }}
+        run: >-
+          yarn test:a11y:nobuild --project=${{ matrix.project }} ${{
+          matrix.shard && format('--shard={0}/{1}', matrix.shard, matrix.shards)
+          }}
 
       - name: Upload Playwright report
         if: ${{ !cancelled() }}
         uses: actions/upload-artifact@v4
         with:
-          name: playwright-a11y-report-${{ matrix.project }}
+          name: >-
+            playwright-a11y-report-${{ matrix.project }}${{ matrix.shard &&
+            format('-shard-{0}', matrix.shard) }}
           path: playwright-report/
           overwrite: true
           retention-days: 14
