@@ -85,6 +85,13 @@ build (environment export → unit tests → upload) ──────┘
 - **Interrupted deploys.** Cancelling a `deploy` job by hand can leave the site
   partly updated. Re-run it to finish.
 
+**Branch protection (not set up yet).** `dev`, `main` and `production` have no
+required checks, so code that fails the accessibility tests can still be merged
+or pushed, though it won't deploy. If we add protection, require only the
+`accessibility` check, since the `a11y (<browser>)` checks vary by branch. A
+required check also blocks direct pushes, such as merging `main` into `dev` or
+pushing release commits to `production`, except for people allowed to bypass it.
+
 The weekly `generate_seo_artifacts` workflow also syncs the whole production
 site. It builds the last deployed revision, not the tip of `production`, and
 takes the production deploy lock only to sync. If a release goes live while it's
