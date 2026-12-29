@@ -20,14 +20,24 @@ Unlike `/extract-copy`, a run **can change visible text**. A label or definition
 that differs from the schema today (`Species` → `Host Species`) changes to the
 schema's wording. The dry run lists every change for you to approve.
 
+## When to run it
+
+The first rollout across the portal is finished (2026-12-29), except for the
+rest of /sources, which is on hold (`follow-ups.md`, O7). From now on, run it
+when:
+
+- a page or feature that shows metadata terms is added or changed
+- the schema file is updated: new labels may replace copy the portal keeps today
+- an open item in `follow-ups.md` calls for it
+
 ## Usage
 
-| Command                                                      | What it does                                                |
-| ------------------------------------------------------------ | ----------------------------------------------------------- |
-| `/schema-copy home --dry-run`                                | Home page, report only: what would change, flags, questions |
-| `/schema-copy home`                                          | Home page, full run: reports, then refactors and validates  |
-| `/schema-copy src/views/search/components/filters --dry-run` | The search filters (a shared feature, `filters-copy.json`)  |
-| `/schema-copy which labels on /search would change?`         | A question: answered read-only, nothing changes             |
+| Command                                              | What it does                                                   |
+| ---------------------------------------------------- | -------------------------------------------------------------- |
+| `/schema-copy <page> --dry-run`                      | One page, report only: what would change, flags, questions     |
+| `/schema-copy <page>`                                | The same page, full run: reports, then refactors and validates |
+| `/schema-copy src/components/<feature> --dry-run`    | A feature that several pages share                             |
+| `/schema-copy which labels on /search would change?` | A question: answered read-only, nothing changes                |
 
 ## Workflow
 
@@ -50,7 +60,20 @@ schema's wording. The dry run lists every change for you to approve.
    - a temporary before-and-after render test
    - helper tests, content lint, related tests, typecheck and lint
    - a leftover sweep
-6. **You:** review the diff and commit. The skill never commits.
+6. **Skill:** records what's left in `follow-ups.md` (see below).
+7. **You:** review the diff and commit. The skill never commits.
+
+## Where findings go
+
+`.claude/skills/extract-copy/references/follow-ups.md`, shared by both skills:
+
+| Section                                | Ids | Holds                                                 |
+| -------------------------------------- | --- | ----------------------------------------------------- |
+| Schema changes needed                  | S   | What the schema owner needs to fix or answer          |
+| Decisions made despite the schema      | D   | Approved exceptions, and what would end each one      |
+| Issues found while working on the copy | B   | Bugs and gaps that aren't about the schema            |
+| Other open items                       | O   | Undecided wording and deferred work                   |
+| Reference: decisions by feature        |     | Settled choices, so later runs don't raise them again |
 
 ## Helpers
 
@@ -59,6 +82,8 @@ schema's wording. The dry run lists every change for you to approve.
   for display (`Conditions Of Access` → `Conditions of Access`).
 - `getSchemaDefinition(property, { type })`: tries `abstract`, then
   `description`, then returns `undefined`.
+- `getSchemaPathLabel` and `getSchemaPathDefinition`: the same for a nested
+  field shown without its parent (`citation.pmid` → `Citation PubMed ID`).
 - `getEnumDefinitions(property, { type })`: returns
   `{ Open: 'freely available', … }`.
 

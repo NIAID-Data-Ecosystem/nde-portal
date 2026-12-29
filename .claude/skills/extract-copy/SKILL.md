@@ -257,7 +257,14 @@ modified, legacy sources migrated or kept (and why), exclusions, shared
 components skipped (as suggested follow-up targets), flags, and validation
 output. If a check failed, say so with its output.
 
-Then update `references/follow-ups.md`. Add each skipped shared feature, or
-merge it into its existing entry: one entry per folder, never a duplicate.
-Delete entries and lines this run resolved or proved stale. Record only what the
-code can't tell the next run: decisions, couplings, and why something waited.
+Then update `references/follow-ups.md`:
+
+- **Issues found**, such as bugs and copy problems not fixed, go in "Issues
+  found while working on the copy" (B). Undecided wording, deferred work and
+  skipped shared features go in "Other open items" (O). Describe each once, for
+  a reader who doesn't know the code, under the next free number.
+- **Settled decisions and couplings** go in the target's entry under
+  "Reference": one entry per folder, never a duplicate. Record only what the
+  code can't tell the next run, and point to issues by id.
+- Delete what this run resolved or proved stale, and what pointed to it. Never
+  renumber or reuse ids.

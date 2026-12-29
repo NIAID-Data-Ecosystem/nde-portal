@@ -5,13 +5,12 @@ and only here.
 
 - Copy syntax and the `RichText` / `formatText` API:
   `src/components/rich-text/README.md`
-- Decisions about single strings or features ("keep as is", deferred work):
-  `.claude/skills/extract-copy/references/follow-ups.md`
+- Open issues, approved exceptions, and decisions about single strings or
+  features: `.claude/skills/extract-copy/references/follow-ups.md`
 - How `/extract-copy` runs apply these rules:
   `.claude/skills/extract-copy/references/conventions.md`
 - How `/schema-copy` runs apply the "Schema definitions" rules:
-  `.claude/skills/schema-copy/references/conventions.md`. Both skills record
-  decisions in the same `follow-ups.md`.
+  `.claude/skills/schema-copy/references/conventions.md`
 
 ## Where copy lives
 
@@ -161,18 +160,12 @@ Each string goes in the narrowest scope that owns it.
   Where copy JSON or code says the same thing, the schema wins. Remove the
   duplicate.
 - **Exceptions are rare and need explicit approval.** A page keeps its own
-  wording for a metadata term only when the developer approves it for that item
-  (the home page's resources table, 2026-12-10; the /search tables' Funding
-  Identifier column, 2026-12-14; the resource page's downloads date columns and
-  funding Start Date and End Date columns, 2026-12-15; the repository matcher's
-  Type column and filter name, "Type" rather than "Resource Type", 2026-12-21;
-  advanced search's names for Cost of Access, Author ORCID ID, Host Species from
-  EXTRACT and the sample fields, 2026-12-23; the sources badge's Date Processed,
-  until the schema's label is fixed, 2026-12-28; the program collections page's
-  plural Parent Organizations, 2026-12-29). Each exception is recorded in
-  `follow-ups.md` with its reason and applies only where it was approved.
-  Today's copy reading better isn't a reason: flag the schema value as a source
-  fix instead.
+  wording for a metadata term only when the developer approves it for that item,
+  and the exception applies only there.
+  - They're listed, with their reasons, in `follow-ups.md` → "Decisions made
+    despite the schema". Record new ones there, not here.
+  - Today's copy reading better isn't a reason: record the schema value under
+    "Schema changes needed" instead.
   - **Conditions of Access names, portal-wide (2026-12-22):** the schema's
     Restricted and Closed show as Controlled and Registered everywhere, in
     values and inside schema text. The definitions are the schema's, for the
@@ -206,7 +199,5 @@ Each string goes in the narrowest scope that owns it.
   come from `getCustomFields()` in that script. Never edit, reorder or reformat
   it, and never patch a value in code or copy. Wrong or missing values are fixed
   at the source.
-- Copy passes before this rule extracted property labels and definitions into
-  copy JSON (`Conditions of Access` column headers, filter names).
-  `/schema-copy` runs switch them to the helpers and remove the duplicate keys,
-  one target at a time.
+- **New or changed UI** reads its labels and definitions from the helpers from
+  the start. `/schema-copy <target>` finds and replaces any that don't.

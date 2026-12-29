@@ -40,8 +40,10 @@ Before starting, read:
 - `.claude/skills/extract-copy/SKILL.md` and its `references/conventions.md`:
   this skill reuses their scope, ownership, merge and validation steps by
   reference.
-- `.claude/skills/extract-copy/references/follow-ups.md`: decisions from earlier
-  runs of both skills. If the target has an entry, start from it.
+- `.claude/skills/extract-copy/references/follow-ups.md`: open issues, approved
+  exceptions, and decisions from earlier runs of both skills. If the target has
+  an entry under "Reference", start from it, and don't raise again what the file
+  already lists.
 - `src/utils/schema-definitions/index.ts`: `getSchemaLabel`,
   `getSchemaDefinition`, `getEnumDefinitions`, and their fallbacks.
 
@@ -66,9 +68,10 @@ Before starting, read:
 4. **Schema text takes precedence. Exceptions need explicit approval.** Always
    recommend the schema value. Keep a page's own wording for a metadata term
    only when the developer explicitly approves it for that item. Record the
-   exception in follow-ups with its reason, as applying to that page only, and
-   never propose it for another target. Don't suggest an exception yourself
-   because today's copy reads better: flag the schema value as a source fix.
+   exception in follow-ups → "Decisions made despite the schema", with its
+   reason, as applying to that page only, and never propose it for another
+   target. Don't suggest an exception yourself because today's copy reads
+   better: flag the schema value as a source fix.
 5. **Read through the helpers.** Code reads labels with `getSchemaLabel`,
    definitions with `getSchemaDefinition` and enum definitions with
    `getEnumDefinitions`. It never reads `SCHEMA_DEFINITIONS[…]` fields directly,
@@ -147,8 +150,9 @@ Write the report using extract-copy's report template, plus this skill's
 additions (conventions → "Report additions"). Put the developer's choices in the
 **Decisions** table, one row per filter, column or field, with the schema value
 as the recommendation. They answer row by row. Keep **Open questions** for what
-a row can't hold (a display-rename mapping, a property you couldn't trace). With
-`--dry-run`, **stop here**.
+a row can't hold (a display-rename mapping, a property you couldn't trace). Give
+findings that follow-ups already lists by their id (S3, B1) instead of
+describing them again. With `--dry-run`, **stop here**.
 
 ### 5. Refactor
 
@@ -189,15 +193,18 @@ Run all of these and fix anything that fails before summarizing:
 ### 7. Summarize
 
 Re-issue the report with real results. Then update
-`.claude/skills/extract-copy/references/follow-ups.md`, merging into the
-target's entry (one entry per folder, never a duplicate):
+`.claude/skills/extract-copy/references/follow-ups.md`, putting each finding in
+the section it belongs to:
 
-- shared features skipped that still hold schema duplicates;
-- source fixes flagged (missing `abstract`, casing the helper can't fix, enum
-  quirks), so later runs don't re-flag them;
-- decisions the developer made (a display rename kept, a fallback accepted);
-- approved exceptions (rule 4), each with its reason, marked as applying to that
-  page only.
+| Finding                                                                                        | Section                                    |
+| ---------------------------------------------------------------------------------------------- | ------------------------------------------ |
+| A source fix: a missing or wrong label or definition, casing the helper can't fix, enum quirks | Schema changes needed (S)                  |
+| An approved exception (rule 4), with its reason and what would end it                          | Decisions made despite the schema (D)      |
+| A bug or gap unrelated to the schema                                                           | Issues found while working on the copy (B) |
+| An undecided choice, deferred work, or a shared feature that still holds duplicates            | Other open items (O)                       |
+| A settled choice a later run must know (a fallback accepted, a type chosen)                    | The target's entry under Reference         |
 
-Delete lines this run resolved, including the rules' "Waiting for this pass"
-items it finished.
+Describe each issue once, for a reader who doesn't know the code: what people
+see, then the cause. The target's entry points to its id. Give new issues the
+next free number, and never renumber or reuse ids. Delete what this run
+resolved, and what pointed to it.
