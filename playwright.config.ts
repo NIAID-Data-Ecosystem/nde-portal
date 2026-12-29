@@ -96,10 +96,11 @@ export default defineConfig({
   // a11y scans are independent — run them in parallel.
   fullyParallel: true,
   // Serving a prebuilt static export removes the cold-compile crashes that
-  // forced a 2-worker cap under `next dev`, so we can parallelize more. CI uses
-  // one worker per core of GitHub's 4-core runners (on trial, was 2: go back if
-  // WebKit or Mobile Safari turn flaky). Locally, PLAYWRIGHT_WORKERS overrides.
-  workers: isCI ? 4 : Number(process.env.PLAYWRIGHT_WORKERS) || 4,
+  // forced a 2-worker cap under `next dev`, so we can parallelize more. CI stays
+  // at 2 on GitHub's 4-core runners: 4 made Firefox, WebKit and Mobile Safari no
+  // faster, and tests turned flaky. To speed up a slow project, shard it instead
+  // (.github/workflows/accessibility.yml). Locally, PLAYWRIGHT_WORKERS overrides.
+  workers: isCI ? 2 : Number(process.env.PLAYWRIGHT_WORKERS) || 4,
   reporter: isCI
     ? [['github'], ['html', { open: 'never' }], ['list']]
     : [['html', { open: 'never' }], ['list']],
@@ -109,7 +110,9 @@ export default defineConfig({
   expect: { timeout: 15_000 },
   use: {
     baseURL,
-    trace: 'on-first-retry',
+    // Keep the trace of a failed first attempt, so a flaky test that passes on
+    // retry still leaves a trace of the failure.
+    trace: 'retain-on-first-failure',
     screenshot: 'only-on-failure',
     navigationTimeout: 20_000,
   },

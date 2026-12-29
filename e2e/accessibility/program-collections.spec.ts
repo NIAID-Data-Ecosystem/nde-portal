@@ -215,9 +215,11 @@ test.describe('a11y: Program Collections — error', () => {
 
     // The shared <Error> renders an h2 "Something went wrong." plus the
     // server-error message (configs/content/global.json -> status.serverError).
+    // React Query retries for 7s (1s + 2s + 4s) before it reports the error, so
+    // allow longer than the default 15s for slow CI runners.
     await expect(
       page.getByRole('heading', { name: /something went wrong/i }),
-    ).toBeVisible();
+    ).toBeVisible({ timeout: 30_000 });
     await expect(
       page.getByText(/the server is experiencing some issues/i),
     ).toBeVisible();
