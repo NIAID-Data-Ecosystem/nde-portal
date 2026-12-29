@@ -4,17 +4,20 @@ import { PatternLines } from '@visx/pattern';
 import { scaleLinear } from '@visx/scale';
 import { useTooltip, useTooltipInPortal } from '@visx/tooltip';
 import SOURCES_COPY from 'configs/content/sources.json';
-import SCHEMA_DEFINITIONS from 'configs/schema-definitions.json';
 import React, { useCallback, useMemo } from 'react';
 import { FaCircleCheck, FaRegCircleUp } from 'react-icons/fa6';
-import { SchemaDefinitions } from 'scripts/generate-schema-definitions/types';
+import { getTooltipDetails } from 'src/components/metadata-completeness-badge/helpers';
 import { formatText, RichText } from 'src/components/rich-text';
 import Tooltip from 'src/components/tooltip';
 import { MetadataSource } from 'src/hooks/api/types';
 import { system } from 'src/theme';
 
-const schema = SCHEMA_DEFINITIONS as SchemaDefinitions;
 const COPY = SOURCES_COPY.compatibilityBadge;
+
+// Names used instead of the schema's label, by field. Temporary, until the
+// schema's `dateProcessed` label is fixed: it says "Date the sample was
+// collected".
+const FIELD_LABELS: Record<string, string> = COPY.fieldLabels;
 
 interface Bin {
   count: number;
@@ -67,6 +70,25 @@ interface ToolTipData extends Bin {
   theme: string;
 }
 
+// One bin per scored field, sorted alphabetically so they read left-to-right,
+// top-to-bottom. The labels are Dataset's: most sources hold datasets, and the
+// scored fields have the same label for every type.
+const getBins = (
+  type: 'required' | 'recommended',
+  fields: Record<string, number>,
+  augmented: Record<string, number>,
+): Bin[] =>
+  getTooltipDetails(Object.keys(fields), 'Dataset')
+    .map(({ label, subLabel, property }) => ({
+      label:
+        FIELD_LABELS[property] ?? (subLabel ? `${label} (${subLabel})` : label),
+      field: property,
+      count: fields[property],
+      augmented: augmented[property] || null,
+      type,
+    }))
+    .sort((a, b) => a.label.localeCompare(b.label));
+
 // Field names, for the screen-reader summary.
 const listFields = (bins: Bin[]) =>
   bins
@@ -93,26 +115,17 @@ export const CompatibilityBadge = ({
     scroll: true,
   });
 
-  // Sort alphabetically so bins read left-to-right, top-to-bottom.
-  const required: Bin[] = Object.entries(data.required_fields || {})
-    .map(([field, count]) => ({
-      label: schema[field]?.name || '',
-      field,
-      count,
-      augmented: data.required_augmented_fields_coverage?.[field] || null,
-      type: 'required',
-    }))
-    .sort((a, b) => a.label.localeCompare(b.label));
+  const required = getBins(
+    'required',
+    data.required_fields || {},
+    data.required_augmented_fields_coverage || {},
+  );
 
-  const recommended: Bin[] = Object.entries(data.recommended_fields || {})
-    .map(([field, count]) => ({
-      label: schema[field]?.name || '',
-      field,
-      count,
-      augmented: data.recommended_augmented_fields_coverage?.[field] || null,
-      type: 'recommended',
-    }))
-    .sort((a, b) => a.label.localeCompare(b.label));
+  const recommended = getBins(
+    'recommended',
+    data.recommended_fields || {},
+    data.recommended_augmented_fields_coverage || {},
+  );
 
   const innerWidth = Math.max(0, width - margin.left - margin.right);
   const binsPerRow = Math.max(

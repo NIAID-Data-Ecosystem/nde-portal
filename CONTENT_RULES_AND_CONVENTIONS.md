@@ -167,7 +167,8 @@ Each string goes in the narrowest scope that owns it.
   funding Start Date and End Date columns, 2026-12-15; the repository matcher's
   Type column and filter name, "Type" rather than "Resource Type", 2026-12-21;
   advanced search's names for Cost of Access, Author ORCID ID, Host Species from
-  EXTRACT and the sample fields, 2026-12-23). Each exception is recorded in
+  EXTRACT and the sample fields, 2026-12-23; the sources badge's Date Processed,
+  until the schema's label is fixed, 2026-12-28). Each exception is recorded in
   `follow-ups.md` with its reason and applies only where it was approved.
   Today's copy reading better isn't a reason: flag the schema value as a source
   fix instead.

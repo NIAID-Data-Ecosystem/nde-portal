@@ -12,6 +12,19 @@ strings themselves.
   existing entry (one entry per folder). Delete entries and lines the run
   resolved, and anything no longer true.
 
+## Outstanding
+
+Issues waiting on someone else, with what to do here once they're resolved.
+Delete an entry when it's done.
+
+- **`dateProcessed`'s label is wrong** (schema owner; found 2026-12-18): its
+  Sample `alternateName` is "Date the sample was collected", though its
+  `abstract` says "Date the sample was processed.". It should be "Date
+  Processed". The sources badge shows "Date Processed" from copy until then
+  (developer, 2026-12-28). Once it's fixed, remove `sources.json` →
+  `compatibilityBadge.fieldLabels`, `FIELD_LABELS` in the badge's `badge.tsx`,
+  and the exception in `CONTENT_RULES_AND_CONVENTIONS.md`.
+
 ## Schema updates
 
 - 2026-12-18: every `abstract` and every enum definition
@@ -153,6 +166,21 @@ Schema pass (developer, 2026-12-14). Don't flag these again:
   feature decision; not changed.
 - `sample` has no ResourceCatalog `alternateName`: resource catalog cards get
   Sample through the any-type fallback (same text).
+
+## `src/components/metadata-compatibility-source-badge`
+
+Schema pass (developer, 2026-12-28). Don't flag these again:
+
+- The field names (bin tooltips, screen-reader summary, sort order) come from
+  the completeness badge's `getTooltipDetails`, with its rule for ids: the data
+  repositories' `creator` is "Author (creator)". Title casing, as the fields'
+  names, although they start a sentence.
+- Every source uses Dataset. Sources are repositories, but the badge scores
+  their records, mostly datasets, and all 61 scored fields have the same label
+  for every type (checked 2026-12-28).
+- Exception (this badge only, temporary): `dateProcessed`, scored for BEI, shows
+  "Date Processed" (`compatibilityBadge.fieldLabels`), because the schema's
+  label names the wrong date. See "Outstanding".
 
 ## `src/components/metadata-completeness-badge`
 
@@ -487,10 +515,9 @@ these again:
   `hasPart.encodingFormat` and `isRelatedTo.citation.pmid`; `isBasisFor.doi` is
   missing (the API sends it); the `isRelatedTo` label "Related Resources"
   repeats the section's group title.
-- Source fix (2026-12-18): `dateProcessed`'s Sample `alternateName` is "Date the
-  sample was collected": a sentence, and the wrong date (its `abstract` says
-  "Date the sample was processed."). The sample tables don't show it yet
-  (`formatSample.ts` doesn't list it); give it "Date Processed" before they do.
+- Source fix (2026-12-18): `dateProcessed`'s label (see "Outstanding"). The
+  sample tables don't show it yet (`formatSample.ts` doesn't list it): get it
+  fixed before they do.
 - Since the schema update of 2026-12-15 (`5123119f`), the `abstract` label for
   ResourceCatalog is "Description", so a resource catalog's abstract shows as
   "Description:" above its description; datasets still say "Abstract:". Accepted
