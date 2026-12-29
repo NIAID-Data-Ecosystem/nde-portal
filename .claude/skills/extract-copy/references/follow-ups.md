@@ -339,6 +339,24 @@ Schema pass (developer, 2026-12-28). Don't flag these again:
     Dataset's enum definitions, since the facet counts every type (developer,
     2026-12-22; see `src/utils/formatting`).
 
+## `sources`
+
+Schema dry run (2026-12-28/29). The badge is done (see
+`src/components/metadata-compatibility-source-badge`). The rest is on hold
+(developer, 2026-12-29): nothing changed, and no exception was approved.
+
+- Suggested, not decided: "Last Curated" (`common.releaseDates.lastCurated`,
+  sidebar and card) → the schema's "Date Modified" (`dateModified`,
+  ResourceCatalog). It shows the catalog record's own `dateModified`, which the
+  catalog's resource page labels "Date Modified". For keeping it: it says the
+  date is about the record, not a data release.
+- Only standalone resource catalogs show it (36 on 2026-12-29). They have no
+  harvested data, so no release date. Harvested sources, including those that
+  also have a catalog record, show "Latest Release".
+- Page copy, not schema: "Latest Release" is the harvest's `version` (stored in
+  a variable named `dateModified`), and "First Released" is the first GitHub
+  commit of the source's crawler. The page has no other schema terms.
+
 ## `features`
 
 - The list cards' button text is the page title, the same as the card's title.
