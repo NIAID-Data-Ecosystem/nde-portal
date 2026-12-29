@@ -86,9 +86,9 @@ build (environment export → unit tests → upload) ──────┘
   partly updated. Re-run it to finish.
 
 The weekly `generate_seo_artifacts` workflow also syncs the whole production
-site. It waits its turn with production deploys (each can delay the other; it
-takes about 25 minutes) and builds the last deployed revision, not the tip of
-`production`.
+site. It builds the last deployed revision, not the tip of `production`, and
+takes the production deploy lock only to sync. If a release goes live while it's
+building, it fails without deploying: use **Re-run all jobs**.
 
 [deploy-dev]: .github/workflows/deploy_dev.yml
 [deploy-staging]: .github/workflows/deploy_staging.yml

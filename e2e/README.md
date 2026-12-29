@@ -90,7 +90,8 @@ event:
 
 | Event                              | Projects                    |
 | ---------------------------------- | --------------------------- |
-| PR into `dev` or `main`            | `chromium`, `mobile-chrome` |
+| PR into `dev`                      | `chromium`, `mobile-chrome` |
+| PR into `main`                     | all five (temporary)        |
 | PR into `production`               | all five                    |
 | Push to `dev` (dev deploy)         | `chromium`, `mobile-chrome` |
 | Push to `main` (staging deploy)    | all five                    |
@@ -103,13 +104,15 @@ review and merge. The run after the merge tests the commit that will be
 deployed, which can differ from what the PR tested when other changes merged
 first.
 
-PR runs pair one desktop and one phone project, so every test, tagged or not,
-still runs on every PR. A failure that only happens in Firefox or Safari shows
-up once the change is pushed to `main`, where it blocks the staging deploy, or
-opened as a PR into `production`. To catch it sooner, run those projects
-locally, or start the workflow by hand: Actions tab → **Accessibility (a11y)
-Tests** → **Run workflow**, then pick your branch. A manual run never cancels a
-PR's or a deploy's tests.
+PRs into `main` normally run the same two projects as `dev`. They run all five
+while we trial 4 Playwright workers in CI instead of 2.
+
+PRs into `dev` pair one desktop and one phone project, so every test, tagged or
+not, still runs. A failure that only happens in Firefox or Safari shows up once
+the change is opened as a PR into `main` or `production`. To catch it sooner,
+run those projects locally, or start the workflow by hand: Actions tab →
+**Accessibility (a11y) Tests** → **Run workflow**, then pick your branch. A
+manual run never cancels a PR's or a deploy's tests.
 
 Each job uploads its report as `playwright-a11y-report-<project>`. The
 `accessibility` check passes only when the build and every project that ran

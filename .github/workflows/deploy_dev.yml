@@ -72,8 +72,24 @@ jobs:
       cancel-in-progress: false
       queue: max
     steps:
-      # A slow or re-run older run must not overwrite a newer revision. Checked
-      # while holding the lock above, so a later push deploys after this one.
+      - name: Download deployment export
+        uses: actions/download-artifact@v4
+        with:
+          name: deploy-export-dev
+          path: out
+      # `--delete` would remove live files missing from the download. The new
+      # timestamps make `aws s3 sync` upload files whose size didn't change.
+      - name: Verify export is complete
+        env:
+          EXPECTED: ${{ needs.build.outputs.file_count }}
+        run: |
+          actual=$(find out -type f | wc -l)
+          echo "built: $EXPECTED files, downloaded: $actual files"
+          [[ $actual == "$EXPECTED" && -s out/index.html ]]
+          find out -type f -exec touch {} +
+      # Jobs queue in the order they reach the lock, not commit order, so an
+      # older run must not overwrite a newer revision. Keep this right before
+      # the sync. Anything pushed later waits for the lock and deploys next.
       - name: Check this is still the latest commit
         id: latest
         env:
@@ -85,23 +101,6 @@ jobs:
           else
             echo "::warning::Not deployed: $GITHUB_REF_NAME is now at $head, which deploys from its own run if its checks pass."
           fi
-      - name: Download deployment export
-        if: steps.latest.outputs.current == 'true'
-        uses: actions/download-artifact@v4
-        with:
-          name: deploy-export-dev
-          path: out
-      # `--delete` would remove live files missing from the download. The new
-      # timestamps make `aws s3 sync` upload files whose size didn't change.
-      - name: Verify export is complete
-        if: steps.latest.outputs.current == 'true'
-        env:
-          EXPECTED: ${{ needs.build.outputs.file_count }}
-        run: |
-          actual=$(find out -type f | wc -l)
-          echo "built: $EXPECTED files, downloaded: $actual files"
-          [[ $actual == "$EXPECTED" && -s out/index.html ]]
-          find out -type f -exec touch {} +
       - name: sync s3
         if: steps.latest.outputs.current == 'true'
         uses: jakejarvis/s3-sync-action@master
