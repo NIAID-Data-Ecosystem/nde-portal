@@ -11,9 +11,9 @@ name: Accessibility (a11y) Tests
 # result.
 #
 # Pushes to `dev`, `main` and `production` don't trigger this workflow directly:
-# the deploy workflows call it and deploy only if it passes. PRs into `dev` run
-# `chromium` and `mobile-chrome`; PRs into `main` (temporarily) and `production`
-# and manual runs run all five projects; deploys choose with `coverage`.
+# the deploy workflows call it and deploy only if it passes. PRs into `dev` or
+# `main` run `chromium` and `mobile-chrome`; PRs into `production` and manual
+# runs run all five projects; deploys choose with the `coverage` input.
 
 on:
   pull_request:
@@ -82,12 +82,9 @@ jobs:
         id: matrix
         env:
           # base_ref is only set on PRs, coverage only on calls from a deploy.
-          # TEMPORARY: PRs into `main` run all five projects while we compare 4
-          # CI workers with 2. To end the trial, make `main` reduced again:
-          #   (github.base_ref == 'dev' || github.base_ref == 'main') && ...
           COVERAGE:
-            ${{ inputs.coverage || (github.base_ref == 'dev' && 'reduced' ||
-            'full') }}
+            ${{ inputs.coverage || (contains(fromJSON('["dev", "main"]'),
+            github.base_ref) && 'reduced' || 'full') }}
         run: |
           all='[
             {"project": "chromium", "browser": "chromium"},
