@@ -72,8 +72,6 @@ Date") or keeps its own copy.
 - **From EXTRACT:** `healthCondition.fromEXTRACT`,
   `infectiousAgent.fromEXTRACT`, `species.fromEXTRACT` (its technical name says
   "Species", not "Host Species")
-- **Display names:** `species.displayName`, `infectiousAgent.displayName`,
-  `about.displayName`, `exampleOfWork.about.displayName`
 - **Related resources:** `isBasedOn.@type`, `isBasedOn.additionalType.name`,
   `citedBy.@type`, `hasPart.encodingFormat`, `isRelatedTo.citation.pmid`
 
@@ -235,6 +233,11 @@ schema changes again.
 - **`disambiguatingDescription` isn't a property to display.** It holds what a
   property's values mean, for the UI, so it needs no label or definition of its
   own, and the portal never shows it as a name and a value.
+- **`displayName` isn't a property to display either** (`species`,
+  `infectiousAgent`, `about`, `exampleOfWork.about`). It holds the text to show
+  for a value ("Human | Homo sapiens"), so it needs no label or definition. The
+  portal shows it as the value, under its parent property's label ("Host
+  Species").
 
 ### Schema updates
 
