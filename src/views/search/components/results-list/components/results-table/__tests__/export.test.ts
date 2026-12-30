@@ -98,6 +98,19 @@ describe('buildCustomViewExport', () => {
     expect(view.columns.map(c => c.header)).toEqual(['Date', 'Name']);
   });
 
+  it('exports creators with the authors, and on their own', () => {
+    const creator = { name: 'ClinGen' };
+    const authorOf = (author: unknown) =>
+      exportRow(
+        { ...RECORD, author, creator } as unknown as FormattedResource,
+        ['author'],
+      ).Author;
+    expect(authorOf([{ name: 'Expert Panel' }])).toEqual([
+      { text: 'Expert Panel and ClinGen' },
+    ]);
+    expect(authorOf(null)).toEqual([{ text: 'ClinGen' }]);
+  });
+
   it('exports every author, not just the ten the cell shows', () => {
     const author = Array.from({ length: 12 }, (_, i) => ({
       name: `Author ${i + 1}`,

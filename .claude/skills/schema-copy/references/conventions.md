@@ -52,7 +52,8 @@ it). A count of 0 means no data holds that property, so it's almost certainly
 not what the page shows. Before the pilot, home read the definitions of `type`
 and `domain`, both count 0, while its columns showed `collectionType` and
 `genre` (count 90 each). Report a count-0 property you were about to use, and
-list it as a source cleanup candidate if nothing should use it.
+list it as a source cleanup candidate if nothing should use it. One exception is
+settled: `type` (count 0) defines `@type`, which has no definition of its own.
 
 Watch for:
 
@@ -124,7 +125,8 @@ flag the schema value if it reads badly.
 ## Flags specific to this skill
 
 - **Source fixes:** missing `abstract` or `alternateName` for a type the page
-  shows, schema wording or casing the helper can't fix, enum quirks.
+  shows, schema wording or casing the helper can't fix, enum quirks. Not what
+  follow-ups lists under "Schema owner's answers": those won't change.
 - **Copy as logic:** a label compared in code (`label === 'Host Species'`), used
   as an id or React key, or matched in search. Switch the logic to the property
   id first, with identical behaviour.

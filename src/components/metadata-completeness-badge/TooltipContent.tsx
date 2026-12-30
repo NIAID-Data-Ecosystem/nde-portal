@@ -18,7 +18,7 @@ const COPY = METADATA_COMPLETENESS_BADGE_COPY;
 
 interface Stat {
   label: string;
-  fields: { label: string; property: string; subLabel?: string }[];
+  fields: { label: string; property: string }[];
   included: string[];
   augmented: string[];
   fill: string;
@@ -102,10 +102,7 @@ export const TooltipContent = ({ data }: TooltipContentProps) => {
                         fontWeight='medium'
                         color='gray.600'
                       >
-                        <Text>
-                          {field.label}{' '}
-                          {field.subLabel ? <>({field.subLabel})</> : ''}
-                        </Text>
+                        <Text>{field.label}</Text>
                       </GridItem>
                       <GridItem
                         display='flex'

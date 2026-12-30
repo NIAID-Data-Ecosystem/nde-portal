@@ -16,7 +16,10 @@ import {
 import { FormattedResource } from 'src/utils/api/types';
 import { transformConditionsOfAccessLabel } from 'src/utils/formatting/formatConditionsOfAccess';
 import { APIResourceType } from 'src/utils/formatting/formatResourceType';
-import { formatAuthorsList2String } from 'src/utils/helpers/authors';
+import {
+  formatAuthorsList2String,
+  getDisplayAuthors,
+} from 'src/utils/helpers/authors';
 import { getSchemaLabel } from 'src/utils/schema-definitions';
 
 import {
@@ -144,7 +147,8 @@ export const resourceColumns = {
       id: 'author',
       header: columnHeader('author'),
       size: { min: 180, max: 280 },
-      accessor: row => formatAuthorsList2String(row.author, ',', 10),
+      accessor: row =>
+        formatAuthorsList2String(getDisplayAuthors(row), ',', 10),
       cell: ({ value, column }) =>
         value ? (
           <ExpandableText
@@ -155,7 +159,7 @@ export const resourceColumns = {
         ) : null,
       // Every author, not just the ten the cell shows.
       exportEntries: (_, row) =>
-        exportText(formatAuthorsList2String(row.author, ',')),
+        exportText(formatAuthorsList2String(getDisplayAuthors(row), ',')),
     }),
 
   /** The result card's access badge, with its explanatory tooltip. */

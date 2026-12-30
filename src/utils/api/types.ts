@@ -86,6 +86,8 @@ export interface Author {
   type?: string | null;
   affiliation?: { name: string; sameAs?: string } | null;
   name?: string | null;
+  // Set by getDisplayAuthors: show `name` as is, comma included.
+  isNameAsWritten?: boolean;
   email?: string | null;
   familyName?: string | null;
   givenName?: string | null;
@@ -530,6 +532,7 @@ export interface FormattedResource {
   citation: Citation[] | null;
   citedBy: CitedBy[] | null;
   codeRepository: string[] | string | null;
+  creator?: OneOrMany<APIAuthor> | null; // as the API sends it
   collectionSize?: CollectionSize[];
   collectionType?: CollectionType | CollectionType[] | null;
   condition: string | null;
@@ -671,6 +674,7 @@ export interface APIResource {
   collectionSize?: OneOrMany<CollectionSize> | null;
   condition?: string | null;
   conditionsOfAccess?: string | null;
+  creator?: OneOrMany<APIAuthor> | null;
   date?: string | null;
   dateCreated?: string | null;
   dateModified?: string | null;

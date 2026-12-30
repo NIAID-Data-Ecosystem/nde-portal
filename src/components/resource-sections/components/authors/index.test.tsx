@@ -84,6 +84,16 @@ describe('ResourceAuthors', () => {
     ).toHaveTextContent('Ada Lovelace, Principal Investigator');
   });
 
+  it('shows a label for a role code', async () => {
+    const user = userEvent.setup();
+    await renderAuthors([{ name: 'Leah Rubin', role: 'STUDY_DIRECTOR' }]);
+
+    await user.click(screen.getByRole('button', { name: /show details/i }));
+
+    expect(await screen.findByText('Study Director')).toBeInTheDocument();
+    expect(screen.queryByText('STUDY_DIRECTOR')).not.toBeInTheDocument();
+  });
+
   it('expands a truncated summary into the full list', async () => {
     const user = userEvent.setup();
     await renderAuthors(

@@ -16,7 +16,11 @@ jest.mock('./components', () => ({
   ResourceHeader: () => null,
   ResourceIdentifiers: () => null,
   ResourceBanner: () => null,
-  ResourceAuthors: () => null,
+  ResourceAuthors: ({ authors }: { authors: { name: string }[] | null }) => (
+    <div data-testid='authors'>
+      {authors?.map(({ name }) => name).join(' | ')}
+    </div>
+  ),
   ResourceOverview: () => <div data-testid='resource-overview' />,
   ResourceProvenance: () => null,
   ResourceCitations: () => null,
@@ -76,6 +80,22 @@ const renderSections = (
   );
 
 describe('Sections', () => {
+  it('lists creators with the authors, and on their own', () => {
+    const creator = { '@type': 'Organization', name: 'ClinGen' };
+    const { unmount } = renderSections({
+      '@type': 'DataCollection',
+      author: [{ name: 'Expert Panel' }],
+      creator,
+    });
+    expect(screen.getByTestId('authors')).toHaveTextContent(
+      'Expert Panel | ClinGen',
+    );
+    unmount();
+
+    renderSections({ '@type': 'DataCollection', author: null, creator });
+    expect(screen.getByTestId('authors')).toHaveTextContent(/^ClinGen$/);
+  });
+
   describe('DataCollection description block', () => {
     it('renders the description above the sections for a DataCollection', () => {
       renderSections({

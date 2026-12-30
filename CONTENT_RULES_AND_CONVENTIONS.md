@@ -126,7 +126,14 @@ Each string goes in the narrowest scope that owns it.
 ## Labels from data
 
 - `@type`: `formatAPIResourceTypeForDisplay` (labels in `global.json` →
-  `resourceTypes`; `fallback: 'type'` for types the portal doesn't hold).
+  `resourceTypes`; `fallback: 'type'` for types the portal doesn't hold). It's a
+  JSON-LD keyword, so the schema has no label or definition for it: where the
+  property itself needs a definition, use `type`'s.
+- `author` and `creator` have the same label, "Author", and show in one element:
+  `getDisplayAuthors` (`src/utils/helpers/authors.ts`) lists the authors, then
+  the creators not already named. It leaves out creators that don't name a
+  person or an organization (follow-ups, B10). Never show `creator` on its own
+  beside `author`.
 - Formatters over API values (`formatDomainName`) stay functions in code. Their
   labels come from `global.json` when it has them (`researchDomains`).
 - Never show an id or enum value as a label (`pie`, `bar`), even when CSS cases

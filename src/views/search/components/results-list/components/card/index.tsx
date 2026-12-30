@@ -40,7 +40,10 @@ import { useBookmarkDataset } from 'src/hooks/useBookmarkDataset';
 import { FormattedResource } from 'src/utils/api/types';
 import { ENABLE_AUTH } from 'src/utils/feature-flags';
 import { formatAPIResourceTypeForDisplay } from 'src/utils/formatting/formatResourceType';
-import { formatAuthorsList2String } from 'src/utils/helpers/authors';
+import {
+  formatAuthorsList2String,
+  getDisplayAuthors,
+} from 'src/utils/helpers/authors';
 import { isSourceFundedByNiaid } from 'src/utils/helpers/sources';
 import {
   getSchemaDefinition,
@@ -87,13 +90,14 @@ const SearchResultCard: React.FC<SearchResultCardProps> = ({
     id,
     name,
     date,
-    author,
     description,
     conditionsOfAccess,
     includedInDataCatalog,
     isAccessibleForFree,
     operatingSystem,
   } = data || {};
+
+  const authors = data ? getDisplayAuthors(data) : null;
 
   const { isFavorited, toggleBookmark, isDisabled } = useBookmarkDataset({
     id,
@@ -277,7 +281,7 @@ const SearchResultCard: React.FC<SearchResultCardProps> = ({
         </Skeleton>
       </Card.Header>
       <>
-        {(author?.length ||
+        {(authors ||
           isAccessibleForFree != null ||
           conditionsOfAccess != null) && (
           <Flex
@@ -287,7 +291,7 @@ const SearchResultCard: React.FC<SearchResultCardProps> = ({
             px='calc(var(--card-padding)/2)' // divided by 2 because of toggle inner padding
             pb={0.5}
           >
-            {author && (
+            {authors && (
               <ToggleContainer
                 ariaLabel={SEARCH_COPY.resultCard.authorsToggleAriaLabel}
                 noOfLines={1}
@@ -299,7 +303,7 @@ const SearchResultCard: React.FC<SearchResultCardProps> = ({
                 variant='ghost'
               >
                 <Highlight query={highlightProps.query}>
-                  {formatAuthorsList2String(author, ',', 10) || ''}
+                  {formatAuthorsList2String(authors, ',', 10) || ''}
                 </Highlight>
               </ToggleContainer>
             )}

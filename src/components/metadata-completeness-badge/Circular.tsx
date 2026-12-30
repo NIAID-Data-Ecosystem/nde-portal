@@ -17,7 +17,11 @@ import { FormattedResource } from 'src/utils/api/types';
 import { isAPIResourceType } from 'src/utils/formatting/formatResourceType';
 
 import { InfoLabel } from '../info-label';
-import { getMetadataListByType, getTooltipDetails } from './helpers';
+import {
+  getMetadataListByType,
+  getTooltipDetails,
+  isShownField,
+} from './helpers';
 import METADATA_COMPLETENESS_BADGE_COPY from './metadata-completeness-badge-copy.json';
 import { TooltipContent } from './TooltipContent';
 
@@ -120,11 +124,17 @@ export const CompletenessBadgeCircle = ({
     return <></>;
   }
 
-  const {
-    required_score, // can change to length of required fields when available in api
-    recommended_score, // can change to length of recommended fields when available in api
-    total_score,
-  } = stats.completeness;
+  const { total_score } = stats.completeness;
+
+  // The API's scores count the fields the badge hides, so take those off.
+  const requiredFields = stats.required_fields || [];
+  const recommendedFields = stats.recommended_fields || [];
+  const countHidden = (fields: string[]) =>
+    fields.filter(field => !isShownField(field)).length;
+  const required_score =
+    stats.completeness.required_score - countHidden(requiredFields);
+  const recommended_score =
+    stats.completeness.recommended_score - countHidden(recommendedFields);
 
   const requiredData = [
     {
@@ -180,14 +190,14 @@ export const CompletenessBadgeCircle = ({
                 {
                   label: COPY.fieldGroups.required,
                   fields: getTooltipDetails(metadataList.required, type),
-                  included: stats?.required_fields || [],
+                  included: requiredFields.filter(isShownField),
                   augmented: stats.required_augmented_fields,
                   fill: colors['required'].dark,
                 },
                 {
                   label: COPY.fieldGroups.recommended,
                   fields: getTooltipDetails(metadataList.recommended, type),
-                  included: stats?.recommended_fields || [],
+                  included: recommendedFields.filter(isShownField),
                   augmented: stats.recommended_augmented_fields,
                   fill: colors['recommended'].dark,
                 },

@@ -25,6 +25,10 @@ import {
 
 const COPY = RESOURCES_COPY.authors;
 
+// Labels for the role codes some sources send (`STUDY_DIRECTOR`). Any other
+// role is shown as the API sends it.
+const ROLE_LABELS: Record<string, string> = COPY.roles;
+
 // The collapsed summary names this many authors before truncating to "et al".
 const MAX_SUMMARY_AUTHORS = 10;
 
@@ -222,7 +226,7 @@ const ResourceAuthors = ({
               {role && (
                 <>
                   ,&nbsp;
-                  <Text>{role}</Text>
+                  <Text>{ROLE_LABELS[role] ?? role}</Text>
                 </>
               )}
 

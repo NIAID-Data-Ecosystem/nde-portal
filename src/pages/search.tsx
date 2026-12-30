@@ -332,6 +332,7 @@ export async function getStaticProps() {
         '@type',
         'alternateName',
         'author',
+        'creator',
         'conditionsOfAccess',
         'date',
         'description',

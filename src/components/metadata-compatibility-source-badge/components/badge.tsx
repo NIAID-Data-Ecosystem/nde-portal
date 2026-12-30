@@ -6,7 +6,10 @@ import { useTooltip, useTooltipInPortal } from '@visx/tooltip';
 import SOURCES_COPY from 'configs/content/sources.json';
 import React, { useCallback, useMemo } from 'react';
 import { FaCircleCheck, FaRegCircleUp } from 'react-icons/fa6';
-import { getTooltipDetails } from 'src/components/metadata-completeness-badge/helpers';
+import {
+  getTooltipDetails,
+  isShownField,
+} from 'src/components/metadata-completeness-badge/helpers';
 import { formatText, RichText } from 'src/components/rich-text';
 import Tooltip from 'src/components/tooltip';
 import { MetadataSource } from 'src/hooks/api/types';
@@ -73,9 +76,9 @@ const getBins = (
   fields: Record<string, number>,
   augmented: Record<string, number>,
 ): Bin[] =>
-  getTooltipDetails(Object.keys(fields), 'Dataset')
-    .map(({ label, subLabel, property }) => ({
-      label: subLabel ? `${label} (${subLabel})` : label,
+  getTooltipDetails(Object.keys(fields).filter(isShownField), 'Dataset')
+    .map(({ label, property }) => ({
+      label,
       field: property,
       count: fields[property],
       augmented: augmented[property] || null,

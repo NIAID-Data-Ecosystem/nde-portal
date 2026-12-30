@@ -124,6 +124,17 @@ describe('CompatibilityBadge', () => {
     expect(rects.length).toBe(19);
   });
 
+  it('has no cell for creator, which the API still scores', () => {
+    const recommended_fields = { ...mockData.recommended_fields, creator: 1 };
+    const data = { ...mockData, recommended_fields };
+    const { container } = render(
+      <CompatibilityBadge width={500} data={data} />,
+    );
+
+    expect(container.querySelectorAll('rect').length).toBe(19);
+    expect(container).not.toHaveTextContent(/creator/i);
+  });
+
   it('renders default margins if margin prop is not provided', () => {
     const { container } = render(
       <CompatibilityBadge width={500} data={mockData} />,

@@ -74,6 +74,27 @@ const makeData = (overrides: Record<string, unknown> = {}) =>
     ...overrides,
   } as any);
 
+describe('authors', () => {
+  const creator = { '@type': 'Organization', name: 'ClinGen' };
+
+  it.each([
+    [
+      'with the authors',
+      [{ name: 'Expert Panel' }],
+      'Expert Panel and ClinGen',
+    ],
+    ['on their own', null, 'ClinGen'],
+  ])('shows creators %s', (_, author, text) => {
+    renderWithChakra(
+      <SearchResultCard
+        querystring='__all__'
+        data={makeData({ author, creator })}
+      />,
+    );
+    expect(screen.getByText(text)).toBeInTheDocument();
+  });
+});
+
 describe('collection size rectangle', () => {
   it('renders the rectangle with formatted count/unitText for a DataCollection, not the completeness badge', () => {
     renderWithChakra(

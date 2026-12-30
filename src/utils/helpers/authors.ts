@@ -1,4 +1,7 @@
+import { formatAuthor } from 'src/utils/api/helpers';
 import { Author, FormattedResource } from 'src/utils/api/types';
+
+import { getCreatorName } from './creator-names';
 
 // Add punctuation to end of string if needed.
 export const shouldAppendPunctuation = (
@@ -16,7 +19,7 @@ export const formatAuthorName = (author: Author): string => {
   if (author.name) {
     // If name has comma format so that first name goes after last name.
     // [NOTE]: might cause issues. Not sure this is the best way of handling.
-    if (author.name.includes(',')) {
+    if (author.name.includes(',') && !author.isNameAsWritten) {
       let [familyName, givenName] = author.name.split(',');
       return `${givenName} ${familyName}`;
     }
@@ -28,6 +31,45 @@ export const formatAuthorName = (author: Author): string => {
     }`;
   }
   return '';
+};
+
+// The words of the name in any order, so "Rubin, Leah" is "Leah Rubin".
+const toNameKey = (author: Author) =>
+  (author.name || formatAuthorName(author))
+    .toLowerCase()
+    .split(/[\s,]+/)
+    .filter(Boolean)
+    .sort()
+    .join(' ');
+
+/**
+ * Everyone to show as a resource's authors: its authors, then the creators not
+ * already named. The schema labels both "Author", so they share one element
+ * (CONTENT_RULES_AND_CONVENTIONS.md → "Labels from data"). `null` when there's
+ * nobody.
+ *
+ * Creators' names are kept as written: a comma in one is nearly always a degree
+ * or a company suffix ("Bernard Chaitman, MD"), not "Last, First". Creators that
+ * don't name anyone ("Medical Director") are left out: see creator-names.ts.
+ */
+export const getDisplayAuthors = ({
+  author,
+  creator,
+}: Pick<FormattedResource, 'author' | 'creator'>): Author[] | null => {
+  const people = [...(author ?? [])];
+  const seen = new Set(people.map(toNameKey));
+
+  formatAuthor(creator)?.forEach(data => {
+    const name = data.name && getCreatorName(data.name);
+    if (data.name && !name) return;
+    const person = { ...data, name, isNameAsWritten: true };
+    const key = toNameKey(person);
+    if (!key || seen.has(key)) return;
+    seen.add(key);
+    people.push(person);
+  });
+
+  return people.length ? people : null;
 };
 
 // Format authors name string with a given separator

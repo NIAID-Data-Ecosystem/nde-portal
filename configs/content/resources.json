@@ -20,6 +20,13 @@
   },
   "authors": {
     "lastAuthor": "and {{name}}",
+    "roles": {
+      "CONTACT": "Contact",
+      "PRINCIPAL_INVESTIGATOR": "Principal Investigator",
+      "SPONSOR_INVESTIGATOR": "Sponsor-Investigator",
+      "STUDY_CHAIR": "Study Chair",
+      "STUDY_DIRECTOR": "Study Director"
+    },
     "contactLinks": {
       "website": {
         "tooltip": "Website",

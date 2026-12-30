@@ -11,6 +11,7 @@ export const RESULT_FIELDS = [
   'alternateName',
   'applicationCategory',
   'author',
+  'creator',
   'availableOnDevice',
   'conditionsOfAccess',
   'date',
@@ -104,6 +105,7 @@ export const DATA_COLLECTION_FIELDS = [
   // Card header and access badges
   'alternateName',
   'author',
+  'creator',
   'isAccessibleForFree',
   // Card metadata pills, in addition to the column fields above
   'funding',

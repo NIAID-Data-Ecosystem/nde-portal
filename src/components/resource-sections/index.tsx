@@ -15,6 +15,7 @@ import { formatText, pluralForm } from 'src/components/rich-text';
 import { SearchableItems } from 'src/components/searchable-items';
 import { FormattedResource } from 'src/utils/api/types';
 import { SHOULD_HIDE_SAMPLES } from 'src/utils/feature-flags';
+import { getDisplayAuthors } from 'src/utils/helpers/authors';
 import {
   getSchemaDefinition,
   getSchemaLabel,
@@ -73,7 +74,7 @@ const Sections = ({
           alternateName={data?.alternateName}
           id={data?.id}
         />
-        {data?.author && <ResourceAuthors authors={data.author} />}
+        {data && <ResourceAuthors authors={getDisplayAuthors(data)} />}
         <ResourceIdentifiers
           loading={loading}
           id={data?.id}

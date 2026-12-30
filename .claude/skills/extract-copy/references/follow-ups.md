@@ -30,14 +30,6 @@ source, not in the portal.
 
 Checked against the schema file on 2026-12-30.
 
-### S2. `creator` has the same label as `author`
-
-Both are "Author", but `creator` is defined as the creator of the metadata
-record. It needs its own label.
-
-- **In the portal:** both metadata badges show "Author (creator)" to tell them
-  apart (D7). That stops by itself once the labels differ.
-
 ### S3. `conditionsOfAccess` doesn't cover all its values
 
 - The list of values (`enum`) leaves out Varied and Unknown, although
@@ -59,23 +51,6 @@ they're in the field for definitions. Asked on 2026-12-18.
 
 - **In the portal:** the API and cost badges keep their own copy until this is
   answered. If they're definitions, they become the badges' tooltips.
-
-### S5. `@type` has no display labels, and no definition of its own
-
-It defines each type (what a Dataset is), but not the field itself, and has no
-label at all.
-
-- **In the portal:** type names come from `global.json` → `resourceTypes`. The
-  search bar's Type menu and advanced search use the definition of `type`, a
-  field no record has. Once `@type` has its own definition, use it and drop
-  `type`.
-
-### S6. `genre` doesn't define its values
-
-IID, Generalist and the others have no definitions.
-
-- **In the portal:** the research domain descriptions come from `global.json` →
-  `researchDomains`.
 
 ### S7. `author.identifier` is defined as an organization's ID
 
@@ -149,24 +124,25 @@ the schema's text. Each applies only where it says.
 | D4  | /search tables        | "Funding Identifier" column                                                                                           | "Identifier"                                        | The Samples table already has an "Identifier"                      | 2026-12-14 | S11                                       |
 | D5  | Resource page         | Date Created, Date Modified and Date Published (files); Start Date and End Date (funding)                             | No label for four of them ("Funding Start Date", …) | The technical names are too long. Date Modified matches the others | 2026-12-15 | S9                                        |
 | D6  | Advanced search       | "Cost of Access free", "Author ORCID ID", "Host Species from EXTRACT", "Experimental Sample …", "Population Sample …" | "Cost of Access", "Author Identifier", …            | Clearer in a list of every field                                   | 2026-12-23 | Permanent. S11 could end the sample names |
-| D7  | Both metadata badges  | "Author (creator)": the field's name in parentheses, only where two labels are the same                               | "Author" twice                                      | To tell them apart                                                 | 2026-12-28 | S2                                        |
 | D9  | Program collections   | "Parent Organizations" when there are several                                                                         | "Parent Organization"                               | The schema has no plurals                                          | 2026-12-29 | Permanent                                 |
 
 ## Issues found while working on the copy
 
 Not caused by the copy work, and not fixed.
 
-| Id  | What happens                                                                                                                                                                                                   | Where                          | Cause and likely fix                                                                                                                                                                                                |
-| --- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| B1  | Several parent organizations run together: "NIAIDBoston University". Affects the SAVE, ITN and CARB-X programs (example: `gse216246`)                                                                          | Resource page, Provenance      | `resource-sections/components/provenance/index.tsx` renders the list as is. Join it with ", ", as /program-collections does                                                                                         |
-| B2  | Searching for a source that belongs to another ("plasmodb") hides its Metadata Compatibility badge                                                                                                             | /sources                       | `src/views/sources/components/main.tsx` looks for the parent among the filtered sources. Use the full list                                                                                                          |
-| B3  | Fields with no data still show: Supported Platforms and Software Requirements (likely always disabled), the files' Date Created column (always "No data"), and the funder's Class and Role (likely never show) | Tool cards, resource page      | No record has `availableOnDevice`, `softwareRequirements`, `distribution.dateCreated`, `funding.funder.class` or `.role`. Decide whether to remove them. The platforms may be in `operatingSystem` (21,280 records) |
-| B4  | HTML in an API description is rendered instead of shown as text                                                                                                                                                | /sources, /program-collections | `StyledCardDescription` (`src/components/table-of-contents`) uses `rehype-raw`. The feature and disease lists use it too                                                                                            |
-| B5  | Nothing visible: the carousel keeps the news it was built with. But a request that gets no response throws a misleading error                                                                                  | Home, news carousel            | `fetchNews` throws `err.response`, which is empty then, and the carousel reads `error.message` from it. The updates page guards against it                                                                          |
-| B6  | The sitemap lists /settings, a page that asks search engines not to index it                                                                                                                                   | Sitemap                        | `next-sitemap.config.js` only leaves out pages whose `env` excludes production, and /settings has none. Leave out `preventIndexing` pages                                                                           |
-| B7  | Nothing visible: the search box's HTML id is its label, so it contains spaces and changes with the copy                                                                                                        | Shared search box              | `SearchInput` (`src/components/search-input`) uses `ariaLabel` as the id. Generate one                                                                                                                              |
-| B8  | Nothing visible: an empty-state message that never shows                                                                                                                                                       | /saved                         | `SavedTableSection`'s default (`saved.json` → `common.noItems.body`): both callers pass their own. Remove it                                                                                                        |
-| B9  | The sources badge is never checked by the accessibility tests                                                                                                                                                  | Tests                          | The fixtures in `e2e/accessibility/sources.spec.ts` have no `metadata_completeness`. Add it to one source                                                                                                           |
+| Id  | What happens                                                                                                                                                                                                                                                                                                                                            | Where                          | Cause and likely fix                                                                                                                                                                                                |
+| --- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| B1  | Several parent organizations run together: "NIAIDBoston University". Affects the SAVE, ITN and CARB-X programs (example: `gse216246`)                                                                                                                                                                                                                   | Resource page, Provenance      | `resource-sections/components/provenance/index.tsx` renders the list as is. Join it with ", ", as /program-collections does                                                                                         |
+| B2  | Searching for a source that belongs to another ("plasmodb") hides its Metadata Compatibility badge                                                                                                                                                                                                                                                      | /sources                       | `src/views/sources/components/main.tsx` looks for the parent among the filtered sources. Use the full list                                                                                                          |
+| B3  | Fields with no data still show: Supported Platforms and Software Requirements (likely always disabled), the files' Date Created column (always "No data"), and the funder's Class and Role (likely never show)                                                                                                                                          | Tool cards, resource page      | No record has `availableOnDevice`, `softwareRequirements`, `distribution.dateCreated`, `funding.funder.class` or `.role`. Decide whether to remove them. The platforms may be in `operatingSystem` (21,280 records) |
+| B4  | HTML in an API description is rendered instead of shown as text                                                                                                                                                                                                                                                                                         | /sources, /program-collections | `StyledCardDescription` (`src/components/table-of-contents`) uses `rehype-raw`. The feature and disease lists use it too                                                                                            |
+| B5  | Nothing visible: the carousel keeps the news it was built with. But a request that gets no response throws a misleading error                                                                                                                                                                                                                           | Home, news carousel            | `fetchNews` throws `err.response`, which is empty then, and the carousel reads `error.message` from it. The updates page guards against it                                                                          |
+| B6  | The sitemap lists /settings, a page that asks search engines not to index it                                                                                                                                                                                                                                                                            | Sitemap                        | `next-sitemap.config.js` only leaves out pages whose `env` excludes production, and /settings has none. Leave out `preventIndexing` pages                                                                           |
+| B7  | Nothing visible: the search box's HTML id is its label, so it contains spaces and changes with the copy                                                                                                                                                                                                                                                 | Shared search box              | `SearchInput` (`src/components/search-input`) uses `ariaLabel` as the id. Generate one                                                                                                                              |
+| B8  | Nothing visible: an empty-state message that never shows                                                                                                                                                                                                                                                                                                | /saved                         | `SavedTableSection`'s default (`saved.json` → `common.noItems.body`): both callers pass their own. Remove it                                                                                                        |
+| B9  | The sources badge is never checked by the accessibility tests                                                                                                                                                                                                                                                                                           | Tests                          | The fixtures in `e2e/accessibility/sources.spec.ts` have no `metadata_completeness`. Add it to one source                                                                                                           |
+| B10 | **To fix in the dataset (Vivli).** About 1,990 `creator` values don't name a person or an organization: phone lines ("Call 1-877-CTLILLY…"), job titles ("Medical Director"), contact points and departments ("Use Central Contact"), in 1,932 of 6,106 datasets on staging (2026-12-30). The portal hides them for now. A few one-off names still show | /search, resource page         | The source's `creator` values are wrong, so metadata downloads still have them. Once they're fixed, remove `src/utils/helpers/creator-names.ts` and its use in `getDisplayAuthors`                                  |
+| B11 | An author's name with a degree after a comma is turned around: "Bernard Chaitman, MD" would show as "MD Bernard Chaitman"                                                                                                                                                                                                                               | Wherever authors show          | `formatAuthorName` (`src/utils/helpers/authors.ts`) reads any comma as "Last, First". Creators skip that step                                                                                                       |
 
 ## Other open items
 
@@ -201,6 +177,15 @@ Not caused by the copy work, and not fixed.
 
 ### Not started
 
+- **O10. Stop hiding `creator` in the metadata badges, once upstream drops it.**
+  `creator` is now optional (schema owner, 2026-12-30), but on 2026-12-30
+  `scores.py` (nde-crawlers, `main`) still lists it as recommended for
+  DataCollection, and the API still scores it: 4 sources in production, 11 on
+  staging. Both badges leave it out in code. Until the scores are recalculated,
+  a data collection's total can be one higher than its tooltip's, and the source
+  badge's percentages still count it. Then remove `HIDDEN_FIELDS` and
+  `isShownField` (`metadata-completeness-badge/helpers.ts`) and their uses in
+  both badges.
 - **O1. Names of filter tags outside the filter panel.** On /search (tags and
   "How are my filters combined?") and /saved, a field that isn't in the panel
   shows its technical name ("SDPublisher Name"). No portal link creates one:
@@ -234,6 +219,26 @@ doesn't raise what's settled here again. An entry holds only what the code can't
 say: decisions, couplings, and why something waits. One entry per feature folder
 or page, shared by both skills. A **schema pass** is a finished `/schema-copy`
 run.
+
+### Schema owner's answers
+
+Settled on 2026-12-30: the schema won't change for these. Don't list them as
+schema changes again.
+
+- **`creator` and `author` are both "Author"** on purpose: their values belong
+  in one UI element. The resource page, the search card and the results tables
+  list the creators after the authors (`getDisplayAuthors`), without repeating a
+  name. Creators' names are shown as written (Vivli's often end in a degree or a
+  company suffix after a comma), except those that don't name anyone, which are
+  left out until the dataset is fixed (B10). Metadata downloads keep the two
+  fields apart. `creator` is also optional now, so the metadata badges leave it
+  out (O10).
+- **`@type` has no label or definition of its own.** It's a JSON-LD keyword, not
+  a schema property; the schema only defines each type. Type names come from
+  `global.json` → `resourceTypes`, and the property's definition is `type`'s,
+  although no record has that field. Both are permanent.
+- **`genre` doesn't define its values**, for now: NIAID and BMIC define them.
+  The research domain descriptions stay in `global.json` → `researchDomains`.
 
 ### Schema updates
 
@@ -334,7 +339,8 @@ Schema pass (developer, 2026-12-23, field by field). Don't flag these again:
   it includes Varied and Unknown. The value menu doesn't offer those two: the
   schema's `enum` omits them (S3). It offers Embargoed, which that definition no
   longer mentions: O9.
-- Type uses the definition of `type`: `@type` only defines each type (S5).
+- Type uses the definition of `type`: `@type` only defines each type (see
+  "Schema owner's answers").
 - The Conditions of Access value menu shows Controlled and Registered and
   submits the API's Restricted and Closed. Queries typed, loaded as text or
   edited in the builder show the API value, as `@type` does.
@@ -372,9 +378,9 @@ Schema pass (developer, 2026-12-14). Don't flag these again:
 Schema pass (developer, 2026-12-28). Don't flag these again:
 
 - The field names (bin tooltips, screen-reader summary, sort order) come from
-  the completeness badge's `getTooltipDetails`, with its rule for ids: the data
-  repositories' `creator` is "Author (creator)". Title casing, as the fields'
+  the completeness badge's `getTooltipDetails`. Title casing, as the fields'
   names, although they start a sentence.
+- `creator` has no square: O10.
 - Every source uses Dataset. Sources are repositories, but the badge scores
   their records, mostly datasets, and all 61 scored fields have the same label
   for every type (checked 2026-12-28).
@@ -388,9 +394,8 @@ Schema pass (developer, 2026-12-28). Don't flag these again:
 - The tooltip's field names come from `getSchemaLabel` (title casing) for the
   record's type, and the rows sort by them. Types without a list in
   `fields.json` (Sample, Disease) show no badge.
-- A field's id is shown in parentheses only when two fields in the list have the
-  same label. Today that's `creator` in DataCollection, "Author (creator)",
-  beside `author`'s "Author" (D7).
+- `creator` is left out of DataCollection's list: O10. Without it, no two fields
+  in a list share a label.
 - `publishingPrinciples` isn't in the schema, so its row shows the raw id (S8).
 
 ### `src/components/table-of-contents`
@@ -429,7 +434,7 @@ Schema pass (developer, 2026-12-28). Don't flag these again:
   collectionType value, not `sourceOrganization`'s identical alternateName.
   "Unknown" is fallback copy. The type labels come from `global.json` →
   `resourceTypes`: none of these are schema.
-- Schema gaps: S5 (`@type`) and S12 (`collectionType`).
+- Schema gap: S12 (`collectionType`).
 
 ### `src/components/page-container`
 
@@ -439,9 +444,8 @@ Schema pass (developer, 2026-12-28). Don't flag these again:
   no `alternateName`), and `search.typeFilter.label` is gone. Its description
   stays the `type` property's abstract, now through
   `getSchemaDefinition('type')`: `type` has count 0, but `@type` has no
-  definition of the property as a whole, only one per type. Switch to `@type`
-  and drop `type` once the source gives `@type` a property-level `abstract`
-  (S5).
+  definition of the property as a whole, only one per type, and won't get one
+  (see "Schema owner's answers").
 - The Type options' wording: O4.
 
 ### `src/components/bookmark-buttons`
@@ -501,8 +505,8 @@ Schema pass (developer, 2026-12-28). Don't flag these again:
     come from `getSchemaLabel` (Dataset, title casing); the facet tooltips are
     the `abstract`s (`getSchemaDefinition`), no longer the long `description`s.
   - Stay copy: the Data Types heading and the Resource Type Distribution chart
-    title (S5), the chart descriptions and the treemap intro (page prose; it
-    still says "Pathogens").
+    title (type names aren't schema), the chart descriptions and the treemap
+    intro (page prose; it still says "Pathogens").
   - The conditions-of-access chart's legend shows the portal's access names with
     Dataset's enum definitions, since the facet counts every type (developer,
     2026-12-22; see `src/utils/formatting`).
@@ -554,8 +558,8 @@ Schema dry run (2026-12-28/29). The badge is done (see
   resources' Name, Type, Source and Date Modified (was "Updated On") headers
   come from `getSchemaLabel` (Dataset; the same for every type). Type reads
   `@type`, which the cells show, not `type` (count 0); its label is `@type`'s
-  `name`, since it has no `alternateName` (S5). The saved queries' columns and
-  Saved On aren't resource metadata and stay copy.
+  `name`, since it has no `alternateName`. The saved queries' columns and Saved
+  On aren't resource metadata and stay copy.
 
 ### `welcome`
 
@@ -627,7 +631,7 @@ these again:
   - The Type header, filter name and chips stay "Type"
     (`table.columns.type.label`): D3.
   - The research domain terms stay `global.json` → `researchDomains`: `genre`
-    has no enum definitions (S6).
+    has no enum definitions (see "Schema owner's answers").
   - `info.filterDescription` was never read and is gone.
 
 ### `resources`

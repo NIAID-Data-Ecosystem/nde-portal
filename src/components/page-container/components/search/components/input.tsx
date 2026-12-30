@@ -16,9 +16,9 @@ import PAGE_CONTAINER_COPY from '../../../page-container-copy.json';
 const COPY = PAGE_CONTAINER_COPY.search;
 const TYPE_OPTIONS = COPY.typeFilter.options;
 
-// The menu filters `@type` across every type. `@type` has no type-independent
-// definition (its `abstract` defines each type), so the description is the
-// `type` property's, until the schema gives `@type` one.
+// The menu filters `@type` across every type. `@type` is a JSON-LD keyword, so
+// the schema only defines each type, not the property. The description is the
+// `type` property's, permanently (schema owner, 2026-12-30).
 const TYPE_LABEL = getSchemaLabel('@type', { casing: 'title' }) as string;
 const TYPE_DESCRIPTION = getSchemaDefinition('type');
 

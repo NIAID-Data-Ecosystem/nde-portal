@@ -31,8 +31,8 @@ export const getFieldLabel = (dotfield: string): string | undefined => {
 /** A field's definition, if the schema has one. */
 export const getFieldDefinition = (dotfield: string): string | undefined => {
   if (dotfield === '@type') {
-    // `@type` only defines each type, not the property. `type` defines it, as
-    // in the search bar's Type menu.
+    // The schema only defines each type, not `@type` itself (a JSON-LD
+    // keyword). `type` defines it, as in the search bar's Type menu.
     return getSchemaDefinition('type', { type: SCHEMA_TYPE });
   }
   if (dotfield === 'conditionsOfAccess') {
