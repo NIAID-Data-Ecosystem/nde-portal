@@ -39,9 +39,15 @@ export type Impact = (typeof BLOCKING_IMPACTS)[number];
  *
  * Infinite animations (skeleton shimmer, spinners) never finish, so they are
  * treated as already settled rather than waited on — otherwise the loading
- * state would hang here. The wait is best-effort and bounded: if nothing
- * settles within `timeout` we scan anyway, so this can only make scans more
- * stable, never hang a previously-passing test.
+ * state would hang here.
+ *
+ * WebKit reports an animation as finished before it renders the final frame, so
+ * computed styles can still be mid-fade at that point. Once everything has
+ * settled, this also waits for two frames so the final styles are in place.
+ *
+ * The wait is best-effort and bounded: if nothing settles within `timeout` we
+ * scan anyway, so this can only make scans more stable, never hang a
+ * previously-passing test.
  */
 export async function waitForAnimationsSettled(page: Page, timeout = 5000) {
   try {
@@ -59,6 +65,14 @@ export async function waitForAnimationsSettled(page: Page, timeout = 5000) {
         }),
       undefined,
       { timeout },
+    );
+    await page.evaluate(
+      () =>
+        new Promise<void>(resolve => {
+          // Fallback in case the page isn't rendering frames.
+          setTimeout(resolve, 2000);
+          requestAnimationFrame(() => requestAnimationFrame(() => resolve()));
+        }),
     );
   } catch {
     // Best-effort: a stuck or unusually long finite animation must not fail the

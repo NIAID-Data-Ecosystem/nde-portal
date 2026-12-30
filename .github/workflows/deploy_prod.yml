@@ -29,8 +29,8 @@ jobs:
     outputs:
       file_count: ${{ steps.count.outputs.files }}
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
         with:
           node-version: '24'
           cache: yarn
@@ -47,7 +47,7 @@ jobs:
         id: count
         run: echo "files=$(find out -type f | wc -l)" >> "$GITHUB_OUTPUT"
       - name: Upload deployment export
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: deploy-export-production
           path: out/
@@ -72,7 +72,7 @@ jobs:
       queue: max
     steps:
       - name: Download deployment export
-        uses: actions/download-artifact@v4
+        uses: actions/download-artifact@v8
         with:
           name: deploy-export-production
           path: out

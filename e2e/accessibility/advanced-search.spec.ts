@@ -161,7 +161,11 @@ test.describe('a11y: Advanced Search — populated', () => {
     await page
       .getByRole('button', { name: SAMPLE_QUERY })
       .dispatchEvent('click');
-    await expect(page.getByText('42 results', { exact: true })).toBeVisible();
+    // By role: the sample query cards also show "42 results" once their own
+    // (equally mocked) counts load.
+    await expect(
+      page.getByRole('status').filter({ hasText: /^42 results$/ }),
+    ).toBeVisible();
     await expect(page.locator('.chakra-spinner')).toHaveCount(0);
 
     await runSharedChecks(page, testInfo, 'populated');
