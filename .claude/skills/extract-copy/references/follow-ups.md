@@ -91,11 +91,6 @@ None of these has a definition either, except `sample.itemListElement` and
 
 - **In the portal:** once the file and funding dates have labels, D5 can end.
 
-### S10. Two fields have no short definition for tools
-
-`measurementTechnique` and `variableMeasured` have no ComputationalTool
-`abstract` (or label), so a tool's tooltip shows the long technical description.
-
 ### S11. Labels that could be clearer
 
 | Field                     | Label today              | Problem                                                                        |
@@ -239,6 +234,10 @@ schema changes again.
   although no record has that field. Both are permanent.
 - **`genre` doesn't define its values**, for now: NIAID and BMIC define them.
   The research domain descriptions stay in `global.json` → `researchDomains`.
+- **ComputationalTool has no `measurementTechnique` or `variableMeasured`.**
+  They aren't relevant to tools, so their missing label and `abstract` for that
+  type isn't a gap, although the schema still has a long `description` for it.
+  No tool record has either field, and the portal doesn't show them for tools.
 
 ### Schema updates
 
