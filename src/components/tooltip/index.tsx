@@ -72,7 +72,13 @@ const Tooltip = React.forwardRef<HTMLDivElement, TooltipProps>(
           <ChakraTooltip.Positioner>
             <ChakraTooltip.Content
               ref={ref}
-              css={{ '--tooltip-bg': 'colors.white' }}
+              css={{
+                '--tooltip-bg': 'colors.white',
+                // No exit fade. The tooltip is removed when its exit animation
+                // ends, and a busy page can miss that event, which leaves the
+                // closed tooltip in the page for good.
+                _closed: { animationName: 'none' },
+              }}
               color='text.body'
               fontSize='13px'
               fontWeight='normal'
