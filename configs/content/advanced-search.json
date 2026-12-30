@@ -100,8 +100,7 @@
         "sample.cellType.name": "Population Sample Cell Type",
         "sample.developmentalStage.name": "Population Sample Age/Developmental Stage",
         "sample.sampleType.name": "Population Sample Type",
-        "sample.sex": "Population Sample Sex",
-        "species.fromEXTRACT": "Host Species from EXTRACT"
+        "sample.sex": "Population Sample Sex"
       }
     },
     "termInput": {

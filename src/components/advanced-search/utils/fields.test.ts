@@ -17,7 +17,6 @@ describe('getFieldLabel', () => {
     // Approved exceptions.
     ['author.identifier', 'Author ORCID ID'],
     ['isAccessibleForFree', 'Cost of Access free'],
-    ['species.fromEXTRACT', 'Host Species from EXTRACT'],
     ['sample.sex', 'Population Sample Sex'],
     ['sample.aggregateElement.sex', 'Experimental Sample Sex'],
   ])('names %s "%s"', (dotfield, label) => {
@@ -34,11 +33,21 @@ describe('getFieldLabel', () => {
 });
 
 describe('filterFields', () => {
-  it('leaves out disambiguatingDescription, which explains values for the UI', () => {
-    const { description, disambiguatingDescription } =
-      SCHEMA_DEFINITIONS as SchemaDefinitions;
-    expect(filterFields(description)).toBe(true);
-    expect(filterFields(disambiguatingDescription)).toBe(false);
+  const schema = SCHEMA_DEFINITIONS as SchemaDefinitions;
+
+  it('keeps a listed field', () => {
+    expect(filterFields(schema.description)).toBe(true);
+  });
+
+  // Not properties to show in the UI (schema owner, 2026-12-30).
+  it.each([
+    'disambiguatingDescription',
+    'healthCondition.fromEXTRACT',
+    'infectiousAgent.fromEXTRACT',
+    'species.fromEXTRACT',
+  ])('leaves out %s', dotfield => {
+    expect(schema[dotfield]).toBeDefined();
+    expect(filterFields(schema[dotfield])).toBe(false);
   });
 });
 

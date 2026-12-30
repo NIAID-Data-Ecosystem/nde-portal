@@ -69,9 +69,6 @@ Date") or keeps its own copy.
   the wrong casing)
 - **Samples** (no Sample label): `locationOfOrigin`, `itemLocation`,
   `sample.itemListElement`, `sample.numberOfItems`
-- **From EXTRACT:** `healthCondition.fromEXTRACT`,
-  `infectiousAgent.fromEXTRACT`, `species.fromEXTRACT` (its technical name says
-  "Species", not "Host Species")
 - **Related resources:** `isBasedOn.@type`, `isBasedOn.additionalType.name`,
   `citedBy.@type`, `hasPart.encodingFormat`, `isRelatedTo.citation.pmid`
 
@@ -100,15 +97,15 @@ Nothing visible in the portal so far.
 Approved exceptions: where the portal deliberately shows something other than
 the schema's text. Each applies only where it says.
 
-| Id  | Where                 | The portal shows                                                                                                      | The schema says                                     | Why                                                                | Approved   | Ends when                                 |
-| --- | --------------------- | --------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------- | ------------------------------------------------------------------ | ---------- | ----------------------------------------- |
-| D1  | Whole portal          | Controlled and Registered access                                                                                      | Restricted and Closed                               | NIAID's names (niaid-feedback #169, nde-portal #59)                | 2026-12-22 | Permanent                                 |
-| D2  | Home, resources table | Its own column headers, and "Type" as a filter name                                                                   | "Resource Type", "Abstract", …                      | Chosen for this table                                              | 2026-12-10 | Permanent                                 |
-| D3  | Repository matcher    | "Type" (header, filter, chips)                                                                                        | "Resource Type"                                     | To match home                                                      | 2026-12-21 | Only together with D2                     |
-| D4  | /search tables        | "Funding Identifier" column                                                                                           | "Identifier"                                        | The Samples table already has an "Identifier"                      | 2026-12-14 | S11                                       |
-| D5  | Resource page         | Date Created, Date Modified and Date Published (files); Start Date and End Date (funding)                             | No label for four of them ("Funding Start Date", …) | The technical names are too long. Date Modified matches the others | 2026-12-15 | S9                                        |
-| D6  | Advanced search       | "Cost of Access free", "Author ORCID ID", "Host Species from EXTRACT", "Experimental Sample …", "Population Sample …" | "Cost of Access", "Author Identifier", …            | Clearer in a list of every field                                   | 2026-12-23 | Permanent. S11 could end the sample names |
-| D9  | Program collections   | "Parent Organizations" when there are several                                                                         | "Parent Organization"                               | The schema has no plurals                                          | 2026-12-29 | Permanent                                 |
+| Id  | Where                 | The portal shows                                                                          | The schema says                                     | Why                                                                | Approved   | Ends when                                 |
+| --- | --------------------- | ----------------------------------------------------------------------------------------- | --------------------------------------------------- | ------------------------------------------------------------------ | ---------- | ----------------------------------------- |
+| D1  | Whole portal          | Controlled and Registered access                                                          | Restricted and Closed                               | NIAID's names (niaid-feedback #169, nde-portal #59)                | 2026-12-22 | Permanent                                 |
+| D2  | Home, resources table | Its own column headers, and "Type" as a filter name                                       | "Resource Type", "Abstract", …                      | Chosen for this table                                              | 2026-12-10 | Permanent                                 |
+| D3  | Repository matcher    | "Type" (header, filter, chips)                                                            | "Resource Type"                                     | To match home                                                      | 2026-12-21 | Only together with D2                     |
+| D4  | /search tables        | "Funding Identifier" column                                                               | "Identifier"                                        | The Samples table already has an "Identifier"                      | 2026-12-14 | S11                                       |
+| D5  | Resource page         | Date Created, Date Modified and Date Published (files); Start Date and End Date (funding) | No label for four of them ("Funding Start Date", …) | The technical names are too long. Date Modified matches the others | 2026-12-15 | S9                                        |
+| D6  | Advanced search       | "Cost of Access free", "Author ORCID ID", "Experimental Sample …", "Population Sample …"  | "Cost of Access", "Author Identifier", …            | Clearer in a list of every field                                   | 2026-12-23 | Permanent. S11 could end the sample names |
+| D9  | Program collections   | "Parent Organizations" when there are several                                             | "Parent Organization"                               | The schema has no plurals                                          | 2026-12-29 | Permanent                                 |
 
 ## Issues found while working on the copy
 
@@ -238,6 +235,8 @@ schema changes again.
   for a value ("Human | Homo sapiens"), so it needs no label or definition. The
   portal shows it as the value, under its parent property's label ("Host
   Species").
+- **`fromEXTRACT` is NDE-specific and isn't displayed** (`healthCondition`,
+  `infectiousAgent`, `species`), so it needs no label or definition.
 
 ### Schema updates
 
@@ -324,12 +323,11 @@ Schema pass (developer, 2026-12-23, field by field). Don't flag these again:
   from `getFieldLabel` and `getFieldDefinition`
   (`src/components/advanced-search/utils/fields.ts`), with Dataset's text. A
   nested field's name includes its parents' labels ("Citation PubMed ID"),
-  because 35 of the 88 selectable fields are labeled "Name" and 7 "Identifier".
+  because 35 of the 85 selectable fields are labeled "Name" and 7 "Identifier".
   A `.name` takes its parent's label and definition ("Health Condition").
 - Names kept as copy (D6), in `addTerms.fieldSelect.fieldLabels`:
-  - "Cost of Access free" (`isAccessibleForFree`), "Author ORCID ID"
-    (`author.identifier`) and "Host Species from EXTRACT"
-    (`species.fromEXTRACT`): chosen by the developer.
+  - "Cost of Access free" (`isAccessibleForFree`) and "Author ORCID ID"
+    (`author.identifier`): chosen by the developer.
   - The sample fields' "Experimental Sample …" and "Population Sample …": the
     schema's parent labels don't tell the two apart clearly (S11).
     `sample.associatedGenotype` and `sample.cellType.name` have count 0, so the
@@ -343,9 +341,10 @@ Schema pass (developer, 2026-12-23, field by field). Don't flag these again:
 - The Conditions of Access value menu shows Controlled and Registered and
   submits the API's Restricted and Closed. Queries typed, loaded as text or
   edited in the builder show the API value, as `@type` does.
-- `disambiguatingDescription` isn't in the field menu (developer, 2026-12-30;
-  see "Schema owner's answers"). 65 ClinEpiDB datasets hold a study summary in
-  it: All Fields and typed queries still find them.
+- `disambiguatingDescription` and the three `fromEXTRACT` fields aren't in the
+  field menu (developer, 2026-12-30; see "Schema owner's answers"). Typed
+  queries can still use them. 65 ClinEpiDB datasets hold a study summary in
+  `disambiguatingDescription`, which All Fields still finds.
 - The field menu filters by name, so "spatial" and "temporal" no longer find
   Geographic Coverage and Time Period Covered.
 
