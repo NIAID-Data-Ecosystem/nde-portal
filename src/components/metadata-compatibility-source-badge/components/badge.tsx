@@ -14,11 +14,6 @@ import { system } from 'src/theme';
 
 const COPY = SOURCES_COPY.compatibilityBadge;
 
-// Names used instead of the schema's label, by field. Temporary, until the
-// schema's `dateProcessed` label is fixed: it says "Date the sample was
-// collected".
-const FIELD_LABELS: Record<string, string> = COPY.fieldLabels;
-
 interface Bin {
   count: number;
   field: string;
@@ -80,8 +75,7 @@ const getBins = (
 ): Bin[] =>
   getTooltipDetails(Object.keys(fields), 'Dataset')
     .map(({ label, subLabel, property }) => ({
-      label:
-        FIELD_LABELS[property] ?? (subLabel ? `${label} (${subLabel})` : label),
+      label: subLabel ? `${label} (${subLabel})` : label,
       field: property,
       count: fields[property],
       augmented: augmented[property] || null,

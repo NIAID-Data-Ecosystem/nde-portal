@@ -51,9 +51,6 @@
       "fundamental": "Fundamental",
       "recommended": "Recommended"
     },
-    "fieldLabels": {
-      "dateProcessed": "Date Processed"
-    },
     "categoryLabel": "{{label}} | {{percent}}%",
     "categoryTooltip": "{{label}} fields coverage.",
     "field": {

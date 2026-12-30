@@ -2,7 +2,6 @@ import ADVANCED_SEARCH_COPY from 'configs/content/advanced-search.json';
 import { withAccessDisplayNames } from 'src/utils/formatting/conditionsOfAccessDefinitions';
 import {
   getSchemaDefinition,
-  getSchemaLabel,
   getSchemaPathDefinition,
   getSchemaPathLabel,
 } from 'src/utils/schema-definitions';
@@ -21,17 +20,11 @@ const SCHEMA_TYPE = 'Dataset';
 const FIELD_LABELS: Record<string, string> =
   ADVANCED_SEARCH_COPY.addTerms.fieldSelect.fieldLabels;
 
-// Fields named by their own label alone: "File Format", not "File File Format".
-const WITHOUT_PARENT_LABEL = ['distribution.encodingFormat'];
-
 /** A field's display name. `undefined` when the schema doesn't have the field. */
 export const getFieldLabel = (dotfield: string): string | undefined => {
-  const options = { type: SCHEMA_TYPE, casing: 'title' } as const;
   return (
     FIELD_LABELS[dotfield] ??
-    (WITHOUT_PARENT_LABEL.includes(dotfield)
-      ? getSchemaLabel(dotfield, options)
-      : getSchemaPathLabel(dotfield, options))
+    getSchemaPathLabel(dotfield, { type: SCHEMA_TYPE, casing: 'title' })
   );
 };
 

@@ -31,7 +31,7 @@ describe('getSchemaLabel', () => {
   });
 
   it('applies the casing rules to the schema value', () => {
-    // alternateName: "Conditions of Access", "Pathogen species".
+    // alternateName: "Conditions of Access", "Pathogen Species".
     expect(getSchemaLabel('conditionsOfAccess', { casing: 'title' })).toBe(
       'Conditions of Access',
     );

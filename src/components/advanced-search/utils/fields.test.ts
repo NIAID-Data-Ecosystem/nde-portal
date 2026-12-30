@@ -10,11 +10,11 @@ describe('getFieldLabel', () => {
     ['conditionsOfAccess', 'Conditions of Access'],
     // The parents' labels come first, and a `.name` is its parent.
     ['citation.pmid', 'Citation PubMed ID'],
+    ['distribution.encodingFormat', 'File Format'],
     ['healthCondition.name', 'Health Condition'],
     // No schema label: the schema's `name`, which has the full path.
     ['funding.name', 'Funding Name'],
     // Approved exceptions.
-    ['distribution.encodingFormat', 'File Format'],
     ['author.identifier', 'Author ORCID ID'],
     ['isAccessibleForFree', 'Cost of Access free'],
     ['species.fromEXTRACT', 'Host Species from EXTRACT'],

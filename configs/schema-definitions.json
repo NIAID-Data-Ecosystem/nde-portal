@@ -584,6 +584,15 @@
     "property": "alternateIdentifier",
     "count": 4849,
     "type": "keyword",
+    "description": {
+      "Sample": "alternate identifier(s) for the sample"
+    },
+    "abstract": {
+      "Sample": "Additional IDs for the resource."
+    },
+    "alternateName": {
+      "Sample": "Alternate Identifier(s)"
+    },
     "isAdvancedSearchField": false
   },
   "alternateName": {
@@ -3012,14 +3021,14 @@
     "description": {
       "Dataset": "Conditions that affect the availability of, or method(s) of access to, the work. Options include open (freely available), restricted (may include restrictions such as on use), closed (requires registration to access), or embargoed (unpublished).",
       "ComputationalTool": "Conditions that affect the availability of, or method(s) of access to, the work. Options include open (freely available), restricted (may include restrictions such as on use), closed (requires registration to access), or embargoed (unpublished).",
-      "ResourceCatalog": "Conditions that affect the availability of, or method(s) of access to, the work. Options include open (freely available), restricted (may include restrictions such as on use), closed (requires registration to access), embargoed (unpublished), varied (access varies by record), unknown (conditions of access information was not found).",
+      "ResourceCatalog": "Conditions that affect the availability of, or method(s) of access to, the work. Options include open (freely available), restricted (may include restrictions such as on use), closed (requires registration to access), varied (access varies by record), unknown (conditions of access information was not found).",
       "Sample": "Conditions that affect the availability of, or method(s) of access to, the sample. Options include open (freely available), restricted (may include restrictions such as on use), closed (requires registration to access), or embargoed (unpublished).",
       "DataCollection": "Conditions that affect the availability of, or method(s) of access to the source records included in the data collection. Options include open (freely available), restricted (may include restrictions such as on use), closed (requires registration to access), or embargoed (unpublished)."
     },
     "abstract": {
       "Dataset": "How the resource can be accessed: Open (freely available), Restricted (limits on use), Closed (registration or approval required), or Embargoed (not yet available).",
       "ComputationalTool": "How the resource can be accessed: Open (freely available), Restricted (limits on use), Closed (registration or approval required), or Embargoed (not yet available).",
-      "ResourceCatalog": "How the resource can be accessed: Open (freely available), Restricted (limits on use), Closed (registration or approval required), Embargoed (not yet available), Varied (differs by record), or Unknown (not found).",
+      "ResourceCatalog": "How the resource can be accessed: Open (freely available), Restricted (limits on use), Closed (registration or approval required), Varied (differs by record), or Unknown (not found).",
       "Sample": "How the resource can be accessed: Open (freely available), Restricted (limits on use), Closed (registration or approval required), or Embargoed (not yet available).",
       "DataCollection": "How the resource can be accessed: Open (freely available), Restricted (limits on use), Closed (registration or approval required), or Embargoed (not yet available)."
     },
@@ -3715,7 +3724,7 @@
       "Sample": "Date the sample was processed."
     },
     "alternateName": {
-      "Sample": "Date the sample was collected"
+      "Sample": "Date the sample was processed"
     },
     "isAdvancedSearchField": false
   },
@@ -3985,9 +3994,9 @@
       "Sample": "The size of the data or file."
     },
     "alternateName": {
-      "Dataset": "File Size",
-      "ResourceCatalog": "File Size",
-      "Sample": "File Size"
+      "Dataset": "Size",
+      "ResourceCatalog": "Size",
+      "Sample": "Size"
     },
     "isAdvancedSearchField": false
   },
@@ -4080,9 +4089,9 @@
       "Sample": "The file format/encoding of the download."
     },
     "alternateName": {
-      "Dataset": "File Format",
-      "ResourceCatalog": "File Format",
-      "Sample": "File Format"
+      "Dataset": "Format",
+      "ResourceCatalog": "Format",
+      "Sample": "Format"
     },
     "isAdvancedSearchField": true
   },
@@ -4469,7 +4478,7 @@
       "DataCollection": "The file format/encoding of the download."
     },
     "alternateName": {
-      "DataCollection": "File Format"
+      "DataCollection": "Format"
     },
     "isAdvancedSearchField": false
   },
@@ -6483,11 +6492,11 @@
       "DataCollection": "Infectious agent(s) or pathogen(s) which are the focus of the resource."
     },
     "alternateName": {
-      "Dataset": "Pathogen species",
-      "ComputationalTool": "Pathogen species",
-      "ResourceCatalog": "Pathogen species",
-      "Sample": "Pathogen species",
-      "DataCollection": "Pathogen species"
+      "Dataset": "Pathogen Species",
+      "ComputationalTool": "Pathogen Species",
+      "ResourceCatalog": "Pathogen Species",
+      "Sample": "Pathogen Species",
+      "DataCollection": "Pathogen Species"
     },
     "isAdvancedSearchField": false
   },
@@ -6902,7 +6911,7 @@
       "ComputationalTool": "The file format/encoding of the download."
     },
     "alternateName": {
-      "ComputationalTool": "File Format"
+      "ComputationalTool": "Format"
     },
     "isAdvancedSearchField": true
   },
@@ -10572,7 +10581,7 @@
       "ComputationalTool": "The file format/encoding of the download."
     },
     "alternateName": {
-      "ComputationalTool": "File Format"
+      "ComputationalTool": "Format"
     },
     "isAdvancedSearchField": true
   },
@@ -14883,10 +14892,10 @@
       "DataCollection": "Location Type"
     },
     "disambiguatingDescription": {
-      "Dataset": "Residence: The subjects reside in the geographic area.; Exposure: The subjects were exposed to a disease-causing agent in the geographic area.; Collection: The data or samples were collected in the geographic area.; Treatment: The subjects or samples were treated in the geographic area.; Study location: The study was conducted in the geographic area.; Item location: The sample or item is located in the geographic area.; Other: There is a different relationship between the geographic area and the resource.; Unknown: The relationship between the geographic area and the resource is not known.",
-      "ResourceCatalog": "Residence: The subjects reside in the geographic area.; Exposure: The subjects were exposed to a disease-causing agent in the geographic area.; Collection: The data or samples were collected in the geographic area.; Treatment: The subjects or samples were treated in the geographic area.; Study location: The study was conducted in the geographic area.; Item location: The sample or item is located in the geographic area.; Other: There is a different relationship between the geographic area and the resource.; Unknown: The relationship between the geographic area and the resource is not known.",
-      "Sample": "Residence: The subjects reside in the geographic area.; Exposure: The subjects were exposed to a disease-causing agent in the geographic area.; Collection: The data or samples were collected in the geographic area.; Treatment: The subjects or samples were treated in the geographic area.; Study location: The study was conducted in the geographic area.; Item location: The sample or item is located in the geographic area.; Other: There is a different relationship between the geographic area and the resource.; Unknown: The relationship between the geographic area and the resource is not known.",
-      "DataCollection": "Residence: The subjects reside in the geographic area.; Exposure: The subjects were exposed to a disease-causing agent in the geographic area.; Collection: The data or samples were collected in the geographic area.; Treatment: The subjects or samples were treated in the geographic area.; Study location: The study was conducted in the geographic area.; Item location: The sample or item is located in the geographic area.; Other: There is a different relationship between the geographic area and the resource.; Unknown: The relationship between the geographic area and the resource is not known."
+      "Dataset": "Residence: The subjects reside in the geographic area.; Exposure: The subjects were exposed to a disease-causing agent in the geographic area.; Collection: The data or samples were collected in the geographic area.; Screening: The subjects or samples were screened in the geographic area.; Treatment: The subjects or samples were treated in the geographic area.; Study location: The study was conducted in the geographic area.; Item location: The sample or item is located in the geographic area.; Other: There is a different relationship between the geographic area and the resource.; Unknown: The relationship between the geographic area and the resource is not known.",
+      "ResourceCatalog": "Residence: The subjects reside in the geographic area.; Exposure: The subjects were exposed to a disease-causing agent in the geographic area.; Collection: The data or samples were collected in the geographic area.; Screening: The subjects or samples were screened in the geographic area.; Treatment: The subjects or samples were treated in the geographic area.; Study location: The study was conducted in the geographic area.; Item location: The sample or item is located in the geographic area.; Other: There is a different relationship between the geographic area and the resource.; Unknown: The relationship between the geographic area and the resource is not known.",
+      "Sample": "Residence: The subjects reside in the geographic area.; Exposure: The subjects were exposed to a disease-causing agent in the geographic area.; Collection: The data or samples were collected in the geographic area.; Screening: The subjects or samples were screened in the geographic area.; Treatment: The subjects or samples were treated in the geographic area.; Study location: The study was conducted in the geographic area.; Item location: The sample or item is located in the geographic area.; Other: There is a different relationship between the geographic area and the resource.; Unknown: The relationship between the geographic area and the resource is not known.",
+      "DataCollection": "Residence: The subjects reside in the geographic area.; Exposure: The subjects were exposed to a disease-causing agent in the geographic area.; Collection: The data or samples were collected in the geographic area.; Screening: The subjects or samples were screened in the geographic area.; Treatment: The subjects or samples were treated in the geographic area.; Study location: The study was conducted in the geographic area.; Item location: The sample or item is located in the geographic area.; Other: There is a different relationship between the geographic area and the resource.; Unknown: The relationship between the geographic area and the resource is not known."
     },
     "isAdvancedSearchField": false
   },

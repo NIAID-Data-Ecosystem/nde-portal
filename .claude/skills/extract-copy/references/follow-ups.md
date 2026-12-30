@@ -2,7 +2,7 @@
 
 What's open after the copy work, and what was decided. Two skills keep this file
 up to date: `/extract-copy` (UI copy) and `/schema-copy` (metadata terms). Last
-sorted on 2026-12-29.
+sorted on 2026-12-30.
 
 | Section                                                                           | Ids | For                               |
 | --------------------------------------------------------------------------------- | --- | --------------------------------- |
@@ -28,16 +28,7 @@ source, not in the portal.
 
 ## Schema changes needed
 
-Checked against the schema file on 2026-12-29.
-
-### S1. `dateProcessed` has the wrong label
-
-Its Sample label is "Date the sample was collected", but its definition says
-"Date the sample was processed." It should be "Date Processed".
-
-- **In the portal:** the sources badge shows "Date Processed" from copy (D8).
-  Once fixed, remove `sources.json` → `compatibilityBadge.fieldLabels`,
-  `FIELD_LABELS` in the badge's `badge.tsx`, and D8.
+Checked against the schema file on 2026-12-30.
 
 ### S2. `creator` has the same label as `author`
 
@@ -52,7 +43,6 @@ record. It needs its own label.
 - The list of values (`enum`) leaves out Varied and Unknown, although
   ResourceCatalog defines them. The portal ignores definitions of unlisted
   values.
-- ResourceCatalog doesn't define Embargoed, which the list has.
 - No other type mentions Varied, but 14 DataCollection records have it
   (2026-12-22).
 - ResourceCatalog's Restricted definition has no final period ("…such as for
@@ -110,8 +100,8 @@ Date") or keeps its own copy.
 - **Files:** `distribution.name`, `.description`, `.dateCreated`,
   `.datePublished`, and `downloadUrl.name` (shows as "Download Url Name", with
   the wrong casing)
-- **Samples** (no Sample label): `alternateIdentifier`, `locationOfOrigin`,
-  `itemLocation`, `sample.itemListElement`, `sample.numberOfItems`
+- **Samples** (no Sample label): `locationOfOrigin`, `itemLocation`,
+  `sample.itemListElement`, `sample.numberOfItems`
 - **From EXTRACT:** `healthCondition.fromEXTRACT`,
   `infectiousAgent.fromEXTRACT`, `species.fromEXTRACT` (its technical name says
   "Species", not "Host Species")
@@ -133,21 +123,17 @@ None of these has a definition either, except `sample.itemListElement` and
 
 ### S11. Labels that could be clearer
 
-| Field                         | Label today              | Problem                                                                           |
-| ----------------------------- | ------------------------ | --------------------------------------------------------------------------------- |
-| `funding.identifier`          | "Identifier"             | Unclear in a table with other identifiers. "Funding Identifier" would end D4      |
-| `sample.aggregateElement`     | "Aggregated Information" | Doesn't say it's the experimental sample. A clearer label could end part of D6    |
-| `distribution.encodingFormat` | "File Format"            | Repeats its parent's label: "File File Format"                                    |
-| `isRelatedTo`                 | "Related Resources"      | Repeats the title of the resource page's section                                  |
-| `infectiousAgent`             | "Pathogen species"       | Sentence case, unlike the other labels. The portal corrects it, so no one sees it |
+| Field                     | Label today              | Problem                                                                        |
+| ------------------------- | ------------------------ | ------------------------------------------------------------------------------ |
+| `funding.identifier`      | "Identifier"             | Unclear in a table with other identifiers. "Funding Identifier" would end D4   |
+| `sample.aggregateElement` | "Aggregated Information" | Doesn't say it's the experimental sample. A clearer label could end part of D6 |
+| `isRelatedTo`             | "Related Resources"      | Repeats the title of the resource page's section                               |
 
 ### S12. Lists of values that don't match their definitions
 
 Nothing visible in the portal so far.
 
 - `creativeWorkStatus`: the list has only the Sample statuses.
-- `spatialCoverage.locationType`: "screening" is listed but not defined, likely
-  copied from `temporalType`.
 - `collectionType`: "Other: Defined in NCIT or T4FS." is defined but not listed.
 
 ## Decisions made despite the schema
@@ -164,7 +150,6 @@ the schema's text. Each applies only where it says.
 | D5  | Resource page         | Date Created, Date Modified and Date Published (files); Start Date and End Date (funding)                             | No label for four of them ("Funding Start Date", …) | The technical names are too long. Date Modified matches the others | 2026-12-15 | S9                                        |
 | D6  | Advanced search       | "Cost of Access free", "Author ORCID ID", "Host Species from EXTRACT", "Experimental Sample …", "Population Sample …" | "Cost of Access", "Author Identifier", …            | Clearer in a list of every field                                   | 2026-12-23 | Permanent. S11 could end the sample names |
 | D7  | Both metadata badges  | "Author (creator)": the field's name in parentheses, only where two labels are the same                               | "Author" twice                                      | To tell them apart                                                 | 2026-12-28 | S2                                        |
-| D8  | Sources badge         | "Date Processed"                                                                                                      | "Date the sample was collected"                     | The schema's label is wrong                                        | 2026-12-28 | S1                                        |
 | D9  | Program collections   | "Parent Organizations" when there are several                                                                         | "Parent Organization"                               | The schema has no plurals                                          | 2026-12-29 | Permanent                                 |
 
 ## Issues found while working on the copy
@@ -207,6 +192,12 @@ Not caused by the copy work, and not fixed.
 - **O8. Tooltips for sample availability.** The schema defines its true and
   false values, but the tables show the raw values without explaining them.
   Adding tooltips would be new UI.
+- **O9. The Conditions of Access definition in advanced search.** It uses
+  ResourceCatalog's text, because that one covers Varied and Unknown. Since the
+  schema update of 2026-12-30, that text no longer mentions Embargoed, which the
+  value menu offers. Dataset's text is the opposite: it has Embargoed, but not
+  Varied and Unknown, which the menu doesn't offer (S3). Dataset's text would
+  match the menu.
 
 ### Not started
 
@@ -261,6 +252,22 @@ run.
   data in the repository is freely available.", …) and dropped Embargoed from
   them. Home's Conditions of Access tooltips read them (see `home`). What's
   still wrong there is S3.
+- 2026-12-30: ten fields changed. The visible changes:
+  - `distribution.encodingFormat` and `exampleOfWork.encodingFormat` are
+    "Format" (was "File Format"), and `distribution.contentSize` is "Size" (was
+    "File Size"): the downloads table and Example from Source on the resource
+    page. Advanced search adds the parent's label, so it still says "File
+    Format", and "Input File Format" and "Output File Format" became "Input
+    Format" and "Output Format".
+  - `alternateIdentifier` has a Sample label and definition: the sample tables'
+    column is "Alternate Identifier(s)" (was "Alternate Identifier").
+  - `dateProcessed` is "Date the sample was processed" (was "…collected").
+    Accepted as the schema value (developer, 2026-12-30), so the sources badge
+    dropped its own "Date Processed".
+  - ResourceCatalog's `conditionsOfAccess` texts no longer mention Embargoed:
+    home, the repository matcher and advanced search (O9).
+  - Nothing visible: `infectiousAgent` is "Pathogen Species" in the schema too,
+    and `spatialCoverage.locationType` defines Screening.
 
 ### Server-error fallback
 
@@ -323,11 +330,10 @@ Schema pass (developer, 2026-12-23, field by field). Don't flag these again:
     schema's parent labels don't tell the two apart clearly (S11).
     `sample.associatedGenotype` and `sample.cellType.name` have count 0, so the
     menu doesn't offer them; they're there to match the others.
-- `distribution.encodingFormat` shows its own schema label, "File Format",
-  without its parent's ("File File Format"; S11).
 - Conditions of Access uses ResourceCatalog's definition, as home does, because
   it includes Varied and Unknown. The value menu doesn't offer those two: the
-  schema's `enum` omits them (S3).
+  schema's `enum` omits them (S3). It offers Embargoed, which that definition no
+  longer mentions: O9.
 - Type uses the definition of `type`: `@type` only defines each type (S5).
 - The Conditions of Access value menu shows Controlled and Registered and
   submits the API's Restricted and Closed. Queries typed, loaded as text or
@@ -372,8 +378,8 @@ Schema pass (developer, 2026-12-28). Don't flag these again:
 - Every source uses Dataset. Sources are repositories, but the badge scores
   their records, mostly datasets, and all 61 scored fields have the same label
   for every type (checked 2026-12-28).
-- `dateProcessed` shows "Date Processed" (D8), from
-  `compatibilityBadge.fieldLabels`.
+- `dateProcessed` shows the schema's label, "Date the Sample Was Processed",
+  although its sibling is "Date Collected" (developer, 2026-12-30).
 
 ### `src/components/metadata-completeness-badge`
 
@@ -653,19 +659,19 @@ these again:
     `sourceOrganization.about`, which isn't in the schema (S8).
 - Schema pass, part 2 (developer, 2026-12-15). Don't flag these again:
   - Labels from `getSchemaLabel` (title casing; module-level labels use Dataset,
-    identical for every type): downloads Name, Download, Description, File
-    Format and the "File Size:" line (`distribution.*`; Name, Description come
-    from `name`: "File Name", "File Description"); the Funder column and the
-    funder details' Funder and Parent Organization; the based-on and cited-by
-    columns except Type; the example of work (DataCollection: Schema Version,
-    File Format, Additional Property, its caption in sentence case, and the
-    hidden Name / Value headers); the related-resource headings (`isRelatedTo` →
-    Related Resources, `hasPart` → Component) and their scroll regions'
-    aria-labels in sentence case; the block labels (Author, Citation Text,
-    Component, Source, Relationship, Journal, Date Published, and the "PubMed
-    ID:" identifier line), each read under `isBasisFor` or `isRelatedTo` (labels
-    are identical under every related property that has the field); the
-    "Abstract:" label. "Label:" items use `common.fieldLabel`.
+    identical for every type): downloads Name, Download, Description, Format and
+    the "Size:" line (`distribution.*`; Name, Description come from `name`:
+    "File Name", "File Description"); the Funder column and the funder details'
+    Funder and Parent Organization; the based-on and cited-by columns except
+    Type; the example of work (DataCollection: Schema Version, Format,
+    Additional Property, its caption in sentence case, and the hidden Name /
+    Value headers); the related-resource headings (`isRelatedTo` → Related
+    Resources, `hasPart` → Component) and their scroll regions' aria-labels in
+    sentence case; the block labels (Author, Citation Text, Component, Source,
+    Relationship, Journal, Date Published, and the "PubMed ID:" identifier
+    line), each read under `isBasisFor` or `isRelatedTo` (labels are identical
+    under every related property that has the field); the "Abstract:" label.
+    "Label:" items use `common.fieldLabel`.
   - The downloads table's Date Created, Date Modified and Date Published
     headers, and the funding table's Start Date and End Date, stay copy
     (`downloads.table.columns`, `funding.table.columns`): D5.
@@ -673,8 +679,6 @@ these again:
     the funder details' Alternate Name(s), Class, Role and Employee, the block's
     File Format, DOI and the citation's PMID line, and `funding.heading`.
   - Columns and details with no data: B3.
-- The sample tables don't show `dateProcessed` (`formatSample.ts` doesn't list
-  it). Get S1 fixed before they do.
 - Since the schema update of 2026-12-15 (`5123119f`), the `abstract` label for
   ResourceCatalog is "Description", so a resource catalog's abstract shows as
   "Description:" above its description; datasets still say "Abstract:". Accepted

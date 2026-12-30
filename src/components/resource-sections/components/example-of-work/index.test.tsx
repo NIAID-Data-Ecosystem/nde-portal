@@ -15,7 +15,7 @@ describe('ExampleOfWorkDisplay', () => {
     renderWithChakra(<ExampleOfWorkDisplay />);
 
     expect(screen.queryByText('Schema Version')).not.toBeInTheDocument();
-    expect(screen.queryByText('File Format')).not.toBeInTheDocument();
+    expect(screen.queryByText('Format')).not.toBeInTheDocument();
     expect(screen.queryByText('Additional Property')).not.toBeInTheDocument();
   });
 
@@ -40,7 +40,7 @@ describe('ExampleOfWorkDisplay', () => {
         />,
       );
 
-      expect(screen.getByText('File Format')).toBeInTheDocument();
+      expect(screen.getByText('Format')).toBeInTheDocument();
       expect(screen.getByText('JSON')).toBeInTheDocument();
     });
 
@@ -87,7 +87,7 @@ describe('ExampleOfWorkDisplay', () => {
     it('does not render the encoding format block when the array is empty', () => {
       renderWithChakra(<ExampleOfWorkDisplay encodingFormat={[]} />);
 
-      expect(screen.queryByText('File Format')).not.toBeInTheDocument();
+      expect(screen.queryByText('Format')).not.toBeInTheDocument();
     });
   });
 
