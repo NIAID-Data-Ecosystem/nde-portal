@@ -44,14 +44,6 @@ Checked against the schema file on 2026-12-30.
   `varied` and `unknown`, and `repository-matcher.json` →
   `access.terms.variedAccess`, to the schema.
 
-### S4. Question: are the `hasAPI` and `isAccessibleForFree` value texts labels or definitions?
-
-They read like labels ("True: No Cost Access.; False: Paid Access."), but
-they're in the field for definitions. Asked on 2026-12-18.
-
-- **In the portal:** the API and cost badges keep their own copy until this is
-  answered. If they're definitions, they become the badges' tooltips.
-
 ### S7. `author.identifier` is defined as an organization's ID
 
 "A unique ID for the organization." should be about the author. Shown in
@@ -238,6 +230,9 @@ schema changes again.
   They aren't relevant to tools, so their missing label and `abstract` for that
   type isn't a gap, although the schema still has a long `description` for it.
   No tool record has either field, and the portal doesn't show them for tools.
+- **`hasAPI` and `isAccessibleForFree` are booleans**, and their
+  `disambiguatingDescription` says what true and false mean ("True: API
+  Available."). See `src/components/badges` for how the portal uses it.
 
 ### Schema updates
 
@@ -413,10 +408,10 @@ Schema pass (developer, 2026-12-28). Don't flag these again:
   `creativeWorkStatus` enum definition for the record's type. Colors and the
   Retired label stay in code and copy.
 - HasAPI ("API Available" / "API Not Available") and AccessibleForFree ("No Cost
-  Access" / "Paid Access") label true/false states: not schema, they stay copy.
-  "API Available" happens to equal `hasAPI`'s `alternateName`.
-- Waiting on S4: no change to those two badges until it's answered. If the enum
-  texts are definitions, the badge tooltips become them.
+  Access" / "Paid Access") (developer, 2026-12-30): the labels say what the
+  schema says each value means, but stay copy, because the schema's texts end in
+  a period. The tooltips are the property's `abstract` for the record's type,
+  not the value's meaning, which would only repeat the label.
 - The conditions-of-access badge's tooltip is the enum definition for the
   record's type (developer, 2026-12-22; see `src/utils/formatting`).
 

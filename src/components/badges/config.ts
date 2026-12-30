@@ -9,6 +9,7 @@ import {
 import type { APIResourceType } from 'src/utils/formatting/formatResourceType';
 import {
   getEnumDefinitions,
+  getSchemaDefinition,
   getSchemaLabel,
 } from 'src/utils/schema-definitions';
 
@@ -18,41 +19,41 @@ import type { BadgePreset } from './types';
 const COPY = BADGES_COPY;
 
 /**
- * Badge copy and coloring, keyed by the metadata value it describes.
+ * Badge copy and coloring for each metadata value.
  *
- * Values that map to a fixed set of badges live in a lookup below. Values whose
- * badge is derived elsewhere (conditions of access) or partly dynamic (has
- * download) get a `get*Preset` helper instead, so the components stay free of
- * branching.
+ * Every badge has a `get*Preset` helper that resolves its value to a label,
+ * color and tooltip, so the components stay free of branching. Tooltips come
+ * from the schema, for the record's type.
  */
 
-/** `isAccessibleForFree` — whether the resource costs money to use. */
-export const ACCESSIBLE_FOR_FREE: Record<'free' | 'paid', BadgePreset> = {
-  free: {
-    label: COPY.accessibleForFree.free.label,
-    colorPalette: 'green',
-    tooltip: COPY.accessibleForFree.free.tooltip,
-  },
-  paid: {
-    label: COPY.accessibleForFree.paid.label,
-    colorPalette: 'gray',
-    tooltip: COPY.accessibleForFree.paid.tooltip,
-  },
-};
+/**
+ * `isAccessibleForFree` — whether the resource costs money to use. Tooltip: the
+ * property's definition. The schema's meaning of each value only repeats the
+ * label.
+ */
+export const getAccessibleForFreePreset = (
+  isAccessibleForFree: boolean,
+  type?: APIResourceType,
+): BadgePreset => ({
+  label: isAccessibleForFree
+    ? COPY.accessibleForFree.free.label
+    : COPY.accessibleForFree.paid.label,
+  colorPalette: isAccessibleForFree ? 'green' : 'gray',
+  tooltip: getSchemaDefinition('isAccessibleForFree', { type }) ?? '',
+});
 
-/** `hasAPI` — whether the resource can be queried programmatically. */
-export const HAS_API: Record<'available' | 'unavailable', BadgePreset> = {
-  available: {
-    label: COPY.hasApi.available.label,
-    colorPalette: 'green',
-    tooltip: COPY.hasApi.available.tooltip,
-  },
-  unavailable: {
-    label: COPY.hasApi.unavailable.label,
-    colorPalette: 'gray',
-    tooltip: COPY.hasApi.unavailable.tooltip,
-  },
-};
+/**
+ * `hasAPI` — whether the resource can be queried programmatically. Tooltip: the
+ * property's definition, as for `isAccessibleForFree`.
+ */
+export const getHasAPIPreset = (
+  hasAPI: FormattedResource['hasAPI'] | undefined,
+  type?: APIResourceType,
+): BadgePreset => ({
+  label: hasAPI ? COPY.hasApi.available.label : COPY.hasApi.unavailable.label,
+  colorPalette: hasAPI ? 'green' : 'gray',
+  tooltip: getSchemaDefinition('hasAPI', { type }) ?? '',
+});
 
 /**
  * `creativeWorkStatus` — only "Retired" carries a badge today. Its tooltip is

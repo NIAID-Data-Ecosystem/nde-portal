@@ -1,22 +1,18 @@
 {
   "accessibleForFree": {
     "free": {
-      "label": "No Cost Access",
-      "tooltip": "The resource is accessible for free."
+      "label": "No Cost Access"
     },
     "paid": {
-      "label": "Paid Access",
-      "tooltip": "The resource is not accessible for free."
+      "label": "Paid Access"
     }
   },
   "hasApi": {
     "available": {
-      "label": "API Available",
-      "tooltip": "The resource supports programmatic access to data."
+      "label": "API Available"
     },
     "unavailable": {
-      "label": "API Not Available",
-      "tooltip": "The resource does not support programmatic access to data."
+      "label": "API Not Available"
     }
   },
   "creativeWorkStatus": {

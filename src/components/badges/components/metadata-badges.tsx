@@ -2,11 +2,11 @@ import { FormattedResource } from 'src/utils/api/types';
 import { SHOW_RETIRED_RESOURCE_CATALOG_UI } from 'src/utils/feature-flags';
 
 import {
-  ACCESSIBLE_FOR_FREE,
+  getAccessibleForFreePreset,
   getConditionsOfAccessPreset,
   getCreativeWorkStatusPreset,
+  getHasAPIPreset,
   getHasDownloadPreset,
-  HAS_API,
 } from '../config';
 import { BadgeWithTooltip, MetadataBadgeProps } from './badge-with-tooltip';
 
@@ -37,11 +37,7 @@ export const AccessibleForFree = ({
 
   return (
     <BadgeWithTooltip
-      preset={
-        isAccessibleForFree
-          ? ACCESSIBLE_FOR_FREE.free
-          : ACCESSIBLE_FOR_FREE.paid
-      }
+      preset={getAccessibleForFreePreset(isAccessibleForFree, type)}
       {...props}
     />
   );
@@ -110,12 +106,7 @@ export const HasAPI = ({ hasAPI, type, ...props }: HasAPIProps) => {
     return null;
   }
 
-  return (
-    <BadgeWithTooltip
-      preset={hasAPI ? HAS_API.available : HAS_API.unavailable}
-      {...props}
-    />
-  );
+  return <BadgeWithTooltip preset={getHasAPIPreset(hasAPI, type)} {...props} />;
 };
 
 interface HasDownloadProps extends MetadataBadgeProps {
