@@ -33,6 +33,15 @@ describe('getFieldLabel', () => {
   });
 });
 
+describe('filterFields', () => {
+  it('leaves out disambiguatingDescription, which explains values for the UI', () => {
+    const { description, disambiguatingDescription } =
+      SCHEMA_DEFINITIONS as SchemaDefinitions;
+    expect(filterFields(description)).toBe(true);
+    expect(filterFields(disambiguatingDescription)).toBe(false);
+  });
+});
+
 describe('getFieldDefinition', () => {
   it('defines a `.name` as its parent, and other fields by their own text', () => {
     expect(getFieldDefinition('healthCondition.name')).toBe(

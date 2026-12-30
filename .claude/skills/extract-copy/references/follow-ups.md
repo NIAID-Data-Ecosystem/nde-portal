@@ -76,7 +76,6 @@ Date") or keeps its own copy.
   `about.displayName`, `exampleOfWork.about.displayName`
 - **Related resources:** `isBasedOn.@type`, `isBasedOn.additionalType.name`,
   `citedBy.@type`, `hasPart.encodingFormat`, `isRelatedTo.citation.pmid`
-- **Other:** `disambiguatingDescription`
 
 None of these has a definition either, except `sample.itemListElement` and
 `sample.numberOfItems`.
@@ -233,6 +232,9 @@ schema changes again.
 - **`hasAPI` and `isAccessibleForFree` are booleans**, and their
   `disambiguatingDescription` says what true and false mean ("True: API
   Available."). See `src/components/badges` for how the portal uses it.
+- **`disambiguatingDescription` isn't a property to display.** It holds what a
+  property's values mean, for the UI, so it needs no label or definition of its
+  own, and the portal never shows it as a name and a value.
 
 ### Schema updates
 
@@ -319,7 +321,7 @@ Schema pass (developer, 2026-12-23, field by field). Don't flag these again:
   from `getFieldLabel` and `getFieldDefinition`
   (`src/components/advanced-search/utils/fields.ts`), with Dataset's text. A
   nested field's name includes its parents' labels ("Citation PubMed ID"),
-  because 35 of the 89 selectable fields are labeled "Name" and 7 "Identifier".
+  because 35 of the 88 selectable fields are labeled "Name" and 7 "Identifier".
   A `.name` takes its parent's label and definition ("Health Condition").
 - Names kept as copy (D6), in `addTerms.fieldSelect.fieldLabels`:
   - "Cost of Access free" (`isAccessibleForFree`), "Author ORCID ID"
@@ -338,6 +340,9 @@ Schema pass (developer, 2026-12-23, field by field). Don't flag these again:
 - The Conditions of Access value menu shows Controlled and Registered and
   submits the API's Restricted and Closed. Queries typed, loaded as text or
   edited in the builder show the API value, as `@type` does.
+- `disambiguatingDescription` isn't in the field menu (developer, 2026-12-30;
+  see "Schema owner's answers"). 65 ClinEpiDB datasets hold a study summary in
+  it: All Fields and typed queries still find them.
 - The field menu filters by name, so "spatial" and "temporal" no longer find
   Geographic Coverage and Time Period Covered.
 
