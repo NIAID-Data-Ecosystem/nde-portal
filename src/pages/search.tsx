@@ -3,6 +3,7 @@ import type { NextPage } from 'next';
 import { useRouter } from 'next/router';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { getPageSeoConfig, PageContainer } from 'src/components/page-container';
+import { SearchBarSection } from 'src/components/page-container/components/search/search-bar-section';
 import { fetchSearchResults } from 'src/utils/api';
 import { FetchSearchResultsResponse } from 'src/utils/api/types';
 import { SHOW_AI_ASSISTED_SEARCH } from 'src/utils/feature-flags';
@@ -220,7 +221,7 @@ const Search: NextPage<{
       meta={getPageSeoConfig('/search')}
       px={0}
       py={0}
-      includeSearchBar
+      searchBar={<SearchBarSection />}
     >
       <SearchTabsProvider initialTab={initialTab}>
         <PaginationProvider>

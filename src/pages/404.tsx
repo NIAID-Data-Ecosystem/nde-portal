@@ -10,6 +10,7 @@ import {
   PageContainer,
   PageContent,
 } from 'src/components/page-container';
+import { SearchBarSection } from 'src/components/page-container/components/search/search-bar-section';
 import { SiteConfig } from 'src/components/page-container/types';
 
 const siteConfig = SITE_CONFIG as SiteConfig;
@@ -20,7 +21,7 @@ const NotFoundPage: NextPage = () => {
       meta={getPageSeoConfig('/404')}
       // On a 404 the URL isn't /404, so name the last crumb from its config.
       breadcrumbsTitle={siteConfig.pages['/404'].seo.title}
-      includeSearchBar
+      searchBar={<SearchBarSection />}
     >
       <PageContent h='100vh' alignItems='center' justifyContent='center'>
         <Flex flexDirection='column' alignItems='center'>

@@ -16,6 +16,8 @@ export interface Params {
   from?: string;
   hist?: string;
   lineage?: number;
+  // Most children to return with the `lineage` facet (10 by default).
+  lineage_size?: number;
   scroll_id?: string;
   show_meta?: boolean;
   size?: string | number;

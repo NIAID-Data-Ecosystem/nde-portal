@@ -13,6 +13,7 @@ import {
   PageContainer,
   PageContent,
 } from 'src/components/page-container';
+import { SearchBarSection } from 'src/components/page-container/components/search/search-bar-section';
 import {
   fetchStrapiPage,
   getStrapiPageStaticProps,
@@ -52,7 +53,7 @@ const About: NextPage<StrapiPageProps> = props => {
       meta={getPageSeoConfig('/about')}
       px={0}
       py={0}
-      includeSearchBar
+      searchBar={<SearchBarSection />}
     >
       {contentError && !content && (
         <Error>

@@ -8,9 +8,9 @@ import {
   StackSeparator,
   Text,
 } from '@chakra-ui/react';
-import { useQuery } from '@tanstack/react-query';
+import { keepPreviousData, useQuery } from '@tanstack/react-query';
 import ONTOLOGY_BROWSER_COPY from 'configs/content/ontology-browser.json';
-import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import React, { useCallback, useEffect, useMemo } from 'react';
 import {
   FaAngleRight,
   FaMagnifyingGlass,
@@ -23,12 +23,16 @@ import Tooltip from 'src/components/tooltip';
 import { useLocalStorage } from 'usehooks-ts';
 
 import {
+  ONTOLOGY_STALE_TIME,
+  useNodeCounts,
+} from '../../../hooks/useNodeCounts';
+import {
+  OntologyLineageItem,
   OntologyLineageItemWithCounts,
-  OntologyPagination,
 } from '../../../types';
 import {
+  fetchChildrenCounts,
   fetchChildrenFromBioThingsAPI,
-  fetchPortalCounts,
 } from '../../../utils/api-helpers';
 import { getChildren, sortChildrenList } from '../../../utils/ontology-helpers';
 import { ErrorMessage } from '../../error-message';
@@ -38,12 +42,190 @@ import {
 } from '../../ontology-browser-count-tag';
 import { DEFAULT_ONTOLOGY_BROWSER_SETTINGS } from '../../settings';
 import { transformSettingsToLocalStorageConfig } from '../../settings/helpers';
-import { getIndent, SIZE, TreeProps } from '..';
+import { getIndent, NodeExpansion, SIZE, TreeProps } from '..';
 import { Pagination } from '../components/pagination';
 import { Warning } from '../components/warning';
 
 const hasZeroCounts = (node: OntologyLineageItemWithCounts) =>
   node?.counts?.termCount === 0 && node?.counts?.termAndChildrenCount === 0;
+
+// Stable reference for nodes whose children aren't loaded.
+const NO_CHILDREN: OntologyLineageItem[] = [];
+
+interface TreeNodeRowProps {
+  addToSearch: TreeProps['addToSearch'];
+  depth: number;
+  hasChildren: boolean;
+  isIncludedInSearch: boolean;
+  isLoading: boolean;
+  isToggled: boolean;
+  node: OntologyLineageItemWithCounts;
+  searchQuery: string;
+  toggleNode: () => void;
+}
+
+/**
+ * TreeNodeRow Component
+ *
+ * A node's own row: toggle, term link, counts and the add-to-search button.
+ * Memoized because a tree can hold hundreds of rows with several tooltips each,
+ * and most updates (adding a term, loading children) affect one of them.
+ *
+ * Below `md` the row stacks: term on one line, counts right-aligned on the
+ * next, in line with the header's columns.
+ */
+const TreeNodeRow = React.memo(function TreeNodeRow({
+  addToSearch,
+  depth,
+  hasChildren,
+  isIncludedInSearch,
+  isLoading,
+  isToggled,
+  node,
+  searchQuery,
+  toggleNode,
+}: TreeNodeRowProps) {
+  return (
+    <Flex
+      flexDirection={{ base: 'column', md: 'row' }}
+      alignItems={{ base: 'stretch', md: 'center' }}
+      borderTop={depth !== 0 ? '0.25px solid' : 'none'}
+      borderColor='gray.200'
+      pl={getIndent(depth + 1)}
+      _hover={{
+        bg: 'blackAlpha.50',
+      }}
+    >
+      <Flex alignItems='center' flex={1} px={{ base: 2, md: 4 }} py={2}>
+        {hasChildren ? (
+          // The chevron is the real toggle control. Keeping the toggle as a
+          // dedicated <button> (rather than wrapping the whole row, term link
+          // included, in `as='button'`) avoids nesting the term <a> inside a
+          // button — axe's serious `nested-interactive` violation.
+          <IconButton
+            aria-label={formatText(
+              ONTOLOGY_BROWSER_COPY.tree.node.expandAriaLabel,
+              { label: node.label },
+            )}
+            aria-expanded={isToggled}
+            variant='ghost'
+            colorPalette='gray'
+            // v3's `xs` is v2's `sm` (32px).
+            size='xs'
+            cursor='pointer'
+            transform={isToggled ? 'rotate(90deg)' : ''}
+            color='currentColor'
+            // v3's ghost variant fills `[aria-expanded=true]`; v2 didn't.
+            _expanded={{
+              bg: 'transparent',
+              _hover: { bg: 'colorPalette.subtle' },
+            }}
+            onClick={toggleNode}
+          >
+            <FaAngleRight />
+          </IconButton>
+        ) : (
+          <Box mx={4}></Box>
+        )}
+        <Box
+          alignItems='flex-start'
+          flex={1}
+          fontWeight='normal'
+          lineHeight='moderate'
+          ml={2}
+          textAlign='left'
+          wordBreak='break-word'
+        >
+          <Text color='gray.600' fontSize='12px'>
+            {node.ontologyName} | {node.taxonId}
+          </Text>
+          <Tooltip
+            content={getTooltipContentByCountType('termCount')}
+            positioning={{ placement: 'bottom' }}
+          >
+            <Link
+              href={`/search?q=${
+                searchQuery && searchQuery !== '__all__'
+                  ? `(${searchQuery}) AND `
+                  : ''
+              }(species.identifier:${
+                node.taxonId
+              } OR infectiousAgent.identifier:${node.taxonId})`}
+              fontSize='xs'
+            >
+              <Icon as={FaMagnifyingGlass} mr={1.5} boxSize={3} />
+              {/* A span, not the default <p>: the link is inline, so a block
+                    child would drop the label onto its own line. */}
+              <Text
+                as='span'
+                color='currentColor'
+                fontWeight={node.state.selected ? 'semibold' : 'medium'}
+                lineHeight='inherit'
+                textAlign='left'
+                fontSize='xs'
+              >
+                {node.label}
+              </Text>
+            </Link>
+          </Tooltip>
+        </Box>
+      </Flex>
+      <Flex
+        alignItems='center'
+        px={{ base: 2, md: 4 }}
+        pt={{ base: 0, md: 2 }}
+        pb={2}
+      >
+        <HStack
+          flex={1}
+          alignItems='unset'
+          justifyContent='flex-end'
+          gap={3}
+          separator={<StackSeparator borderColor='gray.100' />}
+        >
+          <OntologyBrowserCountTag
+            loading={isLoading || node.countsStatus === 'loading'}
+            hasError={node.countsStatus === 'error'}
+            tooltipLabel={getTooltipContentByCountType('termCount')}
+          >
+            {node?.counts?.termCount?.toLocaleString() || 0}
+          </OntologyBrowserCountTag>
+          <OntologyBrowserCountTag
+            loading={isLoading || node.countsStatus === 'loading'}
+            hasError={node.countsStatus === 'error'}
+            tooltipLabel={getTooltipContentByCountType('termAndChildrenCount')}
+          >
+            {node?.counts?.termAndChildrenCount?.toLocaleString() || 0}
+          </OntologyBrowserCountTag>
+        </HStack>
+
+        <IconButton
+          ml={2}
+          aria-label={formatText(
+            isIncludedInSearch
+              ? ONTOLOGY_BROWSER_COPY.common.removeFromSearchListAriaLabel
+              : ONTOLOGY_BROWSER_COPY.tree.node.addToSearchListAriaLabel,
+            { label: node.label },
+          )}
+          // v3's `2xs` is v2's `xs` (24px).
+          size='2xs'
+          variant='outline'
+          onClick={e => {
+            e.stopPropagation();
+            addToSearch({
+              counts: node.counts,
+              label: node.label,
+              ontologyName: node.ontologyName,
+              taxonId: node.taxonId,
+            });
+          }}
+        >
+          {isIncludedInSearch ? <FaMinus /> : <FaPlus />}
+        </IconButton>
+      </Flex>
+    </Flex>
+  );
+});
 
 /**
  * TreeNode Component
@@ -57,19 +239,23 @@ const hasZeroCounts = (node: OntologyLineageItemWithCounts) =>
 export const TreeNode = (props: {
   addToSearch: TreeProps['addToSearch'];
   depth: number; //Depth level in the tree for indentation
+  expansions: Record<string, NodeExpansion>; // By taxon ID
   isIncludedInSearch: TreeProps['isIncludedInSearch'];
   lineage: TreeProps['lineage'];
   node: OntologyLineageItemWithCounts;
   params: TreeProps['params'];
+  updateExpansion: (taxonId: string, expansion: NodeExpansion) => void;
   updateLineage: (children: OntologyLineageItemWithCounts[]) => void;
 }) => {
   const {
     addToSearch,
     depth = 0,
+    expansions,
     isIncludedInSearch,
     lineage,
     node,
     params,
+    updateExpansion,
     updateLineage,
   } = props;
 
@@ -80,111 +266,106 @@ export const TreeNode = (props: {
       transformSettingsToLocalStorageConfig(DEFAULT_ONTOLOGY_BROWSER_SETTINGS),
   );
 
-  // Toggle the node's open/closed state and fetch children if open.
-  const [isToggled, setIsToggled] = useState(node.state.opened);
-
-  // State to manage the children fetched from the API
-  const [fetchedChildren, setFetchedChildren] = useState<
-    OntologyLineageItemWithCounts[]
-  >([]);
-
-  // State to manage the pagination fetched from the API
-  const [pagination, setPagination] = useState<Pick<
-    OntologyPagination,
-    'hasMore' | 'totalElements'
-  > | null>(null);
-
-  const [pageFrom, setPageFrom] = useState(0);
-  const [pageSize] = useState(SIZE);
+  // Children load once the user opens the node. Ancestors of the selected term
+  // start open without loading theirs.
   const {
-    error,
-    isLoading,
+    isToggled = node.state.opened,
+    isRequested = false,
+    pageFrom = 0,
+  }: Partial<NodeExpansion> = expansions[node.taxonId] ?? {};
+  const {
     data: childrenData,
-    refetch: fetchChildren,
+    error,
+    isFetching,
+    isPending,
+    isPlaceholderData,
   } = useQuery({
+    // Only what the request depends on. The node itself changes when its counts
+    // arrive.
     queryKey: [
       'fetch-descendants',
-      node,
-      node.taxonId,
-      node.id,
       node.ontologyName,
+      node.taxonId,
       params.q,
       pageFrom,
-      pageSize,
+      SIZE,
     ],
-    queryFn: () => {
+    queryFn: ({ signal }) =>
       //  Fetch children from the BioThings API for the NCBI Taxonomy
-      return fetchChildrenFromBioThingsAPI({
-        node,
-        q: params.q,
-        id: node.taxonId,
-        ontology: node.ontologyName,
-        size: pageSize,
-        from: pageFrom,
-      }).then(async data => {
-        return {
-          ...data,
-          children: await fetchPortalCounts(data.children, {
-            q: params.q,
-          }),
-        };
-      });
-      // return fetchChildrenFromOLSAPI({
-      //   node,
-      //   q: params.q,
-      //   id: node.taxonId,
-      //   ontology: node.ontologyName,
-      //   size: pageSize,
-      //   from: pageFrom,
-      // }).then(async data => ({
-      //   ...data,
-      //   children: await fetchPortalCounts(data.children, {
-      //     q: params.q,
-      //   }),
-      // }));
-    },
+      fetchChildrenFromBioThingsAPI(
+        {
+          node,
+          q: params.q,
+          id: node.taxonId,
+          ontology: node.ontologyName,
+          size: SIZE,
+          from: pageFrom,
+        },
+        signal,
+      ),
+    enabled: node.hasChildren && isRequested,
+    // Keeps the pagination details while the next page loads.
+    placeholderData: keepPreviousData,
     refetchOnWindowFocus: false,
-    refetchOnMount: true,
-    enabled: node.hasChildren && pageFrom > 0,
+    staleTime: ONTOLOGY_STALE_TIME,
   });
+  const isLoading = isFetching && (isPending || isPlaceholderData);
+  const pagination = childrenData?.pagination;
+
+  // The last page fetched.
+  const children = childrenData?.children ?? NO_CHILDREN;
+
+  // Their counts in one request, where possible.
+  const { data: childrenCounts, isLoading: isLoadingCounts } = useQuery({
+    queryKey: [
+      'ontology-browser-children-counts',
+      node.taxonId,
+      children.map(child => child.taxonId),
+    ],
+    queryFn: ({ signal }) =>
+      fetchChildrenCounts(node.taxonId, children, signal),
+    enabled: !!childrenData?.canCountTogether && children.length > 0,
+    refetchOnWindowFocus: false,
+    // On failure, each child's counts are requested separately instead.
+    retry: false,
+    staleTime: ONTOLOGY_STALE_TIME,
+  });
+  const childrenWithHints = useMemo(
+    () =>
+      childrenCounts
+        ? children.map(child => ({
+            ...child,
+            countsHint: childrenCounts[child.taxonId] ?? child.countsHint,
+          }))
+        : children,
+    [children, childrenCounts],
+  );
+
+  // Names show right away, counts follow.
+  const fetchedChildren = useNodeCounts(childrenWithHints, params.q, {
+    enabled: !isLoadingCounts,
+    waitForAll: true,
+  });
+
+  const isCounting = fetchedChildren.some(
+    child => child.countsStatus === 'loading',
+  );
 
   // Toggle the node's open/closed state and fetch children if opening.
   const toggleNode = useCallback(() => {
-    if (node.hasChildren && !isToggled) {
-      fetchChildren();
-    }
-    setIsToggled(!isToggled);
-  }, [fetchChildren, isToggled, node.hasChildren]);
+    updateExpansion(node.taxonId, {
+      isToggled: !isToggled,
+      isRequested: isRequested || !isToggled,
+      pageFrom,
+    });
+  }, [isRequested, isToggled, node.taxonId, pageFrom, updateExpansion]);
 
-  useEffect(() => {
-    if (childrenData) {
-      const { children, pagination } = childrenData || {};
-      if (isToggled && children && children.length > 0) {
-        setFetchedChildren(children);
-        setPagination({
-          hasMore: pagination.hasMore,
-          totalElements: pagination.totalElements,
-        });
-      } else {
-        setFetchedChildren([]);
-      }
-    }
-  }, [childrenData, isToggled, params.id]);
-
-  // Update the lineage when the children are fetched.
+  // Update the lineage when the children or their counts are fetched.
   useEffect(() => {
     if (isToggled && fetchedChildren.length > 0) {
       updateLineage(fetchedChildren);
     }
-  }, [params.id, isToggled, fetchedChildren, node.id, updateLineage]);
-
-  // Reset the toggle state the params.id changes
-  useEffect(() => {
-    if (params.id !== node.id.toString()) {
-      setIsToggled(node.state.opened);
-      setFetchedChildren([]);
-    }
-  }, [node.id, node.state.opened, params.id]);
+  }, [isToggled, fetchedChildren, updateLineage]);
 
   // List of children nodes sorted by term count and filtered by hideEmptyCounts configuration
   const sortedChildrenList = useMemo(() => {
@@ -239,144 +420,17 @@ export const TreeNode = (props: {
   }
   return (
     <List.Item>
-      {/* Below `md` the row stacks: term on one line, counts right-aligned
-          on the next, in line with the header's columns. */}
-      <Flex
-        flexDirection={{ base: 'column', md: 'row' }}
-        alignItems={{ base: 'stretch', md: 'center' }}
-        borderTop={depth !== 0 ? '0.25px solid' : 'none'}
-        borderColor='gray.200'
-        pl={getIndent(depth + 1)}
-        _hover={{
-          bg: 'blackAlpha.50',
-        }}
-      >
-        <Flex alignItems='center' flex={1} px={{ base: 2, md: 4 }} py={2}>
-          {sortedChildrenList.length > 0 || node.hasChildren ? (
-            // The chevron is the real toggle control. Keeping the toggle as a
-            // dedicated <button> (rather than wrapping the whole row, term link
-            // included, in `as='button'`) avoids nesting the term <a> inside a
-            // button — axe's serious `nested-interactive` violation.
-            <IconButton
-              aria-label={formatText(
-                ONTOLOGY_BROWSER_COPY.tree.node.expandAriaLabel,
-                { label: node.label },
-              )}
-              aria-expanded={isToggled}
-              variant='ghost'
-              colorPalette='gray'
-              // v3's `xs` is v2's `sm` (32px).
-              size='xs'
-              cursor='pointer'
-              transform={isToggled ? 'rotate(90deg)' : ''}
-              color='currentColor'
-              // v3's ghost variant fills `[aria-expanded=true]`; v2 didn't.
-              _expanded={{
-                bg: 'transparent',
-                _hover: { bg: 'colorPalette.subtle' },
-              }}
-              onClick={toggleNode}
-            >
-              <FaAngleRight />
-            </IconButton>
-          ) : (
-            <Box mx={4}></Box>
-          )}
-          <Box
-            alignItems='flex-start'
-            flex={1}
-            fontWeight='normal'
-            lineHeight='moderate'
-            ml={2}
-            textAlign='left'
-            wordBreak='break-word'
-          >
-            <Text color='gray.600' fontSize='12px'>
-              {node.ontologyName} | {node.taxonId}
-            </Text>
-            <Tooltip
-              content={getTooltipContentByCountType('termCount')}
-              positioning={{ placement: 'bottom' }}
-            >
-              <Link
-                href={`/search?q=${
-                  params.q && params.q !== '__all__' ? `(${params.q}) AND ` : ''
-                }(species.identifier:${
-                  node.taxonId
-                } OR infectiousAgent.identifier:${node.taxonId})`}
-                fontSize='xs'
-              >
-                <Icon as={FaMagnifyingGlass} mr={1.5} boxSize={3} />
-                {/* A span, not the default <p>: the link is inline, so a block
-                    child would drop the label onto its own line. */}
-                <Text
-                  as='span'
-                  color='currentColor'
-                  fontWeight={node.state.selected ? 'semibold' : 'medium'}
-                  lineHeight='inherit'
-                  textAlign='left'
-                  fontSize='xs'
-                >
-                  {node.label}
-                </Text>
-              </Link>
-            </Tooltip>
-          </Box>
-        </Flex>
-        <Flex
-          alignItems='center'
-          px={{ base: 2, md: 4 }}
-          pt={{ base: 0, md: 2 }}
-          pb={2}
-        >
-          <HStack
-            flex={1}
-            alignItems='unset'
-            justifyContent='flex-end'
-            gap={3}
-            separator={<StackSeparator borderColor='gray.100' />}
-          >
-            <OntologyBrowserCountTag
-              loading={isLoading}
-              tooltipLabel={getTooltipContentByCountType('termCount')}
-            >
-              {node?.counts?.termCount?.toLocaleString() || 0}
-            </OntologyBrowserCountTag>
-            <OntologyBrowserCountTag
-              loading={isLoading}
-              tooltipLabel={getTooltipContentByCountType(
-                'termAndChildrenCount',
-              )}
-            >
-              {node?.counts?.termAndChildrenCount?.toLocaleString() || 0}
-            </OntologyBrowserCountTag>
-          </HStack>
-
-          <IconButton
-            ml={2}
-            aria-label={formatText(
-              isIncludedInSearch(node.taxonId)
-                ? ONTOLOGY_BROWSER_COPY.common.removeFromSearchListAriaLabel
-                : ONTOLOGY_BROWSER_COPY.tree.node.addToSearchListAriaLabel,
-              { label: node.label },
-            )}
-            // v3's `2xs` is v2's `xs` (24px).
-            size='2xs'
-            variant='outline'
-            onClick={e => {
-              e.stopPropagation();
-              addToSearch({
-                counts: node.counts,
-                label: node.label,
-                ontologyName: node.ontologyName,
-                taxonId: node.taxonId,
-              });
-            }}
-          >
-            {isIncludedInSearch(node.taxonId) ? <FaMinus /> : <FaPlus />}
-          </IconButton>
-        </Flex>
-      </Flex>
+      <TreeNodeRow
+        addToSearch={addToSearch}
+        depth={depth}
+        hasChildren={sortedChildrenList.length > 0 || node.hasChildren}
+        isIncludedInSearch={isIncludedInSearch(node.taxonId)}
+        isLoading={isLoading}
+        isToggled={isToggled}
+        node={node}
+        searchQuery={params.q}
+        toggleNode={toggleNode}
+      />
       {isToggled && sortedChildrenList.length > 0 ? (
         <List.Root id='children-list' ps={0}>
           {sortedChildrenList.map(child => (
@@ -388,6 +442,8 @@ export const TreeNode = (props: {
               params={params}
               lineage={lineage}
               depth={depth + 1}
+              expansions={expansions}
+              updateExpansion={updateExpansion}
               updateLineage={updateLineage}
             />
           ))}
@@ -431,11 +487,18 @@ export const TreeNode = (props: {
                 node={node}
                 numChildrenDisplayed={sortedChildrenList.length}
                 totalElements={pagination?.totalElements || 0}
-                disabled={isLoading}
+                // Moving on before this page's counts are in would drop them.
+                disabled={isLoading || isCounting}
                 // Advance by page index, not by displayed count: children
                 // hidden by `hideEmptyCounts` make the visible list shorter
                 // than the pages fetched.
-                onShowMore={() => setPageFrom(page => page + 1)}
+                onShowMore={() =>
+                  updateExpansion(node.taxonId, {
+                    isToggled,
+                    isRequested,
+                    pageFrom: pageFrom + 1,
+                  })
+                }
               />
             </List.Item>
           )}

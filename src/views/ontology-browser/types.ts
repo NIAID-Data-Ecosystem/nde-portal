@@ -45,7 +45,7 @@ export interface OLSAPIResponseItem {
 }
 
 export interface OntologyChildrenRequestParams {
-  node: OntologyLineageItem;
+  node: OntologyLineageItemWithCounts;
   q: string;
   id: string;
   ontology: string;
@@ -74,6 +74,11 @@ export interface OntologyLineageItem {
     selected: boolean;
   };
   taxonId: string;
+  // What's known about the counts before fetching them, to pick the cheapest
+  // requests: one or both of the counts, or that they may be very large.
+  countsHint?:
+    | { termAndChildrenCount: number; termCount?: number }
+    | 'maybe-large';
 }
 
 export interface CountsType {
@@ -83,6 +88,8 @@ export interface CountsType {
 
 export interface OntologyLineageItemWithCounts extends OntologyLineageItem {
   counts?: CountsType;
+  // Set while `counts` is missing: still being fetched, or the request failed.
+  countsStatus?: 'loading' | 'error';
 }
 
 export interface OntologyPagination {

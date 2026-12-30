@@ -1,11 +1,11 @@
 import axios from 'axios';
-import Bottleneck from 'bottleneck';
-import { fetchSearchResults } from 'src/utils/api';
+import { fetchSearchResults, Params } from 'src/utils/api';
 
 import {
   BioThingsDetailedLineageAPIResponseItem,
   BioThingsLineageAPIResponseItem,
   BioThingsNotFoundItem,
+  CountsType,
   OLSAPIResponseItem,
   OntologyChildrenRequestParams,
   OntologyLineageItem,
@@ -13,6 +13,7 @@ import {
   OntologyLineageRequestParams,
   OntologyPagination,
 } from '../types';
+import { enqueueRequest } from './request-queue';
 
 export type OntologyOption = {
   name: string;
@@ -241,6 +242,7 @@ export const formatIRI = (
 
 export const fetchLineageFromBioThingsAPI = async (
   params: OntologyLineageRequestParams,
+  signal?: AbortSignal,
 ): Promise<{ lineage: OntologyLineageItem[] }> => {
   if (!params?.id) {
     throw new Error('No id provided');
@@ -249,6 +251,7 @@ export const fetchLineageFromBioThingsAPI = async (
     // Fetch lineage data from the BioThings API
     const lineageAPIResponse: BioThingsLineageAPIResponseItem = await axios.get(
       `${BIOTHINGS_API_URL}/taxon/${params.id}?include_children`,
+      { signal },
     );
     const rawLineageData = lineageAPIResponse.data.lineage;
 
@@ -280,6 +283,7 @@ export const fetchLineageFromBioThingsAPI = async (
           accept: 'application/json',
           'Content-Type': 'application/json',
         },
+        signal,
       },
     );
     const processedLineage = detailedLineageData
@@ -301,16 +305,69 @@ export const fetchLineageFromBioThingsAPI = async (
             selected: idx == 0, // select the first node (most specific) by default
           },
           taxonId,
+          countsHint: 'maybe-large' as const,
         };
       })
       .reverse(); // reverse the array to start from the root node.
     // Return or process the POST response
     return { lineage: processedLineage };
   } catch (error: any) {
-    console.error('Error in fetching BioThings data:', error.message);
+    if (!signal?.aborted) {
+      console.error('Error in fetching BioThings data:', error.message);
+    }
     throw error;
   }
 };
+
+const ROOT_TAXON_ID = 1;
+
+const isUnfiltered = (q?: string) => !q || q === '__all__';
+
+// An entry of the `lineage` facet's `childTaxonCounts`. `count` includes
+// sub-terms. API versions before `directCount` leave it out.
+interface ChildTaxonCount {
+  taxonId: number;
+  count: number;
+  directCount?: number;
+}
+
+/**
+ * Query params for a taxon's portal counts (the API's `lineage` facet).
+ *
+ * The facet only counts records that mention the taxon, but with `__all__` the
+ * API still aggregates over the whole index, which takes several seconds per
+ * taxon. Matching just those records gives the same counts much faster.
+ *
+ * Left as is:
+ * - the root taxon: too many records match for narrowing to help.
+ * - user queries: combining free text with other clauses changes what the API
+ *   matches, and so the counts.
+ */
+export const getLineageCountsParams = (taxonId: number, q?: string) => {
+  return {
+    q:
+      q && !isUnfiltered(q)
+        ? q
+        : taxonId === ROOT_TAXON_ID
+        ? '__all__'
+        : `_meta.lineage.taxon:${taxonId} OR species.identifier:${taxonId} OR infectiousAgent.identifier:${taxonId}`,
+    size: 0,
+    lineage: taxonId,
+  };
+};
+
+/**
+ * From about this many matching records, the `lineage` facet takes a second or
+ * more (close to five for the largest taxa) unless the API has it cached.
+ */
+const LARGE_TAXON_COUNT = 500_000;
+
+/**
+ * Asks for all of a taxon's children that have datasets, not just the top 10,
+ * so that they can be ordered across pages. This is the API's maximum: it
+ * rejects anything higher. API versions without `lineage_size` ignore it.
+ */
+const MAX_LINEAGE_SIZE = 50_000;
 
 /**
  * [fetchChildrenFromBioThingsAPI]: Fetch the children information for a given ontology ID from the OLS API [docs](https://www.ebi.ac.uk/ols4/help)
@@ -328,29 +385,61 @@ export const fetchChildrenFromBioThingsAPI = async (
 ): Promise<{
   children: OntologyLineageItem[];
   pagination: OntologyPagination;
+  // Whether `fetchChildrenCounts` is worth calling for these children.
+  canCountTogether?: boolean;
 }> => {
   if (!params?.id) {
     throw new Error('No ID provided for the OLS API request.');
   }
 
   try {
-    // Fetch the children with counts from the portal data.
-    const childrenWithCounts: { taxonId: number; count: number }[] =
-      await fetchSearchResults({
-        q: params.q ? params.q : '__all__',
-        size: 0,
-        lineage: +params.node.id,
-      }).then(response => {
-        return response?.facets.lineage.children.childTaxonCounts;
-      });
-
     // Fetch children data from the BioThings API. Only these can render under
     // this node: the tree attaches a child by its BioThings `parent_taxid`.
-    const biothingsChildrenIds: number[] = await axios
-      .get(`${BIOTHINGS_API_URL}/taxon/${params.id}?include_children`)
+    const childrenIdsRequest: Promise<number[]> = axios
+      .get(`${BIOTHINGS_API_URL}/taxon/${params.id}?include_children`, {
+        signal,
+      })
       .then(res =>
         Array.isArray(res?.data?.children) ? res.data.children : [],
       );
+
+    // The portal counts decide which children go on the first page. They're slow
+    // for a large node, and not needed when all of its children fit on one page.
+    const nodeCount = params.node.counts?.termAndChildrenCount;
+    const isLargeNode =
+      nodeCount === undefined || nodeCount >= LARGE_TAXON_COUNT;
+    const isSinglePage =
+      isLargeNode && (await childrenIdsRequest).length <= params.size;
+
+    const [childrenWithCounts, biothingsChildrenIds]: [
+      ChildTaxonCount[],
+      number[],
+    ] = await Promise.all([
+      isSinglePage
+        ? []
+        : // Fetch the children with counts from the portal data.
+          fetchSearchResults(
+            {
+              ...getLineageCountsParams(+params.node.id, params.q),
+              lineage_size: MAX_LINEAGE_SIZE,
+            },
+            signal,
+          ).then(
+            response => response?.facets.lineage.children.childTaxonCounts,
+          ),
+      childrenIdsRequest,
+    ]);
+    const portalCounts = new Map(
+      childrenWithCounts.map(child => [`${child.taxonId}`, child]),
+    );
+    // Without a user query, the request above only matches records in this node's
+    // lineage. Some records mention a child but have no lineage, so its
+    // `directCount` is too low then.
+    const hasDirectCounts = childrenWithCounts.some(
+      child => child.directCount !== undefined,
+    );
+    const areDirectCountsExact = !isUnfiltered(params.q);
+
     const biothingsChildrenSet = new Set(biothingsChildrenIds.map(Number));
 
     // Children with portal datasets go first (by count). Skip portal ids that
@@ -410,6 +499,7 @@ export const fetchChildrenFromBioThingsAPI = async (
           accept: 'application/json',
           'Content-Type': 'application/json',
         },
+        signal,
       },
     );
 
@@ -423,11 +513,7 @@ export const fetchChildrenFromBioThingsAPI = async (
         // Must set the parent to empty string if it is the root node.
         const isRootNode = item.parent_taxid === item.taxid;
         const taxonId = item.taxid.toString();
-        // get counts from portal if not 0
-        const portalDetails = childrenWithCounts.find(
-          ({ taxonId }) => taxonId === item.taxid,
-        );
-
+        const portalChild = portalCounts.get(taxonId);
         return {
           id: taxonId,
           commonName: item?.genbank_common_name || item?.common_name || '',
@@ -442,12 +528,24 @@ export const fetchChildrenFromBioThingsAPI = async (
             selected: idx == 0, // select the first node (most specific) by default
           },
           taxonId,
+          countsHint:
+            portalChild !== undefined
+              ? {
+                  termAndChildrenCount: portalChild.count,
+                  termCount: areDirectCountsExact
+                    ? portalChild.directCount
+                    : undefined,
+                }
+              : isSinglePage
+              ? ('maybe-large' as const)
+              : undefined,
         };
-      })
-      .reverse(); // reverse the array to start from the root node.
+      });
     // Return or process the POST response
     return {
       children: processedChildrenData,
+      canCountTogether:
+        hasDirectCounts && !areDirectCountsExact && !isLargeNode,
       pagination: {
         hasMore: allChildrenIds.length > (params.from + 1) * params.size,
         numPage: params.from,
@@ -456,9 +554,51 @@ export const fetchChildrenFromBioThingsAPI = async (
       },
     };
   } catch (error: any) {
-    console.error('Error in fetching from the BioThings API:', error.message);
+    if (!signal?.aborted) {
+      console.error('Error in fetching from the BioThings API:', error.message);
+    }
     throw error;
   }
+};
+
+/**
+ * [fetchChildrenCounts]: Fetch both counts of a page of children in one request,
+ * when there is no user query.
+ *
+ * Matches the records of these children only, whether or not they have a
+ * lineage. That gives the same counts as `__all__`, which takes several seconds.
+ *
+ * @returns Counts by taxon ID, without the children the API doesn't list.
+ */
+export const fetchChildrenCounts = async (
+  parentId: string,
+  children: OntologyLineageItem[],
+  signal?: AbortSignal,
+): Promise<Record<string, Required<CountsType>>> => {
+  const ids = `(${children.map(({ taxonId }) => taxonId).join(' OR ')})`;
+  const response = await enqueueRequest(
+    () =>
+      fetchSearchResults(
+        {
+          q: `_meta.lineage.taxon:${ids} OR species.identifier:${ids} OR infectiousAgent.identifier:${ids}`,
+          size: 0,
+          lineage: +parentId,
+          lineage_size: MAX_LINEAGE_SIZE,
+        },
+        signal,
+      ),
+    { signal },
+  );
+  const requested = new Set(children.map(({ taxonId }) => taxonId));
+  const counts: ChildTaxonCount[] =
+    response?.facets?.lineage?.children?.childTaxonCounts ?? [];
+  return Object.fromEntries(
+    counts.flatMap(({ taxonId, count, directCount }) =>
+      requested.has(`${taxonId}`) && directCount !== undefined
+        ? [[taxonId, { termCount: directCount, termAndChildrenCount: count }]]
+        : [],
+    ),
+  );
 };
 
 /**
@@ -643,75 +783,94 @@ export const fetchChildrenFromOLSAPI = async (
  * - The number of datasets directly associated with the node (term count).
  * - The total number of datasets associated with the node and its children (lineage count).
  * Also check if node hasChildren
+ *
+ * The `lineage` facet has both counts in one request, but is slow for large
+ * taxa. The totals of two filtered searches are the same numbers, and fast for
+ * any taxon. `node.countsHint` decides which to use, and counts it already has
+ * aren't requested.
+ *
  * @param lineage - An array of ontology lineage items.
  * @param params - The search parameters used to fetch the counts.
+ * @param options.isBackground - Let other count requests go first. For counts
+ * that aren't on screen, so they don't hold up a node the user expands.
+ * @param options.signal - Aborts the requests, including those still queued.
  * @returns An array of lineage items with counts.
  */
-
-// --- Configure the limiter ---
-// minTime: 100ms → max 10 requests per second
-// maxConcurrent: 3 → up to 3 requests in parallel
-const limiter = new Bottleneck({
-  minTime: 100,
-  maxConcurrent: 2,
-});
 export const fetchPortalCounts = async (
   lineage: OntologyLineageItem[],
   params: { q?: string },
+  {
+    isBackground = false,
+    signal,
+  }: { isBackground?: boolean; signal?: AbortSignal } = {},
 ): Promise<OntologyLineageItemWithCounts[]> => {
-  try {
-    const processNode = async (node: OntologyLineageItem) => {
-      // Extract the numeric taxon ID from the node
-      const numericTaxonId = +node.taxonId.replace(/[^0-9]/g, '');
+  const search = (searchParams: Params) =>
+    enqueueRequest(() => fetchSearchResults(searchParams, signal), {
+      isBackground,
+      signal,
+    });
 
-      const lineageQueryResponse = await fetchSearchResults({
-        q: params.q ? params.q : '__all__',
-        size: 0,
-        lineage: numericTaxonId,
-      });
+  // Number of records of the user's query that match a filter. A filter, unlike
+  // an added clause, doesn't change what the query itself matches.
+  const fetchTotal = async (filter: string): Promise<number> => {
+    const response = await search({
+      q: params.q || '__all__',
+      extra_filter: filter,
+      size: 0,
+    });
+    if (typeof response?.total !== 'number') {
+      throw new Error(`No total returned for ${filter}`);
+    }
+    return response.total;
+  };
 
-      // Extract counts for datasets directly related to this taxon ID
-      const directTermCount =
-        lineageQueryResponse?.facets?.lineage?.totalRecords || 0;
+  const processNode = async (
+    node: OntologyLineageItem,
+  ): Promise<OntologyLineageItemWithCounts> => {
+    // Extract the numeric taxon ID from the node
+    const taxonId = +node.taxonId.replace(/[^0-9]/g, '');
 
-      // Extract the total number of datasets associated with this taxon ID and
-      // its children.
-      const termAndChildrenCount =
-        lineageQueryResponse?.facets?.lineage?.totalLineageRecords || 0;
-
-      // Extract counts for datasets where this taxon ID is a parent
-      // const childTermsCount =
-      //   lineageQueryResponse?.facets?.lineage?.children
-      //     ?.totalUniqueChildRecords || 0;
-
-      // Determine if the node has child taxon IDs.
-      // [NOTE]: This only checks if the node has children in the NDE API.
-      const hasChildTaxons =
-        lineageQueryResponse?.facets?.lineage?.children?.childTaxonCounts
-          ?.length > 0;
-
-      // Return the updated node with counts and child status
+    if (node.countsHint) {
+      const known: CountsType =
+        node.countsHint === 'maybe-large' ? {} : node.countsHint;
+      const [termCount, termAndChildrenCount] = await Promise.all([
+        known.termCount ??
+          fetchTotal(
+            `species.identifier:${taxonId} OR infectiousAgent.identifier:${taxonId}`,
+          ),
+        known.termAndChildrenCount ??
+          fetchTotal(`_meta.lineage.taxon:${taxonId}`),
+      ]);
       return {
         ...node,
-        hasChildren:
-          node.hasChildren ||
-          hasChildTaxons ||
-          termAndChildrenCount > directTermCount,
-        counts: {
-          termCount: directTermCount,
-          // Total unique child records + total records with this actual term id.
-          termAndChildrenCount,
-        },
+        hasChildren: node.hasChildren || termAndChildrenCount > termCount,
+        counts: { termCount, termAndChildrenCount },
       };
+    }
+
+    const response = await search(getLineageCountsParams(taxonId, params.q));
+    const facet = response?.facets?.lineage;
+    // Datasets directly related to this taxon ID
+    const termCount = facet?.totalRecords || 0;
+    // Datasets associated with this taxon ID and its children
+    const termAndChildrenCount = facet?.totalLineageRecords || 0;
+    return {
+      ...node,
+      hasChildren:
+        node.hasChildren ||
+        // [NOTE]: This only checks if the node has children in the NDE API.
+        facet?.children?.childTaxonCounts?.length > 0 ||
+        termAndChildrenCount > termCount,
+      counts: { termCount, termAndChildrenCount },
     };
+  };
 
-    const lineageWithCounts = await Promise.all(
-      lineage.map(node => limiter.schedule(() => processNode(node))),
-    );
-
-    return lineageWithCounts;
+  try {
+    return await Promise.all(lineage.map(processNode));
   } catch (error: any) {
-    console.error('Error in fetching Portal counts data:', error.message);
+    if (!signal?.aborted) {
+      console.error('Error in fetching Portal counts data:', error.message);
+    }
     throw error;
   }
 };

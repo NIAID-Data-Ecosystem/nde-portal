@@ -26,16 +26,17 @@ export const sortChildrenList = (
   childrenList: OntologyLineageItemWithCounts[],
 ) => {
   const sorted = childrenList.sort((a, b) => {
-    if (!a?.counts || !b?.counts) return 0;
-    if (
-      a?.counts?.termCount === undefined ||
-      b?.counts?.termCount === undefined
-    )
-      return 0;
+    const aCount = a?.counts?.termCount;
+    const bCount = b?.counts?.termCount;
+
+    // Nodes without counts (loading or failed) go last.
+    if (aCount === undefined || bCount === undefined) {
+      return Number(aCount === undefined) - Number(bCount === undefined);
+    }
 
     // First, sort by `counts.term` in descending order
-    if (a.counts.termCount !== b.counts.termCount) {
-      return b.counts.termCount - a.counts.termCount;
+    if (aCount !== bCount) {
+      return bCount - aCount;
     }
 
     // // Then, sort by `term+children` in descending order
@@ -48,7 +49,43 @@ export const sortChildrenList = (
   return sorted;
 };
 
-// Update lineage with new children
+// Takes the counts (or their status) from `incoming`. Returns `node` itself when
+// nothing changed, so that memoized rows don't re-render.
+const updateCounts = (
+  node: OntologyLineageItemWithCounts,
+  incoming?: OntologyLineageItemWithCounts,
+): OntologyLineageItemWithCounts => {
+  if (incoming?.counts) {
+    const isUnchanged =
+      node.counts?.termCount === incoming.counts.termCount &&
+      node.counts?.termAndChildrenCount ===
+        incoming.counts.termAndChildrenCount;
+    return isUnchanged
+      ? node
+      : {
+          ...node,
+          counts: incoming.counts,
+          countsStatus: undefined,
+          hasChildren: node.hasChildren || incoming.hasChildren,
+        };
+  }
+  // Counts already shown stay until there are new ones.
+  if (
+    !node.counts &&
+    incoming?.countsStatus &&
+    incoming.countsStatus !== node.countsStatus
+  ) {
+    return { ...node, countsStatus: incoming.countsStatus };
+  }
+  return node;
+};
+
+/**
+ * Adds children to a lineage. Nodes already in it keep their place and their
+ * open/selected state, and only take the children data's counts.
+ *
+ * @returns - The previous lineage itself when nothing changed.
+ */
 export const mergePreviousLineageWithChildrenData = (
   previousLineage: OntologyLineageItemWithCounts[] | null,
   childrenData: OntologyLineageItemWithCounts[],
@@ -58,15 +95,18 @@ export const mergePreviousLineageWithChildrenData = (
   // If no children, return previous lineage as it is
   if (childrenData.length === 0) return previousLineage;
 
-  // Use a Set for faster lookup of existing taxonId values
-  const existingTaxonIds = new Set(previousLineage.map(node => node.taxonId));
+  const childrenById = new Map(childrenData.map(node => [node.taxonId, node]));
+  const updatedLineage = previousLineage.map(node =>
+    updateCounts(node, childrenById.get(node.taxonId)),
+  );
 
-  // Filter out childrenData that are already in the previousLineage
-  const filteredChildren = childrenData.filter(
+  const existingTaxonIds = new Set(previousLineage.map(node => node.taxonId));
+  const newChildren = childrenData.filter(
     child => !existingTaxonIds.has(child.taxonId),
   );
 
-  // If no childrenData left after filtering, return previous lineage as it is
-  if (filteredChildren.length === 0) return previousLineage;
-  return [...previousLineage, ...filteredChildren];
+  const isUnchanged =
+    newChildren.length === 0 &&
+    updatedLineage.every((node, index) => node === previousLineage[index]);
+  return isUnchanged ? previousLineage : [...updatedLineage, ...newChildren];
 };
