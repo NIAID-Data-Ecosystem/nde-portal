@@ -15,6 +15,7 @@ import {
   PageContainer,
   PageContent,
 } from 'src/components/page-container';
+import { SearchBarSection } from 'src/components/page-container/components/search/search-bar-section';
 import { SiteConfig } from 'src/components/page-container/types';
 import Sections from 'src/components/resource-sections';
 import { Sidebar } from 'src/components/resource-sections/components/sidebar';
@@ -141,7 +142,7 @@ const ResourcePage: NextPage = () => {
             Array.isArray(id) ? id[0].toLowerCase() : id?.toLowerCase()
           }`,
         })}
-        includeSearchBar
+        searchBar={<SearchBarSection />}
       >
         <PageContent>
           <Flex

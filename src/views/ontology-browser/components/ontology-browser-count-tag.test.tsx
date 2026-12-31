@@ -34,6 +34,17 @@ describe('OntologyBrowserCountTag', () => {
     expect(screen.getByText('1,234')).toBeInTheDocument();
   });
 
+  it('says so when the count could not be loaded', () => {
+    render(
+      <OntologyBrowserCountTag tooltipLabel='Exact matches' hasError>
+        0
+      </OntologyBrowserCountTag>,
+    );
+
+    expect(screen.getByText('Count unavailable')).toBeInTheDocument();
+    expect(screen.queryByText('0')).not.toBeInTheDocument();
+  });
+
   it('shows a spinner instead of the count while loading', () => {
     const { container } = render(
       <OntologyBrowserCountTag tooltipLabel='Exact matches' loading>

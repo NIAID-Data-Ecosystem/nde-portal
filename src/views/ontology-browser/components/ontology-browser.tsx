@@ -11,17 +11,15 @@ import { useQuery } from '@tanstack/react-query';
 import GLOBAL_COPY from 'configs/content/global.json';
 import ONTOLOGY_BROWSER_COPY from 'configs/content/ontology-browser.json';
 import { useRouter } from 'next/router';
-import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import React, { useCallback, useMemo, useState } from 'react';
 import { useLocalStorage } from 'usehooks-ts';
 
+import { ONTOLOGY_STALE_TIME, useNodeCounts } from '../hooks/useNodeCounts';
 import {
   OntologyLineageItemWithCounts,
   OntologyLineageRequestParams,
 } from '../types';
-import {
-  fetchLineageFromBioThingsAPI,
-  fetchPortalCounts,
-} from '../utils/api-helpers';
+import { fetchLineageFromBioThingsAPI } from '../utils/api-helpers';
 import { mergePreviousLineageWithChildrenData } from '../utils/ontology-helpers';
 import {
   COUNT_COLUMN_WIDTH,
@@ -33,12 +31,15 @@ import {
   OntologyBrowserSettings,
 } from './settings';
 import { transformSettingsToLocalStorageConfig } from './settings/helpers';
-import { Tree } from './tree';
+import { Tree, TreeProps } from './tree';
 import { OntologyTreeBreadcrumbs } from './tree/components/breadcrumbs';
 import {
   OntologyTreeHeaderItem,
   OntologyTreeHeaders,
 } from './tree/components/tree-headers';
+
+// Lineages longer than this start condensed, when that setting is on.
+const MAX_VISIBLE_NODES = 5;
 
 export const OntologyBrowser = ({
   searchList,
@@ -62,14 +63,6 @@ export const OntologyBrowser = ({
     transformSettingsToLocalStorageConfig(DEFAULT_ONTOLOGY_BROWSER_SETTINGS),
   );
 
-  // State to manage the ontology tree lineage
-  const [lineage, setLineage] = useState<
-    OntologyLineageItemWithCounts[] | null
-  >(null);
-
-  // Index of the node used for the condensed view
-  const [showFromIndex, setShowFromIndex] = useState(0);
-
   // Extract the query ID from the router, defaulting to the root taxon ID
   const router = useRouter();
   const id = router.query.id || '1';
@@ -84,101 +77,109 @@ export const OntologyBrowser = ({
     };
   }, [id, router.query.q, ontology]);
 
+  // Identifies what the tree shows. Loaded children and expanded rows belong to
+  // one scope, so a new term or query never shows the previous one's counts.
+  const scope = JSON.stringify(queryParams);
+
   // --- 1. Fetch lineage structure (no counts yet) ---
   const {
     data: ontologyLineageData,
-    error: biothingsError,
-    isLoading: biothingsIsLoading,
+    error,
+    isLoading,
   } = useQuery({
-    queryKey: ['ontology-browser-structure', queryParams],
-    queryFn: () =>
-      fetchLineageFromBioThingsAPI({
-        id: queryParams.id,
-        ontology: queryParams.ontology,
-      }),
+    // Without `q`: it only affects counts.
+    queryKey: [
+      'ontology-browser-structure',
+      queryParams.id,
+      queryParams.ontology,
+    ],
+    queryFn: ({ signal }) =>
+      fetchLineageFromBioThingsAPI(
+        { id: queryParams.id, ontology: queryParams.ontology },
+        signal,
+      ),
     enabled: router.isReady && !!queryParams.id,
     refetchOnWindowFocus: false,
     refetchOnMount: false,
+    staleTime: ONTOLOGY_STALE_TIME,
   });
 
   // --- 2. Split visible vs hidden nodes ---
-  const MAX_VISIBLE_NODES = 5;
+  const isCondensed = !!viewSettings?.isCondensed;
+  const lineageLength = ontologyLineageData?.lineage.length ?? 0;
+  const condensedStartIndex =
+    isCondensed && lineageLength > MAX_VISIBLE_NODES ? lineageLength - 3 : 0;
 
-  const visibleLineage = useMemo(() => {
-    if (!ontologyLineageData) return [];
-    const lineage = ontologyLineageData.lineage;
-    const condensedStartIndex =
-      viewSettings?.isCondensed && lineage.length > MAX_VISIBLE_NODES
-        ? lineage.length - 3
-        : 0;
-    return lineage.slice(condensedStartIndex);
-  }, [ontologyLineageData, viewSettings?.isCondensed]);
+  const [visibleLineage, hiddenLineage] = useMemo(() => {
+    const nodes = ontologyLineageData?.lineage ?? [];
+    return [
+      nodes.slice(condensedStartIndex),
+      nodes.slice(0, condensedStartIndex),
+    ];
+  }, [ontologyLineageData, condensedStartIndex]);
 
-  const hiddenLineage = useMemo(() => {
-    if (!ontologyLineageData) return [];
-    const lineage = ontologyLineageData.lineage;
-    return lineage.slice(0, lineage.length - visibleLineage.length);
-  }, [ontologyLineageData, visibleLineage]);
-
-  // --- 3. Query counts (visible first, hidden after) ---
-  const visibleQuery = useQuery({
-    queryKey: ['ontology-browser-visible', queryParams, visibleLineage],
-    queryFn: () => fetchPortalCounts(visibleLineage, { q: queryParams.q }),
-    enabled: visibleLineage.length > 0,
-    refetchOnWindowFocus: false,
-    refetchOnMount: false,
+  // --- 3. Fetch counts (visible first, hidden after) ---
+  const visibleNodes = useNodeCounts(visibleLineage, queryParams.q);
+  const hiddenNodes = useNodeCounts(hiddenLineage, queryParams.q, {
+    enabled: visibleNodes.every(node => node.countsStatus !== 'loading'),
+    isBackground: true,
   });
 
-  const hiddenQuery = useQuery({
-    queryKey: ['ontology-browser-hidden', queryParams, hiddenLineage],
-    queryFn: () => fetchPortalCounts(hiddenLineage, { q: queryParams.q }),
-    enabled: !!visibleQuery.data && hiddenLineage.length > 0,
-    refetchOnWindowFocus: false,
-    refetchOnMount: false,
-  });
-  const loading = biothingsIsLoading || visibleQuery.isLoading;
-  const error = biothingsError || visibleQuery.error;
-
-  // --- 4. Merge results into lineage ---
-  useEffect(() => {
-    if (ontologyLineageData) {
-      // Set base lineage (structure only)
-      setLineage(ontologyLineageData.lineage);
-    }
-  }, [ontologyLineageData]);
-
-  useEffect(() => {
-    if (visibleQuery.data) {
-      setLineage(prev => {
-        if (!prev) return null;
-        return [...(hiddenQuery.data ?? hiddenLineage), ...visibleQuery.data];
-      });
-    }
-  }, [visibleQuery.data, hiddenQuery.data, hiddenLineage]);
-
-  // --- 5. Handle condensed/expanded view ---
-  useEffect(() => {
-    const lineage = ontologyLineageData?.lineage || [];
-    if (!loading && lineage) {
-      const condensedStartIndex =
-        viewSettings?.isCondensed && lineage.length > MAX_VISIBLE_NODES
-          ? lineage.length - 3
-          : 0;
-      setShowFromIndex(condensedStartIndex);
-    }
-  }, [loading, ontologyLineageData, viewSettings?.isCondensed]);
+  // --- 4. Children loaded by expanding nodes ---
+  const [loadedChildren, setLoadedChildren] = useState<{
+    scope: string;
+    nodes: OntologyLineageItemWithCounts[];
+  }>({ scope, nodes: [] });
 
   const updateLineageWithChildren = useCallback(
     (children: OntologyLineageItemWithCounts[]) => {
-      setLineage(prev => mergePreviousLineageWithChildrenData(prev, children));
+      setLoadedChildren(prev => {
+        const prevNodes = prev.scope === scope ? prev.nodes : [];
+        const nodes = mergePreviousLineageWithChildrenData(prevNodes, children);
+        return nodes === prev.nodes ? prev : { scope, nodes };
+      });
     },
-    [],
+    [scope],
   );
 
-  // Selected node is the last in the lineage
-  const selectedOntologyNode = useMemo(() => {
-    return lineage?.at(-1) || null;
-  }, [lineage]);
+  // --- 5. Combine into the lineage shown ---
+  // Derived rather than stored, so results can arrive in any order without
+  // overwriting each other.
+  const lineage = useMemo(
+    () =>
+      mergePreviousLineageWithChildrenData(
+        [...hiddenNodes, ...visibleNodes],
+        loadedChildren.scope === scope ? loadedChildren.nodes : [],
+      ),
+    [hiddenNodes, visibleNodes, loadedChildren, scope],
+  );
+
+  // --- 6. Handle condensed/expanded view ---
+  // The breadcrumb the user expanded the tree from. Only applies to the view it
+  // was picked in.
+  const view = `${scope}|${isCondensed}`;
+  const [expandedFrom, setExpandedFrom] = useState<{
+    view: string;
+    index: number;
+  } | null>(null);
+  const showFromIndex =
+    expandedFrom?.view === view ? expandedFrom.index : condensedStartIndex;
+
+  // Stable, so tree rows only re-render when their own data changes.
+  const toggleInSearchList: TreeProps['addToSearch'] = useCallback(
+    ({ ontologyName, taxonId, label, counts }) => {
+      setSearchList(prev =>
+        prev.some(item => item.taxonId === taxonId)
+          ? prev.filter(item => item.taxonId !== taxonId)
+          : [...prev, { ontologyName, taxonId, label, counts }],
+      );
+    },
+    [setSearchList],
+  );
+
+  // The selected term is the deepest one of the fetched lineage. `lineage` can't
+  // tell: loaded children come after it.
+  const selectedOntologyNode = ontologyLineageData?.lineage.at(-1) ?? null;
 
   if (error) {
     return (
@@ -229,19 +230,21 @@ export const OntologyBrowser = ({
           borderColor='gray.600'
           overflow='hidden'
         >
-          {loading || !router.isReady ? (
+          {isLoading || !router.isReady ? (
             // v3's Spinner has no `label`; v2 rendered this text visually hidden.
             <Spinner size='md' color='primary.500' m={4}>
               <VisuallyHidden>{GLOBAL_COPY.status.loading}</VisuallyHidden>
             </Spinner>
           ) : (
-            lineage && (
+            lineage.length > 0 && (
               <>
                 {showFromIndex > 0 && (
                   <OntologyTreeBreadcrumbs
                     lineageNodes={lineage.slice(0, showFromIndex)}
                     showFromIndex={showFromIndex}
-                    updateShowFromIndex={setShowFromIndex}
+                    updateShowFromIndex={index =>
+                      setExpandedFrom({ view, index })
+                    }
                   />
                 )}
 
@@ -276,6 +279,7 @@ export const OntologyBrowser = ({
                 </OntologyTreeHeaders>
 
                 <Tree
+                  key={scope}
                   params={queryParams}
                   showFromIndex={showFromIndex}
                   lineage={lineage}
@@ -283,18 +287,7 @@ export const OntologyBrowser = ({
                   isIncludedInSearch={id => {
                     return searchList.some(item => item.taxonId === id);
                   }}
-                  addToSearch={({ ontologyName, taxonId, label, counts }) => {
-                    setSearchList(prev => {
-                      if (prev.some(item => item.taxonId === taxonId)) {
-                        return prev.filter(item => item.taxonId !== taxonId);
-                      } else {
-                        return [
-                          ...prev,
-                          { ontologyName, taxonId, label, counts },
-                        ];
-                      }
-                    });
-                  }}
+                  addToSearch={toggleInSearchList}
                 />
               </>
             )

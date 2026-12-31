@@ -3,27 +3,29 @@ import { Flex, FlexProps, Stack } from '@chakra-ui/react';
 import { useQuery } from '@tanstack/react-query';
 import axios from 'axios';
 import GLOBAL_COPY from 'configs/content/global.json';
+import dynamic from 'next/dynamic';
 import { useMemo } from 'react';
-import ReactMarkdown from 'react-markdown';
-import rehypeRaw from 'rehype-raw';
-import remarkGfm from 'remark-gfm';
 import { Alert } from 'src/components/alert';
 import { toAlertStatus } from 'src/components/alert/utils';
 import { Footer } from 'src/components/footer';
 import { MDXComponents as DefaultMDXComponents } from 'src/components/mdx/components';
-import { useMDXComponents } from 'src/components/mdx/hooks/useMDXComponents';
 import { Navigation } from 'src/components/navigation-bar';
 import { formatText, RichText } from 'src/components/rich-text';
-import { SHOW_AI_ASSISTED_SEARCH } from 'src/utils/feature-flags';
 
 import { useBreadcrumbs } from '../hooks/useBreadcrumbs';
 import PAGE_CONTAINER_COPY from '../page-container-copy.json';
 import { Breadcrumbs } from './breadcrumbs';
 import { LoginErrorBanner } from './login-error-banner';
-import { Search } from './search';
 import { SeoMetaFields, SeoMetaFieldsProps } from './seo-meta-fields';
 
 const COPY = PAGE_CONTAINER_COPY.environmentBanner;
+
+// Loaded on demand: the markdown renderer is large and most visits have no
+// active notice.
+const loadNoticeDescription = () => import('./notice-description');
+const NoticeDescription = dynamic(() =>
+  loadNoticeDescription().then(mod => mod.NoticeDescription),
+);
 
 /** The Strapi notices API returns states uppercased, e.g. `WARNING`. */
 export type NoticeState = Uppercase<
@@ -58,7 +60,9 @@ const renderEnvironmentBannerLink = (
 
 interface PageContainerProps extends FlexProps {
   meta: SeoMetaFieldsProps;
-  includeSearchBar?: boolean;
+  /** Search bar shown above the content: `<SearchBarSection />`. A slot, so
+   * pages without one don't download it. */
+  searchBar?: React.ReactNode;
   breadcrumbsTitle?: string; // optional title for breadcrumbs, if not provided will use the site config
 }
 
@@ -66,11 +70,9 @@ export const PageContainer: React.FC<PageContainerProps> = ({
   children,
   meta,
   breadcrumbsTitle,
-  includeSearchBar = false,
+  searchBar,
   ...props
 }) => {
-  const MDXComponents = useMDXComponents();
-
   const breadcrumbs = useBreadcrumbs(breadcrumbsTitle);
   // Fetch Notices from STRAPI API.
   const isProd = process.env.NEXT_PUBLIC_APP_ENV === 'production';
@@ -83,9 +85,15 @@ export const PageContainer: React.FC<PageContainerProps> = ({
         const { data } = await axios.get(
           `${process.env.NEXT_PUBLIC_STRAPI_API_URL}/api/notices?populate=*&status=${status}`,
         );
-        return (data?.data || []).filter(
+        const activeNotices: NoticeProps[] = (data?.data || []).filter(
           (notice: NoticeProps) => notice.isActive,
         );
+        // Have the renderer ready so a notice appears in one go. If this fails,
+        // the notice's heading still shows.
+        if (activeNotices.some(notice => notice.description)) {
+          await loadNoticeDescription().catch(() => {});
+        }
+        return activeNotices;
       } catch (err: any) {
         throw err.response;
       }
@@ -158,13 +166,7 @@ export const PageContainer: React.FC<PageContainerProps> = ({
                   status={toAlertStatus(notice.state)}
                 >
                   {notice?.description && (
-                    <ReactMarkdown
-                      remarkPlugins={[remarkGfm]}
-                      rehypePlugins={[rehypeRaw]}
-                      components={MDXComponents}
-                    >
-                      {notice.description}
-                    </ReactMarkdown>
+                    <NoticeDescription>{notice.description}</NoticeDescription>
                   )}
                 </Alert>
               ))}
@@ -174,21 +176,7 @@ export const PageContainer: React.FC<PageContainerProps> = ({
           <Breadcrumbs segments={breadcrumbs} />
 
           {/* <!-- Search bar for datasets across site --> */}
-          {/* {includeSearchBar && <SearchBarSection />} */}
-          {includeSearchBar && (
-            <Search.Wrapper>
-              <Flex
-                justifyContent='space-between'
-                alignItems='baseline'
-                flexWrap='wrap'
-                gap={2}
-              >
-                {SHOW_AI_ASSISTED_SEARCH && <Search.AIToggle />}
-                <Search.AdvancedSearchLink />
-              </Flex>
-              <Search.Input />
-            </Search.Wrapper>
-          )}
+          {searchBar}
 
           {children}
           <Footer />

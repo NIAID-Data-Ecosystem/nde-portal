@@ -54,6 +54,7 @@
         "tooltip": "Number of datasets **for this term and sub-terms** in the {{portalName}}"
       }
     },
+    "countError": { "label": "Count unavailable" },
     "showParent": { "label": "Show Parent Term" },
     "node": {
       "expandAriaLabel": "Show All Children of {{label}}",

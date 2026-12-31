@@ -796,19 +796,18 @@ describe('Tree', () => {
     );
 
     let nodeWithNoChildrenAndZeroDatasets: OntologyLineageItemWithCounts[] = [];
-    let responseTaxonomyItems: OntologyLineageItemWithCounts[] = [];
+    const responseTaxonomyItems: OntologyLineageItemWithCounts[] = [];
 
     (fetchPortalCounts as jest.Mock).mockImplementation(children => {
       const response = mockPortalCountsResponse(children);
-      // Count the number of children with 0 counts
-      responseTaxonomyItems = response;
-      nodeWithNoChildrenAndZeroDatasets = response.filter(
+      // Counts are requested one child at a time. Keep those with 0 counts.
+      responseTaxonomyItems.push(...response);
+      nodeWithNoChildrenAndZeroDatasets = responseTaxonomyItems.filter(
         child =>
-          child.counts.termCount === 0 &&
-          child.counts.termAndChildrenCount === 0 &&
+          child.counts?.termCount === 0 &&
+          child.counts?.termAndChildrenCount === 0 &&
           !child.hasChildren,
       );
-      // console.log('____RESPONSE____', response);
       return Promise.resolve(response);
     });
 
@@ -938,12 +937,11 @@ describe('Tree', () => {
       mockBiothingsChildrenPaginatedApiResponse,
     );
 
-    let responseTaxonomyItems: OntologyLineageItemWithCounts[] = [];
+    const responseTaxonomyItems: OntologyLineageItemWithCounts[] = [];
 
     (fetchPortalCounts as jest.Mock).mockImplementation(children => {
       const response = mockPortalCountsResponse(children);
-      responseTaxonomyItems = response;
-      // console.log('____RESPONSE____', response);
+      responseTaxonomyItems.push(...response);
       return Promise.resolve(response);
     });
 
