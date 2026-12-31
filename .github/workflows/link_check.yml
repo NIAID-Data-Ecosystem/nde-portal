@@ -29,9 +29,9 @@ jobs:
         ${{ inputs.base_url || 'https://data.niaid.nih.gov' }}
       SLACK_WEBHOOK_URL: ${{ secrets.SLACK_WEBHOOK_URL }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v7
         with:
           node-version: '24'
           cache: yarn
@@ -49,12 +49,12 @@ jobs:
 
       - name: Cache Playwright browsers
         id: playwright-cache
-        uses: actions/cache@v4
+        uses: actions/cache@v6
         with:
           path: ~/.cache/ms-playwright
           key:
             playwright-${{ runner.os }}-${{
-            steps.playwright-version.outputs.version }}
+            steps.playwright-version.outputs.version }}-chromium
 
       - name: Install Playwright browser + deps (cache miss)
         if: steps.playwright-cache.outputs.cache-hit != 'true'
@@ -69,7 +69,7 @@ jobs:
 
       - name: Upload link report
         if: ${{ !cancelled() }}
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: link-check-report
           path: |

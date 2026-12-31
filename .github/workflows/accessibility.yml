@@ -5,49 +5,111 @@ name: Accessibility (a11y) Tests
 # plain files — not `next dev` — so it is fast and deterministic. The scans
 # report every violation but only FAIL the build on `serious` or `critical`
 # impact (enforced in the test specs). See e2e/README.md.
+#
+# The export is built once, then each Playwright project (browser) scans it in
+# its own parallel job. The slowest projects, `webkit` and `mobile-safari`, are
+# split into two shards, one job each. The `accessibility` job at the end reports
+# one combined result.
+#
+# Pushes to `dev`, `main` and `production` don't trigger this workflow directly:
+# the deploy workflows call it and deploy only if it passes. PRs into `dev` or
+# `main` run `chromium` and `mobile-chrome`; PRs into `production` and manual
+# runs run all five projects; deploys choose with the `coverage` input.
 
 on:
   pull_request:
     branches:
       - main
       - dev
-      - staging
-  push:
-    branches:
-      - main
+      - production
   workflow_dispatch:
+  workflow_call:
+    inputs:
+      coverage:
+        description: >-
+          `full` (all five browser projects) or `reduced` (chromium and
+          mobile-chrome)
+        type: string
+        required: true
+    secrets:
+      GH_API_KEY:
+        required: true
 
-# Cancel superseded runs on the same ref to save CI minutes.
+# A newer PR or manual run cancels the older one on the same ref, never one
+# started by a different event. Called from a deploy (the only time `coverage`
+# is set), the group is unique to that run, so nothing cancels a deploy's tests.
 concurrency:
-  group: a11y-${{ github.ref }}
+  group:
+    a11y-${{ inputs.coverage && github.run_id || format('{0}-{1}',
+    github.event_name, github.ref) }}
   cancel-in-progress: true
 
-jobs:
-  accessibility:
-    runs-on: ubuntu-latest
-    env:
-      CI: 'true'
-      # Static-export env. These are fixed, deterministic values — NOT tied to the
-      # PR's target environment on purpose: the a11y scans must be reproducible and
-      # offline. Specs drive all meaningful states via `page.route` mocks, so
-      # NEXT_PUBLIC_API_URL only seeds the client bundle as a fallback for any
-      # endpoint a spec doesn't intercept (ideally none). GH_API_KEY is unused by
-      # `build:a11y` (it runs `next build` directly, skipping the GitHub-fetching
-      # build:core steps).
-      NEXT_PUBLIC_APP_ENV: staging
-      NEXT_PUBLIC_API_URL: https://api-staging.data.niaid.nih.gov/v1
-      # NOTE: NEXT_PUBLIC_STRAPI_API_URL is set here for completeness but is always
-      # SUPERSEDED — `build:a11y` overrides it to the local mock Strapi at build
-      # time (http://localhost:1337, inlined into the export), and the mock also
-      # serves runtime Strapi calls. This value is never actually reached.
-      NEXT_PUBLIC_STRAPI_API_URL: https://data-staging.niaid.nih.gov/strapi
-      NEXT_PUBLIC_AUTH_PROVIDERS: 'github,orcid'
-      BASE_URL: http://localhost:3000
-      GH_API_KEY: ${{ secrets.GH_API_KEY }}
-    steps:
-      - uses: actions/checkout@v4
+permissions:
+  contents: read
 
-      - uses: actions/setup-node@v4
+env:
+  CI: 'true'
+  # Static-export env. These are fixed, deterministic values — NOT tied to the
+  # PR's target environment on purpose: the a11y scans must be reproducible and
+  # offline. Specs drive all meaningful states via `page.route` mocks, so
+  # NEXT_PUBLIC_API_URL only seeds the client bundle as a fallback for any
+  # endpoint a spec doesn't intercept (ideally none). GH_API_KEY authenticates
+  # the sources page's build-time GitHub requests.
+  NEXT_PUBLIC_APP_ENV: staging
+  NEXT_PUBLIC_API_URL: https://api-staging.data.niaid.nih.gov/v1
+  # NOTE: NEXT_PUBLIC_STRAPI_API_URL is set here for completeness but is always
+  # SUPERSEDED — `build:a11y` overrides it to the local mock Strapi at build
+  # time (http://localhost:1337, inlined into the export), and the mock also
+  # serves runtime Strapi calls. This value is never actually reached.
+  NEXT_PUBLIC_STRAPI_API_URL: https://data-staging.niaid.nih.gov/strapi
+  NEXT_PUBLIC_AUTH_PROVIDERS: 'github,orcid'
+  BASE_URL: http://localhost:3000
+  GH_API_KEY: ${{ secrets.GH_API_KEY }}
+
+jobs:
+  build:
+    name: Build static export
+    runs-on: ubuntu-latest
+    # Usually ~3 min; a cold Next.js cache roughly doubles the build. Stops a
+    # stalled install or build from running to GitHub's 6-hour default.
+    timeout-minutes: 15
+    outputs:
+      matrix: ${{ steps.matrix.outputs.include }}
+    steps:
+      # Chooses the Playwright projects for the `a11y` matrix. `project` is a
+      # project in playwright.config.ts; `browser` is the engine it needs
+      # installed. A project with `shard`/`shards` runs that part of its tests
+      # and needs one entry per shard. Reduced coverage is one desktop and one
+      # phone project.
+      - name: Choose browser projects
+        id: matrix
+        env:
+          # base_ref is only set on PRs, coverage only on calls from a deploy.
+          COVERAGE:
+            ${{ inputs.coverage || (contains(fromJSON('["dev", "main"]'),
+            github.base_ref) && 'reduced' || 'full') }}
+        run: |
+          all='[
+            {"project": "chromium", "browser": "chromium"},
+            {"project": "firefox", "browser": "firefox"},
+            {"project": "webkit", "browser": "webkit", "shard": 1, "shards": 2},
+            {"project": "webkit", "browser": "webkit", "shard": 2, "shards": 2},
+            {"project": "mobile-chrome", "browser": "chromium"},
+            {"project": "mobile-safari", "browser": "webkit", "shard": 1, "shards": 2},
+            {"project": "mobile-safari", "browser": "webkit", "shard": 2, "shards": 2}
+          ]'
+          case $COVERAGE in
+            full) filter='.' ;;
+            reduced) filter='map(select(.project == "chromium" or .project == "mobile-chrome"))' ;;
+            *) echo "::error::Unknown coverage '$COVERAGE'"; exit 1 ;;
+          esac
+          include=$(jq -c "$filter" <<< "$all")
+          echo "$include"
+          echo "include=$include" >> "$GITHUB_OUTPUT"
+
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-node@v7
         with:
           node-version: '24'
           cache: yarn
@@ -60,9 +122,66 @@ jobs:
       - name: Lint
         run: yarn lint
 
-      # Cache the Playwright browser binaries so we don't re-download Chromium
-      # (~130MB) every run. Keyed on the installed Playwright version; on a hit we
-      # only need the OS-level deps (fast), not the browser download.
+      # Cache Next.js's incremental compile cache (`.next/cache`). `next build`
+      # keeps its SWC/webpack cache here even with `output: 'export'`, so
+      # restoring it lets the build recompile only what changed. Keyed on the
+      # lockfile + source so a source change reuses the closest prior cache
+      # (restore-keys) rather than starting cold.
+      - name: Cache Next.js build cache
+        uses: actions/cache@v6
+        with:
+          path: ${{ github.workspace }}/.next/cache
+          key:
+            nextjs-${{ runner.os }}-${{ hashFiles('**/yarn.lock') }}-${{
+            hashFiles('src/**/*.{js,jsx,ts,tsx}') }}
+          restore-keys: |
+            nextjs-${{ runner.os }}-${{ hashFiles('**/yarn.lock') }}-
+
+      # Starts the mock Strapi server, runs `next build` → `out/`, then stops
+      # the mock.
+      - name: Build static export (a11y)
+        run: yarn build:a11y
+
+      - name: Upload static export
+        uses: actions/upload-artifact@v7
+        with:
+          name: a11y-static-export
+          path: out/
+          if-no-files-found: error
+          overwrite: true # "Re-run all jobs" uploads it again
+          retention-days: 1
+
+  a11y:
+    name: >-
+      a11y (${{ matrix.project }}${{ matrix.shard && format(' {0}/{1}',
+      matrix.shard, matrix.shards) }})
+    needs: build
+    runs-on: ubuntu-latest
+    # Covers setup (incl. a browser download on a cache miss), the test step's
+    # own 20-min limit and the report upload.
+    timeout-minutes: 30
+    strategy:
+      # Let every browser finish so one failure doesn't hide another's.
+      fail-fast: false
+      matrix:
+        # `{ project, browser, shard?, shards? }` entries chosen by the build
+        # job's "Choose browser projects" step.
+        include: ${{ fromJSON(needs.build.outputs.matrix) }}
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '24'
+          cache: yarn
+
+      - name: Install dependencies
+        run: yarn install --frozen-lockfile
+
+      # Cache the Playwright browser binary so we don't re-download it every
+      # run. Keyed on the installed Playwright version and the browser, since
+      # each job installs only its own; on a hit we only need the OS-level deps
+      # (fast), not the browser download.
       - name: Get Playwright version
         id: playwright-version
         run:
@@ -72,49 +191,61 @@ jobs:
 
       - name: Cache Playwright browsers
         id: playwright-cache
-        uses: actions/cache@v4
+        uses: actions/cache@v6
         with:
           path: ~/.cache/ms-playwright
           key:
             playwright-${{ runner.os }}-${{
-            steps.playwright-version.outputs.version }}
+            steps.playwright-version.outputs.version }}-${{ matrix.browser }}
 
       - name: Install Playwright browser + deps (cache miss)
         if: steps.playwright-cache.outputs.cache-hit != 'true'
-        run: npx playwright install --with-deps chromium
+        run: npx playwright install --with-deps ${{ matrix.browser }}
 
       - name: Install Playwright OS deps (cache hit)
         if: steps.playwright-cache.outputs.cache-hit == 'true'
-        run: npx playwright install-deps chromium
+        run: npx playwright install-deps ${{ matrix.browser }}
 
-      # Cache Next.js's incremental compile cache (`.next/cache`). `next build`
-      # keeps its SWC/webpack cache here even with `output: 'export'`, so
-      # restoring it lets the build recompile only what changed. Keyed on the
-      # lockfile + source so a source change reuses the closest prior cache
-      # (restore-keys) rather than starting cold.
-      - name: Cache Next.js build cache
-        uses: actions/cache@v4
+      - name: Download static export
+        uses: actions/download-artifact@v8
         with:
-          path: ${{ github.workspace }}/.next/cache
-          key:
-            nextjs-${{ runner.os }}-${{ hashFiles('**/yarn.lock') }}-${{
-            hashFiles('src/**/*.{js,jsx,ts,tsx}') }}
-          restore-keys: |
-            nextjs-${{ runner.os }}-${{ hashFiles('**/yarn.lock') }}-
+          name: a11y-static-export
+          path: out
 
-      # Build the static export first (as its own step so a build failure is
-      # distinct from a test failure in the CI log). Starts the mock Strapi
-      # server, runs `next build` → `out/`, then stops the mock.
-      - name: Build static export (a11y)
-        run: yarn build:a11y
-
+      # Chromium takes ~3.5 min; other engines are slower. Playwright's 60s
+      # per-test timeout catches a hung test, and this catches a hung run (a
+      # browser or worker that never exits). A step timeout fails the step
+      # rather than cancelling the job, so the report below still uploads.
       - name: Run accessibility tests
-        run: yarn test:a11y:nobuild
+        timeout-minutes: 20
+        run: >-
+          yarn test:a11y:nobuild --project=${{ matrix.project }} ${{
+          matrix.shard && format('--shard={0}/{1}', matrix.shard, matrix.shards)
+          }}
 
       - name: Upload Playwright report
         if: ${{ !cancelled() }}
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
-          name: playwright-a11y-report
+          name: >-
+            playwright-a11y-report-${{ matrix.project }}${{ matrix.shard &&
+            format('-shard-{0}', matrix.shard) }}
           path: playwright-report/
+          overwrite: true
           retention-days: 14
+
+  # One result for the whole run, under the check name this workflow has always
+  # reported, so a required "accessibility" check keeps working.
+  accessibility:
+    if: ${{ always() }}
+    needs: [build, a11y]
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Check every browser passed
+        if:
+          ${{ needs.build.result != 'success' || needs.a11y.result != 'success'
+          }}
+        run: |
+          echo "build: ${{ needs.build.result }}, a11y: ${{ needs.a11y.result }}"
+          exit 1

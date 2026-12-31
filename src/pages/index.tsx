@@ -24,8 +24,8 @@ import {
   getPageSeoConfig,
   PageContainer,
   PageContent,
-  Search,
 } from 'src/components/page-container';
+import { Search } from 'src/components/page-container/components/search';
 import { formatText, RichText } from 'src/components/rich-text';
 import { useSourcesList } from 'src/hooks/api/useSourcesList';
 import { SHOW_AI_ASSISTED_SEARCH } from 'src/utils/feature-flags';
