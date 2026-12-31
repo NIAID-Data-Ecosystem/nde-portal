@@ -7,6 +7,7 @@ import { Bar } from '@visx/shape';
 import { defaultStyles, useTooltip, useTooltipInPortal } from '@visx/tooltip';
 import React, { useCallback, useMemo } from 'react';
 import { formatText } from 'src/components/rich-text';
+import { TooltipInPortal } from 'src/components/visualizations/tooltip/tooltip-in-portal';
 import { system } from 'src/theme';
 import { formatNumber } from 'src/utils/helpers';
 
@@ -83,21 +84,14 @@ const Histogram = ({ updatedData, handleClick }: HistogramProps) => {
     },
   });
 
-  const { containerRef, containerBounds, TooltipInPortal } = useTooltipInPortal(
-    {
-      detectBounds: true,
-      scroll: true,
-      zIndex: 1000,
-    },
-  );
+  const { containerRef, containerBounds } = useTooltipInPortal({
+    scroll: true,
+  });
 
   const width = useMemo(
     () => containerBounds?.width || 0,
     [containerBounds?.width],
   );
-
-  // Type-cast to fix React 18+ type compatibility issue
-  const TooltipComponent = TooltipInPortal as any;
 
   // Show tooltip when user mouses over histogram bars.
   const handleMouseOver = useCallback(
@@ -236,9 +230,10 @@ const Histogram = ({ updatedData, handleClick }: HistogramProps) => {
     >
       {/* Show tooltip when hovering in any vertical space to bar. */}
       {tooltipOpen && tooltipData && tooltipData.label && (
-        <TooltipComponent
+        <TooltipInPortal
           // set this to random so it correctly updates with parent bounds
           key={Math.random()}
+          containerBounds={containerBounds}
           top={tooltipTop}
           left={tooltipLeft}
           style={{
@@ -247,7 +242,7 @@ const Histogram = ({ updatedData, handleClick }: HistogramProps) => {
           }}
         >
           {tooltipData.label}: {tooltipData.display.countText}
-        </TooltipComponent>
+        </TooltipInPortal>
       )}
       <Flex ref={containerRef} justifyContent='center' h='100%'>
         <Flex w='100%' h='100%' flexDirection='column'>

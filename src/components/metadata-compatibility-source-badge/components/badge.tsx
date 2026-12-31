@@ -10,6 +10,7 @@ import { FaCircleCheck, FaRegCircleUp } from 'react-icons/fa6';
 import { SchemaDefinitions } from 'scripts/generate-schema-definitions/types';
 import { formatText, RichText } from 'src/components/rich-text';
 import Tooltip from 'src/components/tooltip';
+import { TooltipInPortal } from 'src/components/visualizations/tooltip/tooltip-in-portal';
 import { MetadataSource } from 'src/hooks/api/types';
 import { system } from 'src/theme';
 
@@ -88,8 +89,7 @@ export const CompatibilityBadge = ({
     hideTooltip,
   } = useTooltip<ToolTipData>();
 
-  const { containerRef, TooltipInPortal } = useTooltipInPortal({
-    detectBounds: false,
+  const { containerRef, containerBounds } = useTooltipInPortal({
     scroll: true,
   });
 
@@ -362,6 +362,8 @@ export const CompatibilityBadge = ({
         tooltipTop != null && (
           <TooltipInPortal
             key={Math.random()}
+            containerBounds={containerBounds}
+            detectBounds={false}
             left={tooltipLeft - 10}
             top={tooltipTop}
             style={{

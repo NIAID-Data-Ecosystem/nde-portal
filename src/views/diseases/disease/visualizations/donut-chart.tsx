@@ -19,6 +19,7 @@ import {
   TooltipTitle,
   TooltipWrapper,
 } from 'src/components/visualizations/tooltip/index';
+import { TooltipInPortal } from 'src/components/visualizations/tooltip/tooltip-in-portal';
 import { FacetTerm } from 'src/utils/api/types';
 import { UrlObject } from 'url';
 
@@ -157,8 +158,7 @@ export const DonutChart = ({
     hideTooltip,
   } = useTooltip<Datum>();
 
-  const { containerRef, TooltipInPortal } = useTooltipInPortal({
-    detectBounds: true,
+  const { containerRef, containerBounds } = useTooltipInPortal({
     scroll: true,
   });
 
@@ -296,6 +296,7 @@ export const DonutChart = ({
           data-testid='tooltip'
           // set this to random so it correctly updates with parent bounds
           key={Math.random()}
+          containerBounds={containerBounds}
           left={tooltipLeft}
           top={tooltipTop}
           style={{
