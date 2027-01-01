@@ -31,8 +31,9 @@ row. They're now under the funders, in the Funder cell.
 const COPY = RESOURCES_COPY.funding;
 
 // A funding property's label. Labels are the same for every type with
-// funding. The date headers and the name / identifier column stay copy
-// (developer, 2026-12-15; see follow-ups).
+// funding. The dates have none of their own, so they get the schema's `name`,
+// which includes the parent ("Funding Start Date"). The name / identifier
+// column covers two properties, so it stays copy.
 const fundingLabel = (property: string) =>
   getSchemaLabel(`funding.${property}`, {
     type: 'Dataset',
@@ -54,15 +55,15 @@ interface FundingRow extends FundingType {
 const toArray = (value?: string | string[] | null) =>
   value == null ? [] : Array.isArray(value) ? value : [value];
 
-/** The details shown under "Show more". */
+/**
+ * The details shown under "Show more". A funder's employees, class and role
+ * aren't meant to be displayed (schema owner; see follow-ups).
+ */
 const hasDetails = (funder?: Funder | null) =>
   Boolean(
     funder &&
       (toArray(funder.alternateName).length ||
-        toArray(funder.class).length ||
-        toArray(funder.role).length ||
-        toArray(funder.parentOrganization).length ||
-        funder.employee?.length),
+        toArray(funder.parentOrganization).length),
   );
 
 const toRow = (funding: FundingType): FundingRow => {
@@ -191,22 +192,8 @@ const FunderDetailsContent = ({
           </div>
         )}
         <DetailRow
-          label={COPY.funderDetails.class}
-          values={toArray(funder?.class)}
-        />
-        <DetailRow
-          label={COPY.funderDetails.role}
-          values={toArray(funder?.role)}
-        />
-        <DetailRow
           label={fundingLabel('funder.parentOrganization')}
           values={toArray(funder?.parentOrganization)}
-        />
-        <DetailRow
-          label={COPY.funderDetails.employee}
-          values={(funder?.employee ?? []).flatMap(employee =>
-            toArray(employee.name),
-          )}
         />
       </Box>
     ))}
@@ -329,8 +316,8 @@ export const FUNDING_COLUMNS: ColumnDef<FundingRow>[] = [
         <FunderCell row={row} />
       ) : null,
   },
-  dateColumn('startDate', COPY.table.columns.startDate),
-  dateColumn('endDate', COPY.table.columns.endDate),
+  dateColumn('startDate', fundingLabel('startDate')),
+  dateColumn('endDate', fundingLabel('endDate')),
 ];
 
 // Their order in the record is stable, and identifiers can repeat or be

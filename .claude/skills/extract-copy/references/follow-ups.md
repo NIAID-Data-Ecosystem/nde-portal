@@ -59,11 +59,9 @@ advanced search.
 
 ### S9. Fields with no label
 
-Without a label, the portal shows the field's technical name ("Funding Start
-Date") or keeps its own copy.
+Without a label, the portal shows the field's technical name ("Download Url
+Name") or keeps its own copy.
 
-- **Funding:** `funding.name`, `.startDate`, `.endDate`, and
-  `funding.funder.alternateName`, `.employee`, `.class`, `.role`
 - **Files:** `distribution.name`, `.description`, `.dateCreated`,
   `.datePublished`, and `downloadUrl.name` (shows as "Download Url Name", with
   the wrong casing)
@@ -75,7 +73,7 @@ Date") or keeps its own copy.
 None of these has a definition either, except `sample.itemListElement` and
 `sample.numberOfItems`.
 
-- **In the portal:** once the file and funding dates have labels, D5 can end.
+- **In the portal:** once the file dates have labels, D5 can end.
 
 ### S11. Labels that could be clearer
 
@@ -97,33 +95,33 @@ Nothing visible in the portal so far.
 Approved exceptions: where the portal deliberately shows something other than
 the schema's text. Each applies only where it says.
 
-| Id  | Where                 | The portal shows                                                                          | The schema says                                     | Why                                                                | Approved   | Ends when                                 |
-| --- | --------------------- | ----------------------------------------------------------------------------------------- | --------------------------------------------------- | ------------------------------------------------------------------ | ---------- | ----------------------------------------- |
-| D1  | Whole portal          | Controlled and Registered access                                                          | Restricted and Closed                               | NIAID's names (niaid-feedback #169, nde-portal #59)                | 2026-12-22 | Permanent                                 |
-| D2  | Home, resources table | Its own column headers, and "Type" as a filter name                                       | "Resource Type", "Abstract", …                      | Chosen for this table                                              | 2026-12-10 | Permanent                                 |
-| D3  | Repository matcher    | "Type" (header, filter, chips)                                                            | "Resource Type"                                     | To match home                                                      | 2026-12-21 | Only together with D2                     |
-| D4  | /search tables        | "Funding Identifier" column                                                               | "Identifier"                                        | The Samples table already has an "Identifier"                      | 2026-12-14 | S11                                       |
-| D5  | Resource page         | Date Created, Date Modified and Date Published (files); Start Date and End Date (funding) | No label for four of them ("Funding Start Date", …) | The technical names are too long. Date Modified matches the others | 2026-12-15 | S9                                        |
-| D6  | Advanced search       | "Cost of Access free", "Author ORCID ID", "Experimental Sample …", "Population Sample …"  | "Cost of Access", "Author Identifier", …            | Clearer in a list of every field                                   | 2026-12-23 | Permanent. S11 could end the sample names |
-| D9  | Program collections   | "Parent Organizations" when there are several                                             | "Parent Organization"                               | The schema has no plurals                                          | 2026-12-29 | Permanent                                 |
+| Id  | Where                 | The portal shows                                                                         | The schema says                                           | Why                                                                | Approved   | Ends when                                 |
+| --- | --------------------- | ---------------------------------------------------------------------------------------- | --------------------------------------------------------- | ------------------------------------------------------------------ | ---------- | ----------------------------------------- |
+| D1  | Whole portal          | Controlled and Registered access                                                         | Restricted and Closed                                     | NIAID's names (niaid-feedback #169, nde-portal #59)                | 2026-12-22 | Permanent                                 |
+| D2  | Home, resources table | Its own column headers, and "Type" as a filter name                                      | "Resource Type", "Abstract", …                            | Chosen for this table                                              | 2026-12-10 | Permanent                                 |
+| D3  | Repository matcher    | "Type" (header, filter, chips)                                                           | "Resource Type"                                           | To match home                                                      | 2026-12-21 | Only together with D2                     |
+| D4  | /search tables        | "Funding Identifier" column                                                              | "Identifier"                                              | The Samples table already has an "Identifier"                      | 2026-12-14 | S11                                       |
+| D5  | Resource page         | Date Created, Date Modified and Date Published (files)                                   | No label for two of them ("Distribution Date Created", …) | The technical names are too long. Date Modified matches the others | 2026-12-15 | S9                                        |
+| D6  | Advanced search       | "Cost of Access free", "Author ORCID ID", "Experimental Sample …", "Population Sample …" | "Cost of Access", "Author Identifier", …                  | Clearer in a list of every field                                   | 2026-12-23 | Permanent. S11 could end the sample names |
+| D9  | Program collections   | "Parent Organizations" when there are several                                            | "Parent Organization"                                     | The schema has no plurals                                          | 2026-12-29 | Permanent                                 |
 
 ## Issues found while working on the copy
 
 Not caused by the copy work, and not fixed.
 
-| Id  | What happens                                                                                                                                                                                                                                                                                                                                            | Where                          | Cause and likely fix                                                                                                                                                                                                |
-| --- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| B1  | Several parent organizations run together: "NIAIDBoston University". Affects the SAVE, ITN and CARB-X programs (example: `gse216246`)                                                                                                                                                                                                                   | Resource page, Provenance      | `resource-sections/components/provenance/index.tsx` renders the list as is. Join it with ", ", as /program-collections does                                                                                         |
-| B2  | Searching for a source that belongs to another ("plasmodb") hides its Metadata Compatibility badge                                                                                                                                                                                                                                                      | /sources                       | `src/views/sources/components/main.tsx` looks for the parent among the filtered sources. Use the full list                                                                                                          |
-| B3  | Fields with no data still show: Supported Platforms and Software Requirements (likely always disabled), the files' Date Created column (always "No data"), and the funder's Class and Role (likely never show)                                                                                                                                          | Tool cards, resource page      | No record has `availableOnDevice`, `softwareRequirements`, `distribution.dateCreated`, `funding.funder.class` or `.role`. Decide whether to remove them. The platforms may be in `operatingSystem` (21,280 records) |
-| B4  | HTML in an API description is rendered instead of shown as text                                                                                                                                                                                                                                                                                         | /sources, /program-collections | `StyledCardDescription` (`src/components/table-of-contents`) uses `rehype-raw`. The feature and disease lists use it too                                                                                            |
-| B5  | Nothing visible: the carousel keeps the news it was built with. But a request that gets no response throws a misleading error                                                                                                                                                                                                                           | Home, news carousel            | `fetchNews` throws `err.response`, which is empty then, and the carousel reads `error.message` from it. The updates page guards against it                                                                          |
-| B6  | The sitemap lists /settings, a page that asks search engines not to index it                                                                                                                                                                                                                                                                            | Sitemap                        | `next-sitemap.config.js` only leaves out pages whose `env` excludes production, and /settings has none. Leave out `preventIndexing` pages                                                                           |
-| B7  | Nothing visible: the search box's HTML id is its label, so it contains spaces and changes with the copy                                                                                                                                                                                                                                                 | Shared search box              | `SearchInput` (`src/components/search-input`) uses `ariaLabel` as the id. Generate one                                                                                                                              |
-| B8  | Nothing visible: an empty-state message that never shows                                                                                                                                                                                                                                                                                                | /saved                         | `SavedTableSection`'s default (`saved.json` → `common.noItems.body`): both callers pass their own. Remove it                                                                                                        |
-| B9  | The sources badge is never checked by the accessibility tests                                                                                                                                                                                                                                                                                           | Tests                          | The fixtures in `e2e/accessibility/sources.spec.ts` have no `metadata_completeness`. Add it to one source                                                                                                           |
-| B10 | **To fix in the dataset (Vivli).** About 1,990 `creator` values don't name a person or an organization: phone lines ("Call 1-877-CTLILLY…"), job titles ("Medical Director"), contact points and departments ("Use Central Contact"), in 1,932 of 6,106 datasets on staging (2026-12-30). The portal hides them for now. A few one-off names still show | /search, resource page         | The source's `creator` values are wrong, so metadata downloads still have them. Once they're fixed, remove `src/utils/helpers/creator-names.ts` and its use in `getDisplayAuthors`                                  |
-| B11 | An author's name with a degree after a comma is turned around: "Bernard Chaitman, MD" would show as "MD Bernard Chaitman"                                                                                                                                                                                                                               | Wherever authors show          | `formatAuthorName` (`src/utils/helpers/authors.ts`) reads any comma as "Last, First". Creators skip that step                                                                                                       |
+| Id  | What happens                                                                                                                                                                                                                                                                                                                                            | Where                          | Cause and likely fix                                                                                                                                                               |
+| --- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| B1  | Several parent organizations run together: "NIAIDBoston University". Affects the SAVE, ITN and CARB-X programs (example: `gse216246`)                                                                                                                                                                                                                   | Resource page, Provenance      | `resource-sections/components/provenance/index.tsx` renders the list as is. Join it with ", ", as /program-collections does                                                        |
+| B2  | Searching for a source that belongs to another ("plasmodb") hides its Metadata Compatibility badge                                                                                                                                                                                                                                                      | /sources                       | `src/views/sources/components/main.tsx` looks for the parent among the filtered sources. Use the full list                                                                         |
+| B3  | Fields with no data still show: Supported Platforms and Software Requirements (likely always disabled), and the files' Date Created column (always "No data")                                                                                                                                                                                           | Tool cards, resource page      | No record has `availableOnDevice`, `softwareRequirements` or `distribution.dateCreated`. Decide whether to remove them. The platforms may be in `operatingSystem` (21,280 records) |
+| B4  | HTML in an API description is rendered instead of shown as text                                                                                                                                                                                                                                                                                         | /sources, /program-collections | `StyledCardDescription` (`src/components/table-of-contents`) uses `rehype-raw`. The feature and disease lists use it too                                                           |
+| B5  | Nothing visible: the carousel keeps the news it was built with. But a request that gets no response throws a misleading error                                                                                                                                                                                                                           | Home, news carousel            | `fetchNews` throws `err.response`, which is empty then, and the carousel reads `error.message` from it. The updates page guards against it                                         |
+| B6  | The sitemap lists /settings, a page that asks search engines not to index it                                                                                                                                                                                                                                                                            | Sitemap                        | `next-sitemap.config.js` only leaves out pages whose `env` excludes production, and /settings has none. Leave out `preventIndexing` pages                                          |
+| B7  | Nothing visible: the search box's HTML id is its label, so it contains spaces and changes with the copy                                                                                                                                                                                                                                                 | Shared search box              | `SearchInput` (`src/components/search-input`) uses `ariaLabel` as the id. Generate one                                                                                             |
+| B8  | Nothing visible: an empty-state message that never shows                                                                                                                                                                                                                                                                                                | /saved                         | `SavedTableSection`'s default (`saved.json` → `common.noItems.body`): both callers pass their own. Remove it                                                                       |
+| B9  | The sources badge is never checked by the accessibility tests                                                                                                                                                                                                                                                                                           | Tests                          | The fixtures in `e2e/accessibility/sources.spec.ts` have no `metadata_completeness`. Add it to one source                                                                          |
+| B10 | **To fix in the dataset (Vivli).** About 1,990 `creator` values don't name a person or an organization: phone lines ("Call 1-877-CTLILLY…"), job titles ("Medical Director"), contact points and departments ("Use Central Contact"), in 1,932 of 6,106 datasets on staging (2026-12-30). The portal hides them for now. A few one-off names still show | /search, resource page         | The source's `creator` values are wrong, so metadata downloads still have them. Once they're fixed, remove `src/utils/helpers/creator-names.ts` and its use in `getDisplayAuthors` |
+| B11 | An author's name with a degree after a comma is turned around: "Bernard Chaitman, MD" would show as "MD Bernard Chaitman"                                                                                                                                                                                                                               | Wherever authors show          | `formatAuthorName` (`src/utils/helpers/authors.ts`) reads any comma as "Last, First". Creators skip that step                                                                      |
 
 ## Other open items
 
@@ -203,8 +201,8 @@ run.
 
 ### Schema owner's answers
 
-Settled on 2026-12-30: the schema won't change for these. Don't list them as
-schema changes again.
+Settled between 2026-12-30 and 2027-01-01: the schema won't change for these.
+Don't list them as schema changes again.
 
 - **`creator` and `author` are both "Author"** on purpose: their values belong
   in one UI element. The resource page, the search card and the results tables
@@ -237,6 +235,14 @@ schema changes again.
   Species").
 - **`fromEXTRACT` is NDE-specific and isn't displayed** (`healthCondition`,
   `infectiousAgent`, `species`), so it needs no label or definition.
+- **Funding's nested fields combine the parent's and child's labels**
+  (`funding.name`, `.startDate`, `.endDate`, `funding.funder.alternateName`), so
+  they need none of their own. The schema's `name` already does ("Funding Start
+  Date"). Where the parent is shown, the child's name is enough: "Alternate
+  Name" in the funder details.
+- **`funding.funder.employee`, `.class` and `.role` aren't displayed**, so they
+  need no labels. Employees are in the API (108,780 records) and in metadata
+  downloads.
 
 ### Schema updates
 
@@ -677,12 +683,13 @@ these again:
     line), each read under `isBasisFor` or `isRelatedTo` (labels are identical
     under every related property that has the field); the "Abstract:" label.
     "Label:" items use `common.fieldLabel`.
-  - The downloads table's Date Created, Date Modified and Date Published
-    headers, and the funding table's Start Date and End Date, stay copy
-    (`downloads.table.columns`, `funding.table.columns`): D5.
+  - The downloads table's Date Created, Date Modified and Date Published headers
+    stay copy (`downloads.table.columns`): D5. The funding table's dates are
+    "Funding Start Date" and "Funding End Date", from the schema's `name`
+    (developer, 2027-01-01).
   - Stay copy: the Type columns, "Funding Name / Identifier" (two properties),
-    the funder details' Alternate Name(s), Class, Role and Employee, the block's
-    File Format, DOI and the citation's PMID line, and `funding.heading`.
+    the funder details' Alternate Name(s), the block's File Format, DOI and the
+    citation's PMID line, and `funding.heading`.
   - Columns and details with no data: B3.
 - Since the schema update of 2026-12-15 (`5123119f`), the `abstract` label for
   ResourceCatalog is "Description", so a resource catalog's abstract shows as

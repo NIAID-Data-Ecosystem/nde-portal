@@ -111,7 +111,26 @@ describe('Funding', () => {
     expect(details).toHaveTextContent(
       'Parent Organization: National Institutes of Health',
     );
-    expect(details).toHaveTextContent('Employee: JEAN PATTERSON, JOHN DOE');
+    // Employees aren't meant to be displayed.
+    expect(details).not.toHaveTextContent(/employee|JEAN PATTERSON/i);
+  });
+
+  it('has no details toggle for a funder with only fields that are not displayed', async () => {
+    await renderTable([
+      {
+        identifier: 'G1',
+        funder: {
+          name: 'Funder 1',
+          class: 'NIH',
+          role: 'Sponsor',
+          employee: [{ name: 'JOHN DOE' }],
+        },
+      },
+    ]);
+    expect(screen.getByText('Funder 1')).toBeInTheDocument();
+    expect(
+      screen.queryByRole('button', { name: /Show more/ }),
+    ).not.toBeInTheDocument();
   });
 
   it('with funder details, lists five funders and counts the rest, which the details reveal', async () => {
@@ -120,7 +139,7 @@ describe('Funding', () => {
         identifier: 'G1',
         funder: Array.from({ length: 7 }, (_, i) => ({
           name: `Funder ${i + 1}`,
-          role: 'Sponsor',
+          parentOrganization: 'Parent',
         })),
       },
     ]);
@@ -151,7 +170,7 @@ describe('Funding', () => {
   it('sorts start dates newest first on the first click', async () => {
     const { user } = await renderTable();
     await user.click(
-      within(getTable()).getByRole('button', { name: 'Start Date' }),
+      within(getTable()).getByRole('button', { name: 'Funding Start Date' }),
     );
     expect(getBodyRows().map(row => row[2])).toEqual([
       '2007-05-01',

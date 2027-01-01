@@ -150,9 +150,7 @@
     "table": {
       "label": "Grant and funding information",
       "columns": {
-        "name": "Funding Name / Identifier",
-        "startDate": "Start Date",
-        "endDate": "End Date"
+        "name": "Funding Name / Identifier"
       }
     },
     "emptyState": "No funding data available.",
@@ -169,9 +167,6 @@
         "one": "Alternate Name:",
         "other": "Alternate Names:"
       },
-      "class": "Class",
-      "role": "Role",
-      "employee": "Employee",
       "showMoreAriaLabel": "Show more about {{name}}",
       "hideAriaLabel": "Hide details about {{name}}"
     }
