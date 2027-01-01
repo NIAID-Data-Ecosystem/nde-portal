@@ -1,4 +1,4 @@
-import { Flex, Spinner, Text } from '@chakra-ui/react';
+import { Flex, Spinner, Text, VisuallyHidden } from '@chakra-ui/react';
 import ONTOLOGY_BROWSER_COPY from 'configs/content/ontology-browser.json';
 import SITE_CONFIG from 'configs/site.config.json';
 import { RichText } from 'src/components/rich-text';
@@ -40,21 +40,38 @@ export const COUNT_COLUMN_WIDTH = { base: '88px', md: 'auto' };
 
 export const OntologyBrowserCountTag = ({
   children,
+  hasError,
   loading,
   tooltipLabel,
 }: {
   children: React.ReactNode;
+  // The count couldn't be loaded. Shown as such, not as 0.
+  hasError?: boolean;
   loading?: boolean;
   tooltipLabel: React.ReactNode;
 }) => {
   return (
     <Flex w={COUNT_COLUMN_WIDTH} minW={{ md: 120 }} maxW={{ md: 130 }}>
-      <Tooltip content={tooltipLabel} contentProps={{ mx: 1 }}>
+      <Tooltip
+        content={
+          hasError ? ONTOLOGY_BROWSER_COPY.tree.countError.label : tooltipLabel
+        }
+        contentProps={{ mx: 1 }}
+      >
         {loading ? (
           <Spinner size='sm' color='primary.500' />
         ) : (
           <Text fontWeight='medium' lineHeight='shorter' fontSize='sm'>
-            {children}
+            {hasError ? (
+              <>
+                <span aria-hidden>—</span>
+                <VisuallyHidden>
+                  {ONTOLOGY_BROWSER_COPY.tree.countError.label}
+                </VisuallyHidden>
+              </>
+            ) : (
+              children
+            )}
           </Text>
         )}
       </Tooltip>

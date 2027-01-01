@@ -1,5 +1,5 @@
 import { List } from '@chakra-ui/react';
-import React from 'react';
+import React, { useCallback, useState } from 'react';
 
 import {
   OntologyLineageItemWithCounts,
@@ -20,6 +20,15 @@ export const getIndent = (level: number) => ({
   base: `min(${(level * MARGIN) / 2}px, 25%)`,
   md: `${level * MARGIN}px`,
 });
+
+// What the user has done with a row. Rows without one are as the lineage has them.
+export interface NodeExpansion {
+  isToggled: boolean;
+  // Whether the user opened the row, which loads its children.
+  isRequested: boolean;
+  // The last page of children requested.
+  pageFrom: number;
+}
 
 /**
  * Tree Component
@@ -55,6 +64,17 @@ export const Tree = ({
   showFromIndex,
   updateLineage,
 }: TreeProps) => {
+  // Kept here rather than in each row: starting the tree from another term
+  // (`showFromIndex`) mounts all rows again.
+  const [expansions, setExpansions] = useState<Record<string, NodeExpansion>>(
+    {},
+  );
+  const updateExpansion = useCallback(
+    (taxonId: string, expansion: NodeExpansion) =>
+      setExpansions(prev => ({ ...prev, [taxonId]: expansion })),
+    [],
+  );
+
   const treeNodes = lineage.slice(showFromIndex); // Visible portion of the lineage
   const rootNodes = [treeNodes[0]]; // Only render the root node initially
   return (
@@ -70,6 +90,8 @@ export const Tree = ({
             lineage={treeNodes}
             params={params}
             depth={0}
+            expansions={expansions}
+            updateExpansion={updateExpansion}
             updateLineage={updateLineage}
           />
         ))}
