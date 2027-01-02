@@ -27,8 +27,9 @@ const COPY = RESOURCES_COPY.relatedResources.block;
 Field labels from the schema, read where the schema has the field: author,
 dates, journal and PubMed ID under `isBasisFor`, the rest under `isRelatedTo`.
 Each label is the same under every related-resource property that has the
-field. The File Format, the DOI and the citation's PMID have no schema label
-and stay copy.
+field. The heading above names the parent, so the field's own label is enough.
+The encoding format and the citation's PubMed ID have no label here: they take
+the same property's label from where it has one. The DOI stays copy.
 */
 const schemaLabel = (property: string) =>
   getSchemaLabel(property, { type: 'Dataset', casing: 'title' }) as string;
@@ -42,6 +43,10 @@ const LABELS = {
   }),
   relationship: schemaLabel('isRelatedTo.relationship'),
   citation: schemaLabel('isRelatedTo.citation'),
+  citationPmid: formatText(RESOURCES_COPY.common.fieldLabel, {
+    label: schemaLabel('citation.pmid'),
+  }),
+  encodingFormat: schemaLabel('distribution.encodingFormat'),
   includedInDataCatalog: schemaLabel('isRelatedTo.includedInDataCatalog'),
   hasPart: schemaLabel('isRelatedTo.hasPart'),
 };
@@ -243,7 +248,7 @@ export const RelatedResourceBlock = ({
         <RelatedResourceBlockItem label={LABELS.citation}>
           {data?.citation?.pmid && (
             <Text ml={1}>
-              {COPY.pmidLabel} {data.citation.pmid}
+              {LABELS.citationPmid} {data.citation.pmid}
             </Text>
           )}
           {data?.citation?.url && (
@@ -277,7 +282,7 @@ export const RelatedResourceBlock = ({
       )}
       {/* encodingFormat */}
       {'encodingFormat' in data && data?.encodingFormat && (
-        <RelatedResourceBlockItem label={COPY.encodingFormat}>
+        <RelatedResourceBlockItem label={LABELS.encodingFormat}>
           {Array.isArray(data.encodingFormat) ? (
             data.encodingFormat.map((format: string, index: number) => (
               <Text key={index} as='span'>

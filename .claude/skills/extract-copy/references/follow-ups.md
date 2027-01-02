@@ -67,8 +67,6 @@ Name") or keeps its own copy.
   the wrong casing)
 - **Samples** (no Sample label): `locationOfOrigin`, `itemLocation`,
   `sample.itemListElement`, `sample.numberOfItems`
-- **Related resources:** `isBasedOn.@type`, `isBasedOn.additionalType.name`,
-  `citedBy.@type`, `hasPart.encodingFormat`, `isRelatedTo.citation.pmid`
 
 None of these has a definition either, except `sample.itemListElement` and
 `sample.numberOfItems`.
@@ -243,6 +241,12 @@ Don't list them as schema changes again.
 - **`funding.funder.employee`, `.class` and `.role` aren't displayed**, so they
   need no labels. Employees are in the API (108,780 records) and in metadata
   downloads.
+- **Related resources' nested fields need no labels of their own**
+  (`isBasedOn.@type`, `isBasedOn.additionalType.name`, `citedBy.@type`,
+  `hasPart.encodingFormat`, `isRelatedTo.citation.pmid`). Where the parent is
+  shown, as on the resource page, they use the property's default label ("Type",
+  "Format", "PubMed ID"). Where it isn't, the parent's and child's labels are
+  combined: "Based On Also Classified As" in advanced search.
 
 ### Schema updates
 
@@ -331,6 +335,8 @@ Schema pass (developer, 2026-12-23, field by field). Don't flag these again:
   nested field's name includes its parents' labels ("Citation PubMed ID"),
   because 35 of the 85 selectable fields are labeled "Name" and 7 "Identifier".
   A `.name` takes its parent's label and definition ("Health Condition").
+- `isBasedOn.additionalType.name` has no label, so `fields.ts` reads it as its
+  parent: "Based On Also Classified As" (developer, 2027-01-02).
 - Names kept as copy (D6), in `addTerms.fieldSelect.fieldLabels`:
   - "Cost of Access free" (`isAccessibleForFree`) and "Author ORCID ID"
     (`author.identifier`): chosen by the developer.
@@ -673,12 +679,12 @@ these again:
     identical for every type): downloads Name, Download, Description, Format and
     the "Size:" line (`distribution.*`; Name, Description come from `name`:
     "File Name", "File Description"); the Funder column and the funder details'
-    Funder and Parent Organization; the based-on and cited-by columns except
-    Type; the example of work (DataCollection: Schema Version, Format,
-    Additional Property, its caption in sentence case, and the hidden Name /
-    Value headers); the related-resource headings (`isRelatedTo` → Related
-    Resources, `hasPart` → Component) and their scroll regions' aria-labels in
-    sentence case; the block labels (Author, Citation Text, Component, Source,
+    Funder and Parent Organization; the based-on and cited-by columns; the
+    example of work (DataCollection: Schema Version, Format, Additional
+    Property, its caption in sentence case, and the hidden Name / Value
+    headers); the related-resource headings (`isRelatedTo` → Related Resources,
+    `hasPart` → Component) and their scroll regions' aria-labels in sentence
+    case; the block labels (Author, Citation Text, Component, Source,
     Relationship, Journal, Date Published, and the "PubMed ID:" identifier
     line), each read under `isBasisFor` or `isRelatedTo` (labels are identical
     under every related property that has the field); the "Abstract:" label.
@@ -687,9 +693,11 @@ these again:
     stay copy (`downloads.table.columns`): D5. The funding table's dates are
     "Funding Start Date" and "Funding End Date", from the schema's `name`
     (developer, 2027-01-01).
-  - Stay copy: the Type columns, "Funding Name / Identifier" (two properties),
-    the funder details' Alternate Name(s), the block's File Format, DOI and the
-    citation's PMID line, and `funding.heading`.
+  - The Type columns use `@type`'s label, and the block's Format and the
+    citation's "PubMed ID:" line the same property's label from elsewhere
+    (developer, 2027-01-02).
+  - Stay copy: "Funding Name / Identifier" (two properties), the funder details'
+    Alternate Name(s), the block's DOI, and `funding.heading`.
   - Columns and details with no data: B3.
 - Since the schema update of 2026-12-15 (`5123119f`), the `abstract` label for
   ResourceCatalog is "Description", so a resource catalog's abstract shows as

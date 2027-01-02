@@ -172,11 +172,6 @@
     }
   },
   "isBasedOn": {
-    "table": {
-      "columns": {
-        "type": "Type"
-      }
-    },
     "typeTooltip": "See ontology information."
   },
   "exampleOfWork": {
@@ -186,18 +181,13 @@
   "citedBy": {
     "emptyState": "No citations available.",
     "table": {
-      "label": "Cited by information",
-      "columns": {
-        "type": "Type"
-      }
+      "label": "Cited by information"
     }
   },
   "relatedResources": {
     "block": {
       "identifiers": "Identifiers",
-      "doiLabel": "DOI:",
-      "pmidLabel": "PMID:",
-      "encodingFormat": "File Format"
+      "doiLabel": "DOI:"
     }
   },
   "metadata": {

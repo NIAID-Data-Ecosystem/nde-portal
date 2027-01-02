@@ -20,11 +20,20 @@ const SCHEMA_TYPE = 'Dataset';
 const FIELD_LABELS: Record<string, string> =
   ADVANCED_SEARCH_COPY.addTerms.fieldSelect.fieldLabels;
 
+// Fields read as another one. A `.name` is its parent, but the helpers only
+// know that when it has a label of its own, which this one lacks.
+const READ_AS: Record<string, string> = {
+  'isBasedOn.additionalType.name': 'isBasedOn.additionalType',
+};
+
 /** A field's display name. `undefined` when the schema doesn't have the field. */
 export const getFieldLabel = (dotfield: string): string | undefined => {
   return (
     FIELD_LABELS[dotfield] ??
-    getSchemaPathLabel(dotfield, { type: SCHEMA_TYPE, casing: 'title' })
+    getSchemaPathLabel(READ_AS[dotfield] ?? dotfield, {
+      type: SCHEMA_TYPE,
+      casing: 'title',
+    })
   );
 };
 
@@ -41,5 +50,7 @@ export const getFieldDefinition = (dotfield: string): string | undefined => {
       getSchemaDefinition(dotfield, { type: 'ResourceCatalog' }) ?? '',
     );
   }
-  return getSchemaPathDefinition(dotfield, { type: SCHEMA_TYPE });
+  return getSchemaPathDefinition(READ_AS[dotfield] ?? dotfield, {
+    type: SCHEMA_TYPE,
+  });
 };

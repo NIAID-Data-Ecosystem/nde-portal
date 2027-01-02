@@ -24,7 +24,7 @@ const COPY = RESOURCES_COPY.citedBy;
 const { noName, identifierTags } = RESOURCES_COPY.common;
 
 // A column's label, for the property it shows. Labels are the same for every
-// type. The Type column stays copy: `citedBy.@type` has no label.
+// type. `citedBy.@type` has none, so the Type column takes `@type`'s.
 const citedByLabel = (property: string) =>
   getSchemaLabel(`citedBy.${property}`, {
     type: 'Dataset',
@@ -79,7 +79,7 @@ export const CITED_BY_COLUMNS: ColumnDef<CitedByType>[] = [
   },
   {
     id: '@type',
-    header: COPY.table.columns.type,
+    header: getSchemaLabel('@type', { casing: 'title' }) as string,
     sort: true,
     size: fixed(248),
     // Citing works can be of types the portal doesn't hold: those without a

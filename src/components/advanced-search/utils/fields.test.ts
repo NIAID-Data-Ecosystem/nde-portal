@@ -12,6 +12,8 @@ describe('getFieldLabel', () => {
     ['citation.pmid', 'Citation PubMed ID'],
     ['distribution.encodingFormat', 'File Format'],
     ['healthCondition.name', 'Health Condition'],
+    // Its own has no schema label, so it's read as its parent.
+    ['isBasedOn.additionalType.name', 'Based On Also Classified As'],
     // No schema label: the schema's `name`, which has the full path.
     ['funding.name', 'Funding Name'],
     // Approved exceptions.
@@ -58,6 +60,13 @@ describe('getFieldDefinition', () => {
     );
     expect(getFieldDefinition('healthCondition.isCurated')).toBe(
       getSchemaDefinition('healthCondition.isCurated', { type: 'Dataset' }),
+    );
+    const additionalType = getSchemaDefinition('isBasedOn.additionalType', {
+      type: 'Dataset',
+    });
+    expect(additionalType).toBeDefined();
+    expect(getFieldDefinition('isBasedOn.additionalType.name')).toBe(
+      additionalType,
     );
     expect(getFieldDefinition('funding.name')).toBeUndefined();
   });

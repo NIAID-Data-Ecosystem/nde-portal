@@ -185,6 +185,10 @@ Each string goes in the narrowest scope that owns it.
     advanced search): `getSchemaPathLabel` puts the parents' labels first
     ("Citation PubMed ID"), and a `.name` takes its parent's label and
     definition. Use `getSchemaPathDefinition` with it.
+  - **Nested fields shown under their parent** (a section or block that names
+    it): the field's own label is enough. One with none takes the same
+    property's label from elsewhere (`hasPart.encodingFormat` →
+    `distribution.encodingFormat`, "Format").
   - **Enum value definitions:** `disambiguatingDescription` →
     `getEnumDefinitions(property, { type })`, keyed by the API's enum value.
   - Every field is keyed by `@type`. Pass the type the page shows.
